@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { X, type LucideIcon } from 'lucide-react';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { useCan, type PermissionCode } from '@/features/auth/permissions';
 import { cn } from '@/lib/utils';
 import type { SidebarSlotProps } from './AppShell';
 
@@ -14,6 +15,8 @@ export interface SidebarItem {
   badgeTone?: 'brand' | 'ai' | 'muted';
   /** Chưa làm: hiện mờ kèm nhãn "Sắp có", không bấm được */
   comingSoon?: boolean;
+  /** Cần quyền này mới hiện mục (ma trận quyền do admin cấu hình) */
+  permission?: PermissionCode;
 }
 
 /** Nhóm mục; nhóm sau có đường kẻ ngăn cách */
@@ -66,7 +69,12 @@ export function AppSidebar({
   onClose,
 }: AppSidebarProps) {
   const { pathname } = useLocation();
-  const activePath = activeItemPath(sections, pathname);
+  const can = useCan();
+  // Ẩn mục không có quyền; giữ chỗ nhóm rỗng để sectionTitles vẫn khớp chỉ số
+  const visibleSections = sections.map((items) =>
+    items.filter((item) => !item.permission || can(item.permission)),
+  );
+  const activePath = activeItemPath(visibleSections, pathname);
   return (
     <aside className="flex h-full w-72 flex-col border-r border-border bg-white">
       <div className="flex h-18 shrink-0 items-center justify-between gap-2 border-b border-border px-5">
@@ -84,7 +92,8 @@ export function AppSidebar({
       </div>
 
       <nav aria-label={ariaLabel} className="flex-1 overflow-y-auto px-4 py-6">
-        {sections.map((items, index) => {
+        {visibleSections.map((items, index) => {
+          if (items.length === 0) return null;
           const title = sectionTitles?.[index];
           return (
             <div key={index} className={cn(index > 0 && 'mt-4 border-t border-border pt-4')}>

@@ -32,6 +32,9 @@ import type { InMemoryFile } from '../../common/types/in-memory-file.js';
 import { MEDIA_KINDS, MEDIA_LIMITS, type MediaKind } from './question-media.js';
 import { QuestionMediaService } from './question-media.service.js';
 import { QuestionDetail, QuestionGroupDetail } from './questions.types.js';
+import { PermissionModule } from '../../common/constants/permissions.js';
+import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
+import { PermissionAction } from '../../generated/prisma/enums.js';
 
 /** :kind trên URL chỉ nhận audio hoặc image */
 class MediaKindPipe implements PipeTransform<string, MediaKind> {
@@ -93,6 +96,7 @@ export class QuestionMediaController {
   constructor(private readonly media: QuestionMediaService) {}
 
   @Put(':id/media/:kind')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.UPDATE)
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(UPLOAD)
   @ApiConsumes('multipart/form-data')
@@ -116,6 +120,7 @@ export class QuestionMediaController {
   }
 
   @Delete(':id/media/:kind')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.UPDATE)
   @KIND_PARAM
   @ApiOperation({ summary: 'Gỡ audio hoặc ảnh khỏi câu hỏi' })
   @ApiEnvelope(QuestionDetail)
@@ -137,6 +142,7 @@ export class QuestionGroupMediaController {
   constructor(private readonly media: QuestionMediaService) {}
 
   @Put(':id/media/:kind')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.UPDATE)
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(UPLOAD)
   @ApiConsumes('multipart/form-data')
@@ -158,6 +164,7 @@ export class QuestionGroupMediaController {
   }
 
   @Delete(':id/media/:kind')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.UPDATE)
   @KIND_PARAM
   @ApiOperation({ summary: 'Gỡ audio hoặc ảnh khỏi nhóm câu' })
   @ApiEnvelope(QuestionGroupDetail)

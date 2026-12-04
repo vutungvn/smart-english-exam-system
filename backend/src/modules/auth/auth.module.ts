@@ -11,6 +11,7 @@ import { AuthLimitService } from './auth-limit.service.js';
 import { AUTH_THROTTLE } from './auth.constants.js';
 import { GoogleOAuthService } from './google-oauth.service.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
+import { PermissionGuard } from '../../common/guards/permission.guard.js';
 
 @Module({
   imports: [
@@ -28,6 +29,8 @@ import { RolesGuard } from '../../common/guards/roles.guard.js';
     // Guard toàn cục chạy theo thứ tự đăng ký: xác thực (ai?) rồi mới phân quyền (được làm gì?)
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
+    // Sau vai trò: bật/tắt từng thao tác theo ma trận quyền
+    { provide: APP_GUARD, useClass: PermissionGuard },
   ],
   exports: [TokenService],
 })

@@ -19,6 +19,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'topic.create': 'Thêm chủ đề',
   'topic.update': 'Sửa chủ đề',
   'topic.delete': 'Xóa chủ đề',
+  'role.update': 'Sửa ma trận quyền của vai trò',
 };
 
 export const AUDIT_ENTITY_LABELS: Record<string, string> = {
@@ -28,6 +29,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   setting: 'Cấu hình hệ thống',
   subject: 'Chương trình thi',
   topic: 'Chủ đề',
+  role: 'Vai trò',
 };
 
 export const ROLE_LABELS: Record<RoleCode, string> = {

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { PERMISSION, useCan } from '@/features/auth/permissions';
 import {
   BookmarkCheck,
   Check,
@@ -33,6 +34,7 @@ interface ReviewQuestionCardProps {
 export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuestionCardProps) {
   const meta = OUTCOME_META[question.outcome];
   const choice = question.type === 'SINGLE_CHOICE';
+  const can = useCan();
 
   return (
     <article
@@ -99,7 +101,9 @@ export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuesti
               kind={question.type === 'WRITTEN_RESPONSE' ? 'writing' : 'speaking'}
             />
           )}
-          <ReviewRequestBox attemptId={attemptId} question={question} />
+          {can(PERMISSION.REGRADE_CREATE) && (
+            <ReviewRequestBox attemptId={attemptId} question={question} />
+          )}
         </>
       )}
 
@@ -133,7 +137,9 @@ export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuesti
         </details>
       )}
 
-      {choice && <AiExplanationPanel attemptId={attemptId} question={question} blanks={blanks} />}
+      {choice && can(PERMISSION.AI_EXPLANATION_VIEW) && (
+        <AiExplanationPanel attemptId={attemptId} question={question} blanks={blanks} />
+      )}
     </article>
   );
 }

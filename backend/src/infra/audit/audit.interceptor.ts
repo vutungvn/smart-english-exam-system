@@ -54,6 +54,7 @@ export class AuditInterceptor implements NestInterceptor {
     record: AuditRecord,
     request: AuthenticatedRequest,
   ): Promise<void> {
+    if (record.skip) return;
     const paramId: unknown = request.params?.id;
     const entityId =
       record.entityId ?? (typeof paramId === 'string' && isUUID(paramId) ? paramId : undefined);

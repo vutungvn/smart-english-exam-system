@@ -38,6 +38,9 @@ import {
   QuestionGroupDetail,
   QuestionGroupSummary,
 } from './questions.types.js';
+import { PermissionModule } from '../../common/constants/permissions.js';
+import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
+import { PermissionAction } from '../../generated/prisma/enums.js';
 
 const RULE_ERROR: ApiErrorExample = {
   code: ErrorCode.VALIDATION_ERROR,
@@ -61,6 +64,7 @@ export class QuestionGroupsController {
   constructor(private readonly groupsService: QuestionGroupsService) {}
 
   @Get()
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Danh sách nhóm câu (Listening 3, 4; Reading 6, 7; Speaking 4)' })
   @ApiPaginatedEnvelope(QuestionGroupSummary)
   listQuestionGroups(
@@ -71,6 +75,7 @@ export class QuestionGroupsController {
   }
 
   @Get(':id')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Chi tiết nhóm kèm các câu trong nhóm' })
   @ApiEnvelope(QuestionGroupDetail)
   @ApiErrors(ErrorCode.QUESTION_GROUP_NOT_FOUND)
@@ -81,6 +86,7 @@ export class QuestionGroupsController {
   }
 
   @Post()
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.CREATE)
   @ApiOperation({
     summary: 'Tạo nhóm câu',
     description:
@@ -96,6 +102,7 @@ export class QuestionGroupsController {
   }
 
   @Patch(':id')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.UPDATE)
   @ApiOperation({
     summary: 'Sửa nhóm câu (chỉ người tạo; không đổi được kỹ năng, Part)',
     description:
@@ -121,6 +128,7 @@ export class QuestionGroupsController {
   }
 
   @Post('bulk-delete')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.DELETE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Xóa nhiều nhóm câu (tối đa 100)',
@@ -137,6 +145,7 @@ export class QuestionGroupsController {
   }
 
   @Delete(':id')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.DELETE)
   @ApiOperation({
     summary: 'Xóa mềm nhóm câu (chỉ người tạo)',
     description:

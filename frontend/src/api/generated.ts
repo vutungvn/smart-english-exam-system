@@ -19,6 +19,7 @@ export const addTagTypes = [
   'Admin Dashboard',
   'Admin Settings',
   'Settings',
+  'Admin Roles',
 ] as const;
 const injectedRtkApi = api
   .enhanceEndpoints({
@@ -876,6 +877,25 @@ const injectedRtkApi = api
       getPublicSettings: build.query<GetPublicSettingsApiResponse, GetPublicSettingsApiArg>({
         query: () => ({ url: `/api/v1/settings/public` }),
         providesTags: ['Settings'],
+      }),
+      listAdminRoles: build.query<ListAdminRolesApiResponse, ListAdminRolesApiArg>({
+        query: () => ({ url: `/api/v1/admin/roles` }),
+        providesTags: ['Admin Roles'],
+      }),
+      getRolePermissions: build.query<GetRolePermissionsApiResponse, GetRolePermissionsApiArg>({
+        query: (queryArg) => ({ url: `/api/v1/admin/roles/${queryArg}/permissions` }),
+        providesTags: ['Admin Roles'],
+      }),
+      updateRolePermissions: build.mutation<
+        UpdateRolePermissionsApiResponse,
+        UpdateRolePermissionsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/roles/${queryArg.id}/permissions`,
+          method: 'PUT',
+          body: queryArg.updateRolePermissionsDto,
+        }),
+        invalidatesTags: ['Admin Roles'],
       }),
     }),
     overrideExisting: false,
@@ -1811,6 +1831,27 @@ export type GetPublicSettingsApiResponse = /** status 200 Thành công */ {
   data: PublicSettings;
 };
 export type GetPublicSettingsApiArg = void;
+export type ListAdminRolesApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminRoleItem[];
+};
+export type ListAdminRolesApiArg = void;
+export type GetRolePermissionsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: RolePermissionMatrix;
+};
+export type GetRolePermissionsApiArg = string;
+export type UpdateRolePermissionsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: RolePermissionMatrix;
+};
+export type UpdateRolePermissionsApiArg = {
+  id: string;
+  updateRolePermissionsDto: UpdateRolePermissionsDto;
+};
 export type UserStatus = 'PENDING_VERIFICATION' | 'PENDING_APPROVAL' | 'ACTIVE' | 'LOCKED';
 export type RegisterResult = {
   id: string;
@@ -1853,6 +1894,8 @@ export type ErrorCode =
   | 'AUDIT_LOG_NOT_FOUND'
   | 'AUDIT_EXPORT_TOO_LARGE'
   | 'SETTING_GROUP_NOT_FOUND'
+  | 'ROLE_NOT_FOUND'
+  | 'ROLE_PERMISSIONS_FIXED'
   | 'STORAGE_UNAVAILABLE'
   | 'AVATAR_INVALID_IMAGE'
   | 'MEDIA_LINK_INVALID'
@@ -1958,6 +2001,8 @@ export type AuthSessionUser = {
   role: RoleCode;
   /** true: FE chuyển thẳng tới trang Đổi mật khẩu (admin mặc định từ seed) */
   mustChangePassword: boolean;
+  /** Mã quyền theo ma trận quyền (<phân hệ>.<hành động>), FE dùng để ẩn menu, nút. Lấy lại mỗi lần refresh (tải lại trang); backend vẫn kiểm tra từng request */
+  permissions: string[];
 };
 export type AuthSession = {
   accessToken: string;
@@ -3821,6 +3866,67 @@ export type PublicSettings = {
   /** Số ngày giữ bản ghi âm Speaking */
   recordingRetentionDays: number;
 };
+export type AdminRoleItem = {
+  id: string;
+  code: RoleCode;
+  name: string;
+  description: string | null;
+  /** true: ma trận cố định, chỉ xem (Quản trị viên) */
+  fixed: boolean;
+  userCount: number;
+  /** Số quyền đang bật */
+  grantedCount: number;
+  /** Số quyền có thể cấp cho vai trò */
+  totalCount: number;
+  /** Phiên bản ma trận, gửi lại khi lưu (khóa lạc quan) */
+  updatedAt: string;
+};
+export type PermissionAction = 'VIEW' | 'CREATE' | 'UPDATE' | 'DELETE';
+export type PermissionActionColumn = {
+  action: PermissionAction;
+  label: string;
+};
+export type PermissionModule =
+  | 'question'
+  | 'exam'
+  | 'grading'
+  | 'attempt'
+  | 'result'
+  | 'ai-explanation'
+  | 'regrade'
+  | 'role'
+  | 'user'
+  | 'setting'
+  | 'audit-log'
+  | 'subject'
+  | 'statistic';
+export type PermissionCell = {
+  action: PermissionAction;
+  /** null: hành động không áp dụng cho phân hệ (ô hiện mờ) */
+  code: string | null;
+  granted: boolean;
+};
+export type PermissionModuleRow = {
+  module: PermissionModule;
+  label: string;
+  description: string;
+  /** Quyền quản trị cốt lõi */
+  core: boolean;
+  /** Đủ 4 cột theo thứ tự actions */
+  cells: PermissionCell[];
+};
+export type RolePermissionMatrix = {
+  role: AdminRoleItem;
+  actions: PermissionActionColumn[];
+  /** Chỉ các phân hệ thuộc vai trò */
+  modules: PermissionModuleRow[];
+};
+export type UpdateRolePermissionsDto = {
+  /** Toàn bộ mã quyền được bật của vai trò (thay thế ma trận hiện tại) */
+  permissions: string[];
+  /** updatedAt của vai trò lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
+  updatedAt: string;
+};
 export const {
   useRegisterMutation,
   useVerifyEmailMutation,
@@ -3933,4 +4039,7 @@ export const {
   useUpdateRecordingSettingsMutation,
   useResetSettingsMutation,
   useGetPublicSettingsQuery,
+  useListAdminRolesQuery,
+  useGetRolePermissionsQuery,
+  useUpdateRolePermissionsMutation,
 } = injectedRtkApi;

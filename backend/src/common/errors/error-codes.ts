@@ -50,6 +50,10 @@ export const ErrorCode = {
   // Cấu hình hệ thống
   SETTING_GROUP_NOT_FOUND: 'SETTING_GROUP_NOT_FOUND',
 
+  // Vai trò & ma trận quyền
+  ROLE_NOT_FOUND: 'ROLE_NOT_FOUND',
+  ROLE_PERMISSIONS_FIXED: 'ROLE_PERMISSIONS_FIXED',
+
   // Tệp
   STORAGE_UNAVAILABLE: 'STORAGE_UNAVAILABLE',
   AVATAR_INVALID_IMAGE: 'AVATAR_INVALID_IMAGE',
@@ -266,6 +270,13 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorDefinition> = {
   [ErrorCode.SETTING_GROUP_NOT_FOUND]: {
     status: HttpStatus.NOT_FOUND,
     message: 'Không tìm thấy nhóm cấu hình',
+  },
+
+  // Vai trò & ma trận quyền
+  [ErrorCode.ROLE_NOT_FOUND]: { status: HttpStatus.NOT_FOUND, message: 'Không tìm thấy vai trò' },
+  [ErrorCode.ROLE_PERMISSIONS_FIXED]: {
+    status: HttpStatus.FORBIDDEN,
+    message: 'Quyền của vai trò Quản trị viên là cố định, không chỉnh sửa được',
   },
 
   // Tệp

@@ -27,6 +27,8 @@ import { AdminUsersModule } from './modules/admin-users/admin-users.module.js';
 import { AdminAuditLogsModule } from './modules/admin-audit-logs/admin-audit-logs.module.js';
 import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
+import { PermissionsModule } from './infra/permissions/permissions.module.js';
+import { AdminRolesModule } from './modules/admin-roles/admin-roles.module.js';
 
 @Module({
   imports: [
@@ -44,6 +46,7 @@ import { SettingsModule } from './modules/settings/settings.module.js';
     StorageModule,
     AiModule,
     AuditModule,
+    PermissionsModule,
     CommonModule,
     AuthModule,
     MeModule,
@@ -60,6 +63,7 @@ import { SettingsModule } from './modules/settings/settings.module.js';
     AdminAuditLogsModule,
     AdminDashboardModule,
     SettingsModule,
+    AdminRolesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

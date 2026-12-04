@@ -51,6 +51,9 @@ import {
   SyncAnswersDto,
 } from './dto/attempt.dto.js';
 import { RECORDING_MAX_BYTES } from './recording-rules.js';
+import { PermissionModule } from '../../common/constants/permissions.js';
+import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
+import { PermissionAction } from '../../generated/prisma/enums.js';
 
 const attemptId = () => UuidParam(ErrorCode.ATTEMPT_NOT_FOUND);
 const ANSWER_RULE: ApiErrorExample = {
@@ -69,6 +72,7 @@ export class AttemptsController {
   ) {}
 
   @Post('exams/:id/attempts')
+  @RequirePermission(PermissionModule.ATTEMPT, PermissionAction.CREATE)
   @ApiOperation({
     summary: 'Bắt đầu làm bài',
     description:
@@ -106,6 +110,7 @@ export class AttemptsController {
   }
 
   @Get('me/attempts/in-progress')
+  @RequirePermission(PermissionModule.ATTEMPT, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Các bài đang làm dở của tôi (mục "Làm tiếp")' })
   @ApiListEnvelope(InProgressAttempt)
   listInProgressAttempts(@CurrentUser() user: AuthUser): Promise<InProgressAttempt[]> {
@@ -113,6 +118,7 @@ export class AttemptsController {
   }
 
   @Get('me/attempts')
+  @RequirePermission(PermissionModule.RESULT, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Lịch sử làm bài của tôi (chỉ bài đã nộp)',
     description:
@@ -128,6 +134,7 @@ export class AttemptsController {
   }
 
   @Get('attempts/:id/review')
+  @RequirePermission(PermissionModule.RESULT, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Xem lại bài đã nộp: đáp án, giải thích từng câu',
     description:
@@ -148,6 +155,7 @@ export class AttemptsController {
     return this.reviews.review(id, user);
   }
 
+  // Không gắn quyền: trang làm bài (attempt) và trang kết quả (result) cùng gọi, chỉ cần là chủ bài
   @Get('attempts/:id')
   @ApiOperation({
     summary: 'Tải / khôi phục bài làm',
@@ -164,6 +172,7 @@ export class AttemptsController {
   }
 
   @Put('attempts/:id/answers/:examQuestionId')
+  @RequirePermission(PermissionModule.ATTEMPT, PermissionAction.UPDATE)
   @ApiOperation({
     summary: 'Tự động lưu một câu trả lời (idempotent)',
     description:
@@ -189,6 +198,7 @@ export class AttemptsController {
   }
 
   @Put('attempts/:id/answers/:examQuestionId/audio')
+  @RequirePermission(PermissionModule.ATTEMPT, PermissionAction.UPDATE)
   @ApiOperation({
     summary: 'Tải lên bài nói của một câu Speaking',
     description:
@@ -232,6 +242,7 @@ export class AttemptsController {
   }
 
   @Patch('attempts/:id/answers')
+  @RequirePermission(PermissionModule.ATTEMPT, PermissionAction.UPDATE)
   @ApiOperation({
     summary: 'Đồng bộ lô câu trả lời sau khi mất mạng',
     description:
@@ -259,6 +270,7 @@ export class AttemptsController {
   }
 
   @Post('attempts/:id/submit')
+  @RequirePermission(PermissionModule.ATTEMPT, PermissionAction.UPDATE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Nộp bài và chấm phần trắc nghiệm',
@@ -280,6 +292,7 @@ export class AttemptsController {
   }
 
   @Post('attempts/:id/cancel')
+  @RequirePermission(PermissionModule.ATTEMPT, PermissionAction.UPDATE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Hủy bài đang làm để làm lại',

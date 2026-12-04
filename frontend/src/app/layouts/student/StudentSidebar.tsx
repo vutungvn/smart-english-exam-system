@@ -10,6 +10,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { useGetProfileQuery } from '@/api/generated';
+import { PERMISSION } from '@/features/auth/permissions';
 import { AppSidebar, type SidebarSection } from '../shared/AppSidebar';
 import type { SidebarSlotProps } from '../shared/AppShell';
 
@@ -17,9 +18,24 @@ import type { SidebarSlotProps } from '../shared/AppShell';
 const SECTIONS: SidebarSection[] = [
   [
     { to: '/app', label: 'Trang chủ', icon: House, end: true },
-    { to: '/app/exams', label: 'Luyện đề thi', icon: FileText },
-    { to: '/app/results', label: 'Kết quả & xem lại', icon: CircleCheck },
-    { to: '/app/progress', label: 'Tiến độ học tập', icon: ChartNoAxesColumn },
+    {
+      to: '/app/exams',
+      label: 'Luyện đề thi',
+      icon: FileText,
+      permission: PERMISSION.ATTEMPT_VIEW,
+    },
+    {
+      to: '/app/results',
+      label: 'Kết quả & xem lại',
+      icon: CircleCheck,
+      permission: PERMISSION.RESULT_VIEW,
+    },
+    {
+      to: '/app/progress',
+      label: 'Tiến độ học tập',
+      icon: ChartNoAxesColumn,
+      permission: PERMISSION.RESULT_VIEW,
+    },
     { to: '/app/ai-analysis', label: 'Phân tích AI', icon: BrainCircuit },
     { to: '/app/assistant', label: 'Trợ giảng AI', icon: Bot, badge: 'AI', badgeTone: 'ai' },
     { to: '/app/flashcards', label: 'Flashcard', icon: Layers, badge: '24' },

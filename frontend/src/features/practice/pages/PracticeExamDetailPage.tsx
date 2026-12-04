@@ -1,3 +1,4 @@
+import { PERMISSION, useHasPermission } from '@/features/auth/permissions';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
@@ -80,6 +81,8 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
   const inProgress = exam.inProgress;
   const inProgressSection = exam.sections.find((section) => section.id === inProgress?.sectionId);
   const canStartFull = exam.attemptsLeft !== 0 || inProgress?.mode === 'FULL';
+  // Admin tắt "Làm bài thi: Thêm": vẫn làm tiếp bài dở, không bắt đầu lượt mới
+  const canStart = useHasPermission(PERMISSION.ATTEMPT_CREATE);
   const scale = SCALE_META[exam.scoringScale];
   const counts = {
     choice: exam.sections.filter((s) => s.skill === 'LISTENING' || s.skill === 'READING'),
@@ -195,7 +198,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
                         <Button
                           type="button"
                           variant="outline"
-                          disabled={starting}
+                          disabled={starting || !canStart}
                           onClick={() => void start(dto)}
                           className="h-9 rounded-xl bg-white px-4 font-semibold"
                         >
@@ -319,12 +322,16 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
             ) : (
               <Button
                 type="button"
-                disabled={!canStartFull || starting}
+                disabled={!canStartFull || starting || !canStart}
                 onClick={() => void start({ mode: 'FULL' })}
                 className="mt-4 h-11 w-full rounded-xl bg-linear-to-r from-primary to-brand font-semibold shadow-md shadow-primary/30"
               >
                 {busyFor({ mode: 'FULL' }) ? <Loader2 className="animate-spin" /> : <Rocket />}
-                {canStartFull ? 'Bắt đầu làm cả đề' : 'Đã hết lượt làm cả đề'}
+                {!canStart
+                  ? 'Bạn không có quyền làm bài mới'
+                  : canStartFull
+                    ? 'Bắt đầu làm cả đề'
+                    : 'Đã hết lượt làm cả đề'}
               </Button>
             )}
             <Link

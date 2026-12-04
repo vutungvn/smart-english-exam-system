@@ -21,6 +21,7 @@ import { RESET_PASSWORD_TTL_SECONDS, VERIFY_EMAIL_TTL_SECONDS } from './auth.con
 import type { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { resetPasswordTemplate } from './templates/reset-password.template.js';
 import { GoogleProfile } from './google-oauth.service.js';
+import { PermissionsService } from '../../infra/permissions/permissions.service.js';
 
 // Trạng thái không được đăng nhập → mã lỗi trả về + lý do ghi vào login_histories.
 // Dùng chung cho 3 vai trò: học viên chưa xác minh, giáo viên chờ duyệt, tài khoản bị khóa.
@@ -65,6 +66,7 @@ export class AuthService {
     private readonly oneTimeTokens: OneTimeTokenService,
     private readonly limits: AuthLimitService,
     private readonly mail: MailService,
+    private readonly permissions: PermissionsService,
     config: ConfigService<Env, true>,
   ) {
     // Bỏ dấu "/" cuối để không ra link dạng http://host//verify-email
@@ -389,13 +391,14 @@ export class AuthService {
   private async createSession(user: SessionUser): Promise<IssuedSession> {
     const role = user.role.code as RoleCode;
 
-    const [accessToken, refreshToken] = await Promise.all([
+    const [accessToken, refreshToken, permissions] = await Promise.all([
       this.tokens.signAccessToken({
         id: user.id,
         role,
         mustChangePassword: user.mustChangePassword,
       }),
       this.tokens.createRefreshToken(user.id),
+      this.permissions.codesOf(role),
     ]);
 
     return {
@@ -409,6 +412,7 @@ export class AuthService {
         avatarUrl: user.avatarUrl,
         role,
         mustChangePassword: user.mustChangePassword,
+        permissions,
       },
     };
   }

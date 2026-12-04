@@ -11,6 +11,9 @@ import type { AuthUser } from '../../common/types/auth-user.js';
 import { AssessmentsService, MAX_REGRADES } from './assessments.service.js';
 import { AssessmentReviewRequest, QuestionAssessment } from './assessments.types.js';
 import { RequestReviewDto } from './dto/request-review.dto.js';
+import { PermissionModule } from '../../common/constants/permissions.js';
+import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
+import { PermissionAction } from '../../generated/prisma/enums.js';
 
 // Cùng tag với các route làm bài: chấm lại làm mới kết quả, màn xem lại (cache RTK Query theo tag)
 @ApiTags('Attempts')
@@ -21,6 +24,7 @@ export class AssessmentsController {
   constructor(private readonly assessments: AssessmentsService) {}
 
   @Post('attempts/:id/assessments/:assessmentId/regrade')
+  @RequirePermission(PermissionModule.REGRADE, PermissionAction.CREATE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Chấm lại một câu Speaking/Writing bị chấm lỗi',
@@ -45,6 +49,7 @@ export class AssessmentsController {
   }
 
   @Post('attempts/:id/assessments/:assessmentId/review-request')
+  @RequirePermission(PermissionModule.REGRADE, PermissionAction.CREATE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Yêu cầu giáo viên chấm lại một câu Speaking/Writing AI đã chấm',

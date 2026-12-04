@@ -30,6 +30,9 @@ import {
   UpdateTopicDto,
 } from './dto/admin-subject.dto.js';
 import { TopicQueryDto } from './dto/topic-query.dto.js';
+import { PermissionModule } from '../../common/constants/permissions.js';
+import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
+import { PermissionAction } from '../../generated/prisma/enums.js';
 
 const SubjectId = UuidParam(ErrorCode.SUBJECT_NOT_FOUND);
 const TopicId = UuidParam(ErrorCode.TOPIC_NOT_FOUND);
@@ -49,6 +52,7 @@ export class AdminSubjectsController {
   // Chương trình thi
 
   @Get()
+  @RequirePermission(PermissionModule.SUBJECT, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Danh sách chương trình thi (cả đang ẩn) kèm số chủ đề, đề thi, câu hỏi',
   })
@@ -58,6 +62,7 @@ export class AdminSubjectsController {
   }
 
   @Get(':id')
+  @RequirePermission(PermissionModule.SUBJECT, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Chi tiết một chương trình thi' })
   @ApiEnvelope(AdminSubjectItem)
   @ApiErrors(ErrorCode.SUBJECT_NOT_FOUND)
@@ -66,6 +71,7 @@ export class AdminSubjectsController {
   }
 
   @Post()
+  @RequirePermission(PermissionModule.SUBJECT, PermissionAction.CREATE)
   @Audit('subject.create')
   @ApiOperation({ summary: 'Thêm chương trình thi', description: 'Mã không đổi được sau khi tạo.' })
   @ApiEnvelope(AdminSubjectItem, { status: HttpStatus.CREATED })
@@ -75,6 +81,7 @@ export class AdminSubjectsController {
   }
 
   @Patch(':id')
+  @RequirePermission(PermissionModule.SUBJECT, PermissionAction.UPDATE)
   @Audit('subject.update')
   @ApiOperation({
     summary: 'Sửa tên, ẩn/hiện chương trình thi',
@@ -92,6 +99,7 @@ export class AdminSubjectsController {
   }
 
   @Delete(':id')
+  @RequirePermission(PermissionModule.SUBJECT, PermissionAction.DELETE)
   @Audit('subject.delete')
   @ApiOperation({
     summary: 'Xóa chương trình thi',
@@ -109,6 +117,7 @@ export class AdminSubjectsController {
   // Chủ đề
 
   @Get(':id/topics')
+  @RequirePermission(PermissionModule.SUBJECT, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Chủ đề của chương trình kèm số câu hỏi, nhóm câu đang dùng' })
   @ApiListEnvelope(AdminTopicItem)
   @ApiErrors(ErrorCode.SUBJECT_NOT_FOUND)
@@ -120,6 +129,7 @@ export class AdminSubjectsController {
   }
 
   @Post(':id/topics')
+  @RequirePermission(PermissionModule.SUBJECT, PermissionAction.CREATE)
   @Audit('topic.create')
   @ApiOperation({
     summary: 'Thêm chủ đề',
@@ -140,6 +150,7 @@ export class AdminSubjectsController {
   }
 
   @Patch(':id/topics/:topicId')
+  @RequirePermission(PermissionModule.SUBJECT, PermissionAction.UPDATE)
   @Audit('topic.update')
   @ApiOperation({
     summary: 'Sửa chủ đề',
@@ -165,6 +176,7 @@ export class AdminSubjectsController {
   }
 
   @Delete(':id/topics/:topicId')
+  @RequirePermission(PermissionModule.SUBJECT, PermissionAction.DELETE)
   @Audit('topic.delete')
   @ApiOperation({
     summary: 'Xóa chủ đề',

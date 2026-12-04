@@ -32,6 +32,15 @@ export class AuthSessionUser {
     description: 'true: FE chuyển thẳng tới trang Đổi mật khẩu (admin mặc định từ seed)',
   })
   mustChangePassword: boolean;
+
+  @ApiProperty({
+    type: [String],
+    example: ['question.view', 'question.create'],
+    description:
+      'Mã quyền theo ma trận quyền (<phân hệ>.<hành động>), FE dùng để ẩn menu, nút. ' +
+      'Lấy lại mỗi lần refresh (tải lại trang); backend vẫn kiểm tra từng request',
+  })
+  permissions: string[];
 }
 
 /** Body trả về cho login và refresh */

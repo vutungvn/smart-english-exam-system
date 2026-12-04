@@ -28,6 +28,9 @@ import {
 } from './dto/settings.dto.js';
 import { SettingsService } from './settings.service.js';
 import { AdminSettings, RecordingImpact } from './settings.types.js';
+import { PermissionModule } from '../../common/constants/permissions.js';
+import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
+import { PermissionAction } from '../../generated/prisma/enums.js';
 
 @ApiTags('Admin Settings')
 @ApiBearerAuth()
@@ -37,6 +40,7 @@ export class AdminSettingsController {
   constructor(private readonly settingsService: SettingsService) {}
 
   @Get()
+  @RequirePermission(PermissionModule.SETTING, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Cấu hình hệ thống: giá trị, mặc định, khoảng hợp lệ của từng nhóm' })
   @ApiEnvelope(AdminSettings)
   getAdminSettings(): Promise<AdminSettings> {
@@ -44,6 +48,7 @@ export class AdminSettingsController {
   }
 
   @Get('recording/impact')
+  @RequirePermission(PermissionModule.SETTING, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Số bản ghi âm sẽ bị xóa nếu đổi số ngày giữ' })
   @ApiEnvelope(RecordingImpact)
   getRecordingImpact(@Query() query: RecordingImpactQueryDto): Promise<RecordingImpact> {
@@ -51,6 +56,7 @@ export class AdminSettingsController {
   }
 
   @Patch('scoring')
+  @RequirePermission(PermissionModule.SETTING, PermissionAction.UPDATE)
   @Audit('setting.update')
   @ApiOperation({
     summary: 'Sửa bảng quy đổi điểm TOEIC',
@@ -66,6 +72,7 @@ export class AdminSettingsController {
   }
 
   @Patch('ai')
+  @RequirePermission(PermissionModule.SETTING, PermissionAction.UPDATE)
   @Audit('setting.update')
   @ApiOperation({ summary: 'Sửa hạn mức AI', description: 'Có hiệu lực ngay trong ngày.' })
   @ApiEnvelope(AdminSettings)
@@ -78,6 +85,7 @@ export class AdminSettingsController {
   }
 
   @Patch('recording')
+  @RequirePermission(PermissionModule.SETTING, PermissionAction.UPDATE)
   @Audit('setting.update')
   @ApiOperation({
     summary: 'Sửa số ngày giữ bản ghi âm Speaking',
@@ -93,6 +101,7 @@ export class AdminSettingsController {
   }
 
   @Post(':group/reset')
+  @RequirePermission(PermissionModule.SETTING, PermissionAction.UPDATE)
   @HttpCode(HttpStatus.OK)
   @Audit('setting.reset')
   @ApiOperation({ summary: 'Khôi phục mặc định một nhóm cấu hình' })

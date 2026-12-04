@@ -19,6 +19,7 @@ import { BulkDeleteDialog } from '@/components/bulk/BulkDeleteDialog';
 import { toOutcome, type BulkOutcome } from '@/components/bulk/bulk-outcome';
 import { BulkResultBanner } from '@/components/bulk/BulkResultBanner';
 import { SelectCheckbox } from '@/components/bulk/SelectCheckbox';
+import { PERMISSION, useCan } from '@/features/auth/permissions';
 import { useSelection, type Selection } from '@/components/bulk/use-selection';
 import { FormAlert } from '@/components/form/FormAlert';
 import { PageHeader } from '@/components/PageHeader';
@@ -64,6 +65,9 @@ export function ExamsPage() {
   const [deleteError, setDeleteError] = useState<string>();
   // Chọn nhiều để xóa: đổi bộ lọc/trang thì bỏ chọn
   const selection = useSelection(JSON.stringify(filters));
+  const can = useCan();
+  const canCreate = can(PERMISSION.EXAM_CREATE);
+  const canDelete = can(PERMISSION.EXAM_DELETE);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkError, setBulkError] = useState<string>();
   const [outcome, setOutcome] = useState<BulkOutcome>();
@@ -124,15 +128,17 @@ export function ExamsPage() {
         title="Đề thi"
         description="Soạn đề từ ngân hàng câu hỏi, kiểm tra cấu trúc và xuất bản cho học viên."
         actions={
-          <Button
-            type="button"
-            onClick={openCreate}
-            disabled={!toeicId}
-            className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-4 font-semibold shadow-md shadow-primary/30 hover:brightness-95"
-          >
-            <Plus />
-            Tạo đề thi
-          </Button>
+          canCreate && (
+            <Button
+              type="button"
+              onClick={openCreate}
+              disabled={!toeicId}
+              className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-4 font-semibold shadow-md shadow-primary/30 hover:brightness-95"
+            >
+              <Plus />
+              Tạo đề thi
+            </Button>
+          )
         }
       />
 
@@ -211,25 +217,31 @@ export function ExamsPage() {
               title="Chưa có đề thi nào"
               description="Tạo đề, thêm các Part rồi chọn câu từ ngân hàng câu hỏi."
             >
-              <Button className="h-10 rounded-xl px-5" onClick={openCreate} disabled={!toeicId}>
-                <Plus />
-                Tạo đề thi
-              </Button>
+              {canCreate && (
+                <Button className="h-10 rounded-xl px-5" onClick={openCreate} disabled={!toeicId}>
+                  <Plus />
+                  Tạo đề thi
+                </Button>
+              )}
             </EmptyState>
           )
         ) : (
           <div className={cn('transition-opacity', isFetching && 'opacity-60')}>
             {/* Bảng từ md trở lên; màn hẹp hiện dạng thẻ để không phải cuộn ngang */}
-            <ExamTable exams={exams} onDelete={setPendingDelete} selection={selection} />
+            <ExamTable
+              exams={exams}
+              onDelete={canDelete ? setPendingDelete : undefined}
+              selection={canDelete ? selection : undefined}
+            />
             <div className="md:hidden">
-              <SelectPageRow exams={exams} selection={selection} />
+              {canDelete && <SelectPageRow exams={exams} selection={selection} />}
               <ul className="divide-y divide-border">
                 {exams.map((exam) => (
                   <ExamCard
                     key={exam.id}
                     exam={exam}
-                    onDelete={() => setPendingDelete(exam)}
-                    selection={selection}
+                    onDelete={canDelete ? () => setPendingDelete(exam) : undefined}
+                    selection={canDelete ? selection : undefined}
                   />
                 ))}
               </ul>
@@ -399,8 +411,9 @@ function ExamTable({
   selection,
 }: {
   exams: ExamSummary[];
-  onDelete: (exam: ExamSummary) => void;
-  selection: Selection;
+  /** Bỏ trống khi không có quyền xóa: ẩn ô chọn và mục Xóa */
+  onDelete?: (exam: ExamSummary) => void;
+  selection?: Selection;
 }) {
   const navigate = useNavigate();
   const ids = deletableIds(exams);
@@ -409,17 +422,19 @@ function ExamTable({
       <table className="w-full min-w-200 text-left text-sm">
         <thead>
           <tr className="border-b border-border text-xs font-semibold tracking-wider whitespace-nowrap text-subtle uppercase">
-            <th scope="col" className="w-10 py-1.5 pl-3">
-              <SelectCheckbox
-                checked={ids.length > 0 && ids.every((id) => selection.has(id))}
-                indeterminate={selection.count > 0}
-                disabled={ids.length === 0}
-                disabledReason="Mọi đề trong trang đang xuất bản"
-                label="Chọn tất cả đề có thể xóa trong trang"
-                onChange={(checked) => selection.setMany(ids, checked)}
-              />
-            </th>
-            <th scope="col" className="py-3 pr-4 pl-2">
+            {selection && (
+              <th scope="col" className="w-10 py-1.5 pl-3">
+                <SelectCheckbox
+                  checked={ids.length > 0 && ids.every((id) => selection.has(id))}
+                  indeterminate={selection.count > 0}
+                  disabled={ids.length === 0}
+                  disabledReason="Mọi đề trong trang đang xuất bản"
+                  label="Chọn tất cả đề có thể xóa trong trang"
+                  onChange={(checked) => selection.setMany(ids, checked)}
+                />
+              </th>
+            )}
+            <th scope="col" className={cn('py-3 pr-4', selection ? 'pl-2' : 'pl-5')}>
               Tên đề
             </th>
             <th scope="col" className="px-4 py-3">
@@ -449,19 +464,21 @@ function ExamTable({
               onClick={() => void navigate(examPath(exam.id))}
               className={cn(
                 'cursor-pointer align-middle transition-colors hover:bg-slate-50',
-                selection.has(exam.id) && 'bg-accent/60 hover:bg-accent',
+                selection?.has(exam.id) && 'bg-accent/60 hover:bg-accent',
               )}
             >
-              <td className="py-2.5 pl-3">
-                <SelectCheckbox
-                  checked={selection.has(exam.id)}
-                  disabled={exam.status === 'PUBLISHED'}
-                  disabledReason={PUBLISHED_REASON}
-                  label={`Chọn đề ${exam.title}`}
-                  onChange={() => selection.toggle(exam.id)}
-                />
-              </td>
-              <td className="max-w-sm py-4 pr-4 pl-2">
+              {selection && (
+                <td className="py-2.5 pl-3">
+                  <SelectCheckbox
+                    checked={selection.has(exam.id)}
+                    disabled={exam.status === 'PUBLISHED'}
+                    disabledReason={PUBLISHED_REASON}
+                    label={`Chọn đề ${exam.title}`}
+                    onChange={() => selection.toggle(exam.id)}
+                  />
+                </td>
+              )}
+              <td className={cn('max-w-sm py-4 pr-4', selection ? 'pl-2' : 'pl-5')}>
                 <Link
                   to={examPath(exam.id)}
                   onClick={(event) => event.stopPropagation()}
@@ -492,7 +509,7 @@ function ExamTable({
                 className="py-3 pr-5 pl-2 text-right"
                 onClick={(event) => event.stopPropagation()}
               >
-                <RowMenu exam={exam} onDelete={() => onDelete(exam)} />
+                <RowMenu exam={exam} onDelete={onDelete && (() => onDelete(exam))} />
               </td>
             </tr>
           ))}
@@ -508,18 +525,26 @@ function ExamCard({
   selection,
 }: {
   exam: ExamSummary;
-  onDelete: () => void;
-  selection: Selection;
+  onDelete?: () => void;
+  selection?: Selection;
 }) {
   return (
-    <li className={cn('flex gap-2 py-4 pr-5 pl-3', selection.has(exam.id) && 'bg-accent/60')}>
-      <SelectCheckbox
-        checked={selection.has(exam.id)}
-        disabled={exam.status === 'PUBLISHED'}
-        disabledReason={PUBLISHED_REASON}
-        label={`Chọn đề ${exam.title}`}
-        onChange={() => selection.toggle(exam.id)}
-      />
+    <li
+      className={cn(
+        'flex gap-2 py-4 pr-5',
+        selection ? 'pl-3' : 'pl-5',
+        selection?.has(exam.id) && 'bg-accent/60',
+      )}
+    >
+      {selection && (
+        <SelectCheckbox
+          checked={selection.has(exam.id)}
+          disabled={exam.status === 'PUBLISHED'}
+          disabledReason={PUBLISHED_REASON}
+          label={`Chọn đề ${exam.title}`}
+          onChange={() => selection.toggle(exam.id)}
+        />
+      )}
       <div className="min-w-0 flex-1">
         <Link to={examPath(exam.id)} className="line-clamp-2 font-semibold text-foreground">
           {exam.title}
@@ -543,7 +568,7 @@ function ExamCard({
 const menuItem =
   'flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm outline-none select-none data-highlighted:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-50';
 
-function RowMenu({ exam, onDelete }: { exam: ExamSummary; onDelete: () => void }) {
+function RowMenu({ exam, onDelete }: { exam: ExamSummary; onDelete?: () => void }) {
   const navigate = useNavigate();
   const published = exam.status === 'PUBLISHED';
   return (
@@ -572,22 +597,26 @@ function RowMenu({ exam, onDelete }: { exam: ExamSummary; onDelete: () => void }
             <Eye className="size-4 text-subtle" />
             Xem trước
           </DropdownMenu.Item>
-          <DropdownMenu.Separator className="my-1 h-px bg-border" />
-          <DropdownMenu.Item
-            disabled={published}
-            onSelect={onDelete}
-            className={cn(menuItem, 'text-destructive data-highlighted:bg-danger-soft')}
-          >
-            <Trash2 className="size-4" />
-            <span className="min-w-0">
-              Xóa đề
-              {published && (
-                <span className="block text-[11px] font-normal text-subtle">
-                  Gỡ xuất bản trước khi xóa
+          {onDelete && (
+            <>
+              <DropdownMenu.Separator className="my-1 h-px bg-border" />
+              <DropdownMenu.Item
+                disabled={published}
+                onSelect={onDelete}
+                className={cn(menuItem, 'text-destructive data-highlighted:bg-danger-soft')}
+              >
+                <Trash2 className="size-4" />
+                <span className="min-w-0">
+                  Xóa đề
+                  {published && (
+                    <span className="block text-[11px] font-normal text-subtle">
+                      Gỡ xuất bản trước khi xóa
+                    </span>
+                  )}
                 </span>
-              )}
-            </span>
-          </DropdownMenu.Item>
+              </DropdownMenu.Item>
+            </>
+          )}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

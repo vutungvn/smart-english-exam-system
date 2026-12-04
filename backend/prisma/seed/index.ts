@@ -3,7 +3,7 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../src/generated/prisma/client.js';
 import { seedAdmin } from './admin.seed.js';
-import { seedRoles } from './roles.seed.js';
+import { seedPermissions, seedRoles } from './roles.seed.js';
 import { seedTeacher } from './teacher.seed.js';
 import { seedStudent } from './student.seed.js';
 import { seedSubjects } from './subjects.seed.js';
@@ -17,6 +17,7 @@ const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) })
 
 try {
   await seedRoles(prisma);
+  await seedPermissions(prisma);
   await seedAdmin(prisma);
   await seedTeacher(prisma);
   await seedStudent(prisma);

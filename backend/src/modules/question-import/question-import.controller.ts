@@ -34,6 +34,9 @@ import { ConfirmImportDto } from './dto/confirm-import.dto.js';
 import { IMPORT_LIMITS } from './import-format.js';
 import { QuestionImportService } from './question-import.service.js';
 import { ImportPreview, ImportResult } from './question-import.types.js';
+import { PermissionModule } from '../../common/constants/permissions.js';
+import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
+import { PermissionAction } from '../../generated/prisma/enums.js';
 
 const ZIP_TYPE = 'application/zip';
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -47,6 +50,7 @@ export class QuestionImportController {
   constructor(private readonly importService: QuestionImportService) {}
 
   @Get('template')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.CREATE)
   @ApiOperation({
     summary: 'Tải tệp mẫu .zip',
     description:
@@ -63,6 +67,7 @@ export class QuestionImportController {
   }
 
   @Post('preview')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.CREATE)
   @HttpCode(HttpStatus.OK)
   // Giữ tệp trong bộ nhớ, không ghi ra đĩa; quá giới hạn thì multer dừng đọc và trả 413
   @UseInterceptors(
@@ -108,6 +113,7 @@ export class QuestionImportController {
   }
 
   @Post(':token/confirm')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.CREATE)
   @ApiOperation({
     summary: 'Xác nhận nhập',
     description:
@@ -134,6 +140,7 @@ export class QuestionImportController {
   }
 
   @Get(':token/errors')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.CREATE)
   @ApiOperation({
     summary: 'Tải danh sách lỗi, cảnh báo dạng Excel',
     description: 'Đầy đủ mọi dòng lỗi (response xem trước chỉ trả 500 lỗi đầu tiên).',

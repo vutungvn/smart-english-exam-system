@@ -22000,6 +22000,545 @@
           "Settings"
         ]
       }
+    },
+    "/api/v1/admin/roles": {
+      "get": {
+        "operationId": "listAdminRoles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminRoleItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Danh sách vai trò kèm số người dùng, số quyền đang bật",
+        "tags": [
+          "Admin Roles"
+        ]
+      }
+    },
+    "/api/v1/admin/roles/{id}/permissions": {
+      "get": {
+        "description": "Hàng là phân hệ thuộc vai trò, cột là Xem/Thêm/Sửa/Xóa.",
+        "operationId": "getRolePermissions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RolePermissionMatrix"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "id",
+                            "message": "id không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: ROLE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "ROLE_NOT_FOUND": {
+                    "summary": "ROLE_NOT_FOUND: Không tìm thấy vai trò",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "ROLE_NOT_FOUND",
+                        "message": "Không tìm thấy vai trò"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ma trận quyền của vai trò",
+        "tags": [
+          "Admin Roles"
+        ]
+      },
+      "put": {
+        "description": "Gửi toàn bộ quyền được bật. Có hiệu lực ngay với mọi người dùng của vai trò. Vai trò Quản trị viên cố định (403 ROLE_PERMISSIONS_FIXED).",
+        "operationId": "updateRolePermissions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRolePermissionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RolePermissionMatrix"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "permissions",
+                            "message": "\"Câu hỏi\": cần quyền Xem trước khi cấp Thêm, Sửa hoặc Xóa"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: ROLE_PERMISSIONS_FIXED, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "ROLE_PERMISSIONS_FIXED": {
+                    "summary": "ROLE_PERMISSIONS_FIXED: Quyền của vai trò Quản trị viên là cố định, không chỉnh sửa được",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "ROLE_PERMISSIONS_FIXED",
+                        "message": "Quyền của vai trò Quản trị viên là cố định, không chỉnh sửa được"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: ROLE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "ROLE_NOT_FOUND": {
+                    "summary": "ROLE_NOT_FOUND: Không tìm thấy vai trò",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "ROLE_NOT_FOUND",
+                        "message": "Không tìm thấy vai trò"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: VERSION_CONFLICT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VERSION_CONFLICT": {
+                    "summary": "VERSION_CONFLICT: Dữ liệu đã được cập nhật bởi người khác, vui lòng tải lại",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "VERSION_CONFLICT",
+                        "message": "Dữ liệu đã được cập nhật bởi người khác, vui lòng tải lại"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cập nhật ma trận quyền của vai trò",
+        "tags": [
+          "Admin Roles"
+        ]
+      }
     }
   },
   "info": {
@@ -22062,6 +22601,8 @@
           "AUDIT_LOG_NOT_FOUND",
           "AUDIT_EXPORT_TOO_LARGE",
           "SETTING_GROUP_NOT_FOUND",
+          "ROLE_NOT_FOUND",
+          "ROLE_PERMISSIONS_FIXED",
           "STORAGE_UNAVAILABLE",
           "AVATAR_INVALID_IMAGE",
           "MEDIA_LINK_INVALID",
@@ -22351,6 +22892,17 @@
           "mustChangePassword": {
             "type": "boolean",
             "description": "true: FE chuyển thẳng tới trang Đổi mật khẩu (admin mặc định từ seed)"
+          },
+          "permissions": {
+            "example": [
+              "question.view",
+              "question.create"
+            ],
+            "description": "Mã quyền theo ma trận quyền (<phân hệ>.<hành động>), FE dùng để ẩn menu, nút. Lấy lại mỗi lần refresh (tải lại trang); backend vẫn kiểm tra từng request",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -22359,7 +22911,8 @@
           "fullName",
           "avatarUrl",
           "role",
-          "mustChangePassword"
+          "mustChangePassword",
+          "permissions"
         ]
       },
       "AuthSession": {
@@ -29972,6 +30525,226 @@
         },
         "required": [
           "recordingRetentionDays"
+        ]
+      },
+      "AdminRoleItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoleCode"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "Giáo viên"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "fixed": {
+            "type": "boolean",
+            "description": "true: ma trận cố định, chỉ xem (Quản trị viên)"
+          },
+          "userCount": {
+            "type": "integer",
+            "example": 12
+          },
+          "grantedCount": {
+            "type": "integer",
+            "example": 9,
+            "description": "Số quyền đang bật"
+          },
+          "totalCount": {
+            "type": "integer",
+            "example": 10,
+            "description": "Số quyền có thể cấp cho vai trò"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Phiên bản ma trận, gửi lại khi lưu (khóa lạc quan)"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "description",
+          "fixed",
+          "userCount",
+          "grantedCount",
+          "totalCount",
+          "updatedAt"
+        ]
+      },
+      "PermissionAction": {
+        "type": "string",
+        "enum": [
+          "VIEW",
+          "CREATE",
+          "UPDATE",
+          "DELETE"
+        ]
+      },
+      "PermissionActionColumn": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PermissionAction"
+              }
+            ]
+          },
+          "label": {
+            "type": "string",
+            "example": "Xem"
+          }
+        },
+        "required": [
+          "action",
+          "label"
+        ]
+      },
+      "PermissionModule": {
+        "type": "string",
+        "enum": [
+          "question",
+          "exam",
+          "grading",
+          "attempt",
+          "result",
+          "ai-explanation",
+          "regrade",
+          "role",
+          "user",
+          "setting",
+          "audit-log",
+          "subject",
+          "statistic"
+        ]
+      },
+      "PermissionCell": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PermissionAction"
+              }
+            ]
+          },
+          "code": {
+            "type": "string",
+            "nullable": true,
+            "example": "question.view",
+            "description": "null: hành động không áp dụng cho phân hệ (ô hiện mờ)"
+          },
+          "granted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action",
+          "code",
+          "granted"
+        ]
+      },
+      "PermissionModuleRow": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PermissionModule"
+              }
+            ]
+          },
+          "label": {
+            "type": "string",
+            "example": "Câu hỏi"
+          },
+          "description": {
+            "type": "string"
+          },
+          "core": {
+            "type": "boolean",
+            "description": "Quyền quản trị cốt lõi"
+          },
+          "cells": {
+            "description": "Đủ 4 cột theo thứ tự actions",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionCell"
+            }
+          }
+        },
+        "required": [
+          "module",
+          "label",
+          "description",
+          "core",
+          "cells"
+        ]
+      },
+      "RolePermissionMatrix": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/AdminRoleItem"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionActionColumn"
+            }
+          },
+          "modules": {
+            "description": "Chỉ các phân hệ thuộc vai trò",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionModuleRow"
+            }
+          }
+        },
+        "required": [
+          "role",
+          "actions",
+          "modules"
+        ]
+      },
+      "UpdateRolePermissionsDto": {
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "example": [
+              "question.view",
+              "question.create",
+              "exam.view"
+            ],
+            "description": "Toàn bộ mã quyền được bật của vai trò (thay thế ma trận hiện tại)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "updatedAt của vai trò lần đọc gần nhất; đã có người sửa sau đó thì trả 409"
+          }
+        },
+        "required": [
+          "permissions",
+          "updatedAt"
         ]
       }
     }
