@@ -70,9 +70,9 @@ export function RegisterPage() {
     <>
       <AuthHeader
         compact
-        badge="Học tập ứng dụng AI"
-        title="Tạo tài khoản mới"
-        description="Bắt đầu lộ trình luyện thi TOEIC cùng trợ lý AI."
+        badge="Luyện thi TOEIC 4 kỹ năng"
+        title="Tạo tài khoản học viên"
+        description="Bắt đầu luyện thi TOEIC cùng trợ lý AI."
       />
 
       <AuthCard className="not-tall:py-4 tiny:px-5">

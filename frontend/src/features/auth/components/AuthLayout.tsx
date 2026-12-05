@@ -1,5 +1,4 @@
 import { Outlet } from 'react-router';
-import { Lock } from 'lucide-react';
 import { AuthBanner } from './AuthBanner';
 
 // Desktop: banner trái + form phải, cả hai cao đúng một màn hình; mobile/tablet: chỉ có form
@@ -18,10 +17,6 @@ export function AuthLayout() {
 
         <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-6 sm:px-6 lg:min-h-full tiny:py-3 tall:py-12">
           <Outlet />
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-subtle/80">
-            <Lock className="size-3.5" />
-            Kết nối bảo mật • Smart English Exam (256-bit SSL)
-          </p>
         </main>
       </div>
     </div>
