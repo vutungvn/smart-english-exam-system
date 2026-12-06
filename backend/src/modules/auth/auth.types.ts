@@ -74,3 +74,14 @@ export class RegisterResult {
   @ApiProperty({ enum: UserStatus, enumName: 'UserStatus' })
   status: UserStatus;
 }
+
+export class VerifyEmailResult {
+  @ApiProperty({
+    enum: UserStatus,
+    enumName: 'UserStatus',
+    description:
+      'Trạng thái tài khoản sau khi xác minh: học viên → ACTIVE, giáo viên chưa được duyệt → ' +
+      'PENDING_APPROVAL (FE báo hồ sơ đang chờ duyệt thay vì mời đăng nhập)',
+  })
+  status: UserStatus;
+}

@@ -39,6 +39,15 @@ async function storeAdminSettings(
  */
 export const enhancedApi = api.enhanceEndpoints({
   endpoints: {
+    // Đăng ký giáo viên: multipart, các trường chữ kèm tệp minh chứng (field "credentials", tùy chọn)
+    registerTeacher: {
+      query: ({ credentials = [], ...fields }) => {
+        const body = new FormData();
+        for (const [key, value] of Object.entries(fields)) body.append(key, String(value));
+        for (const file of credentials) body.append('credentials', file);
+        return { url: '/api/v1/auth/register/teacher', method: 'POST', body };
+      },
+    },
     // Codegen gửi body { file } dạng JSON, backend nhận multipart/form-data (field "file")
     uploadAvatar: {
       query: ({ file }) => {

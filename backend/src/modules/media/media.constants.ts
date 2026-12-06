@@ -47,3 +47,16 @@ export const RECORDING_KEY_PREFIX = 'recordings/';
 export const RECORDING_URL_PREFIX = '/api/v1/media/recordings/';
 export const RECORDING_FILE_PATTERN =
   /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})_mp3$/;
+
+// Tệp minh chứng của hồ sơ giáo viên: key teacher-credentials/<uuid>.<đuôi>, bucket riêng tư.
+// Chỉ admin và chính giáo viên đó được xem (route phát tệp làm ở bước duyệt hồ sơ)
+export const TEACHER_CREDENTIAL_KEY_PREFIX = 'teacher-credentials/';
+
+/** Định dạng tệp minh chứng được nhận: đuôi lưu trong kho và Content-Type khi phát lại */
+export const TEACHER_CREDENTIAL_TYPES = {
+  pdf: 'application/pdf',
+  jpg: 'image/jpeg',
+  png: 'image/png',
+} as const;
+
+export type TeacherCredentialExt = keyof typeof TEACHER_CREDENTIAL_TYPES;

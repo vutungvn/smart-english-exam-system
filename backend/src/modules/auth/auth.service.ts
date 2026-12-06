@@ -5,7 +5,7 @@ import { hashPassword, verifyPassword } from './password.js';
 import { PrismaService } from '../../infra/prisma/prisma.service.js';
 import { TokenService } from './token.service.js';
 import { LoginDto } from './dto/login.dto.js';
-import { IssuedSession, RegisterResult, RequestMeta } from './auth.types.js';
+import { IssuedSession, RegisterResult, RequestMeta, VerifyEmailResult } from './auth.types.js';
 import { normalizeEmail } from '../../common/utils/email.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { RoleCode } from '../../common/constants/roles.js';
@@ -22,6 +22,9 @@ import type { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { resetPasswordTemplate } from './templates/reset-password.template.js';
 import { GoogleProfile } from './google-oauth.service.js';
 import { PermissionsService } from '../../infra/permissions/permissions.service.js';
+import type { InMemoryFile } from '../../common/types/in-memory-file.js';
+import { TeacherCredentialsService } from '../teacher-applications/teacher-credentials.service.js';
+import type { RegisterTeacherDto } from './dto/register-teacher.dto.js';
 
 // Trạng thái không được đăng nhập → mã lỗi trả về + lý do ghi vào login_histories.
 // Dùng chung cho 3 vai trò: học viên chưa xác minh, giáo viên chờ duyệt, tài khoản bị khóa.
@@ -67,6 +70,7 @@ export class AuthService {
     private readonly limits: AuthLimitService,
     private readonly mail: MailService,
     private readonly permissions: PermissionsService,
+    private readonly credentials: TeacherCredentialsService,
     config: ConfigService<Env, true>,
   ) {
     // Bỏ dấu "/" cuối để không ra link dạng http://host//verify-email
@@ -75,61 +79,94 @@ export class AuthService {
 
   async register(dto: RegisterDto): Promise<RegisterResult> {
     const email = normalizeEmail(dto.email);
+    await this.assertEmailAvailable(email);
 
-    const existing = await this.prisma.user.findUnique({
-      where: { email },
-      select: { id: true },
-    });
-
-    if (existing) {
-      throw new AppException(ErrorCode.AUTH_EMAIL_ALREADY_EXISTS);
-    }
-
-    const [studentRoleId, passwordHash] = await Promise.all([
+    const [roleId, passwordHash] = await Promise.all([
       this.findRoleId(RoleCode.STUDENT),
       hashPassword(dto.password),
     ]);
 
-    let user: User;
+    const user = await this.createAccount({
+      roleId,
+      email,
+      passwordHash,
+      fullName: dto.fullName,
+      status: UserStatus.PENDING_VERIFICATION,
+      termsAcceptedAt: new Date(),
+      student: { create: {} },
+    });
+    return this.afterRegister(user);
+  }
 
+  /**
+   * Đăng ký giáo viên: tạo tài khoản (chờ xác minh email), hồ sơ giáo viên chưa duyệt và hồ sơ
+   * nộp lần đầu (PENDING) trong một lần ghi. Tệp minh chứng (không bắt buộc) lưu vào kho trước,
+   * ghi DB lỗi thì dọn tệp
+   */
+  async registerTeacher(dto: RegisterTeacherDto, files: InMemoryFile[]): Promise<RegisterResult> {
+    const email = normalizeEmail(dto.email);
+    // Kiểm tra trùng email trước khi lưu tệp, tránh lưu tệp rồi lại phải xóa
+    await this.assertEmailAvailable(email);
+
+    const [roleId, passwordHash] = await Promise.all([
+      this.findRoleId(RoleCode.TEACHER),
+      hashPassword(dto.password),
+    ]);
+
+    const credentialFiles = await this.credentials.store(files);
+    const profile = { organization: dto.organization, specialization: dto.specialization };
+
+    let user: User;
     try {
-      user = await this.prisma.user.create({
-        data: {
-          roleId: studentRoleId,
-          email,
-          passwordHash,
-          fullName: dto.fullName,
-          status: UserStatus.PENDING_VERIFICATION,
-          termsAcceptedAt: new Date(),
-          student: { create: {} },
+      user = await this.createAccount({
+        roleId,
+        email,
+        passwordHash,
+        fullName: dto.fullName,
+        status: UserStatus.PENDING_VERIFICATION,
+        termsAcceptedAt: new Date(),
+        teacher: {
+          create: {
+            ...profile,
+            isApproved: false,
+            applications: { create: { ...profile, credentialFiles } },
+          },
         },
       });
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new AppException(ErrorCode.AUTH_EMAIL_ALREADY_EXISTS);
-      }
+      await this.credentials.removeQuietly(credentialFiles);
       throw error;
     }
-
-    await this.sendVerificationEmail(user);
-
-    return {
-      id: user.id,
-      email: user.email,
-      status: user.status,
-    };
+    return this.afterRegister(user);
   }
 
-  async verifyEmail(token: string): Promise<void> {
+  async verifyEmail(token: string): Promise<VerifyEmailResult> {
     const userId = await this.oneTimeTokens.consume('verify-email', token);
     if (!userId) throw new AppException(ErrorCode.AUTH_TOKEN_INVALID);
 
-    // Chỉ kích hoạt tài khoản đang chờ xác minh, không mở nhầm tài khoản đã bị khóa.
-    // (Giáo viên sau này sẽ chuyển sang PENDING_APPROVAL thay vì ACTIVE.)
-    await this.prisma.user.updateMany({
-      where: { id: userId, status: UserStatus.PENDING_VERIFICATION },
-      data: { status: UserStatus.ACTIVE, emailVerifiedAt: new Date() },
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { status: true, teacher: { select: { isApproved: true } } },
     });
+    if (!user) throw new AppException(ErrorCode.AUTH_TOKEN_INVALID);
+    if (user.status !== UserStatus.PENDING_VERIFICATION) return { status: user.status };
+
+    // Học viên dùng được ngay; giáo viên còn phải chờ admin duyệt hồ sơ
+    const status =
+      user.teacher && !user.teacher.isApproved ? UserStatus.PENDING_APPROVAL : UserStatus.ACTIVE;
+
+    // Kèm điều kiện trạng thái: tài khoản vừa bị khóa giữa chừng thì không mở nhầm
+    const { count } = await this.prisma.user.updateMany({
+      where: { id: userId, status: UserStatus.PENDING_VERIFICATION },
+      data: { status, emailVerifiedAt: new Date() },
+    });
+    if (count > 0) return { status };
+
+    const { status: current } = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { status: true },
+    });
+    return { status: current };
   }
 
   async resendVerification(rawEmail: string): Promise<void> {
@@ -444,6 +481,31 @@ export class AuthService {
         userAgent: meta.userAgent?.slice(0, 500), // cột VARCHAR(500)
       },
     });
+  }
+
+  private async assertEmailAvailable(email: string): Promise<void> {
+    const existing = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    if (existing) throw new AppException(ErrorCode.AUTH_EMAIL_ALREADY_EXISTS);
+  }
+
+  /** Hai lượt đăng ký cùng email gửi gần như cùng lúc: lượt sau vướng unique, báo trùng email */
+  private async createAccount(data: Prisma.UserUncheckedCreateInput): Promise<User> {
+    try {
+      return await this.prisma.user.create({ data });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new AppException(ErrorCode.AUTH_EMAIL_ALREADY_EXISTS);
+      }
+      throw error;
+    }
+  }
+
+  private async afterRegister(user: User): Promise<RegisterResult> {
+    await this.sendVerificationEmail(user);
+    return { id: user.id, email: user.email, status: user.status };
   }
 
   private async findRoleId(code: RoleCode): Promise<string> {

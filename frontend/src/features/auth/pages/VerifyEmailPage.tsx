@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { ArrowRight, Check, CircleX, LoaderCircle } from 'lucide-react';
+import { ArrowRight, Check, CircleX, Hourglass, LoaderCircle } from 'lucide-react';
 import { toApiError } from '@/api/errors';
-import { useVerifyEmailMutation } from '@/api/generated';
+import { useVerifyEmailMutation, type UserStatus } from '@/api/generated';
 import { ButtonLink } from '@/components/ButtonLink';
 import { ResultCard } from '../components/ResultCard';
 
 type VerifyState =
-  { status: 'verifying' } | { status: 'success' } | { status: 'error'; message: string };
+  | { status: 'verifying' }
+  | { status: 'success'; account: UserStatus }
+  | { status: 'error'; message: string };
 
 // Token trong liên kết xác minh: 43 ký tự base64url (khớp VerifyEmailDto ở backend)
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
@@ -33,7 +35,7 @@ function VerifyWithToken({ token }: { token: string }) {
     requested.current = true;
     verifyEmail({ token })
       .unwrap()
-      .then(() => setState({ status: 'success' }))
+      .then(({ data }) => setState({ status: 'success', account: data.status }))
       .catch((error: unknown) => setState({ status: 'error', message: toApiError(error).message }));
   }, [token, verifyEmail]);
 
@@ -49,6 +51,20 @@ function VerifyWithToken({ token }: { token: string }) {
   }
 
   if (state.status === 'error') return <VerifyFailed message={state.message} />;
+
+  // Giáo viên: email đã xác minh nhưng hồ sơ còn chờ admin duyệt, chưa đăng nhập được
+  if (state.account === 'PENDING_APPROVAL') {
+    return (
+      <ResultCard
+        tone="success"
+        icon={<Hourglass />}
+        title="Email đã được xác minh"
+        description="Hồ sơ giáo viên của bạn đang chờ quản trị viên phê duyệt. Bạn sẽ nhận được email khi có kết quả."
+      >
+        <ButtonLink to="/">Về trang chủ</ButtonLink>
+      </ResultCard>
+    );
+  }
 
   return (
     <ResultCard

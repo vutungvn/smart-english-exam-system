@@ -12,12 +12,15 @@ import { AUTH_THROTTLE } from './auth.constants.js';
 import { GoogleOAuthService } from './google-oauth.service.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { PermissionGuard } from '../../common/guards/permission.guard.js';
+import { TeacherApplicationsModule } from '../teacher-applications/teacher-applications.module.js';
 
 @Module({
   imports: [
     JwtModule.register({}),
     // Bộ đếm trong bộ nhớ tiến trình; ThrottlerGuard chỉ gắn ở AuthController
     ThrottlerModule.forRoot({ throttlers: [{ name: 'default', ...AUTH_THROTTLE.default }] }),
+    // Lưu tệp minh chứng khi đăng ký giáo viên
+    TeacherApplicationsModule,
   ],
   controllers: [AuthController],
   providers: [

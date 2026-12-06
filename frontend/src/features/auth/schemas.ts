@@ -1,4 +1,5 @@
 import z from 'zod';
+import { CREDENTIAL_LIMITS } from './credential-files';
 import { STRONG_PASSWORD_REGEX } from './password-rules';
 
 const emailField = z
@@ -20,25 +21,57 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Vui lòng nhập mật khẩu').max(72, 'Mật khẩu tối đa 72 ký tự'),
 });
 
-export const registerSchema = z
+// Các trường tài khoản dùng chung cho đăng ký học viên và giáo viên
+const accountFields = {
+  fullName: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập họ và tên')
+    .min(2, 'Họ tên dài từ 2 đến 100 ký tự')
+    .max(100, 'Họ tên dài từ 2 đến 100 ký tự'),
+  email: emailField,
+  password: newPasswordField,
+  confirmPassword: confirmPasswordField,
+  acceptTerms: z
+    .boolean()
+    .refine((v) => v, 'Bạn cần đồng ý Điều khoản sử dụng và Chính sách xử lý dữ liệu cá nhân'),
+};
+
+const passwordsMatch = (data: { password: string; confirmPassword: string }) =>
+  data.password === data.confirmPassword;
+const PASSWORD_MISMATCH = { path: ['confirmPassword'], error: 'Xác nhận mật khẩu không khớp' };
+
+/** Đơn vị công tác, chuyên môn: khớp RegisterTeacherDto (2–255 ký tự sau khi cắt khoảng trắng) */
+const profileField = (label: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, `Vui lòng nhập ${label.toLowerCase()}`)
+    .min(2, `${label} dài từ 2 đến 255 ký tự`)
+    .max(255, `${label} dài từ 2 đến 255 ký tự`);
+
+/** Các trường tài khoản trên form, dùng để gắn lỗi VALIDATION_ERROR của server */
+export const ACCOUNT_FIELDS = [
+  'fullName',
+  'email',
+  'password',
+  'confirmPassword',
+  'acceptTerms',
+] as const;
+
+export const registerSchema = z.object(accountFields).refine(passwordsMatch, PASSWORD_MISMATCH);
+
+export const teacherRegisterSchema = z
   .object({
-    fullName: z
-      .string()
-      .trim()
-      .min(1, 'Vui lòng nhập họ và tên')
-      .min(2, 'Họ tên dài từ 2 đến 100 ký tự')
-      .max(100, 'Họ tên dài từ 2 đến 100 ký tự'),
-    email: emailField,
-    password: newPasswordField,
-    confirmPassword: confirmPasswordField,
-    acceptTerms: z
-      .boolean()
-      .refine((v) => v, 'Bạn cần đồng ý Điều khoản sử dụng và Chính sách xử lý dữ liệu cá nhân'),
+    ...accountFields,
+    organization: profileField('Đơn vị công tác'),
+    specialization: profileField('Chuyên môn'),
+    // Không bắt buộc; loại, dung lượng từng tệp kiểm tra lúc chọn (credential-files.ts)
+    credentials: z
+      .array(z.instanceof(File))
+      .max(CREDENTIAL_LIMITS.maxFiles, `Tối đa ${CREDENTIAL_LIMITS.maxFiles} tệp minh chứng`),
   })
-  .refine((data) => data.password === data.confirmPassword, {
-    path: ['confirmPassword'],
-    error: 'Xác nhận mật khẩu không khớp',
-  });
+  .refine(passwordsMatch, PASSWORD_MISMATCH);
 
 export const forgotPasswordSchema = z.object({ email: emailField });
 
@@ -54,5 +87,6 @@ export const resetPasswordSchema = z
 
 export type LoginValues = z.infer<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
+export type TeacherRegisterValues = z.infer<typeof teacherRegisterSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;

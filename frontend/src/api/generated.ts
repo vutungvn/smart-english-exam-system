@@ -31,6 +31,14 @@ const injectedRtkApi = api
         query: (queryArg) => ({ url: `/api/v1/auth/register`, method: 'POST', body: queryArg }),
         invalidatesTags: ['Auth'],
       }),
+      registerTeacher: build.mutation<RegisterTeacherApiResponse, RegisterTeacherApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/auth/register/teacher`,
+          method: 'POST',
+          body: queryArg,
+        }),
+        invalidatesTags: ['Auth'],
+      }),
       verifyEmail: build.mutation<VerifyEmailApiResponse, VerifyEmailApiArg>({
         query: (queryArg) => ({ url: `/api/v1/auth/verify-email`, method: 'POST', body: queryArg }),
         invalidatesTags: ['Auth'],
@@ -907,10 +915,19 @@ export type RegisterApiResponse = /** status 201 Thành công */ {
   data: RegisterResult;
 };
 export type RegisterApiArg = RegisterDto;
+export type RegisterTeacherApiResponse = /** status 201 Thành công */ {
+  success: true;
+  status: number;
+  data: RegisterResult;
+};
+export type RegisterTeacherApiArg = RegisterTeacherDto & {
+  /** Tệp minh chứng (không bắt buộc): tối đa 3 tệp PDF, JPG, PNG, mỗi tệp 5 MB */
+  credentials?: Blob[];
+};
 export type VerifyEmailApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
-  data: object | null;
+  data: VerifyEmailResult;
 };
 export type VerifyEmailApiArg = VerifyEmailDto;
 export type ResendVerificationApiResponse = /** status 200 Thành công */ {
@@ -1976,6 +1993,21 @@ export type RegisterDto = {
   confirmPassword: string;
   /** Đồng ý Điều khoản sử dụng và Chính sách xử lý dữ liệu cá nhân */
   acceptTerms: boolean;
+};
+export type RegisterTeacherDto = {
+  fullName: string;
+  email: string;
+  /** Mật khẩu dài 8-72 ký tự, gồm ít nhất một chữ hoa, một chữ thường và một chữ số */
+  password: string;
+  confirmPassword: string;
+  /** Đồng ý Điều khoản sử dụng và Chính sách xử lý dữ liệu cá nhân */
+  acceptTerms: boolean;
+  organization: string;
+  specialization: string;
+};
+export type VerifyEmailResult = {
+  /** Trạng thái tài khoản sau khi xác minh: học viên → ACTIVE, giáo viên chưa được duyệt → PENDING_APPROVAL (FE báo hồ sơ đang chờ duyệt thay vì mời đăng nhập) */
+  status: UserStatus;
 };
 export type VerifyEmailDto = {
   /** Token trong liên kết xác minh (phần sau "token=") */
@@ -3929,6 +3961,7 @@ export type UpdateRolePermissionsDto = {
 };
 export const {
   useRegisterMutation,
+  useRegisterTeacherMutation,
   useVerifyEmailMutation,
   useResendVerificationMutation,
   useForgotPasswordMutation,

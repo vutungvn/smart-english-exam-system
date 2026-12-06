@@ -5,6 +5,7 @@ import { AppException } from '../../common/errors/app.exception.js';
 import { ErrorCode } from '../../common/errors/error-codes.js';
 import type { AuthUser } from '../../common/types/auth-user.js';
 import type { InMemoryFile } from '../../common/types/in-memory-file.js';
+import { uploadedFileName } from '../../common/utils/uploaded-file-name.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { QuestionStatus } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../infra/prisma/prisma.service.js';
@@ -77,14 +78,6 @@ function baseName(path: string): string {
   return path.slice(path.lastIndexOf('/') + 1);
 }
 
-/** multer đọc tên tệp theo latin1: tên tiếng Việt UTF-8 bị vỡ dấu thì đọc lại */
-function originalName(name: string): string {
-  // Đã có ký tự ngoài latin1 nghĩa là tên đã được đọc đúng UTF-8
-  const decoded = [...name].some((char) => char.charCodeAt(0) > 0xff);
-  const fixed = decoded ? name : Buffer.from(name, 'latin1').toString('utf8');
-  return baseName(fixed.replace(/\\/g, '/')).slice(0, 255) || 'questions.zip';
-}
-
 async function streamToBuffer(stream: Readable, maxBytes: number): Promise<Buffer> {
   const chunks: Buffer[] = [];
   let size = 0;
@@ -139,7 +132,7 @@ export class QuestionImportService {
 
     const preview = this.toPreview(analysis, {
       token,
-      fileName: originalName(file.originalname),
+      fileName: uploadedFileName(file.originalname, 'questions.zip'),
       canConfirm,
     });
     const record: StoredImport = {

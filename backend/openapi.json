@@ -151,8 +151,224 @@
         ]
       }
     },
+    "/api/v1/auth/register/teacher": {
+      "post": {
+        "description": "multipart/form-data. Xác minh email xong tài khoản chuyển sang PENDING_APPROVAL, chờ admin duyệt hồ sơ. Định dạng tệp kiểm tra theo nội dung, đổi đuôi tệp không được.",
+        "operationId": "registerTeacher",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RegisterTeacherDto"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "credentials": {
+                        "type": "array",
+                        "maxItems": 3,
+                        "items": {
+                          "type": "string",
+                          "format": "binary"
+                        },
+                        "description": "Tệp minh chứng (không bắt buộc): tối đa 3 tệp PDF, JPG, PNG, mỗi tệp 5 MB"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 201
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RegisterResult"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "credentials",
+                            "message": "Tệp \"a.docx\" phải là PDF, JPG hoặc PNG"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: AUTH_EMAIL_ALREADY_EXISTS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "AUTH_EMAIL_ALREADY_EXISTS": {
+                    "summary": "AUTH_EMAIL_ALREADY_EXISTS: Email đã được sử dụng",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "AUTH_EMAIL_ALREADY_EXISTS",
+                        "message": "Email đã được sử dụng"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi, error.code thuộc: PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "PAYLOAD_TOO_LARGE": {
+                    "summary": "PAYLOAD_TOO_LARGE: Dữ liệu gửi lên quá lớn",
+                    "value": {
+                      "success": false,
+                      "status": 413,
+                      "error": {
+                        "code": "PAYLOAD_TOO_LARGE",
+                        "message": "Dữ liệu gửi lên quá lớn"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi, error.code thuộc: TOO_MANY_REQUESTS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "TOO_MANY_REQUESTS": {
+                    "summary": "TOO_MANY_REQUESTS: Bạn thao tác quá nhanh, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 429,
+                      "error": {
+                        "code": "TOO_MANY_REQUESTS",
+                        "message": "Bạn thao tác quá nhanh, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi, error.code thuộc: STORAGE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "STORAGE_UNAVAILABLE": {
+                    "summary": "STORAGE_UNAVAILABLE: Kho lưu trữ tệp tạm thời không khả dụng, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 503,
+                      "error": {
+                        "code": "STORAGE_UNAVAILABLE",
+                        "message": "Kho lưu trữ tệp tạm thời không khả dụng, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Đăng ký tài khoản giáo viên kèm hồ sơ chuyên môn và gửi email xác minh",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/api/v1/auth/verify-email": {
       "post": {
+        "description": "Học viên được kích hoạt ngay; giáo viên chuyển sang chờ admin duyệt hồ sơ.",
         "operationId": "verifyEmail",
         "parameters": [],
         "requestBody": {
@@ -189,9 +405,7 @@
                       "example": 200
                     },
                     "data": {
-                      "type": "object",
-                      "nullable": true,
-                      "example": null
+                      "$ref": "#/components/schemas/VerifyEmailResult"
                     }
                   }
                 }
@@ -285,7 +499,7 @@
             }
           }
         },
-        "summary": "Xác minh email bằng token trong liên kết, kích hoạt tài khoản",
+        "summary": "Xác minh email bằng token trong liên kết",
         "tags": [
           "Auth"
         ]
@@ -22801,6 +23015,75 @@
           "password",
           "confirmPassword",
           "acceptTerms"
+        ]
+      },
+      "RegisterTeacherDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "example": "Nguyễn Văn A",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "example": "hocvien@gmail.com",
+            "maxLength": 255
+          },
+          "password": {
+            "type": "string",
+            "example": "MatKhau123",
+            "minLength": 8,
+            "maxLength": 72,
+            "description": "Mật khẩu dài 8-72 ký tự, gồm ít nhất một chữ hoa, một chữ thường và một chữ số"
+          },
+          "confirmPassword": {
+            "type": "string",
+            "example": "MatKhau123"
+          },
+          "acceptTerms": {
+            "type": "boolean",
+            "example": true,
+            "description": "Đồng ý Điều khoản sử dụng và Chính sách xử lý dữ liệu cá nhân"
+          },
+          "organization": {
+            "type": "string",
+            "example": "Trung tâm Anh ngữ ABC",
+            "minLength": 2,
+            "maxLength": 255
+          },
+          "specialization": {
+            "type": "string",
+            "example": "TOEIC Listening & Reading",
+            "minLength": 2,
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "fullName",
+          "email",
+          "password",
+          "confirmPassword",
+          "acceptTerms",
+          "organization",
+          "specialization"
+        ]
+      },
+      "VerifyEmailResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "Trạng thái tài khoản sau khi xác minh: học viên → ACTIVE, giáo viên chưa được duyệt → PENDING_APPROVAL (FE báo hồ sơ đang chờ duyệt thay vì mời đăng nhập)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status"
         ]
       },
       "VerifyEmailDto": {
