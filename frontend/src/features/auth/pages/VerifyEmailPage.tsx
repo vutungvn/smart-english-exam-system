@@ -52,16 +52,18 @@ function VerifyWithToken({ token }: { token: string }) {
 
   if (state.status === 'error') return <VerifyFailed message={state.message} />;
 
-  // Giáo viên: email đã xác minh nhưng hồ sơ còn chờ admin duyệt, chưa đăng nhập được
+  // Giáo viên: email đã xác minh, hồ sơ còn chờ admin duyệt; đăng nhập để theo dõi trạng thái hồ sơ
   if (state.account === 'PENDING_APPROVAL') {
     return (
       <ResultCard
         tone="success"
         icon={<Hourglass />}
         title="Email đã được xác minh"
-        description="Hồ sơ giáo viên của bạn đang chờ quản trị viên phê duyệt. Bạn sẽ nhận được email khi có kết quả."
+        description="Hồ sơ giáo viên của bạn đang chờ quản trị viên phê duyệt. Bạn sẽ nhận được email khi có kết quả, hoặc đăng nhập để theo dõi trạng thái hồ sơ."
       >
-        <ButtonLink to="/">Về trang chủ</ButtonLink>
+        <ButtonLink to="/login">
+          Đăng nhập để xem hồ sơ <ArrowRight />
+        </ButtonLink>
       </ResultCard>
     );
   }

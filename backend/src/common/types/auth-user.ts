@@ -10,6 +10,11 @@ export interface AuthUser {
    * thu hồi mọi phiên, lần đăng nhập lại cấp token mới không còn cờ này
    */
   mustChangePassword?: boolean;
+  /**
+   * Giáo viên đã xác minh email nhưng chưa được admin duyệt: phiên hạn chế, chỉ gọi được route gắn
+   * @AllowPendingApproval() (xem hồ sơ duyệt). Được duyệt rồi thì lần refresh kế tiếp cấp token đầy đủ
+   */
+  pendingApproval?: boolean;
 }
 
 export type AuthenticatedRequest = Request & { user?: AuthUser };

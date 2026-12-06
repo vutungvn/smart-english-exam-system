@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { FullPageLoader } from '@/components/FullPageLoader';
-import { getHomePath, type RedirectState } from '@/features/auth/home-path';
+import { getUserHomePath, type RedirectState } from '@/features/auth/home-path';
 import { useAppSelector } from '@/hooks/hooks';
 import { selectAuthStatus, selectCurrentUser } from '@/store/slice/auth-slice';
 
@@ -15,7 +15,7 @@ export function GuestOnly() {
 
   if (status === 'authenticated' && user) {
     const from = (location.state as RedirectState | null)?.from;
-    return <Navigate to={from ?? getHomePath(user.role)} replace />;
+    return <Navigate to={from ?? getUserHomePath(user)} replace />;
   }
 
   return <Outlet />;

@@ -228,12 +228,16 @@ export class AuthController {
   @Post('login')
   @Throttle({ default: AUTH_THROTTLE.login })
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Đăng nhập bằng email và mật khẩu (dùng chung cho mọi vai trò)' })
+  @ApiOperation({
+    summary: 'Đăng nhập bằng email và mật khẩu (dùng chung cho mọi vai trò)',
+    description:
+      'Giáo viên đã xác minh email nhưng chưa được duyệt vẫn đăng nhập được, nhận phiên hạn chế ' +
+      '(user.pendingApproval = true): chỉ xem được trạng thái hồ sơ của mình.',
+  })
   @ApiEnvelope(AuthSession)
   @ApiErrors(
     ErrorCode.AUTH_INVALID_CREDENTIALS,
     ErrorCode.AUTH_EMAIL_NOT_VERIFIED,
-    ErrorCode.AUTH_ACCOUNT_PENDING_APPROVAL,
     ErrorCode.AUTH_ACCOUNT_LOCKED,
     {
       code: ErrorCode.AUTH_TOO_MANY_LOGIN_ATTEMPTS,

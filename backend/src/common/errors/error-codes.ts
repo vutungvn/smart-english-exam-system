@@ -185,9 +185,10 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorDefinition> = {
     status: HttpStatus.FORBIDDEN,
     message: 'Tài khoản chưa xác minh email, vui lòng kiểm tra hộp thư',
   },
+  // Phiên của giáo viên chưa được duyệt chỉ gọi được route xem hồ sơ duyệt (@AllowPendingApproval)
   [ErrorCode.AUTH_ACCOUNT_PENDING_APPROVAL]: {
     status: HttpStatus.FORBIDDEN,
-    message: 'Tài khoản đang chờ quản trị viên phê duyệt',
+    message: 'Tài khoản giáo viên chưa được phê duyệt, bạn chỉ xem được trạng thái hồ sơ',
   },
   [ErrorCode.AUTH_ACCOUNT_LOCKED]: {
     status: HttpStatus.FORBIDDEN,

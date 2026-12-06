@@ -284,7 +284,7 @@ describe('Đăng ký giáo viên (e2e)', () => {
     const verify = (token: string) =>
       request(app.getHttpServer()).post('/api/v1/auth/verify-email').send({ token });
 
-    it('giáo viên → PENDING_APPROVAL, đăng nhập vẫn bị chặn vì chờ duyệt', async () => {
+    it('giáo viên → PENDING_APPROVAL, đăng nhập nhận phiên hạn chế', async () => {
       const fields = form();
       await registerTeacher(fields);
 
@@ -299,8 +299,8 @@ describe('Đăng ký giáo viên (e2e)', () => {
       const login = await request(app.getHttpServer())
         .post('/api/v1/auth/login')
         .send({ email: fields.email, password: PASSWORD });
-      expect(login.status).toBe(403);
-      expect(errorOf(login).code).toBe('AUTH_ACCOUNT_PENDING_APPROVAL');
+      expect(login.status).toBe(200);
+      expect(data<{ user: { pendingApproval: boolean } }>(login).user.pendingApproval).toBe(true);
     });
 
     it('học viên → ACTIVE như cũ', async () => {

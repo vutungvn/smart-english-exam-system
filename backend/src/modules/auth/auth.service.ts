@@ -27,21 +27,23 @@ import { TeacherCredentialsService } from '../teacher-applications/teacher-crede
 import type { RegisterTeacherDto } from './dto/register-teacher.dto.js';
 
 // Trạng thái không được đăng nhập → mã lỗi trả về + lý do ghi vào login_histories.
-// Dùng chung cho 3 vai trò: học viên chưa xác minh, giáo viên chờ duyệt, tài khoản bị khóa.
+// Giáo viên chờ duyệt (PENDING_APPROVAL) không bị chặn mà nhận phiên hạn chế, xem createSession
 const BLOCKED_STATUSES: Partial<Record<UserStatus, { code: ErrorCode; reason: string }>> = {
   [UserStatus.PENDING_VERIFICATION]: {
     code: ErrorCode.AUTH_EMAIL_NOT_VERIFIED,
     reason: 'EMAIL_NOT_VERIFIED',
   },
-  [UserStatus.PENDING_APPROVAL]: {
-    code: ErrorCode.AUTH_ACCOUNT_PENDING_APPROVAL,
-    reason: 'PENDING_APPROVAL',
-  },
   [UserStatus.LOCKED]: { code: ErrorCode.AUTH_ACCOUNT_LOCKED, reason: 'ACCOUNT_LOCKED' },
 };
 
+// Trạng thái được giữ phiên khi refresh: hoạt động, hoặc giáo viên chờ duyệt (phiên hạn chế)
+const SESSION_STATUSES: readonly UserStatus[] = [UserStatus.ACTIVE, UserStatus.PENDING_APPROVAL];
+
 // Các cột cần để cấp phiên, dùng chung cho login và refresh
-type SessionUser = Pick<User, 'id' | 'email' | 'fullName' | 'avatarUrl' | 'mustChangePassword'> & {
+type SessionUser = Pick<
+  User,
+  'id' | 'email' | 'fullName' | 'avatarUrl' | 'mustChangePassword' | 'status'
+> & {
   role: { code: string };
 };
 
@@ -412,8 +414,9 @@ export class AuthService {
       include: { role: { select: { code: true } } },
     });
 
-    // Tài khoản bị khóa hoặc xóa sau khi đăng nhập: không cấp phiên mới, đăng xuất mọi thiết bị
-    if (!user || user.status !== UserStatus.ACTIVE) {
+    // Tài khoản bị khóa hoặc xóa sau khi đăng nhập: không cấp phiên mới, đăng xuất mọi thiết bị.
+    // Giáo viên vừa được duyệt (PENDING_APPROVAL → ACTIVE) thì lần này nhận phiên đầy đủ
+    if (!user || !SESSION_STATUSES.includes(user.status)) {
       await this.tokens.revokeAllSessions(userId);
       throw new AppException(ErrorCode.AUTH_REFRESH_TOKEN_INVALID);
     }
@@ -427,15 +430,18 @@ export class AuthService {
 
   private async createSession(user: SessionUser): Promise<IssuedSession> {
     const role = user.role.code as RoleCode;
+    // Giáo viên chưa được duyệt: phiên hạn chế, không có quyền nào trong ma trận quyền
+    const pendingApproval = user.status === UserStatus.PENDING_APPROVAL;
 
     const [accessToken, refreshToken, permissions] = await Promise.all([
       this.tokens.signAccessToken({
         id: user.id,
         role,
         mustChangePassword: user.mustChangePassword,
+        pendingApproval,
       }),
       this.tokens.createRefreshToken(user.id),
-      this.permissions.codesOf(role),
+      pendingApproval ? [] : this.permissions.codesOf(role),
     ]);
 
     return {
@@ -449,6 +455,7 @@ export class AuthService {
         avatarUrl: user.avatarUrl,
         role,
         mustChangePassword: user.mustChangePassword,
+        pendingApproval,
         permissions,
       },
     };

@@ -34,6 +34,13 @@ export class AuthSessionUser {
   mustChangePassword: boolean;
 
   @ApiProperty({
+    description:
+      'true: giáo viên chưa được admin duyệt, phiên hạn chế; FE chỉ cho vào trang trạng thái hồ sơ, ' +
+      'các API khác trả 403 AUTH_ACCOUNT_PENDING_APPROVAL',
+  })
+  pendingApproval: boolean;
+
+  @ApiProperty({
     type: [String],
     example: ['question.view', 'question.create'],
     description:

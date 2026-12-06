@@ -20,7 +20,11 @@ import {
   QUESTION_MEDIA_TYPES,
   RECORDING_FILE_PATTERN,
   RECORDING_KEY_PREFIX,
+  TEACHER_CREDENTIAL_FILE_PATTERN,
+  TEACHER_CREDENTIAL_KEY_PREFIX,
+  TEACHER_CREDENTIAL_TYPES,
   type QuestionMediaExt,
+  type TeacherCredentialExt,
 } from './media.constants.js';
 import { MediaUrlService } from './media-url.service.js';
 import { AppException } from '../../common/errors/app.exception.js';
@@ -143,5 +147,42 @@ export class MediaController {
     }
 
     return new StreamableFile(object.body, { type: 'audio/mpeg', length: object.contentLength });
+  }
+
+  /**
+   * Tệp minh chứng của hồ sơ giáo viên (PDF/JPG/PNG), mở thẳng trong tab mới. Quyền kiểm tra lúc
+   * phát URL ký (API hồ sơ của chính giáo viên, admin khi duyệt), ở đây chỉ kiểm tra chữ ký, hạn dùng
+   */
+  @Get('teacher-credentials/:file')
+  @IsPublic()
+  @ApiExcludeEndpoint()
+  async getTeacherCredential(
+    @Param('file') fileParam: string,
+    @Query('exp') exp: unknown,
+    @Query('sig') sig: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const match = TEACHER_CREDENTIAL_FILE_PATTERN.exec(fileParam);
+    if (!match) throw new AppException(ErrorCode.NOT_FOUND);
+    const ext = match[2] as TeacherCredentialExt;
+    const key = `${TEACHER_CREDENTIAL_KEY_PREFIX}${match[1]}.${ext}`;
+    if (!this.mediaUrls.verify(key, exp, sig)) {
+      throw new AppException(ErrorCode.MEDIA_LINK_INVALID);
+    }
+
+    const object = await this.storage.get(key);
+    if (!object) throw new AppException(ErrorCode.NOT_FOUND);
+
+    // Giấy tờ cá nhân: không cho proxy hay bộ nhớ đệm giữ lại
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+
+    // Content-Type theo đuôi do hệ thống đặt (đã kiểm tra nội dung lúc nhận tệp); inline để
+    // trình duyệt mở PDF, ảnh ngay trong tab
+    return new StreamableFile(object.body, {
+      type: TEACHER_CREDENTIAL_TYPES[ext],
+      length: object.contentLength,
+      disposition: 'inline',
+    });
   }
 }

@@ -1,5 +1,5 @@
 import type { AuthSessionUser } from '@/api/generated';
-import { getHomePath } from '@/features/auth/home-path';
+import { getUserHomePath } from '@/features/auth/home-path';
 import { useAppSelector } from '@/hooks/hooks';
 import { selectAuthStatus, selectCurrentUser } from '@/store/slice/auth-slice';
 
@@ -16,8 +16,12 @@ export function useLandingSession(): LandingSession {
     return {
       state: 'signed-in',
       user,
-      homePath: getHomePath(user.role),
-      enterLabel: user.role === 'STUDENT' ? 'Vào học ngay' : 'Vào trang quản lý',
+      homePath: getUserHomePath(user),
+      enterLabel: user.pendingApproval
+        ? 'Xem hồ sơ duyệt'
+        : user.role === 'STUDENT'
+          ? 'Vào học ngay'
+          : 'Vào trang quản lý',
     };
   }
   return { state: status === 'restoring' ? 'loading' : 'guest' };

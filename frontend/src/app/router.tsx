@@ -16,7 +16,9 @@ import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { RegisterPage } from '@/features/auth/pages/RegisterPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { VerifyEmailPage } from '@/features/auth/pages/VerifyEmailPage';
+import { TEACHER_APPLICATION_PATH } from '@/features/auth/home-path';
 import { LandingPage } from '@/features/landing/LandingPage';
+import { TeacherApplicationPage } from '@/features/teacher-application/pages/TeacherApplicationPage';
 import { ChangePasswordPage } from '@/features/profile/ChangePasswordPage';
 import { ExamBuilderPage } from '@/features/exams/pages/ExamBuilderPage';
 import { ExamPreviewPage } from '@/features/exams/pages/ExamPreviewPage';
@@ -129,6 +131,12 @@ export const router = createBrowserRouter([
             ],
           },
         ],
+      },
+      // Trang trạng thái hồ sơ: nơi duy nhất giáo viên chưa được duyệt vào được (RequireAuth đưa về
+      // đây). Nằm ngoài khu giáo viên vì chưa có quyền nào trong khu đó; giao diện như trang auth
+      {
+        element: <AuthLayout />,
+        children: [{ path: TEACHER_APPLICATION_PATH, element: <TeacherApplicationPage /> }],
       },
       // Khu vực giáo viên
       {

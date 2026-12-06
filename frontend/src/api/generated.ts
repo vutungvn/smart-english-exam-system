@@ -1,6 +1,7 @@
 import { baseApi as api } from './base-api';
 export const addTagTypes = [
   'Auth',
+  'Teacher Applications',
   'Me',
   'Subjects',
   'Admin Subjects',
@@ -87,6 +88,10 @@ const injectedRtkApi = api
       logout: build.mutation<LogoutApiResponse, LogoutApiArg>({
         query: () => ({ url: `/api/v1/auth/logout`, method: 'POST' }),
         invalidatesTags: ['Auth'],
+      }),
+      listMyApplications: build.query<ListMyApplicationsApiResponse, ListMyApplicationsApiArg>({
+        query: () => ({ url: `/api/v1/teacher/applications` }),
+        providesTags: ['Teacher Applications'],
       }),
       getProfile: build.query<GetProfileApiResponse, GetProfileApiArg>({
         query: () => ({ url: `/api/v1/me` }),
@@ -973,6 +978,12 @@ export type LogoutApiResponse = /** status 200 Thành công */ {
   data: object | null;
 };
 export type LogoutApiArg = void;
+export type ListMyApplicationsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: MyTeacherApplication[];
+};
+export type ListMyApplicationsApiArg = void;
 export type GetProfileApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -2033,6 +2044,8 @@ export type AuthSessionUser = {
   role: RoleCode;
   /** true: FE chuyển thẳng tới trang Đổi mật khẩu (admin mặc định từ seed) */
   mustChangePassword: boolean;
+  /** true: giáo viên chưa được admin duyệt, phiên hạn chế; FE chỉ cho vào trang trạng thái hồ sơ, các API khác trả 403 AUTH_ACCOUNT_PENDING_APPROVAL */
+  pendingApproval: boolean;
   /** Mã quyền theo ma trận quyền (<phân hệ>.<hành động>), FE dùng để ẩn menu, nút. Lấy lại mỗi lần refresh (tải lại trang); backend vẫn kiểm tra từng request */
   permissions: string[];
 };
@@ -2045,6 +2058,27 @@ export type AuthSession = {
 export type LoginDto = {
   email: string;
   password: string;
+};
+export type TeacherApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export type CredentialFileView = {
+  /** Tên tệp gốc lúc tải lên */
+  name: string;
+  contentType: 'application/pdf' | 'image/jpeg' | 'image/png';
+  /** Dung lượng (byte) */
+  size: number;
+  /** URL có chữ ký, hết hạn sau khoảng 30 phút; hết hạn thì tải lại hồ sơ để lấy URL mới */
+  url: string;
+};
+export type MyTeacherApplication = {
+  id: string;
+  status: TeacherApplicationStatus;
+  organization: string;
+  specialization: string;
+  credentialFiles: CredentialFileView[];
+  /** Lý do từ chối, chỉ có khi status = REJECTED */
+  rejectReason: string | null;
+  submittedAt: string;
+  reviewedAt: string | null;
 };
 export type Level = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
 export type StudentProfile = {
@@ -3970,6 +4004,7 @@ export const {
   useLoginMutation,
   useRefreshMutation,
   useLogoutMutation,
+  useListMyApplicationsQuery,
   useGetProfileQuery,
   useUpdateProfileMutation,
   useGetLoginHistoryQuery,

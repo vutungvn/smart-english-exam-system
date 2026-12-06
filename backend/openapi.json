@@ -1069,6 +1069,7 @@
     },
     "/api/v1/auth/login": {
       "post": {
+        "description": "Giáo viên đã xác minh email nhưng chưa được duyệt vẫn đăng nhập được, nhận phiên hạn chế (user.pendingApproval = true): chỉ xem được trạng thái hồ sơ của mình.",
         "operationId": "login",
         "parameters": [],
         "requestBody": {
@@ -1165,7 +1166,7 @@
             }
           },
           "403": {
-            "description": "Lỗi, error.code thuộc: AUTH_EMAIL_NOT_VERIFIED, AUTH_ACCOUNT_PENDING_APPROVAL, AUTH_ACCOUNT_LOCKED",
+            "description": "Lỗi, error.code thuộc: AUTH_EMAIL_NOT_VERIFIED, AUTH_ACCOUNT_LOCKED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1180,17 +1181,6 @@
                       "error": {
                         "code": "AUTH_EMAIL_NOT_VERIFIED",
                         "message": "Tài khoản chưa xác minh email, vui lòng kiểm tra hộp thư"
-                      }
-                    }
-                  },
-                  "AUTH_ACCOUNT_PENDING_APPROVAL": {
-                    "summary": "AUTH_ACCOUNT_PENDING_APPROVAL: Tài khoản đang chờ quản trị viên phê duyệt",
-                    "value": {
-                      "success": false,
-                      "status": 403,
-                      "error": {
-                        "code": "AUTH_ACCOUNT_PENDING_APPROVAL",
-                        "message": "Tài khoản đang chờ quản trị viên phê duyệt"
                       }
                     }
                   },
@@ -1484,6 +1474,137 @@
         "summary": "Đăng xuất, thu hồi refresh token của phiên hiện tại",
         "tags": [
           "Auth"
+        ]
+      }
+    },
+    "/api/v1/teacher/applications": {
+      "get": {
+        "description": "Các lần gửi hồ sơ, mới nhất trước; phần tử đầu là trạng thái hiện tại. Gọi được bằng phiên hạn chế của giáo viên chưa được duyệt. Tệp minh chứng kèm URL có chữ ký, hạn khoảng 30 phút.",
+        "operationId": "listMyApplications",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MyTeacherApplication"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hồ sơ duyệt giáo viên của tôi",
+        "tags": [
+          "Teacher Applications"
         ]
       }
     },
@@ -23176,6 +23297,10 @@
             "type": "boolean",
             "description": "true: FE chuyển thẳng tới trang Đổi mật khẩu (admin mặc định từ seed)"
           },
+          "pendingApproval": {
+            "type": "boolean",
+            "description": "true: giáo viên chưa được admin duyệt, phiên hạn chế; FE chỉ cho vào trang trạng thái hồ sơ, các API khác trả 403 AUTH_ACCOUNT_PENDING_APPROVAL"
+          },
           "permissions": {
             "example": [
               "question.view",
@@ -23195,6 +23320,7 @@
           "avatarUrl",
           "role",
           "mustChangePassword",
+          "pendingApproval",
           "permissions"
         ]
       },
@@ -23236,6 +23362,102 @@
         "required": [
           "email",
           "password"
+        ]
+      },
+      "TeacherApplicationStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "APPROVED",
+          "REJECTED"
+        ]
+      },
+      "CredentialFileView": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Chung-chi-TOEIC.pdf",
+            "description": "Tên tệp gốc lúc tải lên"
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "image/jpeg",
+              "image/png"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "example": 245760,
+            "description": "Dung lượng (byte)"
+          },
+          "url": {
+            "type": "string",
+            "example": "/api/v1/media/teacher-credentials/7b0c5d0e-1111-4c4b-9a5e-2f6a1c0d9e01_pdf?exp=…&sig=…",
+            "description": "URL có chữ ký, hết hạn sau khoảng 30 phút; hết hạn thì tải lại hồ sơ để lấy URL mới"
+          }
+        },
+        "required": [
+          "name",
+          "contentType",
+          "size",
+          "url"
+        ]
+      },
+      "MyTeacherApplication": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeacherApplicationStatus"
+              }
+            ]
+          },
+          "organization": {
+            "type": "string",
+            "example": "Trung tâm Anh ngữ ABC"
+          },
+          "specialization": {
+            "type": "string",
+            "example": "TOEIC Listening & Reading"
+          },
+          "credentialFiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CredentialFileView"
+            }
+          },
+          "rejectReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Lý do từ chối, chỉ có khi status = REJECTED"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "organization",
+          "specialization",
+          "credentialFiles",
+          "rejectReason",
+          "submittedAt",
+          "reviewedAt"
         ]
       },
       "Level": {

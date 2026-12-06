@@ -17,7 +17,12 @@ import { describeOAuthError, OAUTH_ERROR_PARAM } from '../oauth-errors';
 import { loginSchema, type LoginValues } from '../schemas';
 import { useAppDispatch } from '@/hooks/hooks';
 import { sessionReceived } from '@/store/slice/auth-slice';
-import { getChangePasswordPath, getHomePath, type RedirectState } from '../home-path';
+import {
+  getChangePasswordPath,
+  getUserHomePath,
+  TEACHER_APPLICATION_PATH,
+  type RedirectState,
+} from '../home-path';
 
 // Màn Đăng nhập theo Stitch (project "Hệ thống luyện thi tiếng anh")
 export function LoginPage() {
@@ -47,11 +52,15 @@ export function LoginPage() {
       const { data: session } = await login(values).unwrap();
       dispatch(sessionReceived(session));
       // Về trang đang định vào trước khi bị chuyển sang Đăng nhập, không có thì về trang chủ theo vai trò.
-      // Tài khoản bị buộc đổi mật khẩu thì vào thẳng trang Đổi mật khẩu
+      // Tài khoản bị buộc đổi mật khẩu thì vào thẳng trang Đổi mật khẩu, giáo viên chưa được duyệt
+      // thì vào trang trạng thái hồ sơ
       const from = (location.state as RedirectState | null)?.from;
-      const target = session.user.mustChangePassword
-        ? getChangePasswordPath(session.user.role)
-        : (from ?? getHomePath(session.user.role));
+      const { user } = session;
+      const target = user.mustChangePassword
+        ? getChangePasswordPath(user.role)
+        : user.pendingApproval
+          ? TEACHER_APPLICATION_PATH
+          : (from ?? getUserHomePath(user));
       void navigate(target, { replace: true });
     } catch (error) {
       const apiError = toApiError(error);

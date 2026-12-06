@@ -49,8 +49,12 @@ export const RECORDING_FILE_PATTERN =
   /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})_mp3$/;
 
 // Tệp minh chứng của hồ sơ giáo viên: key teacher-credentials/<uuid>.<đuôi>, bucket riêng tư.
-// Chỉ admin và chính giáo viên đó được xem (route phát tệp làm ở bước duyệt hồ sơ)
+// Phát qua GET /api/v1/media/teacher-credentials/<uuid>_<đuôi>?exp=…&sig=…; chỉ API hồ sơ của chính
+// giáo viên đó (và admin khi duyệt) phát URL này
 export const TEACHER_CREDENTIAL_KEY_PREFIX = 'teacher-credentials/';
+export const TEACHER_CREDENTIAL_URL_PREFIX = '/api/v1/media/teacher-credentials/';
+export const TEACHER_CREDENTIAL_FILE_PATTERN =
+  /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})_(pdf|jpg|png)$/;
 
 /** Định dạng tệp minh chứng được nhận: đuôi lưu trong kho và Content-Type khi phát lại */
 export const TEACHER_CREDENTIAL_TYPES = {

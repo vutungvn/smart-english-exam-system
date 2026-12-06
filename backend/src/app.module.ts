@@ -29,6 +29,7 @@ import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.
 import { SettingsModule } from './modules/settings/settings.module.js';
 import { PermissionsModule } from './infra/permissions/permissions.module.js';
 import { AdminRolesModule } from './modules/admin-roles/admin-roles.module.js';
+import { TeacherApplicationsModule } from './modules/teacher-applications/teacher-applications.module.js';
 
 @Module({
   imports: [
@@ -64,6 +65,7 @@ import { AdminRolesModule } from './modules/admin-roles/admin-roles.module.js';
     AdminDashboardModule,
     SettingsModule,
     AdminRolesModule,
+    TeacherApplicationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
