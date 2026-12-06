@@ -2,6 +2,8 @@ import { baseApi as api } from './base-api';
 export const addTagTypes = [
   'Auth',
   'Teacher Applications',
+  'Admin Teacher Applications',
+  'Notifications',
   'Me',
   'Subjects',
   'Admin Subjects',
@@ -12,7 +14,6 @@ export const addTagTypes = [
   'Exam Catalog',
   'Attempts',
   'Teacher Assessments',
-  'Notifications',
   'Progress',
   'AI Explanations',
   'Admin Users',
@@ -92,6 +93,80 @@ const injectedRtkApi = api
       listMyApplications: build.query<ListMyApplicationsApiResponse, ListMyApplicationsApiArg>({
         query: () => ({ url: `/api/v1/teacher/applications` }),
         providesTags: ['Teacher Applications'],
+      }),
+      listTeacherApplications: build.query<
+        ListTeacherApplicationsApiResponse,
+        ListTeacherApplicationsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/teacher-applications`,
+          params: {
+            page: queryArg.page,
+            limit: queryArg.limit,
+            queue: queryArg.queue,
+            q: queryArg.q,
+          },
+        }),
+        providesTags: ['Admin Teacher Applications'],
+      }),
+      getTeacherApplication: build.query<
+        GetTeacherApplicationApiResponse,
+        GetTeacherApplicationApiArg
+      >({
+        query: (queryArg) => ({ url: `/api/v1/admin/teacher-applications/${queryArg}` }),
+        providesTags: ['Admin Teacher Applications'],
+      }),
+      approveTeacherApplication: build.mutation<
+        ApproveTeacherApplicationApiResponse,
+        ApproveTeacherApplicationApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/teacher-applications/${queryArg}/approve`,
+          method: 'POST',
+        }),
+        invalidatesTags: ['Admin Teacher Applications'],
+      }),
+      rejectTeacherApplication: build.mutation<
+        RejectTeacherApplicationApiResponse,
+        RejectTeacherApplicationApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/teacher-applications/${queryArg.id}/reject`,
+          method: 'POST',
+          body: queryArg.rejectApplicationDto,
+        }),
+        invalidatesTags: ['Admin Teacher Applications'],
+      }),
+      listNotifications: build.query<ListNotificationsApiResponse, ListNotificationsApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/me/notifications`,
+          params: {
+            page: queryArg.page,
+            limit: queryArg.limit,
+          },
+        }),
+        providesTags: ['Notifications'],
+      }),
+      getUnreadNotificationCount: build.query<
+        GetUnreadNotificationCountApiResponse,
+        GetUnreadNotificationCountApiArg
+      >({
+        query: () => ({ url: `/api/v1/me/notifications/unread-count` }),
+        providesTags: ['Notifications'],
+      }),
+      markAllNotificationsRead: build.mutation<
+        MarkAllNotificationsReadApiResponse,
+        MarkAllNotificationsReadApiArg
+      >({
+        query: () => ({ url: `/api/v1/me/notifications/read-all`, method: 'POST' }),
+        invalidatesTags: ['Notifications'],
+      }),
+      markNotificationRead: build.mutation<
+        MarkNotificationReadApiResponse,
+        MarkNotificationReadApiArg
+      >({
+        query: (queryArg) => ({ url: `/api/v1/me/notifications/${queryArg}/read`, method: 'POST' }),
+        invalidatesTags: ['Notifications'],
       }),
       getProfile: build.query<GetProfileApiResponse, GetProfileApiArg>({
         query: () => ({ url: `/api/v1/me` }),
@@ -667,37 +742,6 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ['Teacher Assessments'],
       }),
-      listNotifications: build.query<ListNotificationsApiResponse, ListNotificationsApiArg>({
-        query: (queryArg) => ({
-          url: `/api/v1/me/notifications`,
-          params: {
-            page: queryArg.page,
-            limit: queryArg.limit,
-          },
-        }),
-        providesTags: ['Notifications'],
-      }),
-      getUnreadNotificationCount: build.query<
-        GetUnreadNotificationCountApiResponse,
-        GetUnreadNotificationCountApiArg
-      >({
-        query: () => ({ url: `/api/v1/me/notifications/unread-count` }),
-        providesTags: ['Notifications'],
-      }),
-      markAllNotificationsRead: build.mutation<
-        MarkAllNotificationsReadApiResponse,
-        MarkAllNotificationsReadApiArg
-      >({
-        query: () => ({ url: `/api/v1/me/notifications/read-all`, method: 'POST' }),
-        invalidatesTags: ['Notifications'],
-      }),
-      markNotificationRead: build.mutation<
-        MarkNotificationReadApiResponse,
-        MarkNotificationReadApiArg
-      >({
-        query: (queryArg) => ({ url: `/api/v1/me/notifications/${queryArg}/read`, method: 'POST' }),
-        invalidatesTags: ['Notifications'],
-      }),
       getScoreTrend: build.query<GetScoreTrendApiResponse, GetScoreTrendApiArg>({
         query: (queryArg) => ({
           url: `/api/v1/me/progress/score-trend`,
@@ -984,6 +1028,68 @@ export type ListMyApplicationsApiResponse = /** status 200 Thành công */ {
   data: MyTeacherApplication[];
 };
 export type ListMyApplicationsApiArg = void;
+export type ListTeacherApplicationsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminTeacherApplicationListItem[];
+  meta: PaginationMetaDto;
+};
+export type ListTeacherApplicationsApiArg = {
+  page?: number;
+  limit?: number;
+  queue?: TeacherApplicationQueue;
+  /** Tìm theo họ tên hoặc email giáo viên (không phân biệt hoa thường) */
+  q?: string;
+};
+export type GetTeacherApplicationApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminTeacherApplicationDetail;
+};
+export type GetTeacherApplicationApiArg = string;
+export type ApproveTeacherApplicationApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminTeacherApplicationDetail;
+};
+export type ApproveTeacherApplicationApiArg = string;
+export type RejectTeacherApplicationApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminTeacherApplicationDetail;
+};
+export type RejectTeacherApplicationApiArg = {
+  id: string;
+  rejectApplicationDto: RejectApplicationDto;
+};
+export type ListNotificationsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: NotificationItem[];
+  meta: PaginationMetaDto;
+};
+export type ListNotificationsApiArg = {
+  page?: number;
+  limit?: number;
+};
+export type GetUnreadNotificationCountApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: UnreadNotificationCount;
+};
+export type GetUnreadNotificationCountApiArg = void;
+export type MarkAllNotificationsReadApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: object | null;
+};
+export type MarkAllNotificationsReadApiArg = void;
+export type MarkNotificationReadApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: object | null;
+};
+export type MarkNotificationReadApiArg = string;
 export type GetProfileApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -1622,34 +1728,6 @@ export type GradeTeacherAssessmentApiArg = {
   answerId: string;
   gradeAnswerDto: GradeAnswerDto;
 };
-export type ListNotificationsApiResponse = /** status 200 Thành công */ {
-  success: true;
-  status: number;
-  data: NotificationItem[];
-  meta: PaginationMetaDto;
-};
-export type ListNotificationsApiArg = {
-  page?: number;
-  limit?: number;
-};
-export type GetUnreadNotificationCountApiResponse = /** status 200 Thành công */ {
-  success: true;
-  status: number;
-  data: UnreadNotificationCount;
-};
-export type GetUnreadNotificationCountApiArg = void;
-export type MarkAllNotificationsReadApiResponse = /** status 200 Thành công */ {
-  success: true;
-  status: number;
-  data: object | null;
-};
-export type MarkAllNotificationsReadApiArg = void;
-export type MarkNotificationReadApiResponse = /** status 200 Thành công */ {
-  success: true;
-  status: number;
-  data: object | null;
-};
-export type MarkNotificationReadApiArg = string;
 export type GetScoreTrendApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -1978,7 +2056,10 @@ export type ErrorCode =
   | 'AI_QUOTA_EXCEEDED'
   | 'AI_UNAVAILABLE'
   | 'AI_EXPLANATION_NOT_SUPPORTED'
-  | 'NOTIFICATION_NOT_FOUND';
+  | 'NOTIFICATION_NOT_FOUND'
+  | 'TEACHER_APPLICATION_NOT_FOUND'
+  | 'TEACHER_APPLICATION_ALREADY_REVIEWED'
+  | 'TEACHER_APPLICATION_EMAIL_UNVERIFIED';
 export type FieldErrorDto = {
   /** Trường lỗi, trường lồng nhau dạng address.city */
   field: string;
@@ -2080,6 +2161,98 @@ export type MyTeacherApplication = {
   submittedAt: string;
   reviewedAt: string | null;
 };
+export type ApplicationTeacher = {
+  /** Mã người dùng của giáo viên */
+  id: string;
+  fullName: string;
+  email: string;
+  avatarUrl: string | null;
+  /** Trạng thái tài khoản (khác trạng thái hồ sơ): LOCKED vẫn duyệt được */
+  status: UserStatus;
+};
+export type AdminTeacherApplicationListItem = {
+  id: string;
+  status: TeacherApplicationStatus;
+  organization: string;
+  specialization: string;
+  /** Số tệp minh chứng đã gửi */
+  fileCount: number;
+  submittedAt: string;
+  reviewedAt: string | null;
+  teacher: ApplicationTeacher;
+};
+export type PaginationMetaDto = {
+  page: number;
+  limit: number;
+  total: number;
+  /** 0 khi không có bản ghi nào */
+  totalPages: number;
+};
+export type TeacherApplicationQueue = 'PENDING' | 'REVIEWED';
+export type ApplicationReviewer = {
+  id: string;
+  fullName: string;
+};
+export type ApplicationTeacherDetail = {
+  /** Mã người dùng của giáo viên */
+  id: string;
+  fullName: string;
+  email: string;
+  avatarUrl: string | null;
+  /** Trạng thái tài khoản (khác trạng thái hồ sơ): LOCKED vẫn duyệt được */
+  status: UserStatus;
+  emailVerifiedAt: string | null;
+  /** Ngày đăng ký tài khoản */
+  createdAt: string;
+};
+export type AdminTeacherApplicationDetail = {
+  id: string;
+  status: TeacherApplicationStatus;
+  organization: string;
+  specialization: string;
+  /** URL có chữ ký, hạn khoảng 30 phút */
+  credentialFiles: CredentialFileView[];
+  /** Chỉ có khi status = REJECTED */
+  rejectReason: string | null;
+  submittedAt: string;
+  reviewedAt: string | null;
+  /** Admin đã duyệt/từ chối; null khi chưa xét hoặc tài khoản admin đó đã bị xóa */
+  reviewer: ApplicationReviewer | null;
+  /** true: đang chờ và giáo viên đã xác minh email, admin duyệt/từ chối được */
+  reviewable: boolean;
+  teacher: ApplicationTeacherDetail;
+  /** Các lần gửi khác của giáo viên này, mới nhất trước */
+  otherApplications: MyTeacherApplication[];
+};
+export type RejectApplicationDto = {
+  reason: string;
+};
+export type NotificationType =
+  | 'ATTEMPT_GRADED'
+  | 'ATTEMPT_AUTO_SUBMITTED'
+  | 'GRADING_FAILED'
+  | 'TEACHER_REVIEWED'
+  | 'TEACHER_APPLICATION_SUBMITTED';
+export type NotificationData = {
+  /** Bài làm liên quan (trang kết quả, xem lại) */
+  attemptId?: string;
+  /** Hồ sơ giáo viên liên quan (trang duyệt hồ sơ của admin) */
+  applicationId?: string;
+};
+export type NotificationItem = {
+  id: string;
+  /** ATTEMPT_GRADED: AI chấm xong, bài đã có điểm · ATTEMPT_AUTO_SUBMITTED: hết giờ, hệ thống tự nộp · GRADING_FAILED: có câu Speaking/Writing chấm lỗi, cần bấm "Chấm lại" · TEACHER_REVIEWED: giáo viên chấm lại một câu · TEACHER_APPLICATION_SUBMITTED (gửi admin): có hồ sơ giáo viên mới chờ duyệt */
+  type: NotificationType;
+  title: string;
+  message: string;
+  data: NotificationData | null;
+  /** null: chưa đọc */
+  readAt: string | null;
+  createdAt: string;
+};
+export type UnreadNotificationCount = {
+  count: number;
+};
 export type Level = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
 export type StudentProfile = {
   currentLevel: Level | null;
@@ -2120,13 +2293,6 @@ export type LoginHistoryItem = {
   ipAddress: string | null;
   userAgent: string | null;
   createdAt: string;
-};
-export type PaginationMetaDto = {
-  page: number;
-  limit: number;
-  total: number;
-  /** 0 khi không có bản ghi nào */
-  totalPages: number;
 };
 export type ChangePasswordDto = {
   currentPassword: string;
@@ -3398,26 +3564,6 @@ export type GradeAnswerDto = {
   /** Bắt buộc khi sửa bản đã chấm: updatedAt của teacherAssessment lần đọc gần nhất */
   updatedAt?: string;
 };
-export type NotificationType =
-  'ATTEMPT_GRADED' | 'ATTEMPT_AUTO_SUBMITTED' | 'GRADING_FAILED' | 'TEACHER_REVIEWED';
-export type NotificationData = {
-  /** Bài làm liên quan (trang kết quả, xem lại) */
-  attemptId?: string;
-};
-export type NotificationItem = {
-  id: string;
-  /** ATTEMPT_GRADED: AI chấm xong, bài đã có điểm · ATTEMPT_AUTO_SUBMITTED: hết giờ, hệ thống tự nộp · GRADING_FAILED: có câu Speaking/Writing chấm lỗi, cần bấm "Chấm lại" */
-  type: NotificationType;
-  title: string;
-  message: string;
-  data: NotificationData | null;
-  /** null: chưa đọc */
-  readAt: string | null;
-  createdAt: string;
-};
-export type UnreadNotificationCount = {
-  count: number;
-};
 export type ScoreTrendPoint = {
   attemptId: string;
   submittedAt: string;
@@ -3732,7 +3878,7 @@ export type DashboardUserStats = {
   newInRange: number;
   /** Tài khoản đang bị khóa */
   locked: number;
-  /** Giáo viên chờ admin duyệt */
+  /** Hồ sơ giáo viên đang chờ duyệt (hàng chờ ở trang Duyệt giáo viên) */
   pendingApproval: number;
 };
 export type DashboardExamStats = {
@@ -4005,6 +4151,14 @@ export const {
   useRefreshMutation,
   useLogoutMutation,
   useListMyApplicationsQuery,
+  useListTeacherApplicationsQuery,
+  useGetTeacherApplicationQuery,
+  useApproveTeacherApplicationMutation,
+  useRejectTeacherApplicationMutation,
+  useListNotificationsQuery,
+  useGetUnreadNotificationCountQuery,
+  useMarkAllNotificationsReadMutation,
+  useMarkNotificationReadMutation,
   useGetProfileQuery,
   useUpdateProfileMutation,
   useGetLoginHistoryQuery,
@@ -4079,10 +4233,6 @@ export const {
   useGetAssessmentAgreementQuery,
   useGetTeacherAssessmentQuery,
   useGradeTeacherAssessmentMutation,
-  useListNotificationsQuery,
-  useGetUnreadNotificationCountQuery,
-  useMarkAllNotificationsReadMutation,
-  useMarkNotificationReadMutation,
   useGetScoreTrendQuery,
   useGetProgressSkillsQuery,
   useGetAiExplanationQuery,

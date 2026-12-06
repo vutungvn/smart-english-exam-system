@@ -6,13 +6,19 @@ import { APPLICATION_STATUS_META } from '../labels';
 import { ApplicationDetails } from './ApplicationDetails';
 
 /** Các lần gửi trước lần hiện tại (mới nhất trước); bấm từng lần để xem lại nội dung đã gửi */
-export function ApplicationHistory({ applications }: { applications: MyTeacherApplication[] }) {
+export function ApplicationHistory({
+  applications,
+  title = 'Các lần gửi trước',
+}: {
+  applications: MyTeacherApplication[];
+  title?: string;
+}) {
   if (applications.length === 0) return null;
 
   return (
     <section className="flex flex-col gap-2" aria-labelledby="application-history">
       <h2 id="application-history" className="text-sm font-semibold text-foreground">
-        Các lần gửi trước
+        {title}
       </h2>
       <ul className="flex flex-col gap-2">
         {applications.map((application) => {

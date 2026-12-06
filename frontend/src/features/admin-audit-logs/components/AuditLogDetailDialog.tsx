@@ -17,7 +17,13 @@ import { describeUserAgent } from '@/features/profile/format';
 import { ToggleSwitch } from '@/features/question-bank/components/FilterControls';
 import { cn } from '@/lib/utils';
 import { useAuditLabels } from '../hooks/use-audit-labels';
-import { fieldLabel, formatAuditTime, userPath, valueLabel } from '../labels';
+import {
+  fieldLabel,
+  formatAuditTime,
+  teacherApplicationPath,
+  userPath,
+  valueLabel,
+} from '../labels';
 import { ActionBadge, ActorCell, AuditRoleBadge } from './AuditBadges';
 
 type AuditSnapshot = Record<string, unknown>;
@@ -51,20 +57,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** Hiện một giá trị trong nhật ký: mã enum đổi sang chữ, object thành danh sách "trường: giá trị" */
-function Value({ value }: { value: unknown }) {
+function Value({ value, field }: { value: unknown; field?: string }) {
   if (value === null || value === undefined || value === '') {
     return <span className="text-subtle italic">Không có</span>;
   }
   if (typeof value === 'boolean') return <>{value ? 'Có' : 'Không'}</>;
   if (typeof value === 'number') return <span className="tabular-nums">{value}</span>;
-  if (typeof value === 'string') return <>{valueLabel(value)}</>;
+  if (typeof value === 'string') return <>{valueLabel(value, field)}</>;
   if (Array.isArray(value)) return <>{value.map(String).join(', ')}</>;
   if (isRecord(value)) {
     return (
       <span className="flex flex-wrap gap-1.5">
         {Object.entries(value).map(([key, item]) => (
           <span key={key} className="rounded-md bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700">
-            {fieldLabel(key)}: <span className="font-semibold">{valueLabel(String(item))}</span>
+            {fieldLabel(key)}:{' '}
+            <span className="font-semibold">{valueLabel(String(item), key)}</span>
           </span>
         ))}
       </span>
@@ -171,7 +178,7 @@ function ChangesTable({ log }: { log: AuditLogDetail }) {
               </span>
               <span className={cn('min-w-0 wrap-break-word', row.changed && 'text-slate-500')}>
                 <span className="mr-1.5 text-xs font-semibold text-subtle sm:hidden">Trước:</span>
-                <Value value={row.before} />
+                <Value value={row.before} field={row.key} />
               </span>
               <span
                 className={cn(
@@ -187,7 +194,7 @@ function ChangesTable({ log }: { log: AuditLogDetail }) {
                   />
                 )}
                 <span className="min-w-0">
-                  <Value value={row.after} />
+                  <Value value={row.after} field={row.key} />
                 </span>
               </span>
             </li>
@@ -265,6 +272,15 @@ function DetailBody({ log }: { log: AuditLogListItem }) {
               <ExternalLink className="size-3" />
             </Link>
           )}
+          {log.entity === 'teacher_application' && log.entityId && (
+            <Link
+              to={teacherApplicationPath(log.entityId)}
+              className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-brand"
+            >
+              Xem hồ sơ
+              <ExternalLink className="size-3" />
+            </Link>
+          )}
         </InfoItem>
         <InfoItem label="Địa chỉ IP">
           <span className="font-mono">{log.ipAddress ?? '—'}</span>
@@ -337,7 +353,7 @@ function DetailSections({ detail }: { detail: AuditLogDetail }) {
                     key === 'reason' && 'text-foreground italic',
                   )}
                 >
-                  {key === 'reason' ? `“${String(value)}”` : <Value value={value} />}
+                  {key === 'reason' ? `“${String(value)}”` : <Value value={value} field={key} />}
                 </dd>
               </div>
             ))}

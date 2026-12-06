@@ -59,7 +59,9 @@ export function NotificationListener() {
         api.util.invalidateTags(
           item.data?.attemptId
             ? ['Notifications', 'Attempts', 'Progress', 'Exam Catalog']
-            : ['Notifications'],
+            : item.data?.applicationId
+              ? ['Notifications', 'Admin Teacher Applications']
+              : ['Notifications'],
         ),
       );
       const link = notificationLink(item, role);

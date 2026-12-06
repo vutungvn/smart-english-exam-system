@@ -20,6 +20,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'topic.update': 'Sửa chủ đề',
   'topic.delete': 'Xóa chủ đề',
   'role.update': 'Sửa ma trận quyền của vai trò',
+  'teacher_application.approve': 'Duyệt hồ sơ giáo viên',
+  'teacher_application.reject': 'Từ chối hồ sơ giáo viên',
 };
 
 export const AUDIT_ENTITY_LABELS: Record<string, string> = {
@@ -30,6 +32,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   subject: 'Chương trình thi',
   topic: 'Chủ đề',
   role: 'Vai trò',
+  teacher_application: 'Hồ sơ giáo viên',
 };
 
 export const ROLE_LABELS: Record<RoleCode, string> = {

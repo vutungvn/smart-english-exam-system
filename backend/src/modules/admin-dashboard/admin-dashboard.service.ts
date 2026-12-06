@@ -28,6 +28,7 @@ import {
 } from './dashboard-range.js';
 import type { BucketCount, DashboardGranularity, DashboardRange } from './dashboard-range.js';
 import type { DashboardRangeDto, DashboardTrendsQueryDto } from './dto/dashboard-query.dto.js';
+import { REVIEW_QUEUE_WHERE } from '../teacher-applications/admin-teacher-applications.service.js';
 
 // Đơn vị date_trunc ghi thẳng vào SQL (đã qua whitelist ở DTO). Không truyền làm tham số: cùng một
 // biểu thức thành 2 placeholder khác nhau thì Postgres không coi là một khi GROUP BY
@@ -121,7 +122,8 @@ export class AdminDashboardService {
       this.prisma.user.groupBy({ by: ['roleId'], _count: { _all: true } }),
       this.prisma.user.count({ where: { createdAt: inRange } }),
       this.prisma.user.count({ where: { status: UserStatus.LOCKED } }),
-      this.prisma.user.count({ where: { status: UserStatus.PENDING_APPROVAL } }),
+      // Đúng hàng chờ ở trang Duyệt giáo viên (giáo viên bị từ chối vẫn PENDING_APPROVAL)
+      this.prisma.teacherApplication.count({ where: REVIEW_QUEUE_WHERE }),
       // exams, questions xóa mềm nhưng không có extension tự lọc: phải ghi deletedAt: null
       this.prisma.exam.groupBy({
         by: ['status'],

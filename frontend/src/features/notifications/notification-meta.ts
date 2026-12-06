@@ -1,4 +1,5 @@
 import type { NotificationItem, RoleCode } from '@/api/generated';
+import { applicationPath } from '@/features/admin-teacher-applications/labels';
 import { attemptResultPath, attemptReviewPath } from '@/features/practice/practice-meta';
 
 /** Sự kiện Socket.IO namespace /notifications (khớp NOTIFICATION_EVENT ở backend) */
@@ -12,6 +13,10 @@ export function notificationLink(
   item: NotificationItem,
   role: RoleCode | undefined,
 ): string | null {
+  // Hồ sơ giáo viên mới: trang duyệt hồ sơ của admin
+  const applicationId = item.data?.applicationId;
+  if (applicationId) return role === 'ADMIN' ? applicationPath(applicationId) : null;
+
   const attemptId = item.data?.attemptId;
   // Trang kết quả, xem lại bài làm chỉ có ở khu vực học viên
   if (!attemptId || role !== 'STUDENT') return null;

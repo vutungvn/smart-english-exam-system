@@ -1,4 +1,6 @@
 import {
+  CircleCheck,
+  CircleX,
   ClipboardCheck,
   Download,
   History,
@@ -40,6 +42,8 @@ const ACTION_TONES: Record<string, ActionMeta> = {
   override: { icon: ClipboardCheck, tone: 'bg-violet-50 text-violet-700' },
   reset: { icon: RotateCcw, tone: 'bg-amber-50 text-amber-700' },
   export: { icon: Download, tone: 'bg-slate-100 text-slate-700' },
+  approve: { icon: CircleCheck, tone: 'bg-emerald-50 text-emerald-700' },
+  reject: { icon: CircleX, tone: 'bg-danger-soft text-destructive' },
 };
 const DEFAULT_ACTION: ActionMeta = { icon: History, tone: 'bg-slate-100 text-slate-700' };
 
@@ -60,6 +64,10 @@ const FIELD_LABELS: Record<string, string> = {
   targetScore: 'Điểm mục tiêu',
   organization: 'Đơn vị công tác',
   specialization: 'Chuyên môn',
+  // Hồ sơ giáo viên
+  applicationStatus: 'Trạng thái hồ sơ',
+  accountStatus: 'Trạng thái tài khoản',
+  teacherId: 'Mã giáo viên',
   // Bài chấm
   grader: 'Người chấm',
   score: 'Điểm',
@@ -124,7 +132,13 @@ const VALUE_LABELS: Record<string, string> = {
   xlsx: 'Excel',
 };
 
-export const valueLabel = (value: string) => VALUE_LABELS[value] ?? value;
+/** Trường có giá trị trùng mã với trường khác nhưng nghĩa khác (PENDING của hồ sơ ≠ của bài chấm) */
+const FIELD_VALUE_LABELS: Record<string, Record<string, string>> = {
+  applicationStatus: { PENDING: 'Chờ duyệt', APPROVED: 'Đã duyệt', REJECTED: 'Bị từ chối' },
+};
+
+export const valueLabel = (value: string, field?: string) =>
+  (field && FIELD_VALUE_LABELS[field]?.[value]) ?? VALUE_LABELS[value] ?? value;
 
 /** "22/11/2026 · 14:03:05": nhật ký cần đến giây để truy vết */
 export function formatAuditTime(iso: string): { date: string; time: string } {
@@ -156,6 +170,7 @@ export function todayVn(offsetDays = 0): string {
 export const shortId = (id: string) => id.slice(0, 8);
 
 export const userPath = (id: string) => `/admin/users/${id}`;
+export const teacherApplicationPath = (id: string) => `/admin/teacher-applications/${id}`;
 export const AUDIT_LOGS_PATH = '/admin/audit-logs';
 
 /** Link mở nhật ký đã lọc sẵn theo một đối tượng (trang chi tiết người dùng dùng) */

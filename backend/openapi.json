@@ -1608,6 +1608,1442 @@
         ]
       }
     },
+    "/api/v1/admin/teacher-applications": {
+      "get": {
+        "description": "queue=PENDING: hồ sơ đang chờ của giáo viên đã xác minh email, cũ nhất trước. queue=REVIEWED: hồ sơ đã duyệt hoặc đã từ chối, mới xét nhất trước.",
+        "operationId": "listTeacherApplications",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "queue",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TeacherApplicationQueue"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Tìm theo họ tên hoặc email giáo viên (không phân biệt hoa thường)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminTeacherApplicationListItem"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "page",
+                            "message": "page không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hàng chờ duyệt hoặc danh sách hồ sơ giáo viên đã xét",
+        "tags": [
+          "Admin Teacher Applications"
+        ]
+      }
+    },
+    "/api/v1/admin/teacher-applications/{id}": {
+      "get": {
+        "description": "Tệp minh chứng kèm URL có chữ ký (hạn khoảng 30 phút), các lần gửi khác.",
+        "operationId": "getTeacherApplication",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminTeacherApplicationDetail"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "id",
+                            "message": "id không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: TEACHER_APPLICATION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "TEACHER_APPLICATION_NOT_FOUND": {
+                    "summary": "TEACHER_APPLICATION_NOT_FOUND: Không tìm thấy hồ sơ giáo viên",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "TEACHER_APPLICATION_NOT_FOUND",
+                        "message": "Không tìm thấy hồ sơ giáo viên"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Chi tiết một hồ sơ giáo viên",
+        "tags": [
+          "Admin Teacher Applications"
+        ]
+      }
+    },
+    "/api/v1/admin/teacher-applications/{id}/approve": {
+      "post": {
+        "description": "Giáo viên được dùng khu giáo viên (tài khoản chờ duyệt chuyển ACTIVE, đang khóa thì giữ khóa) và nhận email báo kết quả.",
+        "operationId": "approveTeacherApplication",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminTeacherApplicationDetail"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "id",
+                            "message": "id không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: TEACHER_APPLICATION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "TEACHER_APPLICATION_NOT_FOUND": {
+                    "summary": "TEACHER_APPLICATION_NOT_FOUND: Không tìm thấy hồ sơ giáo viên",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "TEACHER_APPLICATION_NOT_FOUND",
+                        "message": "Không tìm thấy hồ sơ giáo viên"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: TEACHER_APPLICATION_ALREADY_REVIEWED, TEACHER_APPLICATION_EMAIL_UNVERIFIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "TEACHER_APPLICATION_ALREADY_REVIEWED": {
+                    "summary": "TEACHER_APPLICATION_ALREADY_REVIEWED: Hồ sơ này đã được xét trước đó",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "TEACHER_APPLICATION_ALREADY_REVIEWED",
+                        "message": "Hồ sơ này đã được xét trước đó"
+                      }
+                    }
+                  },
+                  "TEACHER_APPLICATION_EMAIL_UNVERIFIED": {
+                    "summary": "TEACHER_APPLICATION_EMAIL_UNVERIFIED: Giáo viên chưa xác minh email, chưa xét duyệt được hồ sơ",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "TEACHER_APPLICATION_EMAIL_UNVERIFIED",
+                        "message": "Giáo viên chưa xác minh email, chưa xét duyệt được hồ sơ"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Duyệt hồ sơ giáo viên",
+        "tags": [
+          "Admin Teacher Applications"
+        ]
+      }
+    },
+    "/api/v1/admin/teacher-applications/{id}/reject": {
+      "post": {
+        "description": "Bắt buộc lý do 10–500 ký tự, gửi cho giáo viên qua email và trang trạng thái hồ sơ. Tài khoản vẫn ở trạng thái chờ duyệt.",
+        "operationId": "rejectTeacherApplication",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectApplicationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminTeacherApplicationDetail"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "reason",
+                            "message": "reason không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: TEACHER_APPLICATION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "TEACHER_APPLICATION_NOT_FOUND": {
+                    "summary": "TEACHER_APPLICATION_NOT_FOUND: Không tìm thấy hồ sơ giáo viên",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "TEACHER_APPLICATION_NOT_FOUND",
+                        "message": "Không tìm thấy hồ sơ giáo viên"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: TEACHER_APPLICATION_ALREADY_REVIEWED, TEACHER_APPLICATION_EMAIL_UNVERIFIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "TEACHER_APPLICATION_ALREADY_REVIEWED": {
+                    "summary": "TEACHER_APPLICATION_ALREADY_REVIEWED: Hồ sơ này đã được xét trước đó",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "TEACHER_APPLICATION_ALREADY_REVIEWED",
+                        "message": "Hồ sơ này đã được xét trước đó"
+                      }
+                    }
+                  },
+                  "TEACHER_APPLICATION_EMAIL_UNVERIFIED": {
+                    "summary": "TEACHER_APPLICATION_EMAIL_UNVERIFIED: Giáo viên chưa xác minh email, chưa xét duyệt được hồ sơ",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "TEACHER_APPLICATION_EMAIL_UNVERIFIED",
+                        "message": "Giáo viên chưa xác minh email, chưa xét duyệt được hồ sơ"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Từ chối hồ sơ giáo viên",
+        "tags": [
+          "Admin Teacher Applications"
+        ]
+      }
+    },
+    "/api/v1/me/notifications": {
+      "get": {
+        "operationId": "listNotifications",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/NotificationItem"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "page",
+                            "message": "page không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Danh sách thông báo của tôi, mới nhất trước",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/me/notifications/unread-count": {
+      "get": {
+        "operationId": "getUnreadNotificationCount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UnreadNotificationCount"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Số thông báo chưa đọc (chấm đỏ trên chuông)",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/me/notifications/read-all": {
+      "post": {
+        "operationId": "markAllNotificationsRead",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "example": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Đánh dấu mọi thông báo là đã đọc",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/me/notifications/{id}/read": {
+      "post": {
+        "description": "Chỉ thông báo của chính mình; đã đọc rồi thì giữ nguyên.",
+        "operationId": "markNotificationRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "example": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "id",
+                            "message": "id không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: NOTIFICATION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "NOTIFICATION_NOT_FOUND": {
+                    "summary": "NOTIFICATION_NOT_FOUND: Không tìm thấy thông báo",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "NOTIFICATION_NOT_FOUND",
+                        "message": "Không tìm thấy thông báo"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Đánh dấu một thông báo là đã đọc",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "operationId": "getProfile",
@@ -17209,594 +18645,6 @@
         ]
       }
     },
-    "/api/v1/me/notifications": {
-      "get": {
-        "operationId": "listNotifications",
-        "parameters": [
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "default": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "success",
-                    "status",
-                    "data",
-                    "meta"
-                  ],
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    },
-                    "status": {
-                      "type": "integer",
-                      "example": 200
-                    },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/NotificationItem"
-                      }
-                    },
-                    "meta": {
-                      "$ref": "#/components/schemas/PaginationMetaDto"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "VALIDATION_ERROR": {
-                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
-                    "value": {
-                      "success": false,
-                      "status": 400,
-                      "error": {
-                        "code": "VALIDATION_ERROR",
-                        "message": "Dữ liệu gửi lên không hợp lệ",
-                        "details": [
-                          {
-                            "field": "page",
-                            "message": "page không hợp lệ"
-                          }
-                        ]
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "UNAUTHORIZED": {
-                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
-                    "value": {
-                      "success": false,
-                      "status": 401,
-                      "error": {
-                        "code": "UNAUTHORIZED",
-                        "message": "Bạn cần đăng nhập để tiếp tục"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Lỗi, error.code thuộc: AUTH_PASSWORD_CHANGE_REQUIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
-                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
-                    "value": {
-                      "success": false,
-                      "status": 403,
-                      "error": {
-                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
-                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "INTERNAL_SERVER_ERROR": {
-                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
-                    "value": {
-                      "success": false,
-                      "status": 500,
-                      "error": {
-                        "code": "INTERNAL_SERVER_ERROR",
-                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Danh sách thông báo của tôi, mới nhất trước",
-        "tags": [
-          "Notifications"
-        ]
-      }
-    },
-    "/api/v1/me/notifications/unread-count": {
-      "get": {
-        "operationId": "getUnreadNotificationCount",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "success",
-                    "status",
-                    "data"
-                  ],
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    },
-                    "status": {
-                      "type": "integer",
-                      "example": 200
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/UnreadNotificationCount"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "UNAUTHORIZED": {
-                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
-                    "value": {
-                      "success": false,
-                      "status": 401,
-                      "error": {
-                        "code": "UNAUTHORIZED",
-                        "message": "Bạn cần đăng nhập để tiếp tục"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Lỗi, error.code thuộc: AUTH_PASSWORD_CHANGE_REQUIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
-                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
-                    "value": {
-                      "success": false,
-                      "status": 403,
-                      "error": {
-                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
-                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "INTERNAL_SERVER_ERROR": {
-                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
-                    "value": {
-                      "success": false,
-                      "status": 500,
-                      "error": {
-                        "code": "INTERNAL_SERVER_ERROR",
-                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Số thông báo chưa đọc (chấm đỏ trên chuông)",
-        "tags": [
-          "Notifications"
-        ]
-      }
-    },
-    "/api/v1/me/notifications/read-all": {
-      "post": {
-        "operationId": "markAllNotificationsRead",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "success",
-                    "status",
-                    "data"
-                  ],
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    },
-                    "status": {
-                      "type": "integer",
-                      "example": 200
-                    },
-                    "data": {
-                      "type": "object",
-                      "nullable": true,
-                      "example": null
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "UNAUTHORIZED": {
-                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
-                    "value": {
-                      "success": false,
-                      "status": 401,
-                      "error": {
-                        "code": "UNAUTHORIZED",
-                        "message": "Bạn cần đăng nhập để tiếp tục"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Lỗi, error.code thuộc: AUTH_PASSWORD_CHANGE_REQUIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
-                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
-                    "value": {
-                      "success": false,
-                      "status": 403,
-                      "error": {
-                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
-                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "INTERNAL_SERVER_ERROR": {
-                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
-                    "value": {
-                      "success": false,
-                      "status": 500,
-                      "error": {
-                        "code": "INTERNAL_SERVER_ERROR",
-                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Đánh dấu mọi thông báo là đã đọc",
-        "tags": [
-          "Notifications"
-        ]
-      }
-    },
-    "/api/v1/me/notifications/{id}/read": {
-      "post": {
-        "description": "Chỉ thông báo của chính mình; đã đọc rồi thì giữ nguyên.",
-        "operationId": "markNotificationRead",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "success",
-                    "status",
-                    "data"
-                  ],
-                  "properties": {
-                    "success": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    },
-                    "status": {
-                      "type": "integer",
-                      "example": 200
-                    },
-                    "data": {
-                      "type": "object",
-                      "nullable": true,
-                      "example": null
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "VALIDATION_ERROR": {
-                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
-                    "value": {
-                      "success": false,
-                      "status": 400,
-                      "error": {
-                        "code": "VALIDATION_ERROR",
-                        "message": "Dữ liệu gửi lên không hợp lệ",
-                        "details": [
-                          {
-                            "field": "id",
-                            "message": "id không hợp lệ"
-                          }
-                        ]
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "UNAUTHORIZED": {
-                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
-                    "value": {
-                      "success": false,
-                      "status": 401,
-                      "error": {
-                        "code": "UNAUTHORIZED",
-                        "message": "Bạn cần đăng nhập để tiếp tục"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Lỗi, error.code thuộc: AUTH_PASSWORD_CHANGE_REQUIRED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
-                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
-                    "value": {
-                      "success": false,
-                      "status": 403,
-                      "error": {
-                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
-                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Lỗi, error.code thuộc: NOTIFICATION_NOT_FOUND",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "NOTIFICATION_NOT_FOUND": {
-                    "summary": "NOTIFICATION_NOT_FOUND: Không tìm thấy thông báo",
-                    "value": {
-                      "success": false,
-                      "status": 404,
-                      "error": {
-                        "code": "NOTIFICATION_NOT_FOUND",
-                        "message": "Không tìm thấy thông báo"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
-                },
-                "examples": {
-                  "INTERNAL_SERVER_ERROR": {
-                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
-                    "value": {
-                      "success": false,
-                      "status": 500,
-                      "error": {
-                        "code": "INTERNAL_SERVER_ERROR",
-                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Đánh dấu một thông báo là đã đọc",
-        "tags": [
-          "Notifications"
-        ]
-      }
-    },
     "/api/v1/me/progress/score-trend": {
       "get": {
         "description": "Cũ nhất trước. Mỗi điểm có scaledScore (TOEIC 10–990 hoặc %, null khi còn câu chờ AI chấm), choicePercent (% câu trắc nghiệm đúng, luôn có) và điểm từng kỹ năng; kèm targetScore của học viên.",
@@ -22992,7 +23840,10 @@
           "AI_QUOTA_EXCEEDED",
           "AI_UNAVAILABLE",
           "AI_EXPLANATION_NOT_SUPPORTED",
-          "NOTIFICATION_NOT_FOUND"
+          "NOTIFICATION_NOT_FOUND",
+          "TEACHER_APPLICATION_NOT_FOUND",
+          "TEACHER_APPLICATION_ALREADY_REVIEWED",
+          "TEACHER_APPLICATION_EMAIL_UNVERIFIED"
         ]
       },
       "FieldErrorDto": {
@@ -23460,6 +24311,383 @@
           "reviewedAt"
         ]
       },
+      "ApplicationTeacher": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Mã người dùng của giáo viên"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Trần Thị B"
+          },
+          "email": {
+            "type": "string",
+            "example": "giaovien@gmail.com"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "description": "Trạng thái tài khoản (khác trạng thái hồ sơ): LOCKED vẫn duyệt được",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "email",
+          "avatarUrl",
+          "status"
+        ]
+      },
+      "AdminTeacherApplicationListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeacherApplicationStatus"
+              }
+            ]
+          },
+          "organization": {
+            "type": "string",
+            "example": "Trung tâm Anh ngữ ABC"
+          },
+          "specialization": {
+            "type": "string",
+            "example": "TOEIC Listening & Reading"
+          },
+          "fileCount": {
+            "type": "integer",
+            "example": 2,
+            "description": "Số tệp minh chứng đã gửi"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "teacher": {
+            "$ref": "#/components/schemas/ApplicationTeacher"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "organization",
+          "specialization",
+          "fileCount",
+          "submittedAt",
+          "reviewedAt",
+          "teacher"
+        ]
+      },
+      "PaginationMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "example": 1
+          },
+          "limit": {
+            "type": "integer",
+            "example": 20
+          },
+          "total": {
+            "type": "integer",
+            "example": 42
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 3,
+            "description": "0 khi không có bản ghi nào"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ]
+      },
+      "TeacherApplicationQueue": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "REVIEWED"
+        ]
+      },
+      "ApplicationReviewer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Quản trị viên"
+          }
+        },
+        "required": [
+          "id",
+          "fullName"
+        ]
+      },
+      "ApplicationTeacherDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Mã người dùng của giáo viên"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Trần Thị B"
+          },
+          "email": {
+            "type": "string",
+            "example": "giaovien@gmail.com"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "description": "Trạng thái tài khoản (khác trạng thái hồ sơ): LOCKED vẫn duyệt được",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserStatus"
+              }
+            ]
+          },
+          "emailVerifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Ngày đăng ký tài khoản"
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "email",
+          "avatarUrl",
+          "status",
+          "emailVerifiedAt",
+          "createdAt"
+        ]
+      },
+      "AdminTeacherApplicationDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeacherApplicationStatus"
+              }
+            ]
+          },
+          "organization": {
+            "type": "string",
+            "example": "Trung tâm Anh ngữ ABC"
+          },
+          "specialization": {
+            "type": "string",
+            "example": "TOEIC Listening & Reading"
+          },
+          "credentialFiles": {
+            "description": "URL có chữ ký, hạn khoảng 30 phút",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CredentialFileView"
+            }
+          },
+          "rejectReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Chỉ có khi status = REJECTED"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "reviewer": {
+            "nullable": true,
+            "description": "Admin đã duyệt/từ chối; null khi chưa xét hoặc tài khoản admin đó đã bị xóa",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApplicationReviewer"
+              }
+            ]
+          },
+          "reviewable": {
+            "type": "boolean",
+            "description": "true: đang chờ và giáo viên đã xác minh email, admin duyệt/từ chối được"
+          },
+          "teacher": {
+            "$ref": "#/components/schemas/ApplicationTeacherDetail"
+          },
+          "otherApplications": {
+            "description": "Các lần gửi khác của giáo viên này, mới nhất trước",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyTeacherApplication"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "organization",
+          "specialization",
+          "credentialFiles",
+          "rejectReason",
+          "submittedAt",
+          "reviewedAt",
+          "reviewer",
+          "reviewable",
+          "teacher",
+          "otherApplications"
+        ]
+      },
+      "RejectApplicationDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500,
+            "example": "Minh chứng chưa rõ ràng, vui lòng gửi bản scan chứng chỉ TOEIC còn hạn."
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "NotificationType": {
+        "type": "string",
+        "enum": [
+          "ATTEMPT_GRADED",
+          "ATTEMPT_AUTO_SUBMITTED",
+          "GRADING_FAILED",
+          "TEACHER_REVIEWED",
+          "TEACHER_APPLICATION_SUBMITTED"
+        ],
+        "description": "ATTEMPT_GRADED: AI chấm xong, bài đã có điểm · ATTEMPT_AUTO_SUBMITTED: hết giờ, hệ thống tự nộp · GRADING_FAILED: có câu Speaking/Writing chấm lỗi, cần bấm \"Chấm lại\" · TEACHER_REVIEWED: giáo viên chấm lại một câu · TEACHER_APPLICATION_SUBMITTED (gửi admin): có hồ sơ giáo viên mới chờ duyệt"
+      },
+      "NotificationData": {
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Bài làm liên quan (trang kết quả, xem lại)"
+          },
+          "applicationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Hồ sơ giáo viên liên quan (trang duyệt hồ sơ của admin)"
+          }
+        }
+      },
+      "NotificationItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "description": "ATTEMPT_GRADED: AI chấm xong, bài đã có điểm · ATTEMPT_AUTO_SUBMITTED: hết giờ, hệ thống tự nộp · GRADING_FAILED: có câu Speaking/Writing chấm lỗi, cần bấm \"Chấm lại\" · TEACHER_REVIEWED: giáo viên chấm lại một câu · TEACHER_APPLICATION_SUBMITTED (gửi admin): có hồ sơ giáo viên mới chờ duyệt",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationType"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "example": "Đã chấm xong bài làm"
+          },
+          "message": {
+            "type": "string",
+            "example": "TOEIC Speaking Test 1: 150 điểm"
+          },
+          "data": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationData"
+              }
+            ]
+          },
+          "readAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "null: chưa đọc"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "title",
+          "message",
+          "data",
+          "readAt",
+          "createdAt"
+        ]
+      },
+      "UnreadNotificationCount": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 2
+          }
+        },
+        "required": [
+          "count"
+        ]
+      },
       "Level": {
         "type": "string",
         "enum": [
@@ -23630,34 +24858,6 @@
           "ipAddress",
           "userAgent",
           "createdAt"
-        ]
-      },
-      "PaginationMetaDto": {
-        "type": "object",
-        "properties": {
-          "page": {
-            "type": "integer",
-            "example": 1
-          },
-          "limit": {
-            "type": "integer",
-            "example": 20
-          },
-          "total": {
-            "type": "integer",
-            "example": 42
-          },
-          "totalPages": {
-            "type": "integer",
-            "example": 3,
-            "description": "0 khi không có bản ghi nào"
-          }
-        },
-        "required": [
-          "page",
-          "limit",
-          "total",
-          "totalPages"
         ]
       },
       "UpdateProfileDto": {
@@ -28965,91 +30165,6 @@
           "feedback"
         ]
       },
-      "NotificationType": {
-        "type": "string",
-        "enum": [
-          "ATTEMPT_GRADED",
-          "ATTEMPT_AUTO_SUBMITTED",
-          "GRADING_FAILED",
-          "TEACHER_REVIEWED"
-        ],
-        "description": "ATTEMPT_GRADED: AI chấm xong, bài đã có điểm · ATTEMPT_AUTO_SUBMITTED: hết giờ, hệ thống tự nộp · GRADING_FAILED: có câu Speaking/Writing chấm lỗi, cần bấm \"Chấm lại\""
-      },
-      "NotificationData": {
-        "type": "object",
-        "properties": {
-          "attemptId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Bài làm liên quan (trang kết quả, xem lại)"
-          }
-        }
-      },
-      "NotificationItem": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "type": {
-            "description": "ATTEMPT_GRADED: AI chấm xong, bài đã có điểm · ATTEMPT_AUTO_SUBMITTED: hết giờ, hệ thống tự nộp · GRADING_FAILED: có câu Speaking/Writing chấm lỗi, cần bấm \"Chấm lại\"",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/NotificationType"
-              }
-            ]
-          },
-          "title": {
-            "type": "string",
-            "example": "Đã chấm xong bài làm"
-          },
-          "message": {
-            "type": "string",
-            "example": "TOEIC Speaking Test 1: 150 điểm"
-          },
-          "data": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/NotificationData"
-              }
-            ]
-          },
-          "readAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "description": "null: chưa đọc"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "type",
-          "title",
-          "message",
-          "data",
-          "readAt",
-          "createdAt"
-        ]
-      },
-      "UnreadNotificationCount": {
-        "type": "object",
-        "properties": {
-          "count": {
-            "type": "integer",
-            "example": 2
-          }
-        },
-        "required": [
-          "count"
-        ]
-      },
       "ScoreTrendPoint": {
         "type": "object",
         "properties": {
@@ -30242,7 +31357,7 @@
           },
           "pendingApproval": {
             "type": "number",
-            "description": "Giáo viên chờ admin duyệt",
+            "description": "Hồ sơ giáo viên đang chờ duyệt (hàng chờ ở trang Duyệt giáo viên)",
             "example": 3
           }
         },

@@ -7,6 +7,8 @@ import { AdminSubjectsPage } from '@/features/admin-subjects/pages/AdminSubjects
 import { AdminSettingsPage } from '@/features/admin-settings/pages/AdminSettingsPage';
 import { AdminRolesPage } from '@/features/admin-roles/pages/AdminRolesPage';
 import { AdminAuditLogsPage } from '@/features/admin-audit-logs/pages/AdminAuditLogsPage';
+import { AdminTeacherApplicationDetailPage } from '@/features/admin-teacher-applications/pages/AdminTeacherApplicationDetailPage';
+import { AdminTeacherApplicationsPage } from '@/features/admin-teacher-applications/pages/AdminTeacherApplicationsPage';
 import { AdminUserDetailPage } from '@/features/admin-users/pages/AdminUserDetailPage';
 import { AdminUsersPage } from '@/features/admin-users/pages/AdminUsersPage';
 import { AuthLayout } from '@/features/auth/components/AuthLayout';
@@ -188,6 +190,11 @@ export const router = createBrowserRouter([
               { index: true, element: <AdminOverviewPage /> },
               { path: 'users', element: <AdminUsersPage /> },
               { path: 'users/:id', element: <AdminUserDetailPage /> },
+              { path: 'teacher-applications', element: <AdminTeacherApplicationsPage /> },
+              {
+                path: 'teacher-applications/:id',
+                element: <AdminTeacherApplicationDetailPage />,
+              },
               { path: 'audit-logs', element: <AdminAuditLogsPage /> },
               { path: 'settings', element: <AdminSettingsPage /> },
               { path: 'subjects', element: <AdminSubjectsPage /> },

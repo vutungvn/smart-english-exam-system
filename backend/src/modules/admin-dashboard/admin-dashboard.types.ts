@@ -36,7 +36,10 @@ export class DashboardUserStats {
   @ApiProperty({ description: 'Tài khoản đang bị khóa', example: 2 })
   locked: number;
 
-  @ApiProperty({ description: 'Giáo viên chờ admin duyệt', example: 3 })
+  @ApiProperty({
+    description: 'Hồ sơ giáo viên đang chờ duyệt (hàng chờ ở trang Duyệt giáo viên)',
+    example: 3,
+  })
   pendingApproval: number;
 }
 

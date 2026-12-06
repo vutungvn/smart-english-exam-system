@@ -23,6 +23,7 @@ import { resetPasswordTemplate } from './templates/reset-password.template.js';
 import { GoogleProfile } from './google-oauth.service.js';
 import { PermissionsService } from '../../infra/permissions/permissions.service.js';
 import type { InMemoryFile } from '../../common/types/in-memory-file.js';
+import { TeacherApplicationNotifier } from '../teacher-applications/teacher-application-notifier.service.js';
 import { TeacherCredentialsService } from '../teacher-applications/teacher-credentials.service.js';
 import type { RegisterTeacherDto } from './dto/register-teacher.dto.js';
 
@@ -73,6 +74,7 @@ export class AuthService {
     private readonly mail: MailService,
     private readonly permissions: PermissionsService,
     private readonly credentials: TeacherCredentialsService,
+    private readonly applicationNotifier: TeacherApplicationNotifier,
     config: ConfigService<Env, true>,
   ) {
     // Bỏ dấu "/" cuối để không ra link dạng http://host//verify-email
@@ -162,7 +164,11 @@ export class AuthService {
       where: { id: userId, status: UserStatus.PENDING_VERIFICATION },
       data: { status, emailVerifiedAt: new Date() },
     });
-    if (count > 0) return { status };
+    if (count > 0) {
+      // Hồ sơ giáo viên vào hàng chờ duyệt từ lúc này: báo admin
+      if (status === UserStatus.PENDING_APPROVAL) await this.applicationNotifier.submitted(userId);
+      return { status };
+    }
 
     const { status: current } = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },

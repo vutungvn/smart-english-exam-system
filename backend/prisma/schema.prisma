@@ -177,6 +177,8 @@ enum NotificationType {
   GRADING_FAILED
   /// Giáo viên chấm lại một câu Speaking/Writing (SPRINT-91)
   TEACHER_REVIEWED
+  /// Gửi admin: có hồ sơ giáo viên mới vào hàng chờ duyệt (giáo viên vừa xác minh email)
+  TEACHER_APPLICATION_SUBMITTED
 
   @@map("notification_type")
 }

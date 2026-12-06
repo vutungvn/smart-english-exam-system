@@ -132,6 +132,20 @@ export const enhancedApi = api.enhanceEndpoints({
     updateProfile: { invalidatesTags: ['Me', 'Progress'] },
     cancelAttempt: { invalidatesTags: ['Attempts', 'Exam Catalog'] },
 
+    // Duyệt/từ chối hồ sơ giáo viên: trạng thái tài khoản (trang Người dùng), số chờ duyệt
+    // (Tổng quan) và nhật ký kiểm toán đổi theo
+    approveTeacherApplication: {
+      invalidatesTags: [
+        'Admin Teacher Applications',
+        'Admin Users',
+        'Admin Dashboard',
+        'Admin Audit Logs',
+      ],
+    },
+    rejectTeacherApplication: {
+      invalidatesTags: ['Admin Teacher Applications', 'Admin Dashboard', 'Admin Audit Logs'],
+    },
+
     // Giải thích bằng AI: phản hồi có sẵn số lượt còn lại, ghi luôn vào getMyAiQuotas để dòng
     // "Còn x/20 lượt" của các câu khác trên trang đổi theo; lỗi (hết lượt…) thì tải lại số lượt
     getAiExplanation: {

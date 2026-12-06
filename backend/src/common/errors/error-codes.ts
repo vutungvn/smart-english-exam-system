@@ -124,6 +124,11 @@ export const ErrorCode = {
 
   // Thông báo
   NOTIFICATION_NOT_FOUND: 'NOTIFICATION_NOT_FOUND',
+
+  // Duyệt hồ sơ giáo viên
+  TEACHER_APPLICATION_NOT_FOUND: 'TEACHER_APPLICATION_NOT_FOUND',
+  TEACHER_APPLICATION_ALREADY_REVIEWED: 'TEACHER_APPLICATION_ALREADY_REVIEWED',
+  TEACHER_APPLICATION_EMAIL_UNVERIFIED: 'TEACHER_APPLICATION_EMAIL_UNVERIFIED',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -510,6 +515,19 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorDefinition> = {
   [ErrorCode.NOTIFICATION_NOT_FOUND]: {
     status: HttpStatus.NOT_FOUND,
     message: 'Không tìm thấy thông báo',
+  },
+  [ErrorCode.TEACHER_APPLICATION_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Không tìm thấy hồ sơ giáo viên',
+  },
+  // Hai admin (hoặc hai tab) cùng xét một hồ sơ: chỉ lần đầu thành công
+  [ErrorCode.TEACHER_APPLICATION_ALREADY_REVIEWED]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Hồ sơ này đã được xét trước đó',
+  },
+  [ErrorCode.TEACHER_APPLICATION_EMAIL_UNVERIFIED]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Giáo viên chưa xác minh email, chưa xét duyệt được hồ sơ',
   },
 };
 

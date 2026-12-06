@@ -81,5 +81,5 @@ export function formatGeneratedAt(iso: string): string {
   return `${timeFormat.format(date)} · ${dayFormat.format(date)}`;
 }
 
-/** Danh sách giáo viên chờ duyệt (trang Duyệt giáo viên chưa có: dùng bộ lọc trang Người dùng) */
-export const PENDING_TEACHERS_PATH = '/admin/users?role=TEACHER&status=PENDING_APPROVAL';
+/** Hàng chờ ở trang Duyệt giáo viên */
+export const PENDING_TEACHERS_PATH = '/admin/teacher-applications';
