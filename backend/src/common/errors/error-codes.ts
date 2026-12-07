@@ -129,6 +129,8 @@ export const ErrorCode = {
   TEACHER_APPLICATION_NOT_FOUND: 'TEACHER_APPLICATION_NOT_FOUND',
   TEACHER_APPLICATION_ALREADY_REVIEWED: 'TEACHER_APPLICATION_ALREADY_REVIEWED',
   TEACHER_APPLICATION_EMAIL_UNVERIFIED: 'TEACHER_APPLICATION_EMAIL_UNVERIFIED',
+  TEACHER_APPLICATION_PENDING_EXISTS: 'TEACHER_APPLICATION_PENDING_EXISTS',
+  TEACHER_APPLICATION_NOT_RESUBMITTABLE: 'TEACHER_APPLICATION_NOT_RESUBMITTABLE',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -528,6 +530,15 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorDefinition> = {
   [ErrorCode.TEACHER_APPLICATION_EMAIL_UNVERIFIED]: {
     status: HttpStatus.CONFLICT,
     message: 'Giáo viên chưa xác minh email, chưa xét duyệt được hồ sơ',
+  },
+  // Gửi lại khi đang có hồ sơ chờ duyệt (bấm đúp, hai tab): chỉ lần đầu thành công
+  [ErrorCode.TEACHER_APPLICATION_PENDING_EXISTS]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Bạn đã có hồ sơ đang chờ duyệt, vui lòng chờ kết quả',
+  },
+  [ErrorCode.TEACHER_APPLICATION_NOT_RESUBMITTABLE]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Chỉ gửi lại được khi hồ sơ gần nhất bị từ chối',
   },
 };
 

@@ -1606,6 +1606,266 @@
         "tags": [
           "Teacher Applications"
         ]
+      },
+      "post": {
+        "description": "Chỉ khi lần gửi gần nhất bị từ chối. Tạo lần gửi mới chờ duyệt, báo admin; trả về toàn bộ các lần gửi (mới nhất trước). Gọi được bằng phiên hạn chế.",
+        "operationId": "resubmitApplication",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ResubmitApplicationDto"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "credentials": {
+                        "type": "array",
+                        "maxItems": 3,
+                        "items": {
+                          "type": "string",
+                          "format": "binary"
+                        },
+                        "description": "Tệp minh chứng mới (không bắt buộc): PDF, JPG, PNG, mỗi tệp 5 MB"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 201
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MyTeacherApplication"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: TEACHER_APPLICATION_PENDING_EXISTS, TEACHER_APPLICATION_NOT_RESUBMITTABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "TEACHER_APPLICATION_PENDING_EXISTS": {
+                    "summary": "TEACHER_APPLICATION_PENDING_EXISTS: Bạn đã có hồ sơ đang chờ duyệt, vui lòng chờ kết quả",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "TEACHER_APPLICATION_PENDING_EXISTS",
+                        "message": "Bạn đã có hồ sơ đang chờ duyệt, vui lòng chờ kết quả"
+                      }
+                    }
+                  },
+                  "TEACHER_APPLICATION_NOT_RESUBMITTABLE": {
+                    "summary": "TEACHER_APPLICATION_NOT_RESUBMITTABLE: Chỉ gửi lại được khi hồ sơ gần nhất bị từ chối",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "TEACHER_APPLICATION_NOT_RESUBMITTABLE",
+                        "message": "Chỉ gửi lại được khi hồ sơ gần nhất bị từ chối"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Lỗi, error.code thuộc: PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "PAYLOAD_TOO_LARGE": {
+                    "summary": "PAYLOAD_TOO_LARGE: Dữ liệu gửi lên quá lớn",
+                    "value": {
+                      "success": false,
+                      "status": 413,
+                      "error": {
+                        "code": "PAYLOAD_TOO_LARGE",
+                        "message": "Dữ liệu gửi lên quá lớn"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi, error.code thuộc: STORAGE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "STORAGE_UNAVAILABLE": {
+                    "summary": "STORAGE_UNAVAILABLE: Kho lưu trữ tệp tạm thời không khả dụng, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 503,
+                      "error": {
+                        "code": "STORAGE_UNAVAILABLE",
+                        "message": "Kho lưu trữ tệp tạm thời không khả dụng, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gửi lại hồ sơ sau khi bị từ chối",
+        "tags": [
+          "Teacher Applications"
+        ]
       }
     },
     "/api/v1/admin/teacher-applications": {
@@ -23843,7 +24103,9 @@
           "NOTIFICATION_NOT_FOUND",
           "TEACHER_APPLICATION_NOT_FOUND",
           "TEACHER_APPLICATION_ALREADY_REVIEWED",
-          "TEACHER_APPLICATION_EMAIL_UNVERIFIED"
+          "TEACHER_APPLICATION_EMAIL_UNVERIFIED",
+          "TEACHER_APPLICATION_PENDING_EXISTS",
+          "TEACHER_APPLICATION_NOT_RESUBMITTABLE"
         ]
       },
       "FieldErrorDto": {
@@ -24226,6 +24488,11 @@
       "CredentialFileView": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Mã tệp, gửi trong keepFileIds để giữ lại tệp này khi gửi lại hồ sơ"
+          },
           "name": {
             "type": "string",
             "example": "Chung-chi-TOEIC.pdf",
@@ -24251,6 +24518,7 @@
           }
         },
         "required": [
+          "id",
           "name",
           "contentType",
           "size",
@@ -24309,6 +24577,36 @@
           "rejectReason",
           "submittedAt",
           "reviewedAt"
+        ]
+      },
+      "ResubmitApplicationDto": {
+        "type": "object",
+        "properties": {
+          "organization": {
+            "type": "string",
+            "example": "Trung tâm Anh ngữ ABC",
+            "minLength": 2,
+            "maxLength": 255
+          },
+          "specialization": {
+            "type": "string",
+            "example": "TOEIC Listening & Reading",
+            "minLength": 2,
+            "maxLength": 255
+          },
+          "keepFileIds": {
+            "maxItems": 3,
+            "description": "Mã các tệp của lần bị từ chối gần nhất muốn giữ lại (id trong credentialFiles). Gửi lặp lại trường cho nhiều tệp; tổng tệp giữ lại và tệp mới tối đa 3",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "organization",
+          "specialization"
         ]
       },
       "ApplicationTeacher": {

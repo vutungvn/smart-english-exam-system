@@ -21,8 +21,11 @@ export class TeacherApplicationNotifier {
     private readonly notifications: NotificationsService,
   ) {}
 
-  /** Hồ sơ đang chờ mới nhất của giáo viên vừa sẵn sàng để duyệt */
-  async submitted(teacherId: string): Promise<void> {
+  /**
+   * Hồ sơ đang chờ mới nhất của giáo viên vừa sẵn sàng để duyệt: giáo viên mới xác minh email,
+   * hoặc gửi lại hồ sơ sau khi bị từ chối (resubmitted)
+   */
+  async submitted(teacherId: string, { resubmitted = false } = {}): Promise<void> {
     try {
       const application = await this.prisma.teacherApplication.findFirst({
         where: { teacherId, status: TeacherApplicationStatus.PENDING },
@@ -39,8 +42,10 @@ export class TeacherApplicationNotifier {
         admins.map(({ id }) =>
           this.notifications.notify(id, {
             type: NotificationType.TEACHER_APPLICATION_SUBMITTED,
-            title: 'Có hồ sơ giáo viên mới',
-            message: `${application.teacher.user.fullName} vừa gửi hồ sơ đăng ký giáo viên, đang chờ duyệt.`,
+            title: resubmitted ? 'Giáo viên gửi lại hồ sơ' : 'Có hồ sơ giáo viên mới',
+            message: resubmitted
+              ? `${application.teacher.user.fullName} vừa gửi lại hồ sơ sau khi bị từ chối, đang chờ duyệt.`
+              : `${application.teacher.user.fullName} vừa gửi hồ sơ đăng ký giáo viên, đang chờ duyệt.`,
             data: { applicationId: application.id },
           }),
         ),

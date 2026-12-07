@@ -29,11 +29,13 @@ export function validateCredentialFile(file: File): string | null {
 
 /**
  * Thêm các tệp vừa chọn vào danh sách đang có: bỏ tệp sai, tệp trùng (cùng tên và dung lượng) và
- * phần vượt quá số tệp tối đa. Trả về danh sách mới và lỗi đầu tiên gặp phải (null nếu không có)
+ * phần vượt quá số tệp tối đa. Trả về danh sách mới và lỗi đầu tiên gặp phải (null nếu không có).
+ * `max`: số tệp mới còn được thêm (gửi lại hồ sơ: 3 trừ số tệp cũ giữ lại)
  */
 export function addCredentialFiles(
   current: File[],
   picked: File[],
+  max: number = CREDENTIAL_LIMITS.maxFiles,
 ): { files: File[]; error: string | null } {
   const files = [...current];
   let error: string | null = null;
@@ -44,7 +46,7 @@ export function addCredentialFiles(
       continue;
     }
     if (files.some((item) => item.name === file.name && item.size === file.size)) continue;
-    if (files.length >= CREDENTIAL_LIMITS.maxFiles) {
+    if (files.length >= max) {
       error ??= `Chỉ gửi kèm tối đa ${CREDENTIAL_LIMITS.maxFiles} tệp minh chứng.`;
       break;
     }

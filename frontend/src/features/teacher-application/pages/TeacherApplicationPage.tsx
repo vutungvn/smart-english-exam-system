@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router';
-import { ArrowRight, CircleX, LoaderCircle, LogOut, RefreshCw } from 'lucide-react';
+import {
+  ArrowRight,
+  CircleCheck,
+  CircleX,
+  LoaderCircle,
+  LogOut,
+  RefreshCw,
+  Send,
+  TriangleAlert,
+} from 'lucide-react';
 import { toApiError } from '@/api/errors';
 import {
   useListMyApplicationsQuery,
@@ -19,6 +28,7 @@ import { cn } from '@/lib/utils';
 import { selectCurrentUser, sessionCleared, sessionReceived } from '@/store/slice/auth-slice';
 import { ApplicationDetails } from '../components/ApplicationDetails';
 import { ApplicationHistory } from '../components/ApplicationHistory';
+import { ResubmitForm } from '../components/ResubmitForm';
 import { APPLICATION_STATUS_META } from '../labels';
 
 /**
@@ -71,6 +81,10 @@ function ApplicationContent() {
   const { data, error, isLoading, isFetching, refetch } = useListMyApplicationsQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
+  const [editing, setEditing] = useState(false);
+  const [notice, setNotice] = useState<{ tone: 'success' | 'warning'; message: string } | null>(
+    null,
+  );
 
   if (isLoading) {
     return (
@@ -109,9 +123,56 @@ function ApplicationContent() {
     );
   }
 
+  // Chỉ gửi lại được khi lần gần nhất bị từ chối; tải lại thấy trạng thái khác thì đóng form
+  if (editing && current.status === 'REJECTED') {
+    return (
+      <ResubmitForm
+        rejected={current}
+        onCancel={() => setEditing(false)}
+        onDone={() => {
+          setEditing(false);
+          setNotice({
+            tone: 'success',
+            message: 'Đã gửi lại hồ sơ. Quản trị viên sẽ xét lại và báo kết quả qua email.',
+          });
+        }}
+        onStale={(message) => {
+          setEditing(false);
+          setNotice({ tone: 'warning', message });
+          void refetch();
+        }}
+      />
+    );
+  }
+
   return (
     <>
-      <CurrentStatus application={current} />
+      {notice && (
+        <div
+          role="status"
+          className={cn(
+            'flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm',
+            notice.tone === 'success'
+              ? 'bg-success-soft text-success'
+              : 'bg-amber-50 text-amber-800',
+          )}
+        >
+          {notice.tone === 'success' ? (
+            <CircleCheck className="mt-0.5 size-4 shrink-0" />
+          ) : (
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+          )}
+          <p className="flex-1">{notice.message}</p>
+        </div>
+      )}
+
+      <CurrentStatus
+        application={current}
+        onResubmit={() => {
+          setNotice(null);
+          setEditing(true);
+        }}
+      />
       <ApplicationDetails application={current} />
 
       {current.credentialFiles.length > 0 && (
@@ -136,7 +197,13 @@ function ApplicationContent() {
   );
 }
 
-function CurrentStatus({ application }: { application: MyTeacherApplication }) {
+function CurrentStatus({
+  application,
+  onResubmit,
+}: {
+  application: MyTeacherApplication;
+  onResubmit: () => void;
+}) {
   const meta = APPLICATION_STATUS_META[application.status];
   const Icon = meta.icon;
 
@@ -164,6 +231,13 @@ function CurrentStatus({ application }: { application: MyTeacherApplication }) {
             {application.rejectReason}
           </p>
         </div>
+      )}
+
+      {application.status === 'REJECTED' && (
+        <SubmitButton type="button" onClick={onResubmit}>
+          Gửi lại hồ sơ
+          <Send />
+        </SubmitButton>
       )}
 
       {application.status === 'APPROVED' && <EnterTeacherArea />}

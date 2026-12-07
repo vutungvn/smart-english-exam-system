@@ -27,6 +27,17 @@ export type CredentialFile = {
   size: number;
 };
 
+/** Tên trường multipart liệt kê các tệp của lần gửi trước muốn giữ lại khi gửi lại hồ sơ */
+export const KEEP_FILES_FIELD = 'keepFileIds';
+
+/**
+ * Mã của một tệp minh chứng: phần uuid trong key (teacher-credentials/<uuid>.<đuôi>). Trả cho người
+ * xem thay vì key, để chọn tệp giữ lại khi gửi lại hồ sơ
+ */
+export function credentialFileId(key: string): string {
+  return key.slice(key.lastIndexOf('/') + 1).split('.')[0];
+}
+
 /** Định dạng nhận được, nhận dạng theo NỘI DUNG tệp (không tin đuôi tệp hay Content-Type) */
 const SNIFFED: Record<string, TeacherCredentialExt> = {
   'application/pdf': 'pdf',

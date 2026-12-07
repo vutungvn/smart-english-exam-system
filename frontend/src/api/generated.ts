@@ -94,6 +94,17 @@ const injectedRtkApi = api
         query: () => ({ url: `/api/v1/teacher/applications` }),
         providesTags: ['Teacher Applications'],
       }),
+      resubmitApplication: build.mutation<
+        ResubmitApplicationApiResponse,
+        ResubmitApplicationApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/teacher/applications`,
+          method: 'POST',
+          body: queryArg,
+        }),
+        invalidatesTags: ['Teacher Applications'],
+      }),
       listTeacherApplications: build.query<
         ListTeacherApplicationsApiResponse,
         ListTeacherApplicationsApiArg
@@ -1028,6 +1039,15 @@ export type ListMyApplicationsApiResponse = /** status 200 Thành công */ {
   data: MyTeacherApplication[];
 };
 export type ListMyApplicationsApiArg = void;
+export type ResubmitApplicationApiResponse = /** status 201 Thành công */ {
+  success: true;
+  status: number;
+  data: MyTeacherApplication[];
+};
+export type ResubmitApplicationApiArg = ResubmitApplicationDto & {
+  /** Tệp minh chứng mới (không bắt buộc): PDF, JPG, PNG, mỗi tệp 5 MB */
+  credentials?: Blob[];
+};
 export type ListTeacherApplicationsApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -2059,7 +2079,9 @@ export type ErrorCode =
   | 'NOTIFICATION_NOT_FOUND'
   | 'TEACHER_APPLICATION_NOT_FOUND'
   | 'TEACHER_APPLICATION_ALREADY_REVIEWED'
-  | 'TEACHER_APPLICATION_EMAIL_UNVERIFIED';
+  | 'TEACHER_APPLICATION_EMAIL_UNVERIFIED'
+  | 'TEACHER_APPLICATION_PENDING_EXISTS'
+  | 'TEACHER_APPLICATION_NOT_RESUBMITTABLE';
 export type FieldErrorDto = {
   /** Trường lỗi, trường lồng nhau dạng address.city */
   field: string;
@@ -2142,6 +2164,8 @@ export type LoginDto = {
 };
 export type TeacherApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type CredentialFileView = {
+  /** Mã tệp, gửi trong keepFileIds để giữ lại tệp này khi gửi lại hồ sơ */
+  id: string;
   /** Tên tệp gốc lúc tải lên */
   name: string;
   contentType: 'application/pdf' | 'image/jpeg' | 'image/png';
@@ -2160,6 +2184,12 @@ export type MyTeacherApplication = {
   rejectReason: string | null;
   submittedAt: string;
   reviewedAt: string | null;
+};
+export type ResubmitApplicationDto = {
+  organization: string;
+  specialization: string;
+  /** Mã các tệp của lần bị từ chối gần nhất muốn giữ lại (id trong credentialFiles). Gửi lặp lại trường cho nhiều tệp; tổng tệp giữ lại và tệp mới tối đa 3 */
+  keepFileIds?: string[];
 };
 export type ApplicationTeacher = {
   /** Mã người dùng của giáo viên */
@@ -4151,6 +4181,7 @@ export const {
   useRefreshMutation,
   useLogoutMutation,
   useListMyApplicationsQuery,
+  useResubmitApplicationMutation,
   useListTeacherApplicationsQuery,
   useGetTeacherApplicationQuery,
   useApproveTeacherApplicationMutation,

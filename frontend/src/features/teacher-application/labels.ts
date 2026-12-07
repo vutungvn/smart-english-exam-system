@@ -27,7 +27,8 @@ export const APPLICATION_STATUS_META: Record<TeacherApplicationStatus, StatusMet
   REJECTED: {
     label: 'Bị từ chối',
     title: 'Hồ sơ chưa được chấp thuận',
-    description: 'Quản trị viên đã từ chối hồ sơ này với lý do bên dưới.',
+    description:
+      'Quản trị viên đã từ chối hồ sơ này với lý do bên dưới. Bạn có thể sửa lại và gửi hồ sơ mới.',
     icon: CircleX,
     iconClass: 'bg-danger-soft text-destructive ring-danger-soft/60',
     pill: 'bg-danger-soft text-destructive',

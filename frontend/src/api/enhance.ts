@@ -48,6 +48,17 @@ export const enhancedApi = api.enhanceEndpoints({
         return { url: '/api/v1/auth/register/teacher', method: 'POST', body };
       },
     },
+    // Gửi lại hồ sơ giáo viên: multipart như đăng ký; mỗi tệp cũ giữ lại là một trường keepFileIds
+    resubmitApplication: {
+      query: ({ credentials = [], keepFileIds = [], organization, specialization }) => {
+        const body = new FormData();
+        body.append('organization', organization);
+        body.append('specialization', specialization);
+        for (const id of keepFileIds) body.append('keepFileIds', id);
+        for (const file of credentials) body.append('credentials', file);
+        return { url: '/api/v1/teacher/applications', method: 'POST', body };
+      },
+    },
     // Codegen gửi body { file } dạng JSON, backend nhận multipart/form-data (field "file")
     uploadAvatar: {
       query: ({ file }) => {

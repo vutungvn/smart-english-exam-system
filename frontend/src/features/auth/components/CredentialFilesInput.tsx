@@ -17,6 +17,8 @@ interface CredentialFilesInputProps {
   onPickError: (message: string | null) => void;
   invalid?: boolean;
   disabled?: boolean;
+  /** Số tệp mới chọn được; gửi lại hồ sơ thì trừ đi số tệp cũ giữ lại */
+  maxFiles?: number;
 }
 
 /** Chọn tối đa 3 tệp minh chứng (bấm chọn hoặc kéo thả), xóa được từng tệp trước khi gửi */
@@ -27,14 +29,15 @@ export function CredentialFilesInput({
   onPickError,
   invalid,
   disabled,
+  maxFiles = CREDENTIAL_LIMITS.maxFiles,
 }: CredentialFilesInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
-  const full = value.length >= CREDENTIAL_LIMITS.maxFiles;
+  const full = value.length >= maxFiles;
 
   const pick = (picked: File[]) => {
     if (picked.length === 0) return;
-    const { files, error } = addCredentialFiles(value, picked);
+    const { files, error } = addCredentialFiles(value, picked, maxFiles);
     onChange(files);
     onPickError(error);
   };

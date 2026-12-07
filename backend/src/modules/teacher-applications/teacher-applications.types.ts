@@ -3,6 +3,12 @@ import { TeacherApplicationStatus, UserStatus } from '../../generated/prisma/enu
 
 // Khai báo trước MyTeacherApplication: decorator của class đó tham chiếu tới class này khi nạp file
 export class CredentialFileView {
+  @ApiProperty({
+    format: 'uuid',
+    description: 'Mã tệp, gửi trong keepFileIds để giữ lại tệp này khi gửi lại hồ sơ',
+  })
+  id: string;
+
   @ApiProperty({ example: 'Chung-chi-TOEIC.pdf', description: 'Tên tệp gốc lúc tải lên' })
   name: string;
 
