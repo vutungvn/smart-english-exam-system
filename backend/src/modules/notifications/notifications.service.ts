@@ -59,12 +59,42 @@ export class NotificationsService {
     }
   }
 
-  /** Đã có thông báo chưa đọc cùng loại cho bài làm này (tránh báo lặp khi nhiều câu cùng lỗi) */
-  async hasUnread(userId: string, type: NotificationType, attemptId: string): Promise<boolean> {
-    const count = await this.prisma.notification.count({
-      where: { userId, type, readAt: null, data: { path: ['attemptId'], equals: attemptId } },
-    });
-    return count > 0;
+  /**
+   * Mỗi bài làm chỉ giữ một thông báo chưa đọc của loại này (nhiều câu cùng lỗi chỉ báo một lần):
+   * chưa có thì tạo và phát qua WebSocket, đã có thì cập nhật nội dung tại chỗ, không phát lại
+   * (tránh hiện thêm toast). Khóa advisory theo (loại, bài làm) giữ đến hết transaction: các job
+   * chấm chạy song song lần lượt vào, job sau thấy thông báo job trước vừa tạo, và nội dung soạn
+   * trong khóa (ví dụ số câu lỗi) luôn tính trên dữ liệu mới nhất. Không bao giờ ném lỗi như notify
+   */
+  async notifyOncePerAttempt(
+    userId: string,
+    attemptId: string,
+    type: NotificationType,
+    compose: (tx: Prisma.TransactionClient) => Promise<Pick<NewNotification, 'title' | 'message'>>,
+  ): Promise<void> {
+    try {
+      const created = await this.prisma.$transaction(async (tx) => {
+        // pg_advisory_xact_lock trả về void: dùng $executeRaw, $queryRaw không đọc được cột void
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`notification:${type}:${attemptId}`}))`;
+        const content = await compose(tx);
+        const unread = await tx.notification.findFirst({
+          where: { userId, type, readAt: null, data: { path: ['attemptId'], equals: attemptId } },
+          select: { id: true },
+        });
+        if (unread) {
+          await tx.notification.update({ where: { id: unread.id }, data: content });
+          return null;
+        }
+        return tx.notification.create({
+          data: { userId, type, ...content, data: { attemptId } },
+          select: itemSelect,
+        });
+      });
+      // Phát sau khi commit: client không nhận thông báo của transaction bị rollback
+      if (created) this.gateway.send(userId, toItem(created));
+    } catch (error) {
+      this.logger.error(`Không gửi được thông báo ${type}: ${(error as Error).message}`);
+    }
   }
 
   async list(userId: string, query: PaginationQueryDto): Promise<WithMeta<NotificationItem[]>> {

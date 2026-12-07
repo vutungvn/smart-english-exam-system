@@ -74,27 +74,31 @@ export class AttemptNotificationsService {
 
   /**
    * Một câu vừa chấm lỗi hẳn (hết số lần thử). Nhiều câu lỗi cùng bài chỉ báo một lần khi thông báo
-   * trước chưa đọc
+   * trước chưa đọc; câu lỗi sau cập nhật lại số câu lỗi trong thông báo đó
    */
   gradingFailed(attemptId: string): Promise<void> {
     return this.safely(attemptId, async () => {
       const info = await this.load(attemptId);
       if (!info || info.status !== AttemptStatus.SUBMITTED) return;
-      const type = NotificationType.GRADING_FAILED;
-      if (await this.notifications.hasUnread(info.studentId, type, attemptId)) return;
-      const failed = await this.prisma.answerAssessment.count({
-        where: {
-          grader: Grader.AI,
-          status: AssessmentStatus.FAILED,
-          attemptAnswer: { attemptId },
+      await this.notifications.notifyOncePerAttempt(
+        info.studentId,
+        attemptId,
+        NotificationType.GRADING_FAILED,
+        async (tx) => {
+          // Đếm trong khóa: câu lỗi của job chạy song song đã ghi xong trước khi job này vào khóa
+          const failed = await tx.answerAssessment.count({
+            where: {
+              grader: Grader.AI,
+              status: AssessmentStatus.FAILED,
+              attemptAnswer: { attemptId },
+            },
+          });
+          return {
+            title: 'Có câu AI chưa chấm được',
+            message: `${info.name}: ${failed} câu chấm lỗi. Mở trang xem lại để bấm "Chấm lại".`,
+          };
         },
-      });
-      await this.notifications.notify(info.studentId, {
-        type,
-        title: 'Có câu AI chưa chấm được',
-        message: `${info.name}: ${failed} câu chấm lỗi. Mở trang xem lại để bấm "Chấm lại".`,
-        data: { attemptId },
-      });
+      );
     });
   }
 

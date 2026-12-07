@@ -224,24 +224,23 @@ describe('Thông báo: REST /me/notifications và Socket.IO /notifications (e2e)
       await student.post(`/attempts/${attemptId}/submit`);
       await failed;
 
-      // Chờ câu còn lại cũng lỗi: vẫn chỉ một thông báo (thông báo trước chưa đọc)
+      // Chờ câu còn lại cũng lỗi và job của nó xử lý xong thông báo: câu lỗi sau cập nhật số câu
+      // trong thông báo chưa đọc đã có, không tạo thêm (hai job chạy song song cũng không lọt)
+      const where = {
+        userId: studentId,
+        type: NotificationType.GRADING_FAILED,
+        data: { path: ['attemptId'], equals: attemptId },
+      };
       const until = Date.now() + WAIT_MS;
       while (
-        (await prisma.answerAssessment.count({
-          where: { status: 'FAILED', attemptAnswer: { attemptId } },
-        })) < 2
+        !(
+          await prisma.notification.findFirst({ where, select: { message: true } })
+        )?.message.includes('2 câu chấm lỗi')
       ) {
         if (Date.now() > until) throw new Error('Hết thời gian chờ chấm lỗi');
         await new Promise((resolve) => setTimeout(resolve, 300));
       }
-      const count = await prisma.notification.count({
-        where: {
-          userId: studentId,
-          type: 'GRADING_FAILED',
-          data: { path: ['attemptId'], equals: attemptId },
-        },
-      });
-      expect(count).toBe(1);
+      expect(await prisma.notification.count({ where })).toBe(1);
     });
 
     it('hết giờ, hệ thống tự nộp: đẩy ATTEMPT_AUTO_SUBMITTED kèm điểm', async () => {
