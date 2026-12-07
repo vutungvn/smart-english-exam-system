@@ -13,7 +13,8 @@ interface QuestionTableProps {
   currentUserId?: string;
   /** Đang tải trang mới: làm mờ bảng cũ thay vì nháy về khung xương */
   fetching: boolean;
-  onDelete: (question: QuestionSummary) => void;
+  /** Bỏ trống: không có quyền xóa, menu không hiện mục Xóa */
+  onDelete?: (question: QuestionSummary) => void;
   /** Chọn nhiều để xóa; chỉ chọn được câu do mình tạo */
   selection?: Selection;
 }
@@ -150,7 +151,7 @@ export function QuestionTable({
                   <RowMenu
                     mine={mine}
                     onView={() => void navigate(detailPath)}
-                    onDelete={() => onDelete(question)}
+                    onDelete={onDelete && (() => onDelete(question))}
                   />
                 </td>
               </tr>
@@ -169,7 +170,7 @@ function RowMenu({
 }: {
   mine: boolean;
   onView: () => void;
-  onDelete: () => void;
+  onDelete?: () => void;
 }) {
   return (
     <DropdownMenu.Root>
@@ -195,7 +196,7 @@ function RowMenu({
             )}
             {mine ? 'Xem & sửa' : 'Xem chi tiết'}
           </DropdownMenu.Item>
-          {mine && (
+          {mine && onDelete && (
             <>
               <DropdownMenu.Separator className="my-1 h-px bg-border" />
               <DropdownMenu.Item

@@ -17,7 +17,12 @@ import { describeOAuthError, OAUTH_ERROR_PARAM } from '../oauth-errors';
 import { loginSchema, type LoginValues } from '../schemas';
 import { useAppDispatch } from '@/hooks/hooks';
 import { sessionReceived } from '@/store/slice/auth-slice';
-import { getChangePasswordPath, getHomePath, type RedirectState } from '../home-path';
+import {
+  getChangePasswordPath,
+  getUserHomePath,
+  TEACHER_APPLICATION_PATH,
+  type RedirectState,
+} from '../home-path';
 
 // Màn Đăng nhập theo Stitch (project "Hệ thống luyện thi tiếng anh")
 export function LoginPage() {
@@ -47,11 +52,15 @@ export function LoginPage() {
       const { data: session } = await login(values).unwrap();
       dispatch(sessionReceived(session));
       // Về trang đang định vào trước khi bị chuyển sang Đăng nhập, không có thì về trang chủ theo vai trò.
-      // Tài khoản bị buộc đổi mật khẩu thì vào thẳng trang Đổi mật khẩu
+      // Tài khoản bị buộc đổi mật khẩu thì vào thẳng trang Đổi mật khẩu, giáo viên chưa được duyệt
+      // thì vào trang trạng thái hồ sơ
       const from = (location.state as RedirectState | null)?.from;
-      const target = session.user.mustChangePassword
-        ? getChangePasswordPath(session.user.role)
-        : (from ?? getHomePath(session.user.role));
+      const { user } = session;
+      const target = user.mustChangePassword
+        ? getChangePasswordPath(user.role)
+        : user.pendingApproval
+          ? TEACHER_APPLICATION_PATH
+          : (from ?? getUserHomePath(user));
       void navigate(target, { replace: true });
     } catch (error) {
       const apiError = toApiError(error);
@@ -65,14 +74,11 @@ export function LoginPage() {
       <AuthHeader
         badge="Luyện thi TOEIC 4 kỹ năng"
         title="Đăng nhập tài khoản"
-        description="Chào mừng bạn trở lại! Tiếp tục lộ trình luyện thi TOEIC cùng Smart English Exam."
+        description="Chào mừng bạn trở lại Smart English Exam!"
       >
         <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-slate-100/90 px-3 py-1 text-xs font-medium text-slate-600 shadow-2xs">
           <ShieldCheck className="size-3.5 text-primary" />
-          <span>
-            Dùng chung cho <strong className="font-semibold text-slate-900">Học viên</strong> &amp;{' '}
-            <strong className="font-semibold text-slate-900">Giáo viên</strong>
-          </span>
+          <span>Tự động vào đúng khu vực theo tài khoản của bạn</span>
         </span>
       </AuthHeader>
 

@@ -47,6 +47,13 @@ export const ErrorCode = {
   AUDIT_LOG_NOT_FOUND: 'AUDIT_LOG_NOT_FOUND',
   AUDIT_EXPORT_TOO_LARGE: 'AUDIT_EXPORT_TOO_LARGE',
 
+  // Cấu hình hệ thống
+  SETTING_GROUP_NOT_FOUND: 'SETTING_GROUP_NOT_FOUND',
+
+  // Vai trò & ma trận quyền
+  ROLE_NOT_FOUND: 'ROLE_NOT_FOUND',
+  ROLE_PERMISSIONS_FIXED: 'ROLE_PERMISSIONS_FIXED',
+
   // Tệp
   STORAGE_UNAVAILABLE: 'STORAGE_UNAVAILABLE',
   AVATAR_INVALID_IMAGE: 'AVATAR_INVALID_IMAGE',
@@ -56,6 +63,13 @@ export const ErrorCode = {
 
   // Ngân hàng câu hỏi
   SUBJECT_NOT_FOUND: 'SUBJECT_NOT_FOUND',
+  SUBJECT_CODE_EXISTS: 'SUBJECT_CODE_EXISTS',
+  SUBJECT_IN_USE: 'SUBJECT_IN_USE',
+  SUBJECT_PROTECTED: 'SUBJECT_PROTECTED',
+  TOPIC_NOT_FOUND: 'TOPIC_NOT_FOUND',
+  TOPIC_NAME_EXISTS: 'TOPIC_NAME_EXISTS',
+  TOPIC_IN_USE: 'TOPIC_IN_USE',
+  TOPICS_NOT_SUPPORTED: 'TOPICS_NOT_SUPPORTED',
   QUESTION_NOT_FOUND: 'QUESTION_NOT_FOUND',
   QUESTION_GROUP_NOT_FOUND: 'QUESTION_GROUP_NOT_FOUND',
   QUESTION_GROUP_NOT_EMPTY: 'QUESTION_GROUP_NOT_EMPTY',
@@ -110,6 +124,13 @@ export const ErrorCode = {
 
   // Thông báo
   NOTIFICATION_NOT_FOUND: 'NOTIFICATION_NOT_FOUND',
+
+  // Duyệt hồ sơ giáo viên
+  TEACHER_APPLICATION_NOT_FOUND: 'TEACHER_APPLICATION_NOT_FOUND',
+  TEACHER_APPLICATION_ALREADY_REVIEWED: 'TEACHER_APPLICATION_ALREADY_REVIEWED',
+  TEACHER_APPLICATION_EMAIL_UNVERIFIED: 'TEACHER_APPLICATION_EMAIL_UNVERIFIED',
+  TEACHER_APPLICATION_PENDING_EXISTS: 'TEACHER_APPLICATION_PENDING_EXISTS',
+  TEACHER_APPLICATION_NOT_RESUBMITTABLE: 'TEACHER_APPLICATION_NOT_RESUBMITTABLE',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -171,9 +192,10 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorDefinition> = {
     status: HttpStatus.FORBIDDEN,
     message: 'Tài khoản chưa xác minh email, vui lòng kiểm tra hộp thư',
   },
+  // Phiên của giáo viên chưa được duyệt chỉ gọi được route xem hồ sơ duyệt (@AllowPendingApproval)
   [ErrorCode.AUTH_ACCOUNT_PENDING_APPROVAL]: {
     status: HttpStatus.FORBIDDEN,
-    message: 'Tài khoản đang chờ quản trị viên phê duyệt',
+    message: 'Tài khoản giáo viên chưa được phê duyệt, bạn chỉ xem được trạng thái hồ sơ',
   },
   [ErrorCode.AUTH_ACCOUNT_LOCKED]: {
     status: HttpStatus.FORBIDDEN,
@@ -252,6 +274,19 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorDefinition> = {
     message: 'Quá nhiều bản ghi để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc',
   },
 
+  // Cấu hình hệ thống
+  [ErrorCode.SETTING_GROUP_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Không tìm thấy nhóm cấu hình',
+  },
+
+  // Vai trò & ma trận quyền
+  [ErrorCode.ROLE_NOT_FOUND]: { status: HttpStatus.NOT_FOUND, message: 'Không tìm thấy vai trò' },
+  [ErrorCode.ROLE_PERMISSIONS_FIXED]: {
+    status: HttpStatus.FORBIDDEN,
+    message: 'Quyền của vai trò Quản trị viên là cố định, không chỉnh sửa được',
+  },
+
   // Tệp
   [ErrorCode.STORAGE_UNAVAILABLE]: {
     status: HttpStatus.SERVICE_UNAVAILABLE,
@@ -277,6 +312,34 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorDefinition> = {
   [ErrorCode.SUBJECT_NOT_FOUND]: {
     status: HttpStatus.NOT_FOUND,
     message: 'Không tìm thấy chương trình thi',
+  },
+  [ErrorCode.SUBJECT_CODE_EXISTS]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Mã chương trình thi đã tồn tại',
+  },
+  [ErrorCode.SUBJECT_IN_USE]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Chương trình đang có đề thi hoặc câu hỏi, hãy ẩn thay vì xóa',
+  },
+  [ErrorCode.SUBJECT_PROTECTED]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Không thể ẩn hoặc xóa chương trình hệ thống',
+  },
+  [ErrorCode.TOPIC_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Không tìm thấy chủ đề',
+  },
+  [ErrorCode.TOPIC_NAME_EXISTS]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Chương trình đã có chủ đề cùng tên',
+  },
+  [ErrorCode.TOPIC_IN_USE]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Chủ đề đang có câu hỏi dùng',
+  },
+  [ErrorCode.TOPICS_NOT_SUPPORTED]: {
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    message: 'Chương trình này chưa thêm chủ đề được (hệ thống mới hỗ trợ cấu trúc đề TOEIC)',
   },
   [ErrorCode.QUESTION_NOT_FOUND]: {
     status: HttpStatus.NOT_FOUND,
@@ -454,6 +517,28 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorDefinition> = {
   [ErrorCode.NOTIFICATION_NOT_FOUND]: {
     status: HttpStatus.NOT_FOUND,
     message: 'Không tìm thấy thông báo',
+  },
+  [ErrorCode.TEACHER_APPLICATION_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Không tìm thấy hồ sơ giáo viên',
+  },
+  // Hai admin (hoặc hai tab) cùng xét một hồ sơ: chỉ lần đầu thành công
+  [ErrorCode.TEACHER_APPLICATION_ALREADY_REVIEWED]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Hồ sơ này đã được xét trước đó',
+  },
+  [ErrorCode.TEACHER_APPLICATION_EMAIL_UNVERIFIED]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Giáo viên chưa xác minh email, chưa xét duyệt được hồ sơ',
+  },
+  // Gửi lại khi đang có hồ sơ chờ duyệt (bấm đúp, hai tab): chỉ lần đầu thành công
+  [ErrorCode.TEACHER_APPLICATION_PENDING_EXISTS]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Bạn đã có hồ sơ đang chờ duyệt, vui lòng chờ kết quả',
+  },
+  [ErrorCode.TEACHER_APPLICATION_NOT_RESUBMITTABLE]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Chỉ gửi lại được khi hồ sơ gần nhất bị từ chối',
   },
 };
 

@@ -13,16 +13,32 @@ import { getMailbox, MAIL_SUBJECTS } from '../mailbox';
 interface CheckEmailState {
   email?: string;
   justSent?: boolean;
+  /** Đến từ form đăng ký giáo viên */
+  role?: 'teacher';
 }
 
 export function CheckEmailPage() {
   const state = useLocation().state as CheckEmailState | null;
   // Vào thẳng URL (không qua Đăng ký/Đăng nhập) thì không biết email nào → về Đăng ký
   if (!state?.email) return <Navigate to="/register" replace />;
-  return <CheckEmailView email={state.email} justSent={state.justSent ?? false} />;
+  return (
+    <CheckEmailView
+      email={state.email}
+      justSent={state.justSent ?? false}
+      teacher={state.role === 'teacher'}
+    />
+  );
 }
 
-function CheckEmailView({ email, justSent }: { email: string; justSent: boolean }) {
+function CheckEmailView({
+  email,
+  justSent,
+  teacher,
+}: {
+  email: string;
+  justSent: boolean;
+  teacher: boolean;
+}) {
   // Vừa đăng ký xong thì email vừa được gửi → chờ hết đếm ngược mới cho gửi lại
   const cooldown = useCooldown(justSent ? RESEND_COOLDOWN_SECONDS : 0);
   const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
@@ -60,6 +76,11 @@ function CheckEmailView({ email, justSent }: { email: string; justSent: boolean 
             tài khoản. Liên kết có hiệu lực trong 24 giờ. Không thấy thư? Hãy xem thêm mục{' '}
             <b>Spam</b> hoặc <b>Quảng cáo</b>.
           </p>
+          {teacher && (
+            <p className="mt-2 text-[13px] text-subtle">
+              Sau khi xác minh, hồ sơ giáo viên được gửi tới quản trị viên để phê duyệt.
+            </p>
+          )}
         </>
       }
     >
@@ -101,7 +122,10 @@ function CheckEmailView({ email, justSent }: { email: string; justSent: boolean 
       )}
 
       <div className="flex items-center justify-between border-t pt-3 text-[11px] font-semibold text-muted-foreground">
-        <Link to="/register" className="flex items-center gap-1 hover:text-brand">
+        <Link
+          to={teacher ? '/register?role=teacher' : '/register'}
+          className="flex items-center gap-1 hover:text-brand"
+        >
           <PencilLine className="size-3" />
           Đổi email khác
         </Link>

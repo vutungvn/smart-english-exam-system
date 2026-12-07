@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ALLOW_PASSWORD_CHANGE_PENDING_KEY } from '../../../common/decorators/allow-password-change-pending.decorator.js';
+import { ALLOW_PENDING_APPROVAL_KEY } from '../../../common/decorators/allow-pending-approval.decorator.js';
 import { IS_PUBLIC_KEY } from '../../../common/decorators/public.decorator.js';
 import { AppException } from '../../../common/errors/app.exception.js';
 import { ERROR_CATALOG, ErrorCode } from '../../../common/errors/error-codes.js';
@@ -40,13 +41,23 @@ export class JwtAuthGuard implements CanActivate {
 
     // Bị buộc đổi mật khẩu: chỉ gọi được route gắn @AllowPasswordChangePending() (xem hồ sơ, đổi
     // mật khẩu). Chặn ở server để không lách được bằng cách gọi API trực tiếp, bỏ qua giao diện
-    if (payload.mustChangePassword) {
-      const allowed = this.reflector.getAllAndOverride<boolean | undefined>(
-        ALLOW_PASSWORD_CHANGE_PENDING_KEY,
-        [context.getHandler(), context.getClass()],
-      );
-      if (!allowed) throw new AppException(ErrorCode.AUTH_PASSWORD_CHANGE_REQUIRED);
+    if (payload.mustChangePassword && !this.isAllowed(context, ALLOW_PASSWORD_CHANGE_PENDING_KEY)) {
+      throw new AppException(ErrorCode.AUTH_PASSWORD_CHANGE_REQUIRED);
+    }
+
+    // Giáo viên chưa được duyệt: chỉ gọi được route gắn @AllowPendingApproval() (xem hồ sơ duyệt)
+    if (payload.pendingApproval && !this.isAllowed(context, ALLOW_PENDING_APPROVAL_KEY)) {
+      throw new AppException(ErrorCode.AUTH_ACCOUNT_PENDING_APPROVAL);
     }
     return true;
+  }
+
+  private isAllowed(context: ExecutionContext, key: string): boolean {
+    return (
+      this.reflector.getAllAndOverride<boolean | undefined>(key, [
+        context.getHandler(),
+        context.getClass(),
+      ]) === true
+    );
   }
 }

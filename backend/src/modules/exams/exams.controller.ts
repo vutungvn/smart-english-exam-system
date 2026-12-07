@@ -34,6 +34,9 @@ import { CreateExamDto, ExamQueryDto, UpdateExamDto } from './dto/exam.dto.js';
 import { ExamContentService } from './exam-content.service.js';
 import { ExamsService } from './exams.service.js';
 import { ExamDetail, ExamPaper, ExamSummary, ExamValidation } from './exams.types.js';
+import { PermissionModule } from '../../common/constants/permissions.js';
+import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
+import { PermissionAction } from '../../generated/prisma/enums.js';
 
 // Ví dụ lỗi nghiệp vụ trả dạng VALIDATION_ERROR gắn trường, giống ngân hàng câu hỏi
 const SECTION_RULE_ERROR: ApiErrorExample = {
@@ -82,6 +85,7 @@ export class ExamsController {
   ) {}
 
   @Get()
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Danh sách đề thi của tôi' })
   @ApiPaginatedEnvelope(ExamSummary)
   listExams(
@@ -92,6 +96,7 @@ export class ExamsController {
   }
 
   @Get(':id')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Chi tiết đề kèm phần thi và câu hỏi (màn soạn đề)' })
   @ApiEnvelope(ExamDetail)
   @ApiErrors(ErrorCode.EXAM_NOT_FOUND)
@@ -100,6 +105,7 @@ export class ExamsController {
   }
 
   @Post()
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.CREATE)
   @ApiOperation({ summary: 'Tạo đề thi (trạng thái Bản nháp)' })
   @ApiEnvelope(ExamDetail, { status: HttpStatus.CREATED })
   @ApiErrors({
@@ -111,6 +117,7 @@ export class ExamsController {
   }
 
   @Patch(':id')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.UPDATE)
   @ApiOperation({ summary: 'Sửa thông tin, cấu hình đề (gửi kèm updatedAt)' })
   @ApiEnvelope(ExamDetail)
   @ApiErrors(
@@ -130,6 +137,7 @@ export class ExamsController {
   }
 
   @Post('bulk-delete')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.DELETE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Xóa nhiều đề (tối đa 100)',
@@ -145,6 +153,7 @@ export class ExamsController {
   }
 
   @Delete(':id')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.DELETE)
   @ApiOperation({ summary: 'Xóa mềm đề (đề đang xuất bản phải gỡ trước)' })
   @ApiNullEnvelope()
   @ApiErrors(ErrorCode.EXAM_NOT_FOUND, ErrorCode.EXAM_PUBLISHED)
@@ -153,6 +162,7 @@ export class ExamsController {
   }
 
   @Post(':id/sections')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.UPDATE)
   @ApiOperation({
     summary: 'Thêm phần thi (một Part)',
     description: 'Thứ tự phần thi tự sắp theo Part chuẩn TOEIC: L1…L4, R5…R7, S1…S5, W1…W3.',
@@ -173,6 +183,7 @@ export class ExamsController {
   }
 
   @Delete(':id/sections/:sectionId')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.UPDATE)
   @ApiOperation({ summary: 'Xóa phần thi kèm các câu trong phần' })
   @ApiEnvelope(ExamDetail)
   @ApiErrors(ErrorCode.EXAM_NOT_FOUND, ErrorCode.EXAM_SECTION_NOT_FOUND, ErrorCode.EXAM_PUBLISHED)
@@ -185,6 +196,7 @@ export class ExamsController {
   }
 
   @Post(':id/sections/:sectionId/questions')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.UPDATE)
   @ApiOperation({
     summary: 'Thêm câu đơn hoặc nhóm câu vào phần thi',
     description:
@@ -208,6 +220,7 @@ export class ExamsController {
   }
 
   @Delete(':id/sections/:sectionId/questions/:examQuestionId')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.UPDATE)
   @ApiOperation({ summary: 'Gỡ câu khỏi phần thi (câu thuộc nhóm thì gỡ cả nhóm)' })
   @ApiEnvelope(ExamDetail)
   @ApiErrors(
@@ -226,6 +239,7 @@ export class ExamsController {
   }
 
   @Get(':id/auto-fill/coverage')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Rút đề tự động: ngân hàng hiện có cho từng Part của đề',
     description:
@@ -242,6 +256,7 @@ export class ExamsController {
   }
 
   @Post(':id/auto-fill/preview')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.UPDATE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Rút đề tự động: xem trước (không ghi gì)',
@@ -268,6 +283,7 @@ export class ExamsController {
   }
 
   @Post(':id/auto-fill')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.UPDATE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Rút đề tự động: áp dụng kết quả xem trước',
@@ -295,6 +311,7 @@ export class ExamsController {
   }
 
   @Get(':id/validation')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Kiểm tra điều kiện xuất bản',
     description: 'ERROR chặn xuất bản; WARNING chỉ nhắc (ví dụ chưa có tệp âm thanh).',
@@ -309,6 +326,7 @@ export class ExamsController {
   }
 
   @Get(':id/preview')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Xem trước đề như học viên nhận (không đáp án, không lời thoại)',
   })
@@ -322,6 +340,7 @@ export class ExamsController {
   }
 
   @Post(':id/publish')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.UPDATE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Xuất bản đề (kiểm tra điều kiện trước)' })
   @ApiEnvelope(ExamDetail)
@@ -334,6 +353,7 @@ export class ExamsController {
   }
 
   @Post(':id/unpublish')
+  @RequirePermission(PermissionModule.EXAM, PermissionAction.UPDATE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Gỡ xuất bản: ẩn khỏi học viên, giữ nguyên bài làm đã có' })
   @ApiEnvelope(ExamDetail)

@@ -11,6 +11,8 @@ export interface AuditRecord {
   before?: AuditSnapshot;
   after?: AuditSnapshot;
   meta?: AuditSnapshot;
+  /** true: thao tác không thay đổi gì, không ghi nhật ký */
+  skip?: boolean;
 }
 
 /**
@@ -40,6 +42,11 @@ export class AuditContext {
 
   setMeta(meta: AuditSnapshot): void {
     this.update({ meta });
+  }
+
+  /** Thao tác thành công nhưng không thay đổi dữ liệu (ví dụ lưu ma trận quyền y như cũ) */
+  skip(): void {
+    this.update({ skip: true });
   }
 
   private update(patch: AuditRecord): void {

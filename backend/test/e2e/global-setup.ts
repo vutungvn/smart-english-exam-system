@@ -2,7 +2,7 @@ import './setup-env.js';
 import { execSync } from 'node:child_process';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../src/generated/prisma/client.js';
-import { seedRoles } from '../../prisma/seed/roles.seed.js';
+import { seedPermissions, seedRoles } from '../../prisma/seed/roles.seed.js';
 import { seedSubjects } from '../../prisma/seed/subjects.seed.js';
 
 const connect = () =>
@@ -10,7 +10,7 @@ const connect = () =>
 
 /**
  * Chạy một lần trước toàn bộ test e2e: xóa sạch schema, chạy lại migration như production
- * (migrate deploy), rồi seed dữ liệu danh mục (vai trò, chương trình thi, chủ đề). Dữ liệu riêng
+ * (migrate deploy), rồi seed dữ liệu danh mục (vai trò, quyền, chương trình thi, chủ đề). Dữ liệu riêng
  * của từng test (người dùng, đề) do test tự tạo
  */
 export default async function setup(): Promise<void> {
@@ -28,6 +28,7 @@ export default async function setup(): Promise<void> {
   const prisma = connect();
   try {
     await seedRoles(prisma);
+    await seedPermissions(prisma);
     await seedSubjects(prisma);
   } finally {
     await prisma.$disconnect();

@@ -24,6 +24,9 @@ import {
   TeacherReviewDetail,
   TeacherReviewItem,
 } from './teacher-assessments.types.js';
+import { PermissionModule } from '../../common/constants/permissions.js';
+import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
+import { PermissionAction } from '../../generated/prisma/enums.js';
 
 // Giáo viên xem lại và sửa điểm AI chấm Speaking/Writing (SPRINT-91). Mọi giáo viên chấm được mọi
 // đề (tổ chấm chung); SPRINT-67 đổi sang quyền assessments.UPDATE
@@ -35,6 +38,7 @@ export class TeacherAssessmentsController {
   constructor(private readonly assessments: TeacherAssessmentsService) {}
 
   @Get()
+  @RequirePermission(PermissionModule.GRADING, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Hàng đợi bài cần chấm lại',
     description:
@@ -51,6 +55,7 @@ export class TeacherAssessmentsController {
 
   // Route tĩnh khai báo trước :answerId
   @Get('calibration/next')
+  @RequirePermission(PermissionModule.GRADING, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Câu tiếp theo để chấm đối chiếu (SPRINT-90)',
     description:
@@ -66,6 +71,7 @@ export class TeacherAssessmentsController {
   }
 
   @Get('agreement')
+  @RequirePermission(PermissionModule.GRADING, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Độ lệch điểm AI so với giáo viên (SPRINT-90)',
     description:
@@ -81,6 +87,7 @@ export class TeacherAssessmentsController {
   }
 
   @Get(':answerId')
+  @RequirePermission(PermissionModule.GRADING, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Chi tiết một câu để chấm: đề, bài làm, bản AI, bản giáo viên',
     description: 'blind=true (chấm đối chiếu): ẩn bản AI khi giáo viên chưa chấm câu này.',
@@ -96,6 +103,7 @@ export class TeacherAssessmentsController {
   }
 
   @Put(':answerId')
+  @RequirePermission(PermissionModule.GRADING, PermissionAction.UPDATE)
   @Audit('assessment.override')
   @ApiOperation({
     summary: 'Chấm hoặc sửa điểm một câu Speaking/Writing',

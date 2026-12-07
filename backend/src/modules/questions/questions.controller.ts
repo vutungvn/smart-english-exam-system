@@ -31,6 +31,9 @@ import { QuestionQueryDto } from './dto/question-query.dto.js';
 import { UpdateQuestionDto } from './dto/update-question.dto.js';
 import { QuestionsService } from './questions.service.js';
 import { QuestionDetail, QuestionSummary } from './questions.types.js';
+import { PermissionModule } from '../../common/constants/permissions.js';
+import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
+import { PermissionAction } from '../../generated/prisma/enums.js';
 
 // Ví dụ lỗi nghiệp vụ trả dạng VALIDATION_ERROR gắn trường (xem question-rules.ts)
 const RULE_ERROR: ApiErrorExample = {
@@ -52,6 +55,7 @@ export class QuestionsController {
   constructor(private readonly questionsService: QuestionsService) {}
 
   @Get()
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Tìm, lọc câu hỏi trong ngân hàng (dùng chung cho mọi giáo viên)' })
   @ApiPaginatedEnvelope(QuestionSummary)
   listQuestions(
@@ -62,6 +66,7 @@ export class QuestionsController {
   }
 
   @Get(':id')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Chi tiết câu hỏi kèm phương án' })
   @ApiEnvelope(QuestionDetail)
   @ApiErrors(ErrorCode.QUESTION_NOT_FOUND)
@@ -72,6 +77,7 @@ export class QuestionsController {
   }
 
   @Post()
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.CREATE)
   @ApiOperation({
     summary: 'Tạo câu hỏi',
     description:
@@ -93,6 +99,7 @@ export class QuestionsController {
   }
 
   @Patch(':id')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.UPDATE)
   @ApiOperation({
     summary: 'Sửa câu hỏi (chỉ người tạo)',
     description:
@@ -120,6 +127,7 @@ export class QuestionsController {
   }
 
   @Post('bulk-delete')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.DELETE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Xóa nhiều câu (tối đa 100)',
@@ -136,6 +144,7 @@ export class QuestionsController {
   }
 
   @Delete(':id')
+  @RequirePermission(PermissionModule.QUESTION, PermissionAction.DELETE)
   @ApiOperation({ summary: 'Xóa mềm câu hỏi (chỉ người tạo)' })
   @ApiNullEnvelope()
   @ApiErrors(

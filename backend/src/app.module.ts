@@ -9,6 +9,7 @@ import { CommonModule } from './common/common.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { MeModule } from './modules/me/me.module.js';
 import { RedisModule } from './infra/redis/redis.module.js';
+import { SystemSettingsModule } from './infra/settings/system-settings.module.js';
 import { MailModule } from './infra/mail/mail.module.js';
 import { MediaModule } from './modules/media/media.module.js';
 import { StorageModule } from './infra/storage/storage.module.js';
@@ -25,6 +26,10 @@ import { AuditModule } from './infra/audit/audit.module.js';
 import { AdminUsersModule } from './modules/admin-users/admin-users.module.js';
 import { AdminAuditLogsModule } from './modules/admin-audit-logs/admin-audit-logs.module.js';
 import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.module.js';
+import { SettingsModule } from './modules/settings/settings.module.js';
+import { PermissionsModule } from './infra/permissions/permissions.module.js';
+import { AdminRolesModule } from './modules/admin-roles/admin-roles.module.js';
+import { TeacherApplicationsModule } from './modules/teacher-applications/teacher-applications.module.js';
 
 @Module({
   imports: [
@@ -37,10 +42,12 @@ import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.
     ScheduleModule.forRoot(),
     PrismaModule,
     RedisModule,
+    SystemSettingsModule,
     MailModule,
     StorageModule,
     AiModule,
     AuditModule,
+    PermissionsModule,
     CommonModule,
     AuthModule,
     MeModule,
@@ -56,6 +63,9 @@ import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.
     AdminUsersModule,
     AdminAuditLogsModule,
     AdminDashboardModule,
+    SettingsModule,
+    AdminRolesModule,
+    TeacherApplicationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

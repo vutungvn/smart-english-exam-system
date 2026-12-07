@@ -14,6 +14,7 @@ import { BulkResultBanner } from '@/components/bulk/BulkResultBanner';
 import { useSelection } from '@/components/bulk/use-selection';
 import { ButtonLink } from '@/components/ButtonLink';
 import { IMPORT_PATH } from '@/features/question-import/import-meta';
+import { PERMISSION, useCan } from '@/features/auth/permissions';
 import { PageHeader } from '@/components/PageHeader';
 import { Pagination } from '@/components/Pagination';
 import { useAppSelector } from '@/hooks/hooks';
@@ -45,6 +46,9 @@ export function QuestionBankPage() {
   const [bulkError, setBulkError] = useState<string>();
   const [outcome, setOutcome] = useState<BulkOutcome>();
   const [bulkDelete, { isLoading: bulkDeleting }] = useBulkDeleteQuestionsMutation();
+  const can = useCan();
+  const canCreate = can(PERMISSION.QUESTION_CREATE);
+  const canDelete = can(PERMISSION.QUESTION_DELETE);
 
   const confirmBulk = async () => {
     setBulkError(undefined);
@@ -100,21 +104,25 @@ export function QuestionBankPage() {
               <Layers />
               Nhóm câu hỏi
             </ButtonLink>
-            <ButtonLink
-              to={IMPORT_PATH}
-              variant="secondary"
-              className="h-10 w-auto bg-white px-4 shadow-2xs ring-1 ring-border"
-            >
-              <FileUp />
-              Nhập từ tệp
-            </ButtonLink>
-            <ButtonLink
-              to={createPath}
-              className="h-10 w-auto bg-linear-to-r from-primary to-brand px-4 shadow-primary/30"
-            >
-              <Plus />
-              Tạo câu hỏi
-            </ButtonLink>
+            {canCreate && (
+              <>
+                <ButtonLink
+                  to={IMPORT_PATH}
+                  variant="secondary"
+                  className="h-10 w-auto bg-white px-4 shadow-2xs ring-1 ring-border"
+                >
+                  <FileUp />
+                  Nhập từ tệp
+                </ButtonLink>
+                <ButtonLink
+                  to={createPath}
+                  className="h-10 w-auto bg-linear-to-r from-primary to-brand px-4 shadow-primary/30"
+                >
+                  <Plus />
+                  Tạo câu hỏi
+                </ButtonLink>
+              </>
+            )}
           </>
         }
       />
@@ -171,10 +179,12 @@ export function QuestionBankPage() {
               title="Ngân hàng chưa có câu hỏi"
               description="Tạo câu hỏi đầu tiên để bắt đầu xây dựng đề thi TOEIC."
             >
-              <ButtonLink to={createPath} className="h-10 w-auto px-5">
-                <Plus />
-                Tạo câu hỏi
-              </ButtonLink>
+              {canCreate && (
+                <ButtonLink to={createPath} className="h-10 w-auto px-5">
+                  <Plus />
+                  Tạo câu hỏi
+                </ButtonLink>
+              )}
             </EmptyState>
           )
         ) : (
@@ -182,8 +192,8 @@ export function QuestionBankPage() {
             questions={questions}
             currentUserId={user?.id}
             fetching={isFetching}
-            onDelete={setPendingDelete}
-            selection={selection}
+            onDelete={canDelete ? setPendingDelete : undefined}
+            selection={canDelete ? selection : undefined}
           />
         )}
 

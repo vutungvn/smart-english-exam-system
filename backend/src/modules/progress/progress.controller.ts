@@ -8,6 +8,9 @@ import type { AuthUser } from '../../common/types/auth-user.js';
 import { ProgressSkillsQueryDto, ScoreTrendQueryDto } from './dto/progress-query.dto.js';
 import { ProgressService } from './progress.service.js';
 import { ProgressSkills, ScoreTrend } from './progress.types.js';
+import { PermissionModule } from '../../common/constants/permissions.js';
+import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
+import { PermissionAction } from '../../generated/prisma/enums.js';
 
 @ApiTags('Progress')
 @ApiBearerAuth()
@@ -17,6 +20,7 @@ export class ProgressController {
   constructor(private readonly progress: ProgressService) {}
 
   @Get('score-trend')
+  @RequirePermission(PermissionModule.RESULT, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Điểm các bài đã nộp theo thời gian (biểu đồ)',
     description:
@@ -32,6 +36,7 @@ export class ProgressController {
   }
 
   @Get('skills')
+  @RequirePermission(PermissionModule.RESULT, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Năng lực theo kỹ năng, Part, chủ đề',
     description:

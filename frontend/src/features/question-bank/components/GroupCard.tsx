@@ -13,6 +13,7 @@ import {
 import type { QuestionGroupSummary } from '@/api/generated';
 import { formatDate } from '@/features/profile/format';
 import { SelectCheckbox } from '@/components/bulk/SelectCheckbox';
+import { PERMISSION, useCan } from '@/features/auth/permissions';
 import { cn } from '@/lib/utils';
 import { groupEditPath, groupPath, newQuestionPath } from '../paths';
 import { groupText, SKILL_META } from '../toeic';
@@ -131,6 +132,7 @@ export function GroupCard({ group, mine, onDelete, selected, onSelect }: GroupCa
 
 function CardMenu({ group, mine, onDelete }: GroupCardProps) {
   const navigate = useNavigate();
+  const can = useCan();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
@@ -155,24 +157,32 @@ function CardMenu({ group, mine, onDelete }: GroupCardProps) {
           </DropdownMenu.Item>
           {mine && (
             <>
-              <DropdownMenu.Item
-                onSelect={() => void navigate(groupEditPath(group.id))}
-                className={menuItem}
-              >
-                <Pencil className="size-4 text-subtle" />
-                Sửa nhóm
-              </DropdownMenu.Item>
-              <DropdownMenu.Item
-                onSelect={() =>
-                  void navigate(
-                    newQuestionPath({ skill: group.skill, part: group.part, groupId: group.id }),
-                  )
-                }
-                className={menuItem}
-              >
-                <Plus className="size-4 text-subtle" />
-                Thêm câu vào nhóm
-              </DropdownMenu.Item>
+              {can(PERMISSION.QUESTION_UPDATE) && (
+                <DropdownMenu.Item
+                  onSelect={() => void navigate(groupEditPath(group.id))}
+                  className={menuItem}
+                >
+                  <Pencil className="size-4 text-subtle" />
+                  Sửa nhóm
+                </DropdownMenu.Item>
+              )}
+              {can(PERMISSION.QUESTION_CREATE) && (
+                <DropdownMenu.Item
+                  onSelect={() =>
+                    void navigate(
+                      newQuestionPath({ skill: group.skill, part: group.part, groupId: group.id }),
+                    )
+                  }
+                  className={menuItem}
+                >
+                  <Plus className="size-4 text-subtle" />
+                  Thêm câu vào nhóm
+                </DropdownMenu.Item>
+              )}
+            </>
+          )}
+          {mine && can(PERMISSION.QUESTION_DELETE) && (
+            <>
               <DropdownMenu.Separator className="my-1 h-px bg-border" />
               <DropdownMenu.Item
                 onSelect={onDelete}

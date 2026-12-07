@@ -11,12 +11,28 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'user.unlock': 'Mở khóa tài khoản',
   'assessment.override': 'Giáo viên chấm/sửa điểm Speaking, Writing',
   'audit_log.export': 'Xuất nhật ký kiểm toán',
+  'setting.update': 'Sửa cấu hình hệ thống',
+  'setting.reset': 'Khôi phục cấu hình mặc định',
+  'subject.create': 'Thêm chương trình thi',
+  'subject.update': 'Sửa chương trình thi',
+  'subject.delete': 'Xóa chương trình thi',
+  'topic.create': 'Thêm chủ đề',
+  'topic.update': 'Sửa chủ đề',
+  'topic.delete': 'Xóa chủ đề',
+  'role.update': 'Sửa ma trận quyền của vai trò',
+  'teacher_application.approve': 'Duyệt hồ sơ giáo viên',
+  'teacher_application.reject': 'Từ chối hồ sơ giáo viên',
 };
 
 export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   user: 'Người dùng',
   assessment: 'Bài chấm Speaking, Writing',
   audit_log: 'Nhật ký kiểm toán',
+  setting: 'Cấu hình hệ thống',
+  subject: 'Chương trình thi',
+  topic: 'Chủ đề',
+  role: 'Vai trò',
+  teacher_application: 'Hồ sơ giáo viên',
 };
 
 export const ROLE_LABELS: Record<RoleCode, string> = {

@@ -1,5 +1,5 @@
 import { downloadResponse } from '@/lib/download';
-import { api } from './generated';
+import { api, type AdminSettings } from './generated';
 
 // Codegen gửi body { file } dạng JSON, backend nhận multipart/form-data (field "file").
 // Không tự đặt Content-Type: trình duyệt tự thêm boundary của multipart
@@ -9,6 +9,29 @@ function toFormData(file: Blob): FormData {
   return body;
 }
 
+const SUBJECT_TAGS = ['Admin Subjects', 'Subjects', 'Admin Audit Logs'] as const;
+
+/** Sửa cấu hình: số ngày giữ ghi âm công khai, lượt AI, nhật ký kiểm toán đổi theo */
+const SETTINGS_TAGS = ['Settings', 'AI Explanations', 'Admin Audit Logs'] as const;
+
+/**
+ * Mọi thao tác ghi cấu hình trả lại toàn bộ cấu hình: ghi thẳng vào cache thay vì tải lại
+ * (không dùng tag 'Admin Settings')
+ */
+async function storeAdminSettings(
+  _arg: unknown,
+  {
+    dispatch,
+    queryFulfilled,
+  }: {
+    dispatch: (action: ReturnType<typeof api.util.upsertQueryData<'getAdminSettings'>>) => unknown;
+    queryFulfilled: Promise<{ data: { success: true; status: number; data: AdminSettings } }>;
+  },
+): Promise<void> {
+  const result = await queryFulfilled.catch(() => null);
+  if (result) dispatch(api.util.upsertQueryData('getAdminSettings', undefined, result.data));
+}
+
 /**
  * Bổ sung cho endpoint do codegen sinh, không sửa generated.ts (sinh lại sẽ mất).
  * File này chạy một lần khi nạp store (xem store.ts), sửa thẳng định nghĩa endpoint
@@ -16,6 +39,26 @@ function toFormData(file: Blob): FormData {
  */
 export const enhancedApi = api.enhanceEndpoints({
   endpoints: {
+    // Đăng ký giáo viên: multipart, các trường chữ kèm tệp minh chứng (field "credentials", tùy chọn)
+    registerTeacher: {
+      query: ({ credentials = [], ...fields }) => {
+        const body = new FormData();
+        for (const [key, value] of Object.entries(fields)) body.append(key, String(value));
+        for (const file of credentials) body.append('credentials', file);
+        return { url: '/api/v1/auth/register/teacher', method: 'POST', body };
+      },
+    },
+    // Gửi lại hồ sơ giáo viên: multipart như đăng ký; mỗi tệp cũ giữ lại là một trường keepFileIds
+    resubmitApplication: {
+      query: ({ credentials = [], keepFileIds = [], organization, specialization }) => {
+        const body = new FormData();
+        body.append('organization', organization);
+        body.append('specialization', specialization);
+        for (const id of keepFileIds) body.append('keepFileIds', id);
+        for (const file of credentials) body.append('credentials', file);
+        return { url: '/api/v1/teacher/applications', method: 'POST', body };
+      },
+    },
     // Codegen gửi body { file } dạng JSON, backend nhận multipart/form-data (field "file")
     uploadAvatar: {
       query: ({ file }) => {
@@ -100,6 +143,20 @@ export const enhancedApi = api.enhanceEndpoints({
     updateProfile: { invalidatesTags: ['Me', 'Progress'] },
     cancelAttempt: { invalidatesTags: ['Attempts', 'Exam Catalog'] },
 
+    // Duyệt/từ chối hồ sơ giáo viên: trạng thái tài khoản (trang Người dùng), số chờ duyệt
+    // (Tổng quan) và nhật ký kiểm toán đổi theo
+    approveTeacherApplication: {
+      invalidatesTags: [
+        'Admin Teacher Applications',
+        'Admin Users',
+        'Admin Dashboard',
+        'Admin Audit Logs',
+      ],
+    },
+    rejectTeacherApplication: {
+      invalidatesTags: ['Admin Teacher Applications', 'Admin Dashboard', 'Admin Audit Logs'],
+    },
+
     // Giải thích bằng AI: phản hồi có sẵn số lượt còn lại, ghi luôn vào getMyAiQuotas để dòng
     // "Còn x/20 lượt" của các câu khác trên trang đổi theo; lỗi (hết lượt…) thì tải lại số lượt
     getAiExplanation: {
@@ -165,6 +222,24 @@ export const enhancedApi = api.enhanceEndpoints({
       }),
       providesTags: [],
     },
+
+    // Cấu hình hệ thống
+    updateScoringSettings: { invalidatesTags: SETTINGS_TAGS, onQueryStarted: storeAdminSettings },
+    updateAiSettings: { invalidatesTags: SETTINGS_TAGS, onQueryStarted: storeAdminSettings },
+    updateRecordingSettings: { invalidatesTags: SETTINGS_TAGS, onQueryStarted: storeAdminSettings },
+    resetSettings: { invalidatesTags: SETTINGS_TAGS, onQueryStarted: storeAdminSettings },
+
+    // Chương trình thi, chủ đề: danh sách công khai, chủ đề trong form câu hỏi của giáo viên và
+    // nhật ký cùng đổi
+    createSubject: { invalidatesTags: SUBJECT_TAGS },
+    updateSubject: { invalidatesTags: SUBJECT_TAGS },
+    deleteSubject: { invalidatesTags: SUBJECT_TAGS },
+    createTopic: { invalidatesTags: SUBJECT_TAGS },
+    updateTopic: { invalidatesTags: SUBJECT_TAGS },
+    deleteTopic: { invalidatesTags: SUBJECT_TAGS },
+
+    // Ma trận quyền: danh sách vai trò (số quyền), ma trận và nhật ký cùng đổi
+    updateRolePermissions: { invalidatesTags: ['Admin Roles', 'Admin Audit Logs'] },
 
     // Xuất nhật ký kiểm toán: tệp lưu thẳng xuống máy (không giữ Blob trong store). Việc xuất cũng
     // được ghi nhật ký (audit_log.export) nên invalidatesTags mặc định làm danh sách tải lại

@@ -32,6 +32,22 @@ export class AuthSessionUser {
     description: 'true: FE chuyển thẳng tới trang Đổi mật khẩu (admin mặc định từ seed)',
   })
   mustChangePassword: boolean;
+
+  @ApiProperty({
+    description:
+      'true: giáo viên chưa được admin duyệt, phiên hạn chế; FE chỉ cho vào trang trạng thái hồ sơ, ' +
+      'các API khác trả 403 AUTH_ACCOUNT_PENDING_APPROVAL',
+  })
+  pendingApproval: boolean;
+
+  @ApiProperty({
+    type: [String],
+    example: ['question.view', 'question.create'],
+    description:
+      'Mã quyền theo ma trận quyền (<phân hệ>.<hành động>), FE dùng để ẩn menu, nút. ' +
+      'Lấy lại mỗi lần refresh (tải lại trang); backend vẫn kiểm tra từng request',
+  })
+  permissions: string[];
 }
 
 /** Body trả về cho login và refresh */
@@ -63,5 +79,16 @@ export class RegisterResult {
   email: string;
 
   @ApiProperty({ enum: UserStatus, enumName: 'UserStatus' })
+  status: UserStatus;
+}
+
+export class VerifyEmailResult {
+  @ApiProperty({
+    enum: UserStatus,
+    enumName: 'UserStatus',
+    description:
+      'Trạng thái tài khoản sau khi xác minh: học viên → ACTIVE, giáo viên chưa được duyệt → ' +
+      'PENDING_APPROVAL (FE báo hồ sơ đang chờ duyệt thay vì mời đăng nhập)',
+  })
   status: UserStatus;
 }

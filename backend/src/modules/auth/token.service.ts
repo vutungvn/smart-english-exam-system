@@ -15,6 +15,8 @@ interface AccessTokenPayload {
   role: RoleCode;
   /** Chỉ có khi tài khoản phải đổi mật khẩu */
   mcp?: true;
+  /** Chỉ có khi giáo viên chưa được duyệt (phiên hạn chế) */
+  pap?: true;
 }
 
 interface RefreshTokenPayload {
@@ -47,6 +49,7 @@ export class TokenService {
       sub: user.id,
       role: user.role,
       ...(user.mustChangePassword && { mcp: true }),
+      ...(user.pendingApproval && { pap: true }),
     };
     return this.jwt.signAsync(payload, {
       secret: this.accessSecret,
@@ -60,7 +63,12 @@ export class TokenService {
         secret: this.accessSecret,
         algorithms: ['HS256'], // chỉ chấp nhận đúng thuật toán đã ký, chặn token "alg: none"
       });
-      return { id: payload.sub, role: payload.role, mustChangePassword: payload.mcp === true };
+      return {
+        id: payload.sub,
+        role: payload.role,
+        mustChangePassword: payload.mcp === true,
+        pendingApproval: payload.pap === true,
+      };
     } catch {
       // Hết hạn, sai chữ ký, sai định dạng: đều trả 401 như nhau
       throw new AppException(ErrorCode.UNAUTHORIZED);

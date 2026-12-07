@@ -11,6 +11,12 @@ export class NotificationData {
     description: 'Bài làm liên quan (trang kết quả, xem lại)',
   })
   attemptId?: string;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Hồ sơ giáo viên liên quan (trang duyệt hồ sơ của admin)',
+  })
+  applicationId?: string;
 }
 
 export class NotificationItem {
@@ -22,7 +28,9 @@ export class NotificationItem {
     enumName: 'NotificationType',
     description:
       'ATTEMPT_GRADED: AI chấm xong, bài đã có điểm · ATTEMPT_AUTO_SUBMITTED: hết giờ, hệ thống tự nộp · ' +
-      'GRADING_FAILED: có câu Speaking/Writing chấm lỗi, cần bấm "Chấm lại"',
+      'GRADING_FAILED: có câu Speaking/Writing chấm lỗi, cần bấm "Chấm lại" · ' +
+      'TEACHER_REVIEWED: giáo viên chấm lại một câu · ' +
+      'TEACHER_APPLICATION_SUBMITTED (gửi admin): có hồ sơ giáo viên mới chờ duyệt',
   })
   type: NotificationType;
 

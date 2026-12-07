@@ -177,8 +177,19 @@ enum NotificationType {
   GRADING_FAILED
   /// Giáo viên chấm lại một câu Speaking/Writing (SPRINT-91)
   TEACHER_REVIEWED
+  /// Gửi admin: có hồ sơ giáo viên mới vào hàng chờ duyệt (giáo viên vừa xác minh email)
+  TEACHER_APPLICATION_SUBMITTED
 
   @@map("notification_type")
+}
+
+/// Trạng thái một lần nộp hồ sơ giáo viên
+enum TeacherApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+
+  @@map("teacher_application_status")
 }
 
 // ================================================================
@@ -247,16 +258,20 @@ model User {
   createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  role                Role               @relation(fields: [roleId], references: [id], onDelete: Restrict, map: "fk_users_role_id")
-  student             Student?
-  teacher             Teacher?
-  admin               Admin?
-  loginHistories      LoginHistory[]
-  aiUsageLogs         AiUsageLog[]
+  role                        Role                 @relation(fields: [roleId], references: [id], onDelete: Restrict, map: "fk_users_role_id")
+  student                     Student?
+  teacher                     Teacher?
+  admin                       Admin?
+  loginHistories              LoginHistory[]
+  aiUsageLogs                 AiUsageLog[]
   /// Các câu giáo viên này đã chấm lại (SPRINT-91)
-  reviewedAssessments AnswerAssessment[]
-  notifications       Notification[]
-  auditLogs           AuditLog[]
+  reviewedAssessments         AnswerAssessment[]
+  notifications               Notification[]
+  auditLogs                   AuditLog[]
+  /// Các nhóm cấu hình admin này sửa gần nhất (SPRINT-69)
+  updatedSettings             SystemSetting[]
+  /// Các hồ sơ giáo viên admin này đã duyệt hoặc từ chối
+  reviewedTeacherApplications TeacherApplication[]
 
   @@index([roleId], map: "ix_users_role_id")
   @@index([status], map: "ix_users_status")
@@ -285,12 +300,43 @@ model Teacher {
   specialization String  @db.VarChar(255)
   isApproved     Boolean @default(false) @map("is_approved")
 
-  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_teachers_user_id")
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_teachers_user_id")
   questions      Question[]
   questionGroups QuestionGroup[]
   exams          Exam[]
+  applications   TeacherApplication[]
 
   @@map("teachers")
+}
+
+/// Mỗi lần giáo viên nộp hồ sơ chuyên môn là một dòng: lần đầu lúc đăng ký, các lần sau khi gửi lại
+/// sau khi bị từ chối. Giữ cả các lần cũ làm lịch sử. Mỗi giáo viên có tối đa một hồ sơ PENDING
+/// (chỉ mục một phần viết tay trong migration)
+model TeacherApplication {
+  id              String                   @id(map: "pk_teacher_applications") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  teacherId       String                   @map("teacher_id") @db.Uuid
+  status          TeacherApplicationStatus @default(PENDING)
+  organization    String                   @db.VarChar(255)
+  specialization  String                   @db.VarChar(255)
+  /// Tệp minh chứng: [{ key, name, contentType, size }], tối đa 3 tệp; [] khi không gửi kèm
+  credentialFiles Json                     @default("[]") @map("credential_files")
+  /// Bắt buộc khi REJECTED (CHECK viết tay)
+  rejectReason    String?                  @map("reject_reason") @db.VarChar(500)
+  /// Admin duyệt hoặc từ chối
+  reviewedBy      String?                  @map("reviewed_by") @db.Uuid
+  reviewedAt      DateTime?                @map("reviewed_at") @db.Timestamptz(6)
+  submittedAt     DateTime                 @default(now()) @map("submitted_at") @db.Timestamptz(6)
+  updatedAt       DateTime                 @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  teacher  Teacher @relation(fields: [teacherId], references: [userId], onDelete: Cascade, map: "fk_teacher_applications_teacher_id")
+  reviewer User?   @relation(fields: [reviewedBy], references: [id], onDelete: SetNull, map: "fk_teacher_applications_reviewed_by")
+
+  /// Lịch sử nộp của một giáo viên, mới nhất trước
+  @@index([teacherId, submittedAt(sort: Desc)], map: "ix_teacher_applications_teacher_submitted")
+  /// Hàng chờ duyệt của admin theo thứ tự nộp
+  @@index([status, submittedAt], map: "ix_teacher_applications_status_submitted")
+  @@index([reviewedBy], map: "ix_teacher_applications_reviewed_by")
+  @@map("teacher_applications")
 }
 
 model Admin {
@@ -352,6 +398,20 @@ model AuditLog {
   @@map("audit_logs")
 }
 
+/// Cấu hình hệ thống (D13, SPRINT-69): mỗi nhóm một dòng, tạo sẵn trong migration.
+/// value = {} là dùng mặc định trong code (src/infra/settings/settings.schema.ts)
+model SystemSetting {
+  group       String   @id(map: "pk_system_settings") @db.VarChar(50)
+  value       Json     @default("{}")
+  /// Admin sửa gần nhất; null khi chưa ai sửa
+  updatedById String?  @map("updated_by_id") @db.Uuid
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull, map: "fk_system_settings_updated_by_id")
+
+  @@map("system_settings")
+}
+
 // ================================================================
 // Nhóm Chương trình thi và ngân hàng câu hỏi
 // ================================================================
@@ -383,6 +443,8 @@ model Topic {
   name        String   @db.VarChar(150)
   description String?
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// Bổ sung (SPRINT-69): khóa lạc quan khi admin sửa chủ đề
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   subject        Subject         @relation(fields: [subjectId], references: [id], onDelete: Cascade, map: "fk_topics_subject_id")
   questions      Question[]

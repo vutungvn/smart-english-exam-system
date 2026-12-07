@@ -1,3 +1,4 @@
+import { PERMISSION, useCan } from '@/features/auth/permissions';
 import { useState } from 'react';
 import { CloudOff } from 'lucide-react';
 import { useGetProgressSkillsQuery, useGetScoreTrendQuery } from '@/api/generated';
@@ -25,8 +26,12 @@ export function StudentDashboardPage() {
   const user = useAppSelector(selectCurrentUser);
   const [range, setRange] = useState<ProgressRange>('90d');
   // Toàn bộ thời gian: điểm gần nhất, điểm kỹ năng, chủ đề yếu không phụ thuộc khoảng của biểu đồ
-  const trendQuery = useGetScoreTrendQuery('all');
-  const skillsQuery = useGetProgressSkillsQuery('all');
+  // Admin có thể tắt từng phần trong ma trận quyền: phần bị tắt thì ẩn, không gọi API
+  const can = useCan();
+  const canResult = can(PERMISSION.RESULT_VIEW);
+  const canAttempt = can(PERMISSION.ATTEMPT_VIEW);
+  const trendQuery = useGetScoreTrendQuery('all', { skip: !canResult });
+  const skillsQuery = useGetProgressSkillsQuery('all', { skip: !canResult });
   const trend = trendQuery.data?.data;
   const skills = skillsQuery.data?.data;
   const failed = (trendQuery.isError && !trend) || (skillsQuery.isError && !skills);
@@ -63,31 +68,33 @@ export function StudentDashboardPage() {
           openSkills={skills?.openSkills}
           failed={failed}
         />
-        <InProgressExamCard />
+        {canAttempt && <InProgressExamCard />}
       </div>
-      {!failed && <SkillScoreCards trend={trend} skills={skills} />}
+      {canResult && !failed && <SkillScoreCards trend={trend} skills={skills} />}
+      {canResult && (
+        <div className={ROW}>
+          <ScoreTrendCard
+            title="Tiến độ điểm số"
+            description="Điểm qua các lần nộp bài"
+            range={range}
+            ranges={CHART_RANGES}
+            onRangeChange={setRange}
+            fill
+          />
+          {skills ? (
+            <WeakTopicsCard data={skills} title="Gợi ý luyện tập" limit={3} />
+          ) : (
+            !failed && (
+              <div
+                aria-busy
+                className="h-80 animate-pulse rounded-3xl border border-border bg-white"
+              />
+            )
+          )}
+        </div>
+      )}
       <div className={ROW}>
-        <ScoreTrendCard
-          title="Tiến độ điểm số"
-          description="Điểm qua các lần nộp bài"
-          range={range}
-          ranges={CHART_RANGES}
-          onRangeChange={setRange}
-          fill
-        />
-        {skills ? (
-          <WeakTopicsCard data={skills} title="Gợi ý luyện tập" limit={3} />
-        ) : (
-          !failed && (
-            <div
-              aria-busy
-              className="h-80 animate-pulse rounded-3xl border border-border bg-white"
-            />
-          )
-        )}
-      </div>
-      <div className={ROW}>
-        <NewExamsCard />
+        {canAttempt && <NewExamsCard />}
         <FlashcardTodayCard />
       </div>
     </div>

@@ -10,6 +10,9 @@ import { ApiErrors } from '../../common/swagger/api-errors.decorator.js';
 import type { AuthUser } from '../../common/types/auth-user.js';
 import { AiExplanation, AiQuotas } from './ai-explanations.types.js';
 import { AiExplanationsService } from './ai-explanations.service.js';
+import { PermissionModule } from '../../common/constants/permissions.js';
+import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
+import { PermissionAction } from '../../generated/prisma/enums.js';
 
 @ApiTags('AI Explanations')
 @ApiBearerAuth()
@@ -19,6 +22,7 @@ export class AiExplanationsController {
   constructor(private readonly explanations: AiExplanationsService) {}
 
   @Get('attempts/:id/questions/:examQuestionId/ai-explanation')
+  @RequirePermission(PermissionModule.AI_EXPLANATION, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Giải thích đáp án bằng AI',
     description:
@@ -45,6 +49,7 @@ export class AiExplanationsController {
   }
 
   @Get('me/ai-quotas')
+  @RequirePermission(PermissionModule.AI_EXPLANATION, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Lượt dùng AI hôm nay của học viên',
     description: 'Ngày tính theo giờ Thái Bình Dương như hạn mức của Gemini (resetAt).',

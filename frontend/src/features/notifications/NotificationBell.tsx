@@ -10,6 +10,7 @@ import {
   RotateCw,
   TriangleAlert,
   UserCheck,
+  UserPlus,
 } from 'lucide-react';
 import { toApiError } from '@/api/errors';
 import {
@@ -30,6 +31,7 @@ const TYPE_ICONS: Record<NotificationType, { icon: typeof Bell; className: strin
   ATTEMPT_AUTO_SUBMITTED: { icon: Clock, className: 'bg-accent text-primary' },
   GRADING_FAILED: { icon: TriangleAlert, className: 'bg-danger-soft text-destructive' },
   TEACHER_REVIEWED: { icon: UserCheck, className: 'bg-violet-50 text-violet-700' },
+  TEACHER_APPLICATION_SUBMITTED: { icon: UserPlus, className: 'bg-indigo-50 text-indigo-600' },
 };
 
 /** Chuông ở thanh trên: chấm đỏ số chưa đọc, bấm mở danh sách thông báo mới nhất */

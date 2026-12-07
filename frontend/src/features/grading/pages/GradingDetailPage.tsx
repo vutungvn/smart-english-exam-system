@@ -1,3 +1,4 @@
+import { PERMISSION, useHasPermission } from '@/features/auth/permissions';
 import { useState } from 'react';
 import { useSearchParams, useParams } from 'react-router';
 import { useForm } from 'react-hook-form';
@@ -401,6 +402,7 @@ function GradeForm({
 }) {
   const hasSubScores = detail.subScoreOptions.length > 0;
   const [grade, { isLoading }] = useGradeTeacherAssessmentMutation();
+  const canGrade = useHasPermission(PERMISSION.GRADING_UPDATE);
   const [error, setError] = useState<{ message: string; conflict: boolean }>();
   const {
     register,
@@ -539,9 +541,17 @@ function GradeForm({
         <FieldError message={errors.feedback?.message} />
       </div>
 
-      <Button type="submit" disabled={isLoading} className="h-10 w-full rounded-xl font-semibold">
+      <Button
+        type="submit"
+        disabled={isLoading || !canGrade}
+        className="h-10 w-full rounded-xl font-semibold"
+      >
         {isLoading ? <Loader2 className="animate-spin" /> : <Save />}
-        {detail.teacherAssessment ? 'Lưu điểm mới' : 'Lưu điểm'}
+        {!canGrade
+          ? 'Bạn không có quyền chấm bài'
+          : detail.teacherAssessment
+            ? 'Lưu điểm mới'
+            : 'Lưu điểm'}
       </Button>
       <p className="text-xs text-subtle">
         Điểm giáo viên thay cho điểm AI; bản AI vẫn giữ để đối chiếu. Học viên nhận thông báo khi

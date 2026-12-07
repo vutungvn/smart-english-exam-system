@@ -26,6 +26,9 @@ import {
 } from './admin-audit-logs.types.js';
 import { AUDIT_EXPORT_CONTENT_TYPES, AUDIT_EXPORT_MAX_ROWS } from './audit-log-export.js';
 import { AuditLogQueryDto, ExportAuditLogsDto } from './dto/audit-log-filter.dto.js';
+import { PermissionModule } from '../../common/constants/permissions.js';
+import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
+import { PermissionAction } from '../../generated/prisma/enums.js';
 
 const BINARY = { schema: { type: 'string', format: 'binary' } } as const;
 const FROM_AFTER_TO = {
@@ -42,6 +45,7 @@ export class AdminAuditLogsController {
   constructor(private readonly auditLogsService: AdminAuditLogsService) {}
 
   @Get()
+  @RequirePermission(PermissionModule.AUDIT_LOG, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Tra cứu nhật ký kiểm toán (lọc, phân trang)',
     description:
@@ -55,6 +59,7 @@ export class AdminAuditLogsController {
 
   // Khai báo trước :id để "filters" không bị hiểu là id
   @Get('filters')
+  @RequirePermission(PermissionModule.AUDIT_LOG, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Hành động, loại đối tượng đã có trong nhật ký (cho bộ lọc)' })
   @ApiEnvelope(AuditLogFilterOptions)
   getAuditLogFilters(): Promise<AuditLogFilterOptions> {
@@ -62,6 +67,7 @@ export class AdminAuditLogsController {
   }
 
   @Post('export')
+  @RequirePermission(PermissionModule.AUDIT_LOG, PermissionAction.VIEW)
   @HttpCode(HttpStatus.OK)
   @Audit('audit_log.export')
   @ApiOperation({
@@ -86,6 +92,7 @@ export class AdminAuditLogsController {
   }
 
   @Get(':id')
+  @RequirePermission(PermissionModule.AUDIT_LOG, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Chi tiết một bản ghi: dữ liệu trước và sau khi thay đổi' })
   @ApiEnvelope(AuditLogDetail)
   @ApiErrors(ErrorCode.AUDIT_LOG_NOT_FOUND)

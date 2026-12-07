@@ -1,4 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import type { TransformFnParams } from 'class-transformer';
 import { Equals, IsEmail, IsString, Length, Matches, MaxLength } from 'class-validator';
 import { Trim } from '../../../common/transforms/trim.transform.js';
 import { Match } from '../../../common/validators/match.decorator.js';
@@ -39,6 +41,8 @@ export class RegisterDto {
     example: true,
     description: 'Đồng ý Điều khoản sử dụng và Chính sách xử lý dữ liệu cá nhân',
   })
+  // Đăng ký giáo viên gửi multipart/form-data: mọi trường là chuỗi, "true" đọc thành true
+  @Transform(({ value }: TransformFnParams): unknown => (value === 'true' ? true : value))
   @Equals(true, {
     message: 'Bạn cần đồng ý Điều khoản sử dụng và Chính sách xử lý dữ liệu cá nhân',
   })

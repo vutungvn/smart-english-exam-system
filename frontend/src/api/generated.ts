@@ -1,8 +1,12 @@
 import { baseApi as api } from './base-api';
 export const addTagTypes = [
   'Auth',
+  'Teacher Applications',
+  'Admin Teacher Applications',
+  'Notifications',
   'Me',
   'Subjects',
+  'Admin Subjects',
   'Questions',
   'Question Groups',
   'Question Import',
@@ -10,12 +14,14 @@ export const addTagTypes = [
   'Exam Catalog',
   'Attempts',
   'Teacher Assessments',
-  'Notifications',
   'Progress',
   'AI Explanations',
   'Admin Users',
   'Admin Audit Logs',
   'Admin Dashboard',
+  'Admin Settings',
+  'Settings',
+  'Admin Roles',
 ] as const;
 const injectedRtkApi = api
   .enhanceEndpoints({
@@ -25,6 +31,14 @@ const injectedRtkApi = api
     endpoints: (build) => ({
       register: build.mutation<RegisterApiResponse, RegisterApiArg>({
         query: (queryArg) => ({ url: `/api/v1/auth/register`, method: 'POST', body: queryArg }),
+        invalidatesTags: ['Auth'],
+      }),
+      registerTeacher: build.mutation<RegisterTeacherApiResponse, RegisterTeacherApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/auth/register/teacher`,
+          method: 'POST',
+          body: queryArg,
+        }),
         invalidatesTags: ['Auth'],
       }),
       verifyEmail: build.mutation<VerifyEmailApiResponse, VerifyEmailApiArg>({
@@ -76,6 +90,95 @@ const injectedRtkApi = api
         query: () => ({ url: `/api/v1/auth/logout`, method: 'POST' }),
         invalidatesTags: ['Auth'],
       }),
+      listMyApplications: build.query<ListMyApplicationsApiResponse, ListMyApplicationsApiArg>({
+        query: () => ({ url: `/api/v1/teacher/applications` }),
+        providesTags: ['Teacher Applications'],
+      }),
+      resubmitApplication: build.mutation<
+        ResubmitApplicationApiResponse,
+        ResubmitApplicationApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/teacher/applications`,
+          method: 'POST',
+          body: queryArg,
+        }),
+        invalidatesTags: ['Teacher Applications'],
+      }),
+      listTeacherApplications: build.query<
+        ListTeacherApplicationsApiResponse,
+        ListTeacherApplicationsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/teacher-applications`,
+          params: {
+            page: queryArg.page,
+            limit: queryArg.limit,
+            queue: queryArg.queue,
+            q: queryArg.q,
+          },
+        }),
+        providesTags: ['Admin Teacher Applications'],
+      }),
+      getTeacherApplication: build.query<
+        GetTeacherApplicationApiResponse,
+        GetTeacherApplicationApiArg
+      >({
+        query: (queryArg) => ({ url: `/api/v1/admin/teacher-applications/${queryArg}` }),
+        providesTags: ['Admin Teacher Applications'],
+      }),
+      approveTeacherApplication: build.mutation<
+        ApproveTeacherApplicationApiResponse,
+        ApproveTeacherApplicationApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/teacher-applications/${queryArg}/approve`,
+          method: 'POST',
+        }),
+        invalidatesTags: ['Admin Teacher Applications'],
+      }),
+      rejectTeacherApplication: build.mutation<
+        RejectTeacherApplicationApiResponse,
+        RejectTeacherApplicationApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/teacher-applications/${queryArg.id}/reject`,
+          method: 'POST',
+          body: queryArg.rejectApplicationDto,
+        }),
+        invalidatesTags: ['Admin Teacher Applications'],
+      }),
+      listNotifications: build.query<ListNotificationsApiResponse, ListNotificationsApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/me/notifications`,
+          params: {
+            page: queryArg.page,
+            limit: queryArg.limit,
+          },
+        }),
+        providesTags: ['Notifications'],
+      }),
+      getUnreadNotificationCount: build.query<
+        GetUnreadNotificationCountApiResponse,
+        GetUnreadNotificationCountApiArg
+      >({
+        query: () => ({ url: `/api/v1/me/notifications/unread-count` }),
+        providesTags: ['Notifications'],
+      }),
+      markAllNotificationsRead: build.mutation<
+        MarkAllNotificationsReadApiResponse,
+        MarkAllNotificationsReadApiArg
+      >({
+        query: () => ({ url: `/api/v1/me/notifications/read-all`, method: 'POST' }),
+        invalidatesTags: ['Notifications'],
+      }),
+      markNotificationRead: build.mutation<
+        MarkNotificationReadApiResponse,
+        MarkNotificationReadApiArg
+      >({
+        query: (queryArg) => ({ url: `/api/v1/me/notifications/${queryArg}/read`, method: 'POST' }),
+        invalidatesTags: ['Notifications'],
+      }),
       getProfile: build.query<GetProfileApiResponse, GetProfileApiArg>({
         query: () => ({ url: `/api/v1/me` }),
         providesTags: ['Me'],
@@ -123,6 +226,63 @@ const injectedRtkApi = api
           },
         }),
         providesTags: ['Subjects'],
+      }),
+      listAdminSubjects: build.query<ListAdminSubjectsApiResponse, ListAdminSubjectsApiArg>({
+        query: () => ({ url: `/api/v1/admin/subjects` }),
+        providesTags: ['Admin Subjects'],
+      }),
+      createSubject: build.mutation<CreateSubjectApiResponse, CreateSubjectApiArg>({
+        query: (queryArg) => ({ url: `/api/v1/admin/subjects`, method: 'POST', body: queryArg }),
+        invalidatesTags: ['Admin Subjects'],
+      }),
+      getAdminSubject: build.query<GetAdminSubjectApiResponse, GetAdminSubjectApiArg>({
+        query: (queryArg) => ({ url: `/api/v1/admin/subjects/${queryArg}` }),
+        providesTags: ['Admin Subjects'],
+      }),
+      updateSubject: build.mutation<UpdateSubjectApiResponse, UpdateSubjectApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/subjects/${queryArg.id}`,
+          method: 'PATCH',
+          body: queryArg.updateSubjectDto,
+        }),
+        invalidatesTags: ['Admin Subjects'],
+      }),
+      deleteSubject: build.mutation<DeleteSubjectApiResponse, DeleteSubjectApiArg>({
+        query: (queryArg) => ({ url: `/api/v1/admin/subjects/${queryArg}`, method: 'DELETE' }),
+        invalidatesTags: ['Admin Subjects'],
+      }),
+      listAdminTopics: build.query<ListAdminTopicsApiResponse, ListAdminTopicsApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/subjects/${queryArg.id}/topics`,
+          params: {
+            skill: queryArg.skill,
+            part: queryArg.part,
+          },
+        }),
+        providesTags: ['Admin Subjects'],
+      }),
+      createTopic: build.mutation<CreateTopicApiResponse, CreateTopicApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/subjects/${queryArg.id}/topics`,
+          method: 'POST',
+          body: queryArg.createTopicDto,
+        }),
+        invalidatesTags: ['Admin Subjects'],
+      }),
+      updateTopic: build.mutation<UpdateTopicApiResponse, UpdateTopicApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/subjects/${queryArg.id}/topics/${queryArg.topicId}`,
+          method: 'PATCH',
+          body: queryArg.updateTopicDto,
+        }),
+        invalidatesTags: ['Admin Subjects'],
+      }),
+      deleteTopic: build.mutation<DeleteTopicApiResponse, DeleteTopicApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/subjects/${queryArg.id}/topics/${queryArg.topicId}`,
+          method: 'DELETE',
+        }),
+        invalidatesTags: ['Admin Subjects'],
       }),
       listQuestions: build.query<ListQuestionsApiResponse, ListQuestionsApiArg>({
         query: (queryArg) => ({
@@ -593,37 +753,6 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ['Teacher Assessments'],
       }),
-      listNotifications: build.query<ListNotificationsApiResponse, ListNotificationsApiArg>({
-        query: (queryArg) => ({
-          url: `/api/v1/me/notifications`,
-          params: {
-            page: queryArg.page,
-            limit: queryArg.limit,
-          },
-        }),
-        providesTags: ['Notifications'],
-      }),
-      getUnreadNotificationCount: build.query<
-        GetUnreadNotificationCountApiResponse,
-        GetUnreadNotificationCountApiArg
-      >({
-        query: () => ({ url: `/api/v1/me/notifications/unread-count` }),
-        providesTags: ['Notifications'],
-      }),
-      markAllNotificationsRead: build.mutation<
-        MarkAllNotificationsReadApiResponse,
-        MarkAllNotificationsReadApiArg
-      >({
-        query: () => ({ url: `/api/v1/me/notifications/read-all`, method: 'POST' }),
-        invalidatesTags: ['Notifications'],
-      }),
-      markNotificationRead: build.mutation<
-        MarkNotificationReadApiResponse,
-        MarkNotificationReadApiArg
-      >({
-        query: (queryArg) => ({ url: `/api/v1/me/notifications/${queryArg}/read`, method: 'POST' }),
-        invalidatesTags: ['Notifications'],
-      }),
       getScoreTrend: build.query<GetScoreTrendApiResponse, GetScoreTrendApiArg>({
         query: (queryArg) => ({
           url: `/api/v1/me/progress/score-trend`,
@@ -762,6 +891,80 @@ const injectedRtkApi = api
         query: () => ({ url: `/api/v1/admin/dashboard/refresh`, method: 'POST' }),
         invalidatesTags: ['Admin Dashboard'],
       }),
+      getAdminSettings: build.query<GetAdminSettingsApiResponse, GetAdminSettingsApiArg>({
+        query: () => ({ url: `/api/v1/admin/settings` }),
+        providesTags: ['Admin Settings'],
+      }),
+      getRecordingImpact: build.query<GetRecordingImpactApiResponse, GetRecordingImpactApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/settings/recording/impact`,
+          params: {
+            retentionDays: queryArg,
+          },
+        }),
+        providesTags: ['Admin Settings'],
+      }),
+      updateScoringSettings: build.mutation<
+        UpdateScoringSettingsApiResponse,
+        UpdateScoringSettingsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/settings/scoring`,
+          method: 'PATCH',
+          body: queryArg,
+        }),
+        invalidatesTags: ['Admin Settings'],
+      }),
+      updateAiSettings: build.mutation<UpdateAiSettingsApiResponse, UpdateAiSettingsApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/settings/ai`,
+          method: 'PATCH',
+          body: queryArg,
+        }),
+        invalidatesTags: ['Admin Settings'],
+      }),
+      updateRecordingSettings: build.mutation<
+        UpdateRecordingSettingsApiResponse,
+        UpdateRecordingSettingsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/settings/recording`,
+          method: 'PATCH',
+          body: queryArg,
+        }),
+        invalidatesTags: ['Admin Settings'],
+      }),
+      resetSettings: build.mutation<ResetSettingsApiResponse, ResetSettingsApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/settings/${queryArg.group}/reset`,
+          method: 'POST',
+          body: queryArg.resetSettingsDto,
+        }),
+        invalidatesTags: ['Admin Settings'],
+      }),
+      getPublicSettings: build.query<GetPublicSettingsApiResponse, GetPublicSettingsApiArg>({
+        query: () => ({ url: `/api/v1/settings/public` }),
+        providesTags: ['Settings'],
+      }),
+      listAdminRoles: build.query<ListAdminRolesApiResponse, ListAdminRolesApiArg>({
+        query: () => ({ url: `/api/v1/admin/roles` }),
+        providesTags: ['Admin Roles'],
+      }),
+      getRolePermissions: build.query<GetRolePermissionsApiResponse, GetRolePermissionsApiArg>({
+        query: (queryArg) => ({ url: `/api/v1/admin/roles/${queryArg}/permissions` }),
+        providesTags: ['Admin Roles'],
+      }),
+      updateRolePermissions: build.mutation<
+        UpdateRolePermissionsApiResponse,
+        UpdateRolePermissionsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/roles/${queryArg.id}/permissions`,
+          method: 'PUT',
+          body: queryArg.updateRolePermissionsDto,
+        }),
+        invalidatesTags: ['Admin Roles'],
+      }),
     }),
     overrideExisting: false,
   });
@@ -772,10 +975,19 @@ export type RegisterApiResponse = /** status 201 Thành công */ {
   data: RegisterResult;
 };
 export type RegisterApiArg = RegisterDto;
+export type RegisterTeacherApiResponse = /** status 201 Thành công */ {
+  success: true;
+  status: number;
+  data: RegisterResult;
+};
+export type RegisterTeacherApiArg = RegisterTeacherDto & {
+  /** Tệp minh chứng (không bắt buộc): tối đa 3 tệp PDF, JPG, PNG, mỗi tệp 5 MB */
+  credentials?: Blob[];
+};
 export type VerifyEmailApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
-  data: object | null;
+  data: VerifyEmailResult;
 };
 export type VerifyEmailApiArg = VerifyEmailDto;
 export type ResendVerificationApiResponse = /** status 200 Thành công */ {
@@ -821,6 +1033,83 @@ export type LogoutApiResponse = /** status 200 Thành công */ {
   data: object | null;
 };
 export type LogoutApiArg = void;
+export type ListMyApplicationsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: MyTeacherApplication[];
+};
+export type ListMyApplicationsApiArg = void;
+export type ResubmitApplicationApiResponse = /** status 201 Thành công */ {
+  success: true;
+  status: number;
+  data: MyTeacherApplication[];
+};
+export type ResubmitApplicationApiArg = ResubmitApplicationDto & {
+  /** Tệp minh chứng mới (không bắt buộc): PDF, JPG, PNG, mỗi tệp 5 MB */
+  credentials?: Blob[];
+};
+export type ListTeacherApplicationsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminTeacherApplicationListItem[];
+  meta: PaginationMetaDto;
+};
+export type ListTeacherApplicationsApiArg = {
+  page?: number;
+  limit?: number;
+  queue?: TeacherApplicationQueue;
+  /** Tìm theo họ tên hoặc email giáo viên (không phân biệt hoa thường) */
+  q?: string;
+};
+export type GetTeacherApplicationApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminTeacherApplicationDetail;
+};
+export type GetTeacherApplicationApiArg = string;
+export type ApproveTeacherApplicationApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminTeacherApplicationDetail;
+};
+export type ApproveTeacherApplicationApiArg = string;
+export type RejectTeacherApplicationApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminTeacherApplicationDetail;
+};
+export type RejectTeacherApplicationApiArg = {
+  id: string;
+  rejectApplicationDto: RejectApplicationDto;
+};
+export type ListNotificationsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: NotificationItem[];
+  meta: PaginationMetaDto;
+};
+export type ListNotificationsApiArg = {
+  page?: number;
+  limit?: number;
+};
+export type GetUnreadNotificationCountApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: UnreadNotificationCount;
+};
+export type GetUnreadNotificationCountApiArg = void;
+export type MarkAllNotificationsReadApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: object | null;
+};
+export type MarkAllNotificationsReadApiArg = void;
+export type MarkNotificationReadApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: object | null;
+};
+export type MarkNotificationReadApiArg = string;
 export type GetProfileApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -885,6 +1174,77 @@ export type ListTopicsApiArg = {
   id: string;
   skill?: Skill;
   part?: number;
+};
+export type ListAdminSubjectsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminSubjectItem[];
+};
+export type ListAdminSubjectsApiArg = void;
+export type CreateSubjectApiResponse = /** status 201 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminSubjectItem;
+};
+export type CreateSubjectApiArg = CreateSubjectDto;
+export type GetAdminSubjectApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminSubjectItem;
+};
+export type GetAdminSubjectApiArg = string;
+export type UpdateSubjectApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminSubjectItem;
+};
+export type UpdateSubjectApiArg = {
+  id: string;
+  updateSubjectDto: UpdateSubjectDto;
+};
+export type DeleteSubjectApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: object | null;
+};
+export type DeleteSubjectApiArg = string;
+export type ListAdminTopicsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminTopicItem[];
+};
+export type ListAdminTopicsApiArg = {
+  id: string;
+  skill?: Skill;
+  part?: number;
+};
+export type CreateTopicApiResponse = /** status 201 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminTopicItem;
+};
+export type CreateTopicApiArg = {
+  id: string;
+  createTopicDto: CreateTopicDto;
+};
+export type UpdateTopicApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminTopicItem;
+};
+export type UpdateTopicApiArg = {
+  id: string;
+  topicId: string;
+  updateTopicDto: UpdateTopicDto;
+};
+export type DeleteTopicApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: object | null;
+};
+export type DeleteTopicApiArg = {
+  id: string;
+  topicId: string;
 };
 export type ListQuestionsApiResponse = /** status 200 Thành công */ {
   success: true;
@@ -1388,34 +1748,6 @@ export type GradeTeacherAssessmentApiArg = {
   answerId: string;
   gradeAnswerDto: GradeAnswerDto;
 };
-export type ListNotificationsApiResponse = /** status 200 Thành công */ {
-  success: true;
-  status: number;
-  data: NotificationItem[];
-  meta: PaginationMetaDto;
-};
-export type ListNotificationsApiArg = {
-  page?: number;
-  limit?: number;
-};
-export type GetUnreadNotificationCountApiResponse = /** status 200 Thành công */ {
-  success: true;
-  status: number;
-  data: UnreadNotificationCount;
-};
-export type GetUnreadNotificationCountApiArg = void;
-export type MarkAllNotificationsReadApiResponse = /** status 200 Thành công */ {
-  success: true;
-  status: number;
-  data: object | null;
-};
-export type MarkAllNotificationsReadApiArg = void;
-export type MarkNotificationReadApiResponse = /** status 200 Thành công */ {
-  success: true;
-  status: number;
-  data: object | null;
-};
-export type MarkNotificationReadApiArg = string;
 export type GetScoreTrendApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -1580,6 +1912,72 @@ export type RefreshDashboardApiResponse = /** status 200 Thành công */ {
   data: DashboardRefreshResult;
 };
 export type RefreshDashboardApiArg = void;
+export type GetAdminSettingsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminSettings;
+};
+export type GetAdminSettingsApiArg = void;
+export type GetRecordingImpactApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: RecordingImpact;
+};
+export type GetRecordingImpactApiArg = number;
+export type UpdateScoringSettingsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminSettings;
+};
+export type UpdateScoringSettingsApiArg = UpdateScoringSettingsDto;
+export type UpdateAiSettingsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminSettings;
+};
+export type UpdateAiSettingsApiArg = UpdateAiSettingsDto;
+export type UpdateRecordingSettingsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminSettings;
+};
+export type UpdateRecordingSettingsApiArg = UpdateRecordingSettingsDto;
+export type ResetSettingsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminSettings;
+};
+export type ResetSettingsApiArg = {
+  group: SettingGroup;
+  resetSettingsDto: ResetSettingsDto;
+};
+export type GetPublicSettingsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: PublicSettings;
+};
+export type GetPublicSettingsApiArg = void;
+export type ListAdminRolesApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AdminRoleItem[];
+};
+export type ListAdminRolesApiArg = void;
+export type GetRolePermissionsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: RolePermissionMatrix;
+};
+export type GetRolePermissionsApiArg = string;
+export type UpdateRolePermissionsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: RolePermissionMatrix;
+};
+export type UpdateRolePermissionsApiArg = {
+  id: string;
+  updateRolePermissionsDto: UpdateRolePermissionsDto;
+};
 export type UserStatus = 'PENDING_VERIFICATION' | 'PENDING_APPROVAL' | 'ACTIVE' | 'LOCKED';
 export type RegisterResult = {
   id: string;
@@ -1621,12 +2019,22 @@ export type ErrorCode =
   | 'USER_NOT_LOCKED'
   | 'AUDIT_LOG_NOT_FOUND'
   | 'AUDIT_EXPORT_TOO_LARGE'
+  | 'SETTING_GROUP_NOT_FOUND'
+  | 'ROLE_NOT_FOUND'
+  | 'ROLE_PERMISSIONS_FIXED'
   | 'STORAGE_UNAVAILABLE'
   | 'AVATAR_INVALID_IMAGE'
   | 'MEDIA_LINK_INVALID'
   | 'MEDIA_RANGE_NOT_SATISFIABLE'
   | 'MEDIA_INVALID_FILE'
   | 'SUBJECT_NOT_FOUND'
+  | 'SUBJECT_CODE_EXISTS'
+  | 'SUBJECT_IN_USE'
+  | 'SUBJECT_PROTECTED'
+  | 'TOPIC_NOT_FOUND'
+  | 'TOPIC_NAME_EXISTS'
+  | 'TOPIC_IN_USE'
+  | 'TOPICS_NOT_SUPPORTED'
   | 'QUESTION_NOT_FOUND'
   | 'QUESTION_GROUP_NOT_FOUND'
   | 'QUESTION_GROUP_NOT_EMPTY'
@@ -1668,7 +2076,12 @@ export type ErrorCode =
   | 'AI_QUOTA_EXCEEDED'
   | 'AI_UNAVAILABLE'
   | 'AI_EXPLANATION_NOT_SUPPORTED'
-  | 'NOTIFICATION_NOT_FOUND';
+  | 'NOTIFICATION_NOT_FOUND'
+  | 'TEACHER_APPLICATION_NOT_FOUND'
+  | 'TEACHER_APPLICATION_ALREADY_REVIEWED'
+  | 'TEACHER_APPLICATION_EMAIL_UNVERIFIED'
+  | 'TEACHER_APPLICATION_PENDING_EXISTS'
+  | 'TEACHER_APPLICATION_NOT_RESUBMITTABLE';
 export type FieldErrorDto = {
   /** Trường lỗi, trường lồng nhau dạng address.city */
   field: string;
@@ -1695,6 +2108,21 @@ export type RegisterDto = {
   /** Đồng ý Điều khoản sử dụng và Chính sách xử lý dữ liệu cá nhân */
   acceptTerms: boolean;
 };
+export type RegisterTeacherDto = {
+  fullName: string;
+  email: string;
+  /** Mật khẩu dài 8-72 ký tự, gồm ít nhất một chữ hoa, một chữ thường và một chữ số */
+  password: string;
+  confirmPassword: string;
+  /** Đồng ý Điều khoản sử dụng và Chính sách xử lý dữ liệu cá nhân */
+  acceptTerms: boolean;
+  organization: string;
+  specialization: string;
+};
+export type VerifyEmailResult = {
+  /** Trạng thái tài khoản sau khi xác minh: học viên → ACTIVE, giáo viên chưa được duyệt → PENDING_APPROVAL (FE báo hồ sơ đang chờ duyệt thay vì mời đăng nhập) */
+  status: UserStatus;
+};
 export type VerifyEmailDto = {
   /** Token trong liên kết xác minh (phần sau "token=") */
   token: string;
@@ -1719,6 +2147,10 @@ export type AuthSessionUser = {
   role: RoleCode;
   /** true: FE chuyển thẳng tới trang Đổi mật khẩu (admin mặc định từ seed) */
   mustChangePassword: boolean;
+  /** true: giáo viên chưa được admin duyệt, phiên hạn chế; FE chỉ cho vào trang trạng thái hồ sơ, các API khác trả 403 AUTH_ACCOUNT_PENDING_APPROVAL */
+  pendingApproval: boolean;
+  /** Mã quyền theo ma trận quyền (<phân hệ>.<hành động>), FE dùng để ẩn menu, nút. Lấy lại mỗi lần refresh (tải lại trang); backend vẫn kiểm tra từng request */
+  permissions: string[];
 };
 export type AuthSession = {
   accessToken: string;
@@ -1729,6 +2161,127 @@ export type AuthSession = {
 export type LoginDto = {
   email: string;
   password: string;
+};
+export type TeacherApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export type CredentialFileView = {
+  /** Mã tệp, gửi trong keepFileIds để giữ lại tệp này khi gửi lại hồ sơ */
+  id: string;
+  /** Tên tệp gốc lúc tải lên */
+  name: string;
+  contentType: 'application/pdf' | 'image/jpeg' | 'image/png';
+  /** Dung lượng (byte) */
+  size: number;
+  /** URL có chữ ký, hết hạn sau khoảng 30 phút; hết hạn thì tải lại hồ sơ để lấy URL mới */
+  url: string;
+};
+export type MyTeacherApplication = {
+  id: string;
+  status: TeacherApplicationStatus;
+  organization: string;
+  specialization: string;
+  credentialFiles: CredentialFileView[];
+  /** Lý do từ chối, chỉ có khi status = REJECTED */
+  rejectReason: string | null;
+  submittedAt: string;
+  reviewedAt: string | null;
+};
+export type ResubmitApplicationDto = {
+  organization: string;
+  specialization: string;
+  /** Mã các tệp của lần bị từ chối gần nhất muốn giữ lại (id trong credentialFiles). Gửi lặp lại trường cho nhiều tệp; tổng tệp giữ lại và tệp mới tối đa 3 */
+  keepFileIds?: string[];
+};
+export type ApplicationTeacher = {
+  /** Mã người dùng của giáo viên */
+  id: string;
+  fullName: string;
+  email: string;
+  avatarUrl: string | null;
+  /** Trạng thái tài khoản (khác trạng thái hồ sơ): LOCKED vẫn duyệt được */
+  status: UserStatus;
+};
+export type AdminTeacherApplicationListItem = {
+  id: string;
+  status: TeacherApplicationStatus;
+  organization: string;
+  specialization: string;
+  /** Số tệp minh chứng đã gửi */
+  fileCount: number;
+  submittedAt: string;
+  reviewedAt: string | null;
+  teacher: ApplicationTeacher;
+};
+export type PaginationMetaDto = {
+  page: number;
+  limit: number;
+  total: number;
+  /** 0 khi không có bản ghi nào */
+  totalPages: number;
+};
+export type TeacherApplicationQueue = 'PENDING' | 'REVIEWED';
+export type ApplicationReviewer = {
+  id: string;
+  fullName: string;
+};
+export type ApplicationTeacherDetail = {
+  /** Mã người dùng của giáo viên */
+  id: string;
+  fullName: string;
+  email: string;
+  avatarUrl: string | null;
+  /** Trạng thái tài khoản (khác trạng thái hồ sơ): LOCKED vẫn duyệt được */
+  status: UserStatus;
+  emailVerifiedAt: string | null;
+  /** Ngày đăng ký tài khoản */
+  createdAt: string;
+};
+export type AdminTeacherApplicationDetail = {
+  id: string;
+  status: TeacherApplicationStatus;
+  organization: string;
+  specialization: string;
+  /** URL có chữ ký, hạn khoảng 30 phút */
+  credentialFiles: CredentialFileView[];
+  /** Chỉ có khi status = REJECTED */
+  rejectReason: string | null;
+  submittedAt: string;
+  reviewedAt: string | null;
+  /** Admin đã duyệt/từ chối; null khi chưa xét hoặc tài khoản admin đó đã bị xóa */
+  reviewer: ApplicationReviewer | null;
+  /** true: đang chờ và giáo viên đã xác minh email, admin duyệt/từ chối được */
+  reviewable: boolean;
+  teacher: ApplicationTeacherDetail;
+  /** Các lần gửi khác của giáo viên này, mới nhất trước */
+  otherApplications: MyTeacherApplication[];
+};
+export type RejectApplicationDto = {
+  reason: string;
+};
+export type NotificationType =
+  | 'ATTEMPT_GRADED'
+  | 'ATTEMPT_AUTO_SUBMITTED'
+  | 'GRADING_FAILED'
+  | 'TEACHER_REVIEWED'
+  | 'TEACHER_APPLICATION_SUBMITTED';
+export type NotificationData = {
+  /** Bài làm liên quan (trang kết quả, xem lại) */
+  attemptId?: string;
+  /** Hồ sơ giáo viên liên quan (trang duyệt hồ sơ của admin) */
+  applicationId?: string;
+};
+export type NotificationItem = {
+  id: string;
+  /** ATTEMPT_GRADED: AI chấm xong, bài đã có điểm · ATTEMPT_AUTO_SUBMITTED: hết giờ, hệ thống tự nộp · GRADING_FAILED: có câu Speaking/Writing chấm lỗi, cần bấm "Chấm lại" · TEACHER_REVIEWED: giáo viên chấm lại một câu · TEACHER_APPLICATION_SUBMITTED (gửi admin): có hồ sơ giáo viên mới chờ duyệt */
+  type: NotificationType;
+  title: string;
+  message: string;
+  data: NotificationData | null;
+  /** null: chưa đọc */
+  readAt: string | null;
+  createdAt: string;
+};
+export type UnreadNotificationCount = {
+  count: number;
 };
 export type Level = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
 export type StudentProfile = {
@@ -1771,13 +2324,6 @@ export type LoginHistoryItem = {
   userAgent: string | null;
   createdAt: string;
 };
-export type PaginationMetaDto = {
-  page: number;
-  limit: number;
-  total: number;
-  /** 0 khi không có bản ghi nào */
-  totalPages: number;
-};
 export type ChangePasswordDto = {
   currentPassword: string;
   /** Mật khẩu dài 8-72 ký tự, gồm ít nhất một chữ hoa, một chữ thường và một chữ số */
@@ -1799,6 +2345,67 @@ export type TopicItem = {
   parts: number[];
   name: string;
   description: string | null;
+};
+export type AdminSubjectItem = {
+  id: string;
+  code: string;
+  name: string;
+  category: SubjectCategory;
+  /** false: đang ẩn */
+  isActive: boolean;
+  /** Chương trình hệ thống (TOEIC): không ẩn, không xóa được */
+  isProtected: boolean;
+  topicCount: number;
+  /** Đề thi chưa xóa */
+  examCount: number;
+  /** Câu hỏi chưa xóa thuộc các chủ đề của chương trình */
+  questionCount: number;
+  createdAt: string;
+  /** Gửi lại trong PATCH để kiểm tra xung đột */
+  updatedAt: string;
+};
+export type CreateSubjectDto = {
+  /** Chữ hoa, số, gạch dưới; không đổi được sau khi tạo (dùng trong tệp nhập câu hỏi) */
+  code: string;
+  name: string;
+  category: SubjectCategory;
+};
+export type UpdateSubjectDto = {
+  /** updatedAt nhận được lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
+  updatedAt: string;
+  name?: string;
+  /** false: ẩn khỏi danh sách công khai, không chọn được khi tạo đề, câu hỏi */
+  isActive?: boolean;
+};
+export type AdminTopicItem = {
+  id: string;
+  skill: Skill;
+  parts: number[];
+  name: string;
+  description: string | null;
+  /** Câu hỏi chưa xóa dùng chủ đề này */
+  questionCount: number;
+  /** Nhóm câu chưa xóa dùng chủ đề này */
+  groupCount: number;
+  createdAt: string;
+  /** Gửi lại trong PATCH để kiểm tra xung đột */
+  updatedAt: string;
+};
+export type CreateTopicDto = {
+  name: string;
+  skill: Skill;
+  /** Part dùng được chủ đề, phải thuộc kỹ năng (Listening 1–4, Reading 5–7…) */
+  parts: number[];
+  description?: string | null;
+};
+export type UpdateTopicDto = {
+  name?: string;
+  skill?: Skill;
+  /** Part dùng được chủ đề, phải thuộc kỹ năng (Listening 1–4, Reading 5–7…) */
+  parts?: number[];
+  description?: string | null;
+  /** updatedAt nhận được lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
+  updatedAt: string;
 };
 export type TopicRef = {
   id: string;
@@ -2987,26 +3594,6 @@ export type GradeAnswerDto = {
   /** Bắt buộc khi sửa bản đã chấm: updatedAt của teacherAssessment lần đọc gần nhất */
   updatedAt?: string;
 };
-export type NotificationType =
-  'ATTEMPT_GRADED' | 'ATTEMPT_AUTO_SUBMITTED' | 'GRADING_FAILED' | 'TEACHER_REVIEWED';
-export type NotificationData = {
-  /** Bài làm liên quan (trang kết quả, xem lại) */
-  attemptId?: string;
-};
-export type NotificationItem = {
-  id: string;
-  /** ATTEMPT_GRADED: AI chấm xong, bài đã có điểm · ATTEMPT_AUTO_SUBMITTED: hết giờ, hệ thống tự nộp · GRADING_FAILED: có câu Speaking/Writing chấm lỗi, cần bấm "Chấm lại" */
-  type: NotificationType;
-  title: string;
-  message: string;
-  data: NotificationData | null;
-  /** null: chưa đọc */
-  readAt: string | null;
-  createdAt: string;
-};
-export type UnreadNotificationCount = {
-  count: number;
-};
 export type ScoreTrendPoint = {
   attemptId: string;
   submittedAt: string;
@@ -3321,7 +3908,7 @@ export type DashboardUserStats = {
   newInRange: number;
   /** Tài khoản đang bị khóa */
   locked: number;
-  /** Giáo viên chờ admin duyệt */
+  /** Hồ sơ giáo viên đang chờ duyệt (hàng chờ ở trang Duyệt giáo viên) */
   pendingApproval: number;
 };
 export type DashboardExamStats = {
@@ -3397,8 +3984,194 @@ export type DashboardTrends = {
 export type DashboardRefreshResult = {
   refreshedAt: string;
 };
+export type SettingEditor = {
+  id: string;
+  fullName: string;
+};
+export type ConversionPointDto = {
+  /** LR: số câu đúng; SW: tỉ lệ % điểm thô */
+  raw: number;
+  /** Điểm quy đổi */
+  score: number;
+};
+export type ScoringSettingsDto = {
+  listening: ConversionPointDto[];
+  reading: ConversionPointDto[];
+  speaking: ConversionPointDto[];
+  writing: ConversionPointDto[];
+};
+export type SettingConversionRule = {
+  minScore: number;
+  maxScore: number;
+  /** Điểm là bội số của step */
+  step: number;
+};
+export type SettingRange = {
+  min: number;
+  max: number;
+};
+export type ScoringRules = {
+  listening: SettingConversionRule;
+  reading: SettingConversionRule;
+  speaking: SettingConversionRule;
+  writing: SettingConversionRule;
+  /** Số mốc của mỗi bảng */
+  points: SettingRange;
+};
+export type ScoringSettingsView = {
+  /** true: đang dùng đúng giá trị mặc định */
+  isDefault: boolean;
+  /** Gửi lại trong PATCH, reset để kiểm tra xung đột */
+  updatedAt: string;
+  /** null: chưa ai sửa */
+  updatedBy: SettingEditor | null;
+  values: ScoringSettingsDto;
+  defaults: ScoringSettingsDto;
+  rules: ScoringRules;
+};
+export type AiSettingsDto = {
+  /** Tổng lượt gọi AI mỗi ngày của cả hệ thống */
+  dailyBudget: number;
+  /** Lượt giải thích đáp án của mỗi học viên mỗi ngày */
+  explainDailyLimit: number;
+};
+export type AiRanges = {
+  dailyBudget: SettingRange;
+  explainDailyLimit: SettingRange;
+};
+export type AiSettingsView = {
+  /** true: đang dùng đúng giá trị mặc định */
+  isDefault: boolean;
+  /** Gửi lại trong PATCH, reset để kiểm tra xung đột */
+  updatedAt: string;
+  /** null: chưa ai sửa */
+  updatedBy: SettingEditor | null;
+  values: AiSettingsDto;
+  defaults: AiSettingsDto;
+  ranges: AiRanges;
+};
+export type RecordingSettingsDto = {
+  /** Số ngày giữ bản ghi âm Speaking sau khi nộp bài */
+  retentionDays: number;
+};
+export type RecordingRanges = {
+  retentionDays: SettingRange;
+};
+export type RecordingSettingsView = {
+  /** true: đang dùng đúng giá trị mặc định */
+  isDefault: boolean;
+  /** Gửi lại trong PATCH, reset để kiểm tra xung đột */
+  updatedAt: string;
+  /** null: chưa ai sửa */
+  updatedBy: SettingEditor | null;
+  values: RecordingSettingsDto;
+  defaults: RecordingSettingsDto;
+  ranges: RecordingRanges;
+};
+export type AdminSettings = {
+  scoring: ScoringSettingsView;
+  ai: AiSettingsView;
+  recording: RecordingSettingsView;
+};
+export type RecordingImpact = {
+  /** Số bản ghi âm sẽ bị xóa ở lần dọn kế tiếp (3 giờ sáng) */
+  recordingCount: number;
+};
+export type UpdateScoringSettingsDto = {
+  listening: ConversionPointDto[];
+  reading: ConversionPointDto[];
+  speaking: ConversionPointDto[];
+  writing: ConversionPointDto[];
+  /** updatedAt nhận được lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
+  updatedAt: string;
+};
+export type UpdateAiSettingsDto = {
+  /** Tổng lượt gọi AI mỗi ngày của cả hệ thống */
+  dailyBudget: number;
+  /** Lượt giải thích đáp án của mỗi học viên mỗi ngày */
+  explainDailyLimit: number;
+  /** updatedAt nhận được lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
+  updatedAt: string;
+};
+export type UpdateRecordingSettingsDto = {
+  /** Số ngày giữ bản ghi âm Speaking sau khi nộp bài */
+  retentionDays: number;
+  /** updatedAt nhận được lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
+  updatedAt: string;
+};
+export type SettingGroup = 'scoring' | 'ai' | 'recording';
+export type ResetSettingsDto = {
+  /** updatedAt nhận được lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
+  updatedAt: string;
+};
+export type PublicSettings = {
+  /** Số ngày giữ bản ghi âm Speaking */
+  recordingRetentionDays: number;
+};
+export type AdminRoleItem = {
+  id: string;
+  code: RoleCode;
+  name: string;
+  description: string | null;
+  /** true: ma trận cố định, chỉ xem (Quản trị viên) */
+  fixed: boolean;
+  userCount: number;
+  /** Số quyền đang bật */
+  grantedCount: number;
+  /** Số quyền có thể cấp cho vai trò */
+  totalCount: number;
+  /** Phiên bản ma trận, gửi lại khi lưu (khóa lạc quan) */
+  updatedAt: string;
+};
+export type PermissionAction = 'VIEW' | 'CREATE' | 'UPDATE' | 'DELETE';
+export type PermissionActionColumn = {
+  action: PermissionAction;
+  label: string;
+};
+export type PermissionModule =
+  | 'question'
+  | 'exam'
+  | 'grading'
+  | 'attempt'
+  | 'result'
+  | 'ai-explanation'
+  | 'regrade'
+  | 'role'
+  | 'user'
+  | 'setting'
+  | 'audit-log'
+  | 'subject'
+  | 'statistic';
+export type PermissionCell = {
+  action: PermissionAction;
+  /** null: hành động không áp dụng cho phân hệ (ô hiện mờ) */
+  code: string | null;
+  granted: boolean;
+};
+export type PermissionModuleRow = {
+  module: PermissionModule;
+  label: string;
+  description: string;
+  /** Quyền quản trị cốt lõi */
+  core: boolean;
+  /** Đủ 4 cột theo thứ tự actions */
+  cells: PermissionCell[];
+};
+export type RolePermissionMatrix = {
+  role: AdminRoleItem;
+  actions: PermissionActionColumn[];
+  /** Chỉ các phân hệ thuộc vai trò */
+  modules: PermissionModuleRow[];
+};
+export type UpdateRolePermissionsDto = {
+  /** Toàn bộ mã quyền được bật của vai trò (thay thế ma trận hiện tại) */
+  permissions: string[];
+  /** updatedAt của vai trò lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
+  updatedAt: string;
+};
 export const {
   useRegisterMutation,
+  useRegisterTeacherMutation,
   useVerifyEmailMutation,
   useResendVerificationMutation,
   useForgotPasswordMutation,
@@ -3407,6 +4180,16 @@ export const {
   useLoginMutation,
   useRefreshMutation,
   useLogoutMutation,
+  useListMyApplicationsQuery,
+  useResubmitApplicationMutation,
+  useListTeacherApplicationsQuery,
+  useGetTeacherApplicationQuery,
+  useApproveTeacherApplicationMutation,
+  useRejectTeacherApplicationMutation,
+  useListNotificationsQuery,
+  useGetUnreadNotificationCountQuery,
+  useMarkAllNotificationsReadMutation,
+  useMarkNotificationReadMutation,
   useGetProfileQuery,
   useUpdateProfileMutation,
   useGetLoginHistoryQuery,
@@ -3416,6 +4199,15 @@ export const {
   useRemoveAvatarMutation,
   useListSubjectsQuery,
   useListTopicsQuery,
+  useListAdminSubjectsQuery,
+  useCreateSubjectMutation,
+  useGetAdminSubjectQuery,
+  useUpdateSubjectMutation,
+  useDeleteSubjectMutation,
+  useListAdminTopicsQuery,
+  useCreateTopicMutation,
+  useUpdateTopicMutation,
+  useDeleteTopicMutation,
   useListQuestionsQuery,
   useCreateQuestionMutation,
   useGetQuestionQuery,
@@ -3472,10 +4264,6 @@ export const {
   useGetAssessmentAgreementQuery,
   useGetTeacherAssessmentQuery,
   useGradeTeacherAssessmentMutation,
-  useListNotificationsQuery,
-  useGetUnreadNotificationCountQuery,
-  useMarkAllNotificationsReadMutation,
-  useMarkNotificationReadMutation,
   useGetScoreTrendQuery,
   useGetProgressSkillsQuery,
   useGetAiExplanationQuery,
@@ -3493,4 +4281,14 @@ export const {
   useGetOverviewQuery,
   useGetTrendsQuery,
   useRefreshDashboardMutation,
+  useGetAdminSettingsQuery,
+  useGetRecordingImpactQuery,
+  useUpdateScoringSettingsMutation,
+  useUpdateAiSettingsMutation,
+  useUpdateRecordingSettingsMutation,
+  useResetSettingsMutation,
+  useGetPublicSettingsQuery,
+  useListAdminRolesQuery,
+  useGetRolePermissionsQuery,
+  useUpdateRolePermissionsMutation,
 } = injectedRtkApi;

@@ -15,10 +15,10 @@ export function PendingApprovalBanner({ count }: { count: number }) {
       </span>
       <div className="min-w-0 flex-1">
         <h2 className="font-bold text-foreground">
-          {formatNumber(count)} giáo viên đang chờ duyệt
+          {formatNumber(count)} hồ sơ giáo viên đang chờ duyệt
         </h2>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          Giáo viên chỉ đăng nhập và soạn đề được sau khi quản trị viên duyệt hồ sơ.
+          Giáo viên chỉ soạn câu hỏi, đề thi và chấm bài được sau khi quản trị viên duyệt hồ sơ.
         </p>
       </div>
       <ButtonLink to={PENDING_TEACHERS_PATH} className="gap-2 px-4 sm:w-auto">

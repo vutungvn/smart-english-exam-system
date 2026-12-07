@@ -25,6 +25,9 @@ import { AdminUserDetail, AdminUserListItem } from './admin-users.types.js';
 import { AdminUpdateUserDto } from './dto/admin-update-user.dto.js';
 import { AdminUserQueryDto } from './dto/admin-user-query.dto.js';
 import { LockUserDto } from './dto/lock-user.dto.js';
+import { PermissionModule } from '../../common/constants/permissions.js';
+import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
+import { PermissionAction } from '../../generated/prisma/enums.js';
 
 const UserId = UuidParam(ErrorCode.USER_NOT_FOUND);
 
@@ -36,6 +39,7 @@ export class AdminUsersController {
   constructor(private readonly adminUsersService: AdminUsersService) {}
 
   @Get()
+  @RequirePermission(PermissionModule.USER, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Danh sách học viên, giáo viên (tìm kiếm, lọc, phân trang)',
     description: 'Tài khoản admin không nằm trong danh sách.',
@@ -46,6 +50,7 @@ export class AdminUsersController {
   }
 
   @Get(':id')
+  @RequirePermission(PermissionModule.USER, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Chi tiết một người dùng kèm hồ sơ theo vai trò' })
   @ApiEnvelope(AdminUserDetail)
   @ApiErrors(ErrorCode.USER_NOT_FOUND, ErrorCode.ADMIN_ACCOUNT_PROTECTED)
@@ -54,6 +59,7 @@ export class AdminUsersController {
   }
 
   @Patch(':id')
+  @RequirePermission(PermissionModule.USER, PermissionAction.UPDATE)
   @Audit('user.update')
   @ApiOperation({
     summary: 'Sửa thông tin người dùng',
@@ -75,6 +81,7 @@ export class AdminUsersController {
   }
 
   @Post(':id/lock')
+  @RequirePermission(PermissionModule.USER, PermissionAction.UPDATE)
   @HttpCode(HttpStatus.OK)
   @Audit('user.lock')
   @ApiOperation({
@@ -95,6 +102,7 @@ export class AdminUsersController {
   }
 
   @Post(':id/unlock')
+  @RequirePermission(PermissionModule.USER, PermissionAction.UPDATE)
   @HttpCode(HttpStatus.OK)
   @Audit('user.unlock')
   @ApiOperation({
@@ -110,6 +118,7 @@ export class AdminUsersController {
   }
 
   @Get(':id/login-history')
+  @RequirePermission(PermissionModule.USER, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Lịch sử đăng nhập của người dùng, mới nhất trước' })
   @ApiPaginatedEnvelope(LoginHistoryItem)
   @ApiErrors(ErrorCode.USER_NOT_FOUND, ErrorCode.ADMIN_ACCOUNT_PROTECTED)

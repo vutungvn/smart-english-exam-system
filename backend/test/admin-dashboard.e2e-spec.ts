@@ -75,6 +75,10 @@ describe('Dashboard thống kê /admin/dashboard (e2e)', () => {
       where: { id: pending.id },
       data: { status: UserStatus.PENDING_APPROVAL },
     });
+    // Số chờ duyệt đếm theo hàng chờ hồ sơ (giáo viên đã xác minh email, hồ sơ PENDING)
+    await prisma.teacherApplication.create({
+      data: { teacherId: pending.id, organization: 'E2E', specialization: 'TOEIC' },
+    });
 
     // Chưa làm mới: vẫn là số đã lưu
     const cached = await overview();

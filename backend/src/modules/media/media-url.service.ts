@@ -7,12 +7,17 @@ import {
   QUESTION_MEDIA_URL_PREFIX,
   RECORDING_KEY_PREFIX,
   RECORDING_URL_PREFIX,
+  TEACHER_CREDENTIAL_KEY_PREFIX,
+  TEACHER_CREDENTIAL_URL_PREFIX,
 } from './media.constants.js';
 
 // URL còn hạn ít nhất 4 giờ: đủ cho một bài thi LR 120 phút kể cả khi tải trang từ đầu giờ
 const URL_TTL_SECONDS = 4 * 60 * 60;
 // Làm tròn hạn lên đầu giờ kế tiếp: trong cùng một giờ URL không đổi nên trình duyệt dùng lại cache
 const ROUND_SECONDS = 60 * 60;
+// Tệp minh chứng (giấy tờ cá nhân): hạn ngắn 30–35 phút, xem lâu hơn thì tải lại trang hồ sơ
+const CREDENTIAL_TTL_SECONDS = 30 * 60;
+const CREDENTIAL_ROUND_SECONDS = 5 * 60;
 
 export interface MediaKeys {
   audioKey: string | null;
@@ -62,6 +67,17 @@ export class MediaUrlService {
     return `${RECORDING_URL_PREFIX}${segment}?exp=${exp}&sig=${this.sign(key, exp)}`;
   }
 
+  /**
+   * Tệp minh chứng của hồ sơ giáo viên. Chỉ API hồ sơ của chính giáo viên đó (và admin khi duyệt)
+   * gọi hàm này. Chữ ký tính trên cả key nên URL ký của loại tệp khác không dùng được ở đây
+   */
+  credentialUrl(key: string, now = Date.now()): string | null {
+    if (!key.startsWith(TEACHER_CREDENTIAL_KEY_PREFIX)) return null;
+    const exp = this.expiry(now, CREDENTIAL_TTL_SECONDS, CREDENTIAL_ROUND_SECONDS);
+    const segment = key.slice(TEACHER_CREDENTIAL_KEY_PREFIX.length).replace('.', '_');
+    return `${TEACHER_CREDENTIAL_URL_PREFIX}${segment}?exp=${exp}&sig=${this.sign(key, exp)}`;
+  }
+
   /** Thêm audioUrl, imageUrl cạnh audioKey, imageKey */
   withUrls<T extends MediaKeys>(item: T): T & MediaUrls {
     return {
@@ -81,8 +97,8 @@ export class MediaUrlService {
     return expected.length === actual.length && timingSafeEqual(expected, actual);
   }
 
-  private expiry(now: number): string {
-    return (Math.ceil(now / 1000 / ROUND_SECONDS) * ROUND_SECONDS + URL_TTL_SECONDS).toString();
+  private expiry(now: number, ttl = URL_TTL_SECONDS, round = ROUND_SECONDS): string {
+    return (Math.ceil(now / 1000 / round) * round + ttl).toString();
   }
 
   private sign(file: string, exp: string): string {

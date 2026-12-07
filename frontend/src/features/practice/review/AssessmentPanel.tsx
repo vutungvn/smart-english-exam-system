@@ -1,3 +1,4 @@
+import { PERMISSION, useHasPermission } from '@/features/auth/permissions';
 import { useState } from 'react';
 import {
   ArrowRight,
@@ -264,7 +265,8 @@ function PendingNote({ assessment, answer }: { assessment: QuestionAssessment; a
 function FailedNote({ attemptId, assessment }: AssessmentPanelProps) {
   const [regrade, { isLoading }] = useRegradeAssessmentMutation();
   const [error, setError] = useState<string>();
-  const canRegrade = assessment.regradesLeft > 0;
+  const allowed = useHasPermission(PERMISSION.REGRADE_CREATE);
+  const canRegrade = allowed && assessment.regradesLeft > 0;
 
   const run = async () => {
     setError(undefined);
@@ -293,9 +295,11 @@ function FailedNote({ attemptId, assessment }: AssessmentPanelProps) {
           Chấm lại
         </Button>
         <span className="text-xs">
-          {canRegrade
-            ? `Còn ${assessment.regradesLeft} lượt chấm lại`
-            : 'Đã hết lượt chấm lại, vui lòng liên hệ giáo viên'}
+          {!allowed
+            ? 'Bạn không có quyền yêu cầu chấm lại'
+            : canRegrade
+              ? `Còn ${assessment.regradesLeft} lượt chấm lại`
+              : 'Đã hết lượt chấm lại, vui lòng liên hệ giáo viên'}
         </span>
       </div>
       {error && <p className="text-xs font-semibold">{error}</p>}

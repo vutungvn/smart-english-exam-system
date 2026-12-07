@@ -15,6 +15,7 @@ import { toOutcome, type BulkOutcome } from '@/components/bulk/bulk-outcome';
 import { BulkResultBanner } from '@/components/bulk/BulkResultBanner';
 import { SelectCheckbox } from '@/components/bulk/SelectCheckbox';
 import { useSelection } from '@/components/bulk/use-selection';
+import { PERMISSION, useCan } from '@/features/auth/permissions';
 import { ButtonLink } from '@/components/ButtonLink';
 import { PageHeader } from '@/components/PageHeader';
 import { Pagination } from '@/components/Pagination';
@@ -53,6 +54,9 @@ export function QuestionGroupsPage() {
   const [bulkError, setBulkError] = useState<string>();
   const [outcome, setOutcome] = useState<BulkOutcome>();
   const [bulkDelete, { isLoading: bulkDeleting }] = useBulkDeleteQuestionGroupsMutation();
+  const can = useCan();
+  const canCreate = can(PERMISSION.QUESTION_CREATE);
+  const canDelete = can(PERMISSION.QUESTION_DELETE);
 
   // Thông báo do trang khác gửi qua state (tạo/xóa nhóm), xóa khỏi lịch sử để tải lại không hiện lại
   const [flash, setFlash] = useState(
@@ -114,13 +118,15 @@ export function QuestionGroupsPage() {
         title="Nhóm câu hỏi"
         description="Đoạn hội thoại, bài nói, đoạn văn dùng chung cho nhiều câu hỏi (Listening Part 3–4, Reading Part 6–7, Speaking Part 4)."
         actions={
-          <ButtonLink
-            to={createPath}
-            className="h-10 w-auto bg-linear-to-r from-primary to-brand px-4 shadow-primary/30"
-          >
-            <Plus />
-            Tạo nhóm câu
-          </ButtonLink>
+          canCreate && (
+            <ButtonLink
+              to={createPath}
+              className="h-10 w-auto bg-linear-to-r from-primary to-brand px-4 shadow-primary/30"
+            >
+              <Plus />
+              Tạo nhóm câu
+            </ButtonLink>
+          )
         }
       />
 
@@ -158,16 +164,18 @@ export function QuestionGroupsPage() {
               title="Chưa có nhóm câu nào"
               description="Tạo nhóm cho đoạn hội thoại, bài nói hoặc đoạn văn, rồi thêm các câu hỏi dùng chung nội dung đó."
             >
-              <ButtonLink to={createPath} className="h-10 w-auto px-5">
-                <Plus />
-                Tạo nhóm câu
-              </ButtonLink>
+              {canCreate && (
+                <ButtonLink to={createPath} className="h-10 w-auto px-5">
+                  <Plus />
+                  Tạo nhóm câu
+                </ButtonLink>
+              )}
             </EmptyState>
           )}
         </div>
       ) : (
         <div className="space-y-3">
-          {myIds.length > 0 && (
+          {canDelete && myIds.length > 0 && (
             <div className="flex items-center gap-1 rounded-2xl border border-border bg-white px-3 py-1.5 text-sm shadow-2xs">
               <SelectCheckbox
                 checked={allMineSelected}
@@ -193,8 +201,8 @@ export function QuestionGroupsPage() {
                 group={group}
                 mine={group.author.id === user?.id}
                 onDelete={() => setPendingDelete(group)}
-                selected={selection.has(group.id)}
-                onSelect={() => selection.toggle(group.id)}
+                selected={canDelete ? selection.has(group.id) : undefined}
+                onSelect={canDelete ? () => selection.toggle(group.id) : undefined}
               />
             ))}
           </div>

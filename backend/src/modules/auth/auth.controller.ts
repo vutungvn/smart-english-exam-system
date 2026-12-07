@@ -9,11 +9,23 @@ import {
   Query,
   Req,
   Res,
+  UploadedFiles,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { ConfigService } from '@nestjs/config';
-import { ApiCookieAuth, ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiCookieAuth,
+  ApiExcludeEndpoint,
+  ApiExtraModels,
+  ApiOperation,
+  ApiTags,
+  getSchemaPath,
+} from '@nestjs/swagger';
 import type { CookieOptions, Request, Response } from 'express';
 import { IsPublic } from '../../common/decorators/public.decorator.js';
 import { ApiEnvelope, ApiNullEnvelope } from '../../common/swagger/api-envelope.decorator.js';
@@ -32,10 +44,16 @@ import {
   REFRESH_COOKIE_PATH,
 } from './auth.constants.js';
 import { AuthService } from './auth.service.js';
-import { AuthSession, RegisterResult } from './auth.types.js';
+import { AuthSession, RegisterResult, VerifyEmailResult } from './auth.types.js';
 import type { RequestMeta } from './auth.types.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { RegisterTeacherDto } from './dto/register-teacher.dto.js';
+import type { InMemoryFile } from '../../common/types/in-memory-file.js';
+import {
+  CREDENTIAL_LIMITS,
+  CREDENTIALS_FIELD,
+} from '../teacher-applications/teacher-credentials.js';
 import { VerifyEmailDto } from './dto/verify-email.dto.js';
 import { EmailDto } from './dto/email.dto.js';
 import { ResetPasswordDto, ResetPasswordTokenDto } from './dto/reset-password.dto.js';
@@ -99,12 +117,68 @@ export class AuthController {
     return this.authService.register(dto);
   }
 
+  @Post('register/teacher')
+  @Throttle({ default: AUTH_THROTTLE.sensitive })
+  // Giữ tệp trong bộ nhớ; quá số tệp thì multer trả 400, tệp quá 5 MB thì trả 413
+  @UseInterceptors(
+    FilesInterceptor(CREDENTIALS_FIELD, CREDENTIAL_LIMITS.maxFiles, {
+      limits: { fileSize: CREDENTIAL_LIMITS.maxBytes, files: CREDENTIAL_LIMITS.maxFiles },
+    }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiExtraModels(RegisterTeacherDto)
+  @ApiBody({
+    schema: {
+      allOf: [
+        { $ref: getSchemaPath(RegisterTeacherDto) },
+        {
+          type: 'object',
+          properties: {
+            [CREDENTIALS_FIELD]: {
+              type: 'array',
+              maxItems: CREDENTIAL_LIMITS.maxFiles,
+              items: { type: 'string', format: 'binary' },
+              description:
+                'Tệp minh chứng (không bắt buộc): tối đa 3 tệp PDF, JPG, PNG, mỗi tệp 5 MB',
+            },
+          },
+        },
+      ],
+    },
+  })
+  @ApiOperation({
+    summary: 'Đăng ký tài khoản giáo viên kèm hồ sơ chuyên môn và gửi email xác minh',
+    description:
+      'multipart/form-data. Xác minh email xong tài khoản chuyển sang PENDING_APPROVAL, chờ admin ' +
+      'duyệt hồ sơ. Định dạng tệp kiểm tra theo nội dung, đổi đuôi tệp không được.',
+  })
+  @ApiEnvelope(RegisterResult, { status: HttpStatus.CREATED })
+  @ApiErrors(
+    {
+      code: ErrorCode.VALIDATION_ERROR,
+      details: [{ field: CREDENTIALS_FIELD, message: 'Tệp "a.docx" phải là PDF, JPG hoặc PNG' }],
+    },
+    ErrorCode.AUTH_EMAIL_ALREADY_EXISTS,
+    ErrorCode.PAYLOAD_TOO_LARGE,
+    ErrorCode.STORAGE_UNAVAILABLE,
+    ErrorCode.TOO_MANY_REQUESTS,
+  )
+  registerTeacher(
+    @Body() dto: RegisterTeacherDto,
+    @UploadedFiles() files: InMemoryFile[] | undefined,
+  ): Promise<RegisterResult> {
+    return this.authService.registerTeacher(dto, files ?? []);
+  }
+
   @Post('verify-email')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Xác minh email bằng token trong liên kết, kích hoạt tài khoản' })
-  @ApiNullEnvelope()
+  @ApiOperation({
+    summary: 'Xác minh email bằng token trong liên kết',
+    description: 'Học viên được kích hoạt ngay; giáo viên chuyển sang chờ admin duyệt hồ sơ.',
+  })
+  @ApiEnvelope(VerifyEmailResult)
   @ApiErrors(ErrorCode.AUTH_TOKEN_INVALID, ErrorCode.TOO_MANY_REQUESTS)
-  verifyEmail(@Body() dto: VerifyEmailDto): Promise<void> {
+  verifyEmail(@Body() dto: VerifyEmailDto): Promise<VerifyEmailResult> {
     return this.authService.verifyEmail(dto.token);
   }
 
@@ -154,12 +228,16 @@ export class AuthController {
   @Post('login')
   @Throttle({ default: AUTH_THROTTLE.login })
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Đăng nhập bằng email và mật khẩu (dùng chung cho mọi vai trò)' })
+  @ApiOperation({
+    summary: 'Đăng nhập bằng email và mật khẩu (dùng chung cho mọi vai trò)',
+    description:
+      'Giáo viên đã xác minh email nhưng chưa được duyệt vẫn đăng nhập được, nhận phiên hạn chế ' +
+      '(user.pendingApproval = true): chỉ xem được trạng thái hồ sơ của mình.',
+  })
   @ApiEnvelope(AuthSession)
   @ApiErrors(
     ErrorCode.AUTH_INVALID_CREDENTIALS,
     ErrorCode.AUTH_EMAIL_NOT_VERIFIED,
-    ErrorCode.AUTH_ACCOUNT_PENDING_APPROVAL,
     ErrorCode.AUTH_ACCOUNT_LOCKED,
     {
       code: ErrorCode.AUTH_TOO_MANY_LOGIN_ATTEMPTS,

@@ -94,6 +94,8 @@ export class NotificationsGateway
     if (typeof token !== 'string' || !token) throw new Error('Thiếu access token');
     const user = await this.tokens.verifyAccessToken(token);
     if (await this.tokens.isUserLocked(user.id)) throw new Error('Tài khoản đã bị khóa');
+    // Phiên hạn chế của giáo viên chưa duyệt chỉ xem hồ sơ duyệt, không nhận thông báo realtime
+    if (user.pendingApproval) throw new Error('Tài khoản chưa được phê duyệt');
     socket.data.userId = user.id;
     socket.data.expiresAt = this.tokens.accessTokenExpiresAt(token);
     this.logger.debug(`Người dùng ${user.id} kết nối /notifications`);
