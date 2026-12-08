@@ -37,5 +37,11 @@ export default defineConfig(
     rules: { '@typescript-eslint/no-explicit-any': 'off' },
   },
 
+  // Tệp test và tiện ích test không chạy qua Fast Refresh
+  {
+    files: ['src/test/**', '**/*.test.{ts,tsx}'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+
   prettier,
 );
