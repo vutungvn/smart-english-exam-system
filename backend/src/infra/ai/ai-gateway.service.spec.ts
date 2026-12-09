@@ -162,11 +162,24 @@ describe('AiGateway', () => {
   it('chỉ dùng phần ngân sách chung được chia; hết thì trả lại lượt của học viên', async () => {
     // Ngân sách 3 lượt, giải thích được 70% → 2 lượt
     const { gateway, quota } = setup([OK, OK, OK], 3);
-    await gateway.generate(request({ budgetShare: 0.7 }));
-    await gateway.generate(request({ budgetShare: 0.7 }));
-    await expect(gateway.generate(request({ budgetShare: 0.7 }))).rejects.toMatchObject({
+    await gateway.generate(request({ budgetPercent: 70 }));
+    await gateway.generate(request({ budgetPercent: 70 }));
+    await expect(gateway.generate(request({ budgetPercent: 70 }))).rejects.toMatchObject({
       code: ErrorCode.AI_UNAVAILABLE,
     });
     expect(quota.total('ai:quota:')).toBe(2);
+  });
+
+  it('đếm lượt hôm nay theo từng tính năng; lượt thất bại được hoàn cả ở bộ đếm tính năng', async () => {
+    const failure = new AiProviderError('lỗi', 500);
+    const { gateway } = setup([OK, OK, failure, failure, failure, failure]);
+    await gateway.generate(request());
+    await gateway.generate(request({ feature: AiFeature.SW_GRADING }));
+    await expect(gateway.generate(request({ feature: AiFeature.SW_GRADING }))).rejects.toThrow();
+
+    await expect(gateway.today()).resolves.toMatchObject({
+      used: 2,
+      byFeature: { [AiFeature.EXPLANATION]: 1, [AiFeature.SW_GRADING]: 1 },
+    });
   });
 });

@@ -25,6 +25,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { AuditModule } from './infra/audit/audit.module.js';
 import { AdminUsersModule } from './modules/admin-users/admin-users.module.js';
 import { AdminAuditLogsModule } from './modules/admin-audit-logs/admin-audit-logs.module.js';
+import { AdminAiModule } from './modules/admin-ai/admin-ai.module.js';
 import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
 import { PermissionsModule } from './infra/permissions/permissions.module.js';
@@ -63,6 +64,7 @@ import { TeacherApplicationsModule } from './modules/teacher-applications/teache
     AdminUsersModule,
     AdminAuditLogsModule,
     AdminDashboardModule,
+    AdminAiModule,
     SettingsModule,
     AdminRolesModule,
     TeacherApplicationsModule,

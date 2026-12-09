@@ -34,6 +34,10 @@ export const SETTING_RANGES = {
   conversionPoints: { min: 2, max: 30 },
   dailyBudget: { min: 10, max: 100_000 },
   explainDailyLimit: { min: 1, max: 500 },
+  /** % ngân sách chung giữ riêng cho chấm Speaking/Writing; giải thích đáp án dùng phần còn lại */
+  swGradingReservedPercent: { min: 0, max: 90 },
+  /** Số câu Speaking/Writing chấm bằng AI của mỗi học viên mỗi ngày */
+  swGradingDailyLimit: { min: 1, max: 500 },
   // Tối đa 30: học viên đã đồng ý "lưu tối đa 30 ngày" khi cho phép ghi âm (D19)
   retentionDays: { min: 7, max: 30 },
 };
@@ -95,6 +99,17 @@ function intInRange(label: string, range: { min: number; max: number }) {
   return z.int(message).min(range.min, message).max(range.max, message);
 }
 
+/**
+ * Trần lượt giải thích đáp án trong ngày: phần ngân sách chung không giữ cho chấm Speaking/Writing.
+ * Tính bằng số nguyên để không lệch do số thực (1000 × 70 / 100)
+ */
+export function explanationBudget(ai: {
+  dailyBudget: number;
+  swGradingReservedPercent: number;
+}): number {
+  return Math.floor((ai.dailyBudget * (100 - ai.swGradingReservedPercent)) / 100);
+}
+
 const SETTING_SCHEMAS = {
   scoring: z.object({
     listening: conversionTable(CONVERSION_RULES.listening),
@@ -106,10 +121,31 @@ const SETTING_SCHEMAS = {
     .object({
       dailyBudget: intInRange('Tổng lượt AI mỗi ngày', SETTING_RANGES.dailyBudget),
       explainDailyLimit: intInRange('Lượt giải thích đáp án', SETTING_RANGES.explainDailyLimit),
+      swGradingReservedPercent: intInRange(
+        'Tỉ lệ dành cho chấm Speaking/Writing',
+        SETTING_RANGES.swGradingReservedPercent,
+      ),
+      swGradingDailyLimit: intInRange(
+        'Số câu chấm Speaking/Writing',
+        SETTING_RANGES.swGradingDailyLimit,
+      ),
     })
-    .refine((ai) => ai.explainDailyLimit <= ai.dailyBudget, {
-      path: ['explainDailyLimit'],
-      message: 'Lượt của một học viên không được lớn hơn tổng lượt AI mỗi ngày',
+    .superRefine((ai, ctx) => {
+      const explanationCap = explanationBudget(ai);
+      if (ai.explainDailyLimit > explanationCap) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['explainDailyLimit'],
+          message: `Lượt của một học viên không được lớn hơn phần dành cho giải thích đáp án (${explanationCap} lượt)`,
+        });
+      }
+      if (ai.swGradingDailyLimit > ai.dailyBudget) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['swGradingDailyLimit'],
+          message: 'Số câu của một học viên không được lớn hơn tổng lượt AI mỗi ngày',
+        });
+      }
     }),
   recording: z.object({
     retentionDays: intInRange('Số ngày giữ bản ghi âm', SETTING_RANGES.retentionDays),
@@ -121,6 +157,7 @@ export type SettingsValues = {
 };
 export type SettingGroup = keyof SettingsValues;
 export type ScoringSettings = SettingsValues['scoring'];
+export type AiSettings = SettingsValues['ai'];
 
 export const SETTING_GROUPS = Object.keys(SETTING_SCHEMAS) as SettingGroup[];
 
@@ -191,7 +228,14 @@ export const SETTING_DEFAULTS: SettingsValues = {
   },
   // Ngày tính theo giờ Thái Bình Dương như Google (ai-quota.ts). 1000: gói Free 500 lượt × 2 model
   // Flash-Lite. Lời giải thích lấy từ cache không tính lượt
-  ai: { dailyBudget: 1000, explainDailyLimit: 20 },
+  // Giữ 30% cho chấm Speaking/Writing để giải thích đáp án không chiếm hết (Mục 7.4). 40 câu ≈ 2 đề
+  // Speaking + Writing đầy đủ (19 câu/đề)
+  ai: {
+    dailyBudget: 1000,
+    explainDailyLimit: 20,
+    swGradingReservedPercent: 30,
+    swGradingDailyLimit: 40,
+  },
   recording: { retentionDays: 30 },
 };
 

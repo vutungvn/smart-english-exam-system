@@ -45,6 +45,12 @@ export class AiRanges {
 
   @ApiProperty({ type: SettingRange })
   explainDailyLimit: SettingRange;
+
+  @ApiProperty({ type: SettingRange })
+  swGradingReservedPercent: SettingRange;
+
+  @ApiProperty({ type: SettingRange })
+  swGradingDailyLimit: SettingRange;
 }
 
 export class RecordingRanges {

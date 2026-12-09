@@ -1,7 +1,6 @@
 import {
   BookOpen,
   ChartNoAxesColumn,
-  Database,
   LayoutDashboard,
   ScrollText,
   Settings,
@@ -48,7 +47,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
       { path: 'ai-usage', label: 'Thống kê AI', icon: Sparkles },
       { path: 'reports', label: 'Báo cáo', icon: ChartNoAxesColumn, comingSoon: true },
       { path: 'audit-logs', label: 'Nhật ký kiểm toán', icon: ScrollText },
-      { path: 'backups', label: 'Sao lưu', icon: Database, comingSoon: true },
     ],
   },
   { items: [{ path: 'profile', label: 'Hồ sơ cá nhân', icon: UserRound }] },
@@ -62,7 +60,7 @@ export function adminPath(path: string): string {
  * TẠM: mục đã có trong menu nhưng chưa làm trang, hiện "đang phát triển" trong layout.
  * Làm xong trang nào thì xóa path đó khỏi đây và khai báo route thật trong router
  */
-export const ADMIN_PLACEHOLDERS: string[] = ['ai-usage'];
+export const ADMIN_PLACEHOLDERS: string[] = [];
 
 export function adminNavItem(path: string): AdminNavItem | undefined {
   return ADMIN_NAV.flatMap((section) => section.items).find((item) => item.path === path);

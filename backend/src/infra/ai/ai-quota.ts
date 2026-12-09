@@ -37,6 +37,13 @@ export function formatVietnamTime(date: Date): string {
 /** Tổng lượt gọi AI trong ngày của cả hệ thống */
 export const budgetKey = (day: string): string => `ai:budget:${day}`;
 
+/**
+ * Phần của một tính năng trong tổng lượt ngày (chỉ để thống kê, không chặn): tăng, giảm cùng lúc
+ * với budgetKey nên luôn cộng lại bằng tổng
+ */
+export const featureBudgetKey = (feature: AiFeature, day: string): string =>
+  `ai:used:${feature}:${day}`;
+
 /** Lượt của một người dùng cho một tính năng trong ngày */
 export const userQuotaKey = (feature: AiFeature, userId: string, day: string): string =>
   `ai:quota:${feature}:${userId}:${day}`;

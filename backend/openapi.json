@@ -19554,7 +19554,7 @@
     },
     "/api/v1/me/ai-quotas": {
       "get": {
-        "description": "Ngày tính theo giờ Thái Bình Dương như hạn mức của Gemini (resetAt).",
+        "description": "Giải thích đáp án và số câu Speaking/Writing được AI chấm. Ngày tính theo giờ Thái Bình Dương như hạn mức của Gemini (resetAt).",
         "operationId": "getMyAiQuotas",
         "parameters": [],
         "responses": {
@@ -22290,6 +22290,339 @@
         "summary": "Xóa số liệu đang lưu tạm để lần xem kế tiếp tính lại từ DB",
         "tags": [
           "Admin Dashboard"
+        ]
+      }
+    },
+    "/api/v1/admin/ai/usage": {
+      "get": {
+        "description": "Đếm mỗi lần gọi model (kể cả thử lại, model dự phòng); lấy từ cache không gọi model nên không tính. Ngày theo giờ Việt Nam, kỳ tối đa 366 ngày. Số liệu lưu tạm 5 phút, POST /admin/dashboard/refresh xóa sớm.",
+        "operationId": "getAiUsage",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước \"to\". Kỳ tối đa 366 ngày",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "granularity",
+            "required": false,
+            "in": "query",
+            "description": "Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai)",
+            "schema": {
+              "default": "day",
+              "type": "string",
+              "enum": [
+                "day",
+                "week"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AiUsageStats"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: BAD_REQUEST, VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "BAD_REQUEST": {
+                    "summary": "BAD_REQUEST: Ngày bắt đầu phải trước hoặc trùng ngày kết thúc",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc"
+                      }
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "from",
+                            "message": "from không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Thống kê lượt gọi AI theo kỳ",
+        "tags": [
+          "Admin AI"
+        ]
+      }
+    },
+    "/api/v1/admin/ai/today": {
+      "get": {
+        "description": "Đếm theo hạn mức: mỗi yêu cầu thành công một lượt, ngày theo giờ Thái Bình Dương như Gemini. Không lưu tạm.",
+        "operationId": "getAiToday",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AiTodayStats"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lượt AI đã dùng hôm nay so với hạn mức",
+        "tags": [
+          "Admin AI"
         ]
       }
     },
@@ -31095,10 +31428,19 @@
                 "$ref": "#/components/schemas/AiQuota"
               }
             ]
+          },
+          "swGrading": {
+            "description": "Số câu Speaking/Writing được AI chấm (tính cả chấm lại); hết thì câu chờ ngày mới",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiQuota"
+              }
+            ]
           }
         },
         "required": [
-          "explanation"
+          "explanation",
+          "swGrading"
         ]
       },
       "ManagedRole": {
@@ -31940,6 +32282,275 @@
           "refreshedAt"
         ]
       },
+      "AiUsageSummary": {
+        "type": "object",
+        "properties": {
+          "calls": {
+            "type": "number",
+            "description": "Lượt gọi model, kể cả lần thử lại và model dự phòng",
+            "example": 320
+          },
+          "success": {
+            "type": "number",
+            "example": 300
+          },
+          "failed": {
+            "type": "number",
+            "description": "Lỗi khi gọi (429, 5xx, quá thời gian chờ…)",
+            "example": 15
+          },
+          "invalidOutput": {
+            "type": "number",
+            "description": "Model trả kết quả sai cấu trúc",
+            "example": 5
+          },
+          "successRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "% lượt thành công, làm tròn 1 chữ số; null khi chưa có lượt nào",
+            "example": 93.8
+          },
+          "inputTokens": {
+            "type": "number",
+            "example": 512000
+          },
+          "outputTokens": {
+            "type": "number",
+            "description": "Gồm cả token \"suy nghĩ\"",
+            "example": 96000
+          },
+          "avgLatencyMs": {
+            "type": "number",
+            "nullable": true,
+            "description": "Độ trễ trung bình (ms) của lượt thành công",
+            "example": 2100
+          },
+          "p95LatencyMs": {
+            "type": "number",
+            "nullable": true,
+            "description": "95% lượt thành công nhanh hơn mức này (ms)",
+            "example": 4800
+          },
+          "users": {
+            "type": "number",
+            "description": "Số học viên đã dùng AI trong kỳ",
+            "example": 42
+          }
+        },
+        "required": [
+          "calls",
+          "success",
+          "failed",
+          "invalidOutput",
+          "successRate",
+          "inputTokens",
+          "outputTokens",
+          "avgLatencyMs",
+          "p95LatencyMs",
+          "users"
+        ]
+      },
+      "AiUsagePoint": {
+        "type": "object",
+        "properties": {
+          "bucket": {
+            "type": "string",
+            "format": "date",
+            "description": "Ngày đầu mốc (giờ Việt Nam)"
+          },
+          "explanation": {
+            "type": "number",
+            "description": "Lượt gọi cho giải thích đáp án"
+          },
+          "swGrading": {
+            "type": "number",
+            "description": "Lượt gọi cho chấm Speaking/Writing"
+          }
+        },
+        "required": [
+          "bucket",
+          "explanation",
+          "swGrading"
+        ]
+      },
+      "AiModelRole": {
+        "type": "string",
+        "enum": [
+          "PRIMARY",
+          "FALLBACK",
+          "OTHER"
+        ],
+        "description": "PRIMARY: model chính · FALLBACK: model dự phòng · OTHER: model không còn dùng"
+      },
+      "AiModelUsage": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "example": "gemini-3.5-flash-lite"
+          },
+          "role": {
+            "description": "PRIMARY: model chính · FALLBACK: model dự phòng · OTHER: model không còn dùng",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiModelRole"
+              }
+            ]
+          },
+          "calls": {
+            "type": "number"
+          },
+          "success": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "role",
+          "calls",
+          "success"
+        ]
+      },
+      "AiErrorType": {
+        "type": "string",
+        "enum": [
+          "RATE_LIMITED",
+          "SERVER_ERROR",
+          "TIMEOUT",
+          "INVALID_OUTPUT",
+          "OTHER"
+        ],
+        "description": "RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác"
+      },
+      "AiErrorCount": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiErrorType"
+              }
+            ]
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "count"
+        ]
+      },
+      "AiUsageStats": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/DashboardRangeInfo"
+          },
+          "granularity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardGranularity"
+              }
+            ]
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "simulated": {
+            "type": "boolean",
+            "description": "true: chưa có GEMINI_API_KEY, kết quả AI là dữ liệu giả lập"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/AiUsageSummary"
+          },
+          "points": {
+            "description": "Tăng dần, đủ mọi mốc trong kỳ",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiUsagePoint"
+            }
+          },
+          "models": {
+            "description": "Nhiều lượt nhất đứng trước",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiModelUsage"
+            }
+          },
+          "errors": {
+            "description": "Đủ mọi loại lỗi, loại không có là 0",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiErrorCount"
+            }
+          }
+        },
+        "required": [
+          "range",
+          "granularity",
+          "generatedAt",
+          "simulated",
+          "summary",
+          "points",
+          "models",
+          "errors"
+        ]
+      },
+      "AiTodayStats": {
+        "type": "object",
+        "properties": {
+          "used": {
+            "type": "number",
+            "description": "Lượt đã dùng hôm nay (yêu cầu thành công)",
+            "example": 420
+          },
+          "budget": {
+            "type": "number",
+            "description": "Tổng lượt AI mỗi ngày đang cấu hình",
+            "example": 1000
+          },
+          "explanationUsed": {
+            "type": "number",
+            "example": 300
+          },
+          "explanationCap": {
+            "type": "number",
+            "description": "Giải thích đáp án dừng khi tổng lượt đã dùng chạm mức này",
+            "example": 700
+          },
+          "swGradingUsed": {
+            "type": "number",
+            "example": 120
+          },
+          "swGradingReserved": {
+            "type": "number",
+            "description": "Số lượt giữ riêng cho chấm Speaking/Writing",
+            "example": 300
+          },
+          "resetAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Lúc bộ đếm về 0: 0h giờ Thái Bình Dương (14h hoặc 15h giờ Việt Nam)"
+          },
+          "simulated": {
+            "type": "boolean",
+            "description": "true: chưa có GEMINI_API_KEY, kết quả AI là dữ liệu giả lập"
+          }
+        },
+        "required": [
+          "used",
+          "budget",
+          "explanationUsed",
+          "explanationCap",
+          "swGradingUsed",
+          "swGradingReserved",
+          "resetAt",
+          "simulated"
+        ]
+      },
       "SettingEditor": {
         "type": "object",
         "properties": {
@@ -32150,11 +32761,27 @@
             "minimum": 1,
             "maximum": 500,
             "description": "Lượt giải thích đáp án của mỗi học viên mỗi ngày"
+          },
+          "swGradingReservedPercent": {
+            "type": "number",
+            "example": 30,
+            "minimum": 0,
+            "maximum": 90,
+            "description": "% tổng lượt giữ riêng cho chấm Speaking/Writing; giải thích đáp án chỉ dùng phần còn lại"
+          },
+          "swGradingDailyLimit": {
+            "type": "number",
+            "example": 40,
+            "minimum": 1,
+            "maximum": 500,
+            "description": "Số câu Speaking/Writing chấm bằng AI của mỗi học viên mỗi ngày (tính cả chấm lại)"
           }
         },
         "required": [
           "dailyBudget",
-          "explainDailyLimit"
+          "explainDailyLimit",
+          "swGradingReservedPercent",
+          "swGradingDailyLimit"
         ]
       },
       "AiRanges": {
@@ -32165,11 +32792,19 @@
           },
           "explainDailyLimit": {
             "$ref": "#/components/schemas/SettingRange"
+          },
+          "swGradingReservedPercent": {
+            "$ref": "#/components/schemas/SettingRange"
+          },
+          "swGradingDailyLimit": {
+            "$ref": "#/components/schemas/SettingRange"
           }
         },
         "required": [
           "dailyBudget",
-          "explainDailyLimit"
+          "explainDailyLimit",
+          "swGradingReservedPercent",
+          "swGradingDailyLimit"
         ]
       },
       "AiSettingsView": {
@@ -32378,6 +33013,20 @@
             "maximum": 500,
             "description": "Lượt giải thích đáp án của mỗi học viên mỗi ngày"
           },
+          "swGradingReservedPercent": {
+            "type": "number",
+            "example": 30,
+            "minimum": 0,
+            "maximum": 90,
+            "description": "% tổng lượt giữ riêng cho chấm Speaking/Writing; giải thích đáp án chỉ dùng phần còn lại"
+          },
+          "swGradingDailyLimit": {
+            "type": "number",
+            "example": 40,
+            "minimum": 1,
+            "maximum": 500,
+            "description": "Số câu Speaking/Writing chấm bằng AI của mỗi học viên mỗi ngày (tính cả chấm lại)"
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
@@ -32387,6 +33036,8 @@
         "required": [
           "dailyBudget",
           "explainDailyLimit",
+          "swGradingReservedPercent",
+          "swGradingDailyLimit",
           "updatedAt"
         ]
       },

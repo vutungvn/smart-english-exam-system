@@ -9,6 +9,7 @@ import { SystemSettingsService } from '../settings/system-settings.service.js';
 import { AiProvider, AiProviderError } from './ai-provider.js';
 import {
   budgetKey,
+  featureBudgetKey,
   formatVietnamTime,
   nextPacificMidnight,
   pacificDay,
@@ -20,6 +21,7 @@ import type {
   AiGenerateResult,
   AiProviderResponse,
   AiQuotaStatus,
+  AiTodayUsage,
 } from './ai.types.js';
 import { FakeAiProvider } from './fake-ai.provider.js';
 
@@ -34,7 +36,7 @@ const FEATURE_LABEL: Record<AiFeature, string> = {
 
 type QuotaScope = Pick<
   AiGenerateRequest<unknown>,
-  'feature' | 'userId' | 'userDailyLimit' | 'budgetShare'
+  'feature' | 'userId' | 'userDailyLimit' | 'budgetPercent'
 >;
 
 interface UsageEntry {
@@ -80,6 +82,11 @@ export class AiGateway {
     return this.provider instanceof FakeAiProvider;
   }
 
+  /** Model theo thứ tự gọi: model chính, rồi model dự phòng */
+  get models(): readonly string[] {
+    return this.provider.models;
+  }
+
   async generate<T>(request: AiGenerateRequest<T>): Promise<AiGenerateResult<T>> {
     const taken = await this.take(request);
     try {
@@ -97,6 +104,21 @@ export class AiGateway {
     const key = userQuotaKey(feature, userId, pacificDay(now));
     const used = Math.min(await this.quota.used(key), limit);
     return { limit, used, remaining: limit - used, resetAt: nextPacificMidnight(now) };
+  }
+
+  /** Lượt hôm nay của cả hệ thống, tách theo tính năng (khối "Hôm nay" ở trang Thống kê AI) */
+  async today(): Promise<AiTodayUsage> {
+    const now = new Date();
+    const day = pacificDay(now);
+    const features = Object.values(AiFeature);
+    const [used, ...counts] = await Promise.all([
+      this.quota.used(budgetKey(day)),
+      ...features.map((feature) => this.quota.used(featureBudgetKey(feature, day))),
+    ]);
+    const byFeature = Object.fromEntries(
+      features.map((feature, index) => [feature, Math.max(0, counts[index])]),
+    ) as Record<AiFeature, number>;
+    return { used: Math.max(0, used), byFeature, resetAt: nextPacificMidnight(now) };
   }
 
   /** Giữ lượt của người dùng rồi lượt trong ngân sách chung; trả các key đã giữ để trả lại khi lỗi */
@@ -120,9 +142,10 @@ export class AiGateway {
       taken.push(key);
     }
 
-    // Mỗi tính năng chỉ dùng một phần ngân sách chung, chừa lượt cho tính năng khác
+    // Mỗi tính năng chỉ dùng một phần ngân sách chung, chừa lượt cho tính năng khác. Nhân trước rồi
+    // mới chia để không lệch do số thực
     const { dailyBudget } = await this.settings.get('ai');
-    const budget = Math.floor(dailyBudget * (request.budgetShare ?? 1));
+    const budget = Math.floor((dailyBudget * (request.budgetPercent ?? 100)) / 100);
     if (!(await this.quota.take(budgetKey(day), budget))) {
       await this.giveBack(taken);
       // resetAt: hàng đợi chấm Speaking/Writing hoãn tới lúc này thay vì báo lỗi
@@ -133,6 +156,9 @@ export class AiGateway {
       );
     }
     taken.push(budgetKey(day));
+    // Chỉ để thống kê: không giới hạn nên luôn lấy được
+    await this.quota.take(featureBudgetKey(request.feature, day), Number.POSITIVE_INFINITY);
+    taken.push(featureBudgetKey(request.feature, day));
     return taken;
   }
 

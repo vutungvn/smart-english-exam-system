@@ -12,6 +12,7 @@ import {
 import { AiGateway } from '../../infra/ai/ai-gateway.service.js';
 import type { AiAttachment } from '../../infra/ai/ai.types.js';
 import { PrismaService } from '../../infra/prisma/prisma.service.js';
+import { SystemSettingsService } from '../../infra/settings/system-settings.service.js';
 import { StorageService } from '../../infra/storage/storage.service.js';
 import { AttemptNotificationsService } from '../notifications/attempt-notifications.service.js';
 import { AttemptScoringService } from './attempt-scoring.service.js';
@@ -85,9 +86,17 @@ interface GradedAnswer {
   model: string;
 }
 
-/** AI hết ngân sách trong ngày (AiGateway gửi kèm giờ reset) */
+/**
+ * Hết lượt AI trong ngày (AiGateway gửi kèm giờ reset): cả hệ thống hết ngân sách, hoặc học viên đã
+ * dùng hết số câu được chấm mỗi ngày
+ */
 function quotaResetAt(error: unknown): Date | null {
-  if (!(error instanceof AppException) || error.code !== ErrorCode.AI_UNAVAILABLE) return null;
+  if (
+    !(error instanceof AppException) ||
+    (error.code !== ErrorCode.AI_UNAVAILABLE && error.code !== ErrorCode.AI_QUOTA_EXCEEDED)
+  ) {
+    return null;
+  }
   const resetAt = (error.details as { resetAt?: string } | undefined)?.resetAt;
   return resetAt ? new Date(resetAt) : null;
 }
@@ -108,6 +117,7 @@ export class AnswerGraderService {
     private readonly storage: StorageService,
     private readonly scoring: AttemptScoringService,
     private readonly notifications: AttemptNotificationsService,
+    private readonly settings: SystemSettingsService,
   ) {}
 
   /** Có giới hạn tốc độ gọi Gemini (15 lượt/phút) hay không: dùng dữ liệu mẫu thì không cần */
@@ -190,6 +200,11 @@ export class AnswerGraderService {
     }
   }
 
+  /** Số câu mỗi học viên được AI chấm mỗi ngày; hết thì câu chờ tới giờ có lượt mới */
+  private async swGradingDailyLimit(): Promise<number> {
+    return (await this.settings.get('ai')).swGradingDailyLimit;
+  }
+
   private async gradeWriting(assessment: AssessmentRow, tries: number): Promise<GradedAnswer> {
     const { textAnswer, attempt, examQuestion } = assessment.attemptAnswer;
     const { question } = examQuestion;
@@ -205,8 +220,9 @@ export class AnswerGraderService {
 
     const { data, model } = await this.ai.generate<WritingResult>({
       feature: AiFeature.SW_GRADING,
-      // Chỉ để ghi ai_usage_logs, không gửi cho AI
+      // Để tính lượt và ghi ai_usage_logs, không gửi cho AI
       userId: attempt.studentId,
+      userDailyLimit: await this.swGradingDailyLimit(),
       schema: writingResultSchema(maxScore),
       systemInstruction: WRITING_SYSTEM,
       prompt: writingPrompt({
@@ -249,8 +265,9 @@ export class AnswerGraderService {
 
     const { data, model } = await this.ai.generate<SpeakingResult>({
       feature: AiFeature.SW_GRADING,
-      // Chỉ để ghi ai_usage_logs, không gửi cho AI
+      // Để tính lượt và ghi ai_usage_logs, không gửi cho AI
       userId: attempt.studentId,
+      userDailyLimit: await this.swGradingDailyLimit(),
       schema: speakingResultSchema(question.part, maxScore),
       systemInstruction: SPEAKING_SYSTEM,
       prompt: speakingPrompt({

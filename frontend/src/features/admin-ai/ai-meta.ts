@@ -1,0 +1,66 @@
+import type { AiErrorType, AiModelRole } from '@/api/generated';
+import { formatNumber } from '@/features/admin/dashboard-meta';
+
+/** Hai tính năng dùng AI, màu dùng chung cho biểu đồ và khối "Hôm nay" */
+export const AI_FEATURES = [
+  { key: 'explanation', label: 'Giải thích đáp án', color: 'var(--primary)' },
+  { key: 'swGrading', label: 'Chấm Speaking/Writing', color: 'var(--skill-speaking)' },
+] as const;
+export type AiFeatureKey = (typeof AI_FEATURES)[number]['key'];
+
+export const AI_ERROR_LABELS: Record<AiErrorType, { label: string; hint: string }> = {
+  RATE_LIMITED: {
+    label: 'Hết lượt Google (429)',
+    hint: 'Model hết lượt theo phút hoặc theo ngày, hệ thống chuyển sang model dự phòng',
+  },
+  SERVER_ERROR: { label: 'Máy chủ AI lỗi, quá tải (5xx)', hint: 'Lỗi tạm thời, đã thử lại' },
+  TIMEOUT: { label: 'Quá thời gian chờ', hint: 'AI không trả lời kịp, đã thử lại' },
+  INVALID_OUTPUT: {
+    label: 'Kết quả sai cấu trúc',
+    hint: 'AI trả lời không đúng mẫu nên bị bỏ, đã thử lại',
+  },
+  OTHER: { label: 'Lỗi khác', hint: 'Key sai hoặc yêu cầu bị từ chối' },
+};
+
+export const AI_MODEL_ROLE_LABELS: Record<AiModelRole, { label: string; tone: string }> = {
+  PRIMARY: { label: 'Model chính', tone: 'bg-accent text-brand' },
+  FALLBACK: { label: 'Dự phòng', tone: 'bg-amber-50 text-amber-700' },
+  OTHER: { label: 'Không còn dùng', tone: 'bg-slate-100 text-slate-600' },
+};
+
+/** Ngưỡng cảnh báo khối "Hôm nay": đã dùng từ 80% tổng lượt */
+export const TODAY_WARNING_RATIO = 0.8;
+
+const compactFormat = new Intl.NumberFormat('vi-VN', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
+/** Số token lớn viết gọn: 1,2 Tr; dưới 10.000 giữ nguyên */
+export function formatTokens(value: number): string {
+  return value < 10_000 ? formatNumber(value) : compactFormat.format(value);
+}
+
+/** 850 ms; 2,1 giây; null → "—" */
+export function formatLatency(ms: number | null): string {
+  if (ms === null) return '—';
+  if (ms < 1000) return `${formatNumber(ms)} ms`;
+  return `${formatNumber(Math.round(ms / 100) / 10)} giây`;
+}
+
+const timeFormat = new Intl.DateTimeFormat('vi-VN', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'Asia/Ho_Chi_Minh',
+});
+
+/** Giờ làm mới hạn mức theo giờ Việt Nam: "14:00" */
+export function formatResetTime(iso: string): string {
+  return timeFormat.format(new Date(iso));
+}
+
+/** % đã dùng (0–100, có thể vượt 100 khi admin vừa hạ hạn mức) */
+export function usedPercent(used: number, limit: number): number {
+  return limit > 0 ? Math.round((used / limit) * 100) : 0;
+}

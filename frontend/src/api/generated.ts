@@ -19,6 +19,7 @@ export const addTagTypes = [
   'Admin Users',
   'Admin Audit Logs',
   'Admin Dashboard',
+  'Admin AI',
   'Admin Settings',
   'Settings',
   'Admin Roles',
@@ -890,6 +891,21 @@ const injectedRtkApi = api
       refreshDashboard: build.mutation<RefreshDashboardApiResponse, RefreshDashboardApiArg>({
         query: () => ({ url: `/api/v1/admin/dashboard/refresh`, method: 'POST' }),
         invalidatesTags: ['Admin Dashboard'],
+      }),
+      getAiUsage: build.query<GetAiUsageApiResponse, GetAiUsageApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/ai/usage`,
+          params: {
+            from: queryArg['from'],
+            to: queryArg.to,
+            granularity: queryArg.granularity,
+          },
+        }),
+        providesTags: ['Admin AI'],
+      }),
+      getAiToday: build.query<GetAiTodayApiResponse, GetAiTodayApiArg>({
+        query: () => ({ url: `/api/v1/admin/ai/today` }),
+        providesTags: ['Admin AI'],
       }),
       getAdminSettings: build.query<GetAdminSettingsApiResponse, GetAdminSettingsApiArg>({
         query: () => ({ url: `/api/v1/admin/settings` }),
@@ -1912,6 +1928,25 @@ export type RefreshDashboardApiResponse = /** status 200 Thành công */ {
   data: DashboardRefreshResult;
 };
 export type RefreshDashboardApiArg = void;
+export type GetAiUsageApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AiUsageStats;
+};
+export type GetAiUsageApiArg = {
+  /** Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước "to". Kỳ tối đa 366 ngày */
+  from?: string;
+  /** Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay */
+  to?: string;
+  /** Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai) */
+  granularity?: 'day' | 'week';
+};
+export type GetAiTodayApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AiTodayStats;
+};
+export type GetAiTodayApiArg = void;
 export type GetAdminSettingsApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -3769,6 +3804,8 @@ export type AiExplanation = {
 export type AiQuotas = {
   /** Giải thích đáp án bằng AI */
   explanation: AiQuota;
+  /** Số câu Speaking/Writing được AI chấm (tính cả chấm lại); hết thì câu chờ ngày mới */
+  swGrading: AiQuota;
 };
 export type ManagedRole = 'STUDENT' | 'TEACHER';
 export type AdminUserListItem = {
@@ -3984,6 +4021,78 @@ export type DashboardTrends = {
 export type DashboardRefreshResult = {
   refreshedAt: string;
 };
+export type AiUsageSummary = {
+  /** Lượt gọi model, kể cả lần thử lại và model dự phòng */
+  calls: number;
+  success: number;
+  /** Lỗi khi gọi (429, 5xx, quá thời gian chờ…) */
+  failed: number;
+  /** Model trả kết quả sai cấu trúc */
+  invalidOutput: number;
+  /** % lượt thành công, làm tròn 1 chữ số; null khi chưa có lượt nào */
+  successRate: number | null;
+  inputTokens: number;
+  /** Gồm cả token "suy nghĩ" */
+  outputTokens: number;
+  /** Độ trễ trung bình (ms) của lượt thành công */
+  avgLatencyMs: number | null;
+  /** 95% lượt thành công nhanh hơn mức này (ms) */
+  p95LatencyMs: number | null;
+  /** Số học viên đã dùng AI trong kỳ */
+  users: number;
+};
+export type AiUsagePoint = {
+  /** Ngày đầu mốc (giờ Việt Nam) */
+  bucket: string;
+  /** Lượt gọi cho giải thích đáp án */
+  explanation: number;
+  /** Lượt gọi cho chấm Speaking/Writing */
+  swGrading: number;
+};
+export type AiModelRole = 'PRIMARY' | 'FALLBACK' | 'OTHER';
+export type AiModelUsage = {
+  model: string;
+  /** PRIMARY: model chính · FALLBACK: model dự phòng · OTHER: model không còn dùng */
+  role: AiModelRole;
+  calls: number;
+  success: number;
+};
+export type AiErrorType = 'RATE_LIMITED' | 'SERVER_ERROR' | 'TIMEOUT' | 'INVALID_OUTPUT' | 'OTHER';
+export type AiErrorCount = {
+  /** RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác */
+  type: AiErrorType;
+  count: number;
+};
+export type AiUsageStats = {
+  range: DashboardRangeInfo;
+  granularity: DashboardGranularity;
+  generatedAt: string;
+  /** true: chưa có GEMINI_API_KEY, kết quả AI là dữ liệu giả lập */
+  simulated: boolean;
+  summary: AiUsageSummary;
+  /** Tăng dần, đủ mọi mốc trong kỳ */
+  points: AiUsagePoint[];
+  /** Nhiều lượt nhất đứng trước */
+  models: AiModelUsage[];
+  /** Đủ mọi loại lỗi, loại không có là 0 */
+  errors: AiErrorCount[];
+};
+export type AiTodayStats = {
+  /** Lượt đã dùng hôm nay (yêu cầu thành công) */
+  used: number;
+  /** Tổng lượt AI mỗi ngày đang cấu hình */
+  budget: number;
+  explanationUsed: number;
+  /** Giải thích đáp án dừng khi tổng lượt đã dùng chạm mức này */
+  explanationCap: number;
+  swGradingUsed: number;
+  /** Số lượt giữ riêng cho chấm Speaking/Writing */
+  swGradingReserved: number;
+  /** Lúc bộ đếm về 0: 0h giờ Thái Bình Dương (14h hoặc 15h giờ Việt Nam) */
+  resetAt: string;
+  /** true: chưa có GEMINI_API_KEY, kết quả AI là dữ liệu giả lập */
+  simulated: boolean;
+};
 export type SettingEditor = {
   id: string;
   fullName: string;
@@ -4034,10 +4143,16 @@ export type AiSettingsDto = {
   dailyBudget: number;
   /** Lượt giải thích đáp án của mỗi học viên mỗi ngày */
   explainDailyLimit: number;
+  /** % tổng lượt giữ riêng cho chấm Speaking/Writing; giải thích đáp án chỉ dùng phần còn lại */
+  swGradingReservedPercent: number;
+  /** Số câu Speaking/Writing chấm bằng AI của mỗi học viên mỗi ngày (tính cả chấm lại) */
+  swGradingDailyLimit: number;
 };
 export type AiRanges = {
   dailyBudget: SettingRange;
   explainDailyLimit: SettingRange;
+  swGradingReservedPercent: SettingRange;
+  swGradingDailyLimit: SettingRange;
 };
 export type AiSettingsView = {
   /** true: đang dùng đúng giá trị mặc định */
@@ -4090,6 +4205,10 @@ export type UpdateAiSettingsDto = {
   dailyBudget: number;
   /** Lượt giải thích đáp án của mỗi học viên mỗi ngày */
   explainDailyLimit: number;
+  /** % tổng lượt giữ riêng cho chấm Speaking/Writing; giải thích đáp án chỉ dùng phần còn lại */
+  swGradingReservedPercent: number;
+  /** Số câu Speaking/Writing chấm bằng AI của mỗi học viên mỗi ngày (tính cả chấm lại) */
+  swGradingDailyLimit: number;
   /** updatedAt nhận được lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
   updatedAt: string;
 };
@@ -4281,6 +4400,8 @@ export const {
   useGetOverviewQuery,
   useGetTrendsQuery,
   useRefreshDashboardMutation,
+  useGetAiUsageQuery,
+  useGetAiTodayQuery,
   useGetAdminSettingsQuery,
   useGetRecordingImpactQuery,
   useUpdateScoringSettingsMutation,

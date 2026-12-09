@@ -1,16 +1,7 @@
+import type { ComponentType } from 'react';
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { ComingSoonPage } from '@/components/ComingSoonPage';
 import { ADMIN_HOME, ADMIN_PLACEHOLDERS, adminNavItem } from '@/features/admin/admin-nav';
-import { AdminOverviewPage } from '@/features/admin/pages/AdminOverviewPage';
-import { AdminSubjectDetailPage } from '@/features/admin-subjects/pages/AdminSubjectDetailPage';
-import { AdminSubjectsPage } from '@/features/admin-subjects/pages/AdminSubjectsPage';
-import { AdminSettingsPage } from '@/features/admin-settings/pages/AdminSettingsPage';
-import { AdminRolesPage } from '@/features/admin-roles/pages/AdminRolesPage';
-import { AdminAuditLogsPage } from '@/features/admin-audit-logs/pages/AdminAuditLogsPage';
-import { AdminTeacherApplicationDetailPage } from '@/features/admin-teacher-applications/pages/AdminTeacherApplicationDetailPage';
-import { AdminTeacherApplicationsPage } from '@/features/admin-teacher-applications/pages/AdminTeacherApplicationsPage';
-import { AdminUserDetailPage } from '@/features/admin-users/pages/AdminUserDetailPage';
-import { AdminUsersPage } from '@/features/admin-users/pages/AdminUsersPage';
 import { AuthLayout } from '@/features/auth/components/AuthLayout';
 import { CheckEmailPage } from '@/features/auth/pages/CheckEmailPage';
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
@@ -20,28 +11,6 @@ import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { VerifyEmailPage } from '@/features/auth/pages/VerifyEmailPage';
 import { TEACHER_APPLICATION_PATH } from '@/features/auth/home-path';
 import { LandingPage } from '@/features/landing/LandingPage';
-import { TeacherApplicationPage } from '@/features/teacher-application/pages/TeacherApplicationPage';
-import { ChangePasswordPage } from '@/features/profile/ChangePasswordPage';
-import { ExamBuilderPage } from '@/features/exams/pages/ExamBuilderPage';
-import { ExamPreviewPage } from '@/features/exams/pages/ExamPreviewPage';
-import { ExamsPage } from '@/features/exams/pages/ExamsPage';
-import { AgreementPage } from '@/features/grading/pages/AgreementPage';
-import { GradingDetailPage } from '@/features/grading/pages/GradingDetailPage';
-import { GradingQueuePage } from '@/features/grading/pages/GradingQueuePage';
-import { ProfilePage } from '@/features/profile/ProfilePage';
-import { AttemptPage } from '@/features/practice/pages/AttemptPage';
-import { AttemptResultPage } from '@/features/practice/pages/AttemptResultPage';
-import { AttemptReviewPage } from '@/features/practice/pages/AttemptReviewPage';
-import { AttemptHistoryPage } from '@/features/practice/pages/AttemptHistoryPage';
-import { ProgressPage } from '@/features/progress/pages/ProgressPage';
-import { PracticeExamDetailPage } from '@/features/practice/pages/PracticeExamDetailPage';
-import { PracticeExamsPage } from '@/features/practice/pages/PracticeExamsPage';
-import { QuestionBankPage } from '@/features/question-bank/pages/QuestionBankPage';
-import { QuestionFormPage } from '@/features/question-bank/pages/QuestionFormPage';
-import { QuestionGroupDetailPage } from '@/features/question-bank/pages/QuestionGroupDetailPage';
-import { QuestionGroupFormPage } from '@/features/question-bank/pages/QuestionGroupFormPage';
-import { QuestionGroupsPage } from '@/features/question-bank/pages/QuestionGroupsPage';
-import { QuestionImportPage } from '@/features/question-import/pages/QuestionImportPage';
 import { GuestOnly } from './guards/GuestOnly';
 import { RequireAuth } from './guards/RequireAuth';
 import { RequireRole } from './guards/RequireRole';
@@ -57,6 +26,18 @@ const STUDENT_PLACEHOLDERS = [
   { path: 'assistant', title: 'Trợ giảng AI' },
   { path: 'flashcards', title: 'Flashcard' },
 ];
+
+/**
+ * Tải chậm một trang: mỗi trang thành một chunk riêng, chỉ tải khi vào route đó, để bundle chính
+ * (landing, trang auth) không phải kéo theo code khu học viên/giáo viên/quản trị. Dùng `...lazyPage()`
+ * thay cho `element`; `name` là tên export của trang trong module, kiểm tra được kiểu
+ */
+function lazyPage<K extends string, M extends Record<K, ComponentType>>(
+  load: () => Promise<M>,
+  name: K,
+): Pick<RouteObject, 'lazy'> {
+  return { lazy: () => load().then((m) => ({ Component: m[name] })) };
+}
 
 /** Nhóm route cần một quyền trong ma trận quyền; thiếu quyền thì hiện trang "không có quyền" */
 function withPermission(permission: PermissionCode, children: RouteObject[]): RouteObject {
@@ -99,7 +80,10 @@ export const router = createBrowserRouter([
         children: [
           // Làm bài ở chế độ tập trung: không sidebar, không thanh trên của khu học viên
           withPermission(PERMISSION.ATTEMPT_VIEW, [
-            { path: '/app/attempts/:id', element: <AttemptPage /> },
+            {
+              path: '/app/attempts/:id',
+              ...lazyPage(() => import('@/features/practice/pages/AttemptPage'), 'AttemptPage'),
+            },
           ]),
           {
             path: '/app',
@@ -107,25 +91,69 @@ export const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                // Tải chậm: Recharts chỉ tải khi vào dashboard, không làm nặng landing và trang auth
-                lazy: () =>
-                  import('@/features/dashboard/StudentDashboardPage').then((m) => ({
-                    Component: m.StudentDashboardPage,
-                  })),
+                ...lazyPage(
+                  () => import('@/features/dashboard/StudentDashboardPage'),
+                  'StudentDashboardPage',
+                ),
               },
               withPermission(PERMISSION.ATTEMPT_VIEW, [
-                { path: 'exams', element: <PracticeExamsPage /> },
-                { path: 'exams/:id', element: <PracticeExamDetailPage /> },
+                {
+                  path: 'exams',
+                  ...lazyPage(
+                    () => import('@/features/practice/pages/PracticeExamsPage'),
+                    'PracticeExamsPage',
+                  ),
+                },
+                {
+                  path: 'exams/:id',
+                  ...lazyPage(
+                    () => import('@/features/practice/pages/PracticeExamDetailPage'),
+                    'PracticeExamDetailPage',
+                  ),
+                },
               ]),
               // Trang kết quả ngay sau khi nộp bài: không cần quyền riêng (như API của nó)
-              { path: 'attempts/:id/result', element: <AttemptResultPage /> },
+              {
+                path: 'attempts/:id/result',
+                ...lazyPage(
+                  () => import('@/features/practice/pages/AttemptResultPage'),
+                  'AttemptResultPage',
+                ),
+              },
               withPermission(PERMISSION.RESULT_VIEW, [
-                { path: 'attempts/:id/review', element: <AttemptReviewPage /> },
-                { path: 'results', element: <AttemptHistoryPage /> },
-                { path: 'progress', element: <ProgressPage /> },
+                {
+                  path: 'attempts/:id/review',
+                  ...lazyPage(
+                    () => import('@/features/practice/pages/AttemptReviewPage'),
+                    'AttemptReviewPage',
+                  ),
+                },
+                {
+                  path: 'results',
+                  ...lazyPage(
+                    () => import('@/features/practice/pages/AttemptHistoryPage'),
+                    'AttemptHistoryPage',
+                  ),
+                },
+                {
+                  path: 'progress',
+                  ...lazyPage(
+                    () => import('@/features/progress/pages/ProgressPage'),
+                    'ProgressPage',
+                  ),
+                },
               ]),
-              { path: 'profile', element: <ProfilePage /> },
-              { path: 'profile/password', element: <ChangePasswordPage /> },
+              {
+                path: 'profile',
+                ...lazyPage(() => import('@/features/profile/ProfilePage'), 'ProfilePage'),
+              },
+              {
+                path: 'profile/password',
+                ...lazyPage(
+                  () => import('@/features/profile/ChangePasswordPage'),
+                  'ChangePasswordPage',
+                ),
+              },
               ...STUDENT_PLACEHOLDERS.map(({ path, title }) => ({
                 path,
                 element: <ComingSoonPage title={title} backTo="/app" />,
@@ -138,7 +166,15 @@ export const router = createBrowserRouter([
       // đây). Nằm ngoài khu giáo viên vì chưa có quyền nào trong khu đó; giao diện như trang auth
       {
         element: <AuthLayout />,
-        children: [{ path: TEACHER_APPLICATION_PATH, element: <TeacherApplicationPage /> }],
+        children: [
+          {
+            path: TEACHER_APPLICATION_PATH,
+            ...lazyPage(
+              () => import('@/features/teacher-application/pages/TeacherApplicationPage'),
+              'TeacherApplicationPage',
+            ),
+          },
+        ],
       },
       // Khu vực giáo viên
       {
@@ -150,31 +186,121 @@ export const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="questions" replace /> },
               withPermission(PERMISSION.QUESTION_VIEW, [
-                { path: 'questions', element: <QuestionBankPage /> },
-                { path: 'questions/:id', element: <QuestionFormPage /> },
-                { path: 'question-groups', element: <QuestionGroupsPage /> },
-                { path: 'question-groups/:id', element: <QuestionGroupDetailPage /> },
+                {
+                  path: 'questions',
+                  ...lazyPage(
+                    () => import('@/features/question-bank/pages/QuestionBankPage'),
+                    'QuestionBankPage',
+                  ),
+                },
+                {
+                  path: 'questions/:id',
+                  ...lazyPage(
+                    () => import('@/features/question-bank/pages/QuestionFormPage'),
+                    'QuestionFormPage',
+                  ),
+                },
+                {
+                  path: 'question-groups',
+                  ...lazyPage(
+                    () => import('@/features/question-bank/pages/QuestionGroupsPage'),
+                    'QuestionGroupsPage',
+                  ),
+                },
+                {
+                  path: 'question-groups/:id',
+                  ...lazyPage(
+                    () => import('@/features/question-bank/pages/QuestionGroupDetailPage'),
+                    'QuestionGroupDetailPage',
+                  ),
+                },
               ]),
               withPermission(PERMISSION.QUESTION_CREATE, [
-                { path: 'questions/new', element: <QuestionFormPage /> },
-                { path: 'question-groups/new', element: <QuestionGroupFormPage /> },
-                { path: 'import', element: <QuestionImportPage /> },
+                {
+                  path: 'questions/new',
+                  ...lazyPage(
+                    () => import('@/features/question-bank/pages/QuestionFormPage'),
+                    'QuestionFormPage',
+                  ),
+                },
+                {
+                  path: 'question-groups/new',
+                  ...lazyPage(
+                    () => import('@/features/question-bank/pages/QuestionGroupFormPage'),
+                    'QuestionGroupFormPage',
+                  ),
+                },
+                {
+                  path: 'import',
+                  ...lazyPage(
+                    () => import('@/features/question-import/pages/QuestionImportPage'),
+                    'QuestionImportPage',
+                  ),
+                },
               ]),
               withPermission(PERMISSION.QUESTION_UPDATE, [
-                { path: 'question-groups/:id/edit', element: <QuestionGroupFormPage /> },
+                {
+                  path: 'question-groups/:id/edit',
+                  ...lazyPage(
+                    () => import('@/features/question-bank/pages/QuestionGroupFormPage'),
+                    'QuestionGroupFormPage',
+                  ),
+                },
               ]),
               withPermission(PERMISSION.EXAM_VIEW, [
-                { path: 'exams', element: <ExamsPage /> },
-                { path: 'exams/:id', element: <ExamBuilderPage /> },
-                { path: 'exams/:id/preview', element: <ExamPreviewPage /> },
+                {
+                  path: 'exams',
+                  ...lazyPage(() => import('@/features/exams/pages/ExamsPage'), 'ExamsPage'),
+                },
+                {
+                  path: 'exams/:id',
+                  ...lazyPage(
+                    () => import('@/features/exams/pages/ExamBuilderPage'),
+                    'ExamBuilderPage',
+                  ),
+                },
+                {
+                  path: 'exams/:id/preview',
+                  ...lazyPage(
+                    () => import('@/features/exams/pages/ExamPreviewPage'),
+                    'ExamPreviewPage',
+                  ),
+                },
               ]),
               withPermission(PERMISSION.GRADING_VIEW, [
-                { path: 'assessments', element: <GradingQueuePage /> },
-                { path: 'assessments/agreement', element: <AgreementPage /> },
-                { path: 'assessments/:answerId', element: <GradingDetailPage /> },
+                {
+                  path: 'assessments',
+                  ...lazyPage(
+                    () => import('@/features/grading/pages/GradingQueuePage'),
+                    'GradingQueuePage',
+                  ),
+                },
+                {
+                  path: 'assessments/agreement',
+                  ...lazyPage(
+                    () => import('@/features/grading/pages/AgreementPage'),
+                    'AgreementPage',
+                  ),
+                },
+                {
+                  path: 'assessments/:answerId',
+                  ...lazyPage(
+                    () => import('@/features/grading/pages/GradingDetailPage'),
+                    'GradingDetailPage',
+                  ),
+                },
               ]),
-              { path: 'profile', element: <ProfilePage /> },
-              { path: 'profile/password', element: <ChangePasswordPage /> },
+              {
+                path: 'profile',
+                ...lazyPage(() => import('@/features/profile/ProfilePage'), 'ProfilePage'),
+              },
+              {
+                path: 'profile/password',
+                ...lazyPage(
+                  () => import('@/features/profile/ChangePasswordPage'),
+                  'ChangePasswordPage',
+                ),
+              },
             ],
           },
         ],
@@ -187,21 +313,96 @@ export const router = createBrowserRouter([
             path: ADMIN_HOME,
             element: <AdminLayout />,
             children: [
-              { index: true, element: <AdminOverviewPage /> },
-              { path: 'users', element: <AdminUsersPage /> },
-              { path: 'users/:id', element: <AdminUserDetailPage /> },
-              { path: 'teacher-applications', element: <AdminTeacherApplicationsPage /> },
+              {
+                index: true,
+                ...lazyPage(
+                  () => import('@/features/admin/pages/AdminOverviewPage'),
+                  'AdminOverviewPage',
+                ),
+              },
+              {
+                path: 'users',
+                ...lazyPage(
+                  () => import('@/features/admin-users/pages/AdminUsersPage'),
+                  'AdminUsersPage',
+                ),
+              },
+              {
+                path: 'users/:id',
+                ...lazyPage(
+                  () => import('@/features/admin-users/pages/AdminUserDetailPage'),
+                  'AdminUserDetailPage',
+                ),
+              },
+              {
+                path: 'teacher-applications',
+                ...lazyPage(
+                  () =>
+                    import('@/features/admin-teacher-applications/pages/AdminTeacherApplicationsPage'),
+                  'AdminTeacherApplicationsPage',
+                ),
+              },
               {
                 path: 'teacher-applications/:id',
-                element: <AdminTeacherApplicationDetailPage />,
+                ...lazyPage(
+                  () =>
+                    import('@/features/admin-teacher-applications/pages/AdminTeacherApplicationDetailPage'),
+                  'AdminTeacherApplicationDetailPage',
+                ),
               },
-              { path: 'audit-logs', element: <AdminAuditLogsPage /> },
-              { path: 'settings', element: <AdminSettingsPage /> },
-              { path: 'subjects', element: <AdminSubjectsPage /> },
-              { path: 'subjects/:id', element: <AdminSubjectDetailPage /> },
-              { path: 'roles', element: <AdminRolesPage /> },
-              { path: 'profile', element: <ProfilePage /> },
-              { path: 'profile/password', element: <ChangePasswordPage /> },
+              {
+                path: 'audit-logs',
+                ...lazyPage(
+                  () => import('@/features/admin-audit-logs/pages/AdminAuditLogsPage'),
+                  'AdminAuditLogsPage',
+                ),
+              },
+              {
+                path: 'settings',
+                ...lazyPage(
+                  () => import('@/features/admin-settings/pages/AdminSettingsPage'),
+                  'AdminSettingsPage',
+                ),
+              },
+              {
+                path: 'ai-usage',
+                ...lazyPage(
+                  () => import('@/features/admin-ai/pages/AdminAiUsagePage'),
+                  'AdminAiUsagePage',
+                ),
+              },
+              {
+                path: 'subjects',
+                ...lazyPage(
+                  () => import('@/features/admin-subjects/pages/AdminSubjectsPage'),
+                  'AdminSubjectsPage',
+                ),
+              },
+              {
+                path: 'subjects/:id',
+                ...lazyPage(
+                  () => import('@/features/admin-subjects/pages/AdminSubjectDetailPage'),
+                  'AdminSubjectDetailPage',
+                ),
+              },
+              {
+                path: 'roles',
+                ...lazyPage(
+                  () => import('@/features/admin-roles/pages/AdminRolesPage'),
+                  'AdminRolesPage',
+                ),
+              },
+              {
+                path: 'profile',
+                ...lazyPage(() => import('@/features/profile/ProfilePage'), 'ProfilePage'),
+              },
+              {
+                path: 'profile/password',
+                ...lazyPage(
+                  () => import('@/features/profile/ChangePasswordPage'),
+                  'ChangePasswordPage',
+                ),
+              },
               ...ADMIN_PLACEHOLDERS.map((path) => ({
                 path,
                 element: (

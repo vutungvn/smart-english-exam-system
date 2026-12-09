@@ -11,8 +11,11 @@ function toFormData(file: Blob): FormData {
 
 const SUBJECT_TAGS = ['Admin Subjects', 'Subjects', 'Admin Audit Logs'] as const;
 
-/** Sửa cấu hình: số ngày giữ ghi âm công khai, lượt AI, nhật ký kiểm toán đổi theo */
-const SETTINGS_TAGS = ['Settings', 'AI Explanations', 'Admin Audit Logs'] as const;
+/**
+ * Sửa cấu hình: số ngày giữ ghi âm công khai, lượt AI của học viên, khối "Hôm nay" ở trang
+ * Thống kê AI, nhật ký kiểm toán đổi theo
+ */
+const SETTINGS_TAGS = ['Settings', 'AI Explanations', 'Admin AI', 'Admin Audit Logs'] as const;
 
 /**
  * Mọi thao tác ghi cấu hình trả lại toàn bộ cấu hình: ghi thẳng vào cache thay vì tải lại
@@ -143,6 +146,9 @@ export const enhancedApi = api.enhanceEndpoints({
     updateProfile: { invalidatesTags: ['Me', 'Progress'] },
     cancelAttempt: { invalidatesTags: ['Attempts', 'Exam Catalog'] },
 
+    // Làm mới dashboard xóa cả bộ nhớ đệm thống kê AI (chung tiền tố ở backend)
+    refreshDashboard: { invalidatesTags: ['Admin Dashboard', 'Admin AI'] },
+
     // Duyệt/từ chối hồ sơ giáo viên: trạng thái tài khoản (trang Người dùng), số chờ duyệt
     // (Tổng quan) và nhật ký kiểm toán đổi theo
     approveTeacherApplication: {
@@ -164,10 +170,8 @@ export const enhancedApi = api.enhanceEndpoints({
         const { data } = await queryFulfilled.catch(() => ({ data: null }));
         if (data) {
           dispatch(
-            api.util.upsertQueryData('getMyAiQuotas', undefined, {
-              success: true,
-              status: 200,
-              data: { explanation: data.data.quota },
+            api.util.updateQueryData('getMyAiQuotas', undefined, (draft) => {
+              draft.data.explanation = data.data.quota;
             }),
           );
         } else {
