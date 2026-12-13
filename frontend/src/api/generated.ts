@@ -20,6 +20,7 @@ export const addTagTypes = [
   'Admin Audit Logs',
   'Admin Dashboard',
   'Admin AI',
+  'Admin Reports',
   'Admin Settings',
   'Settings',
   'Admin Roles',
@@ -796,6 +797,14 @@ const injectedRtkApi = api
         }),
         providesTags: ['Admin Users'],
       }),
+      exportAdminUsers: build.mutation<ExportAdminUsersApiResponse, ExportAdminUsersApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/users/export`,
+          method: 'POST',
+          body: queryArg,
+        }),
+        invalidatesTags: ['Admin Users'],
+      }),
       getAdminUser: build.query<GetAdminUserApiResponse, GetAdminUserApiArg>({
         query: (queryArg) => ({ url: `/api/v1/admin/users/${queryArg}` }),
         providesTags: ['Admin Users'],
@@ -906,6 +915,118 @@ const injectedRtkApi = api
       getAiToday: build.query<GetAiTodayApiResponse, GetAiTodayApiArg>({
         query: () => ({ url: `/api/v1/admin/ai/today` }),
         providesTags: ['Admin AI'],
+      }),
+      getStudentActivityReport: build.query<
+        GetStudentActivityReportApiResponse,
+        GetStudentActivityReportApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/reports/student-activity`,
+          params: {
+            from: queryArg['from'],
+            to: queryArg.to,
+            granularity: queryArg.granularity,
+          },
+        }),
+        providesTags: ['Admin Reports'],
+      }),
+      listStudentActivity: build.query<ListStudentActivityApiResponse, ListStudentActivityApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/reports/student-activity/students`,
+          params: {
+            page: queryArg.page,
+            limit: queryArg.limit,
+            from: queryArg['from'],
+            to: queryArg.to,
+            granularity: queryArg.granularity,
+            q: queryArg.q,
+            activity: queryArg.activity,
+            sort: queryArg.sort,
+          },
+        }),
+        providesTags: ['Admin Reports'],
+      }),
+      exportStudentActivity: build.mutation<
+        ExportStudentActivityApiResponse,
+        ExportStudentActivityApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/reports/student-activity/export`,
+          method: 'POST',
+          body: queryArg,
+        }),
+        invalidatesTags: ['Admin Reports'],
+      }),
+      getContentUsageReport: build.query<
+        GetContentUsageReportApiResponse,
+        GetContentUsageReportApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/reports/content-usage`,
+          params: {
+            from: queryArg['from'],
+            to: queryArg.to,
+          },
+        }),
+        providesTags: ['Admin Reports'],
+      }),
+      listExamUsage: build.query<ListExamUsageApiResponse, ListExamUsageApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/reports/content-usage/exams`,
+          params: {
+            page: queryArg.page,
+            limit: queryArg.limit,
+            from: queryArg['from'],
+            to: queryArg.to,
+            granularity: queryArg.granularity,
+            q: queryArg.q,
+            scale: queryArg.scale,
+            sort: queryArg.sort,
+          },
+        }),
+        providesTags: ['Admin Reports'],
+      }),
+      listQuestionUsage: build.query<ListQuestionUsageApiResponse, ListQuestionUsageApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/reports/content-usage/questions`,
+          params: {
+            page: queryArg.page,
+            limit: queryArg.limit,
+            from: queryArg['from'],
+            to: queryArg.to,
+            granularity: queryArg.granularity,
+            skill: queryArg.skill,
+            part: queryArg.part,
+            sort: queryArg.sort,
+          },
+        }),
+        providesTags: ['Admin Reports'],
+      }),
+      exportContentUsage: build.mutation<ExportContentUsageApiResponse, ExportContentUsageApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/reports/content-usage/export`,
+          method: 'POST',
+          body: queryArg,
+        }),
+        invalidatesTags: ['Admin Reports'],
+      }),
+      getAiContentReport: build.query<GetAiContentReportApiResponse, GetAiContentReportApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/reports/ai-content`,
+          params: {
+            from: queryArg['from'],
+            to: queryArg.to,
+          },
+        }),
+        providesTags: ['Admin Reports'],
+      }),
+      exportAiContent: build.mutation<ExportAiContentApiResponse, ExportAiContentApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/reports/ai-content/export`,
+          method: 'POST',
+          body: queryArg,
+        }),
+        invalidatesTags: ['Admin Reports'],
       }),
       getAdminSettings: build.query<GetAdminSettingsApiResponse, GetAdminSettingsApiArg>({
         query: () => ({ url: `/api/v1/admin/settings` }),
@@ -1818,6 +1939,8 @@ export type ListAdminUsersApiArg = {
     | 'email:asc'
     | 'email:desc';
 };
+export type ExportAdminUsersApiResponse = /** status 200 Tệp .csv hoặc .xlsx */ Blob;
+export type ExportAdminUsersApiArg = ExportAdminUsersDto;
 export type GetAdminUserApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -1947,6 +2070,109 @@ export type GetAiTodayApiResponse = /** status 200 Thành công */ {
   data: AiTodayStats;
 };
 export type GetAiTodayApiArg = void;
+export type GetStudentActivityReportApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: StudentActivityReport;
+};
+export type GetStudentActivityReportApiArg = {
+  /** Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước "to". Kỳ tối đa 366 ngày */
+  from?: string;
+  /** Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay */
+  to?: string;
+  /** Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai) */
+  granularity?: 'day' | 'week';
+};
+export type ListStudentActivityApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: StudentActivityRow[];
+  meta: PaginationMetaDto;
+};
+export type ListStudentActivityApiArg = {
+  page?: number;
+  limit?: number;
+  /** Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước "to". Kỳ tối đa 366 ngày */
+  from?: string;
+  /** Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay */
+  to?: string;
+  /** Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai) */
+  granularity?: 'day' | 'week';
+  /** Tìm theo họ tên hoặc email */
+  q?: string;
+  /** active: có nộp bài trong kỳ · inactive: không nộp bài nào · all: tất cả */
+  activity?: StudentActivity;
+  sort?: StudentActivitySort;
+};
+export type ExportStudentActivityApiResponse = /** status 200 Tệp .csv hoặc .xlsx */ Blob;
+export type ExportStudentActivityApiArg = ExportStudentActivityDto;
+export type GetContentUsageReportApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: ContentUsageReport;
+};
+export type GetContentUsageReportApiArg = {
+  /** Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước "to". Kỳ tối đa 366 ngày */
+  from?: string;
+  /** Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay */
+  to?: string;
+};
+export type ListExamUsageApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: ExamUsageRow[];
+  meta: PaginationMetaDto;
+};
+export type ListExamUsageApiArg = {
+  page?: number;
+  limit?: number;
+  /** Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước "to". Kỳ tối đa 366 ngày */
+  from?: string;
+  /** Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay */
+  to?: string;
+  /** Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai) */
+  granularity?: 'day' | 'week';
+  /** Tìm theo tên đề */
+  q?: string;
+  scale?: ScoringScale;
+  sort?: ExamUsageSort;
+};
+export type ListQuestionUsageApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: QuestionUsageRow[];
+  meta: PaginationMetaDto;
+};
+export type ListQuestionUsageApiArg = {
+  page?: number;
+  limit?: number;
+  /** Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước "to". Kỳ tối đa 366 ngày */
+  from?: string;
+  /** Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay */
+  to?: string;
+  /** Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai) */
+  granularity?: 'day' | 'week';
+  skill?: Skill;
+  /** Part trong kỹ năng */
+  part?: number;
+  /** scorePercent:asc: câu nhiều học viên sai nhất trước */
+  sort?: QuestionUsageSort;
+};
+export type ExportContentUsageApiResponse = /** status 200 Tệp .csv hoặc .xlsx */ Blob;
+export type ExportContentUsageApiArg = ExportContentUsageDto;
+export type GetAiContentReportApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AiContentReport;
+};
+export type GetAiContentReportApiArg = {
+  /** Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước "to". Kỳ tối đa 366 ngày */
+  from?: string;
+  /** Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay */
+  to?: string;
+};
+export type ExportAiContentApiResponse = /** status 200 Tệp .csv hoặc .xlsx */ Blob;
+export type ExportAiContentApiArg = ExportAiContentDto;
 export type GetAdminSettingsApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -2054,6 +2280,7 @@ export type ErrorCode =
   | 'USER_NOT_LOCKED'
   | 'AUDIT_LOG_NOT_FOUND'
   | 'AUDIT_EXPORT_TOO_LARGE'
+  | 'EXPORT_TOO_LARGE'
   | 'SETTING_GROUP_NOT_FOUND'
   | 'ROLE_NOT_FOUND'
   | 'ROLE_PERMISSIONS_FIXED'
@@ -3819,6 +4046,23 @@ export type AdminUserListItem = {
   lastLoginAt: string | null;
   createdAt: string;
 };
+export type ExportFormat = 'csv' | 'xlsx';
+export type ExportAdminUsersDto = {
+  /** Tìm theo họ tên hoặc email (không phân biệt hoa thường) */
+  q?: string;
+  role?: ManagedRole;
+  status?: UserStatus;
+  sort?:
+    | 'createdAt:desc'
+    | 'createdAt:asc'
+    | 'lastLoginAt:desc'
+    | 'lastLoginAt:asc'
+    | 'fullName:asc'
+    | 'fullName:desc'
+    | 'email:asc'
+    | 'email:desc';
+  format?: ExportFormat;
+};
 export type AdminTeacherProfile = {
   organization: string;
   specialization: string;
@@ -4093,6 +4337,313 @@ export type AiTodayStats = {
   /** true: chưa có GEMINI_API_KEY, kết quả AI là dữ liệu giả lập */
   simulated: boolean;
 };
+export type StudentActivitySummary = {
+  /** Tổng số tài khoản học viên hiện có */
+  totalStudents: number;
+  /** Học viên đăng ký trong kỳ */
+  newStudents: number;
+  /** Học viên có đăng nhập trong kỳ */
+  loggedInStudents: number;
+  /** Học viên có nộp ít nhất một bài trong kỳ */
+  activeStudents: number;
+  /** Lượt nộp bài trong kỳ (cả đề và luyện Part) */
+  submittedAttempts: number;
+  /** Lượt nộp bài trung bình của một học viên có hoạt động */
+  attemptsPerActiveStudent: number | null;
+  /** Tổng thời gian làm bài (phút) của các lượt đã nộp */
+  studyMinutes: number;
+  /** Điểm TB thang 990 của lượt làm cả đề TOEIC Listening & Reading */
+  lrAverage: number | null;
+};
+export type StudentActivityPoint = {
+  /** Ngày đầu mốc */
+  bucket: string;
+  /** Lượt nộp bài */
+  attempts: number;
+  /** Số học viên có nộp bài trong mốc */
+  activeStudents: number;
+};
+export type StudentActivityReport = {
+  range: DashboardRangeInfo;
+  granularity: DashboardGranularity;
+  generatedAt: string;
+  summary: StudentActivitySummary;
+  /** Tăng dần, đủ mọi mốc trong kỳ */
+  points: StudentActivityPoint[];
+};
+export type StudentActivityRow = {
+  userId: string;
+  fullName: string;
+  email: string;
+  status: UserStatus;
+  registeredAt: string;
+  lastLoginAt: string | null;
+  /** Lượt nộp bài trong kỳ */
+  attempts: number;
+  /** Trong đó: làm cả đề */
+  fullAttempts: number;
+  /** Trong đó: luyện theo Part */
+  partAttempts: number;
+  /** Số đề khác nhau đã nộp */
+  exams: number;
+  /** Điểm TB TOEIC LR (thang 990) */
+  lrAverage: number | null;
+  /** Điểm cao nhất TOEIC LR */
+  lrBest: number | null;
+  /** Điểm TB Speaking (0–200) */
+  speakingAverage: number | null;
+  /** Điểm TB Writing (0–200) */
+  writingAverage: number | null;
+  /** Tổng thời gian làm bài (phút) */
+  studyMinutes: number;
+  lastAttemptAt: string | null;
+};
+export type StudentActivity = 'active' | 'inactive' | 'all';
+export type StudentActivitySort =
+  | 'attempts:desc'
+  | 'attempts:asc'
+  | 'lastAttemptAt:desc'
+  | 'lrAverage:desc'
+  | 'studyMinutes:desc'
+  | 'fullName:asc';
+export type ExportStudentActivityDto = {
+  /** Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước "to". Kỳ tối đa 366 ngày */
+  from?: string;
+  /** Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay */
+  to?: string;
+  /** Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai) */
+  granularity?: 'day' | 'week';
+  /** Tìm theo họ tên hoặc email */
+  q?: string;
+  /** active: có nộp bài trong kỳ · inactive: không nộp bài nào · all: tất cả */
+  activity?: StudentActivity;
+  sort?: StudentActivitySort;
+  format?: ExportFormat;
+};
+export type ContentUsageSummary = {
+  /** Đề đang xuất bản (hiện trạng) */
+  publishedExams: number;
+  /** Đề có lượt làm bắt đầu trong kỳ */
+  usedExams: number;
+  /** Lượt bắt đầu làm bài trong kỳ, tính cả lượt hủy */
+  startedAttempts: number;
+  /** Trong số đó, lượt đã nộp */
+  submittedAttempts: number;
+  /** submitted / started (%) */
+  completionRate: number | null;
+  /** Câu hỏi đang dùng (ACTIVE) */
+  activeQuestions: number;
+  /** Câu hỏi có học viên trả lời trong kỳ */
+  answeredQuestions: number;
+  /** Câu ACTIVE chưa nằm trong đề nào */
+  unusedQuestions: number;
+};
+export type ExamUsageBrief = {
+  examId: string;
+  title: string;
+  started: number;
+  submitted: number;
+};
+export type PartUsage = {
+  skill: Skill;
+  part: number;
+  /** Lượt trả lời trong các bài đã nộp */
+  answered: number;
+  /** Listening/Reading: tỉ lệ đúng (%) · Speaking/Writing: điểm TB quy về % thang */
+  scorePercent: number | null;
+};
+export type ContentUsageReport = {
+  range: DashboardRangeInfo;
+  generatedAt: string;
+  summary: ContentUsageSummary;
+  /** 10 đề có nhiều lượt nộp nhất */
+  topExams: ExamUsageBrief[];
+  /** Theo thứ tự L1…L4, R5…R7, S1…S5, W1…W3 */
+  byPart: PartUsage[];
+};
+export type ExamUsageRow = {
+  examId: string;
+  title: string;
+  /** Giáo viên soạn đề */
+  authorName: string;
+  scoringScale: ScoringScale;
+  status: ExamStatus;
+  publishedAt: string | null;
+  questionCount: number;
+  /** Lượt bắt đầu trong kỳ */
+  started: number;
+  /** Lượt đã nộp */
+  submitted: number;
+  /** Số học viên khác nhau */
+  students: number;
+  /** submitted / started (%) */
+  completionRate: number | null;
+  /** Điểm TB theo thang của đề, lượt làm cả đề đã có điểm */
+  averageScore: number | null;
+  /** Thời gian làm cả đề trung bình (phút) */
+  averageMinutes: number | null;
+};
+export type ExamUsageSort =
+  | 'submitted:desc'
+  | 'started:desc'
+  | 'completionRate:asc'
+  | 'averageScore:desc'
+  | 'publishedAt:desc'
+  | 'title:asc';
+export type QuestionUsageRow = {
+  questionId: string;
+  code: string | null;
+  skill: Skill;
+  part: number;
+  type: QuestionType;
+  difficulty: Difficulty;
+  status: QuestionStatus;
+  /** Câu đã bị xóa (vẫn giữ số liệu bài làm cũ) */
+  deleted: boolean;
+  /** Nội dung câu, tối đa 160 ký tự */
+  excerpt: string;
+  topicName: string;
+  /** Lượt trả lời trong các bài đã nộp */
+  answered: number;
+  /** Lượt đúng (câu trắc nghiệm) */
+  correct: number;
+  /** Trắc nghiệm: tỉ lệ đúng (%) · Speaking/Writing: điểm TB quy về % thang */
+  scorePercent: number | null;
+};
+export type QuestionUsageSort =
+  'answered:desc' | 'scorePercent:asc' | 'scorePercent:desc' | 'code:asc';
+export type ContentUsageTable = 'exams' | 'questions';
+export type ExportContentUsageDto = {
+  /** Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước "to". Kỳ tối đa 366 ngày */
+  from?: string;
+  /** Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay */
+  to?: string;
+  format?: ExportFormat;
+  /** Bảng xuất ra CSV (Excel luôn gồm cả hai bảng) */
+  table?: ContentUsageTable;
+  /** Bảng đề thi: tìm theo tên đề */
+  q?: string;
+  scale?: ScoringScale;
+  examSort?: ExamUsageSort;
+  /** Bảng câu hỏi */
+  skill?: Skill;
+  /** Bảng câu hỏi */
+  part?: number;
+  questionSort?: QuestionUsageSort;
+};
+export type AiExplanationSummary = {
+  /** Câu trắc nghiệm đang dùng (ACTIVE) */
+  questions: number;
+  /** Trong đó, câu đã có giải thích AI */
+  withExplanation: number;
+  /** withExplanation / questions (%) */
+  coverage: number | null;
+  /** Giải thích sinh mới hoặc sinh lại trong kỳ */
+  generatedInRange: number;
+};
+export type AiGradingStats = {
+  /** Câu trả lời AI nhận chấm trong kỳ */
+  assessed: number;
+  /** AI chấm xong */
+  done: number;
+  /** AI chấm lỗi (hết số lần thử) */
+  failed: number;
+  /** Đang chờ chấm */
+  pending: number;
+  /** failed / (done + failed) (%) */
+  failureRate: number | null;
+  /** Lượt học viên bấm "Chấm lại" */
+  regrades: number;
+  /** Câu học viên yêu cầu giáo viên phúc khảo */
+  reviewRequests: number;
+  /** Câu có bản giáo viên chấm (ghi đè điểm AI) */
+  teacherGraded: number;
+  /** Điểm TB của AI, quy về % thang */
+  aiMeanPercent: number | null;
+  /** Cặp điểm chấm đối chiếu (giáo viên chấm khi chưa thấy điểm AI) */
+  blindPairs: number;
+  /** Độ lệch tuyệt đối TB giữa AI và giáo viên, % thang */
+  maePercent: number | null;
+  /** Độ lệch có dấu TB (dương: AI chấm cao hơn), % thang */
+  biasPercent: number | null;
+  /** Tỉ lệ AI chấm trùng điểm (%) */
+  exactRate: number | null;
+  /** Tỉ lệ lệch không quá 1 điểm (%) */
+  withinOneRate: number | null;
+  /** Điểm TB của giáo viên trên các cặp đối chiếu, % thang */
+  teacherMeanPercent: number | null;
+  /** Điểm TB của AI trên cùng các cặp đối chiếu, % thang */
+  pairAiMeanPercent: number | null;
+};
+export type AiContentSummary = {
+  explanation: AiExplanationSummary;
+  grading: AiGradingStats;
+};
+export type AiGradingPart = {
+  /** Câu trả lời AI nhận chấm trong kỳ */
+  assessed: number;
+  /** AI chấm xong */
+  done: number;
+  /** AI chấm lỗi (hết số lần thử) */
+  failed: number;
+  /** Đang chờ chấm */
+  pending: number;
+  /** failed / (done + failed) (%) */
+  failureRate: number | null;
+  /** Lượt học viên bấm "Chấm lại" */
+  regrades: number;
+  /** Câu học viên yêu cầu giáo viên phúc khảo */
+  reviewRequests: number;
+  /** Câu có bản giáo viên chấm (ghi đè điểm AI) */
+  teacherGraded: number;
+  /** Điểm TB của AI, quy về % thang */
+  aiMeanPercent: number | null;
+  /** Cặp điểm chấm đối chiếu (giáo viên chấm khi chưa thấy điểm AI) */
+  blindPairs: number;
+  /** Độ lệch tuyệt đối TB giữa AI và giáo viên, % thang */
+  maePercent: number | null;
+  /** Độ lệch có dấu TB (dương: AI chấm cao hơn), % thang */
+  biasPercent: number | null;
+  /** Tỉ lệ AI chấm trùng điểm (%) */
+  exactRate: number | null;
+  /** Tỉ lệ lệch không quá 1 điểm (%) */
+  withinOneRate: number | null;
+  /** Điểm TB của giáo viên trên các cặp đối chiếu, % thang */
+  teacherMeanPercent: number | null;
+  /** Điểm TB của AI trên cùng các cặp đối chiếu, % thang */
+  pairAiMeanPercent: number | null;
+  skill: Skill;
+  part: number;
+};
+export type AiExplanationPart = {
+  skill: Skill;
+  part: number;
+  questions: number;
+  withExplanation: number;
+  coverage: number | null;
+  generatedInRange: number;
+};
+export type AiContentReport = {
+  range: DashboardRangeInfo;
+  generatedAt: string;
+  summary: AiContentSummary;
+  /** Theo thứ tự S1…S5, W1…W3 */
+  gradingByPart: AiGradingPart[];
+  /** Theo thứ tự L1…L4, R5…R7 */
+  explanationsByPart: AiExplanationPart[];
+};
+export type AiContentTable = 'grading' | 'explanations';
+export type ExportAiContentDto = {
+  /** Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước "to". Kỳ tối đa 366 ngày */
+  from?: string;
+  /** Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay */
+  to?: string;
+  /** Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai) */
+  granularity?: 'day' | 'week';
+  format?: ExportFormat;
+  /** Bảng xuất ra CSV (Excel luôn gồm cả hai bảng) */
+  table?: AiContentTable;
+};
 export type SettingEditor = {
   id: string;
   fullName: string;
@@ -4260,7 +4811,8 @@ export type PermissionModule =
   | 'setting'
   | 'audit-log'
   | 'subject'
-  | 'statistic';
+  | 'statistic'
+  | 'report';
 export type PermissionCell = {
   action: PermissionAction;
   /** null: hành động không áp dụng cho phân hệ (ô hiện mờ) */
@@ -4388,6 +4940,7 @@ export const {
   useGetAiExplanationQuery,
   useGetMyAiQuotasQuery,
   useListAdminUsersQuery,
+  useExportAdminUsersMutation,
   useGetAdminUserQuery,
   useUpdateAdminUserMutation,
   useLockAdminUserMutation,
@@ -4402,6 +4955,15 @@ export const {
   useRefreshDashboardMutation,
   useGetAiUsageQuery,
   useGetAiTodayQuery,
+  useGetStudentActivityReportQuery,
+  useListStudentActivityQuery,
+  useExportStudentActivityMutation,
+  useGetContentUsageReportQuery,
+  useListExamUsageQuery,
+  useListQuestionUsageQuery,
+  useExportContentUsageMutation,
+  useGetAiContentReportQuery,
+  useExportAiContentMutation,
   useGetAdminSettingsQuery,
   useGetRecordingImpactQuery,
   useUpdateScoringSettingsMutation,

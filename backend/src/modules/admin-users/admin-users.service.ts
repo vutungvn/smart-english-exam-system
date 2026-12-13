@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { ErrorCode } from '../../common/errors/error-codes.js';
+import { EXPORT_MAX_ROWS, type ExportFile } from '../../common/export/tabular-export.js';
 import type { WithMeta } from '../../common/types/api-response.js';
 import { paginate, toPrismaPage } from '../../common/utils/pagination.js';
 import type { Prisma } from '../../generated/prisma/client.js';
@@ -19,7 +20,13 @@ import {
 } from './admin-users.rules.js';
 import type { AdminUserDetail, AdminUserListItem } from './admin-users.types.js';
 import type { AdminUpdateUserDto } from './dto/admin-update-user.dto.js';
-import type { AdminUserQueryDto } from './dto/admin-user-query.dto.js';
+import type {
+  AdminUserFilterDto,
+  AdminUserQueryDto,
+  AdminUserSort,
+  ExportAdminUsersDto,
+} from './dto/admin-user-query.dto.js';
+import { buildUserExport } from './user-export.js';
 import type { LockUserDto } from './dto/lock-user.dto.js';
 
 const listSelect = {
@@ -59,27 +66,7 @@ export class AdminUsersService {
   ) {}
 
   async findAll(query: AdminUserQueryDto): Promise<WithMeta<AdminUserListItem[]>> {
-    const q = query.q || undefined;
-    const where: Prisma.UserWhereInput = {
-      role: { code: query.role ?? { in: [...MANAGED_ROLES] } },
-      status: query.status,
-      OR: q
-        ? [
-            { fullName: { contains: q, mode: 'insensitive' } },
-            { email: { contains: q, mode: 'insensitive' } },
-          ]
-        : undefined,
-    };
-
-    const [field, direction] = query.sort.split(':') as [
-      'createdAt' | 'lastLoginAt' | 'fullName' | 'email',
-      Prisma.SortOrder,
-    ];
-    // Người chưa đăng nhập lần nào (lastLoginAt null) luôn xếp cuối, sắp xếp chiều nào cũng vậy
-    const order: Prisma.UserOrderByWithRelationInput =
-      field === 'lastLoginAt'
-        ? { lastLoginAt: { sort: direction, nulls: 'last' } }
-        : { [field]: direction };
+    const where = buildWhere(query);
 
     // Đếm và lấy trang trong cùng transaction để total khớp với dữ liệu trả về
     const [rows, total] = await this.prisma.$transaction([
@@ -87,13 +74,38 @@ export class AdminUsersService {
         where,
         select: listSelect,
         // Thêm id để thứ tự ổn định khi trùng giá trị sắp xếp (phân trang không lặp/sót)
-        orderBy: [order, { id: 'asc' }],
+        orderBy: [orderOf(query.sort), { id: 'asc' }],
         ...toPrismaPage(query),
       }),
       this.prisma.user.count({ where }),
     ]);
 
     return paginate(rows.map(toListItem), total, query);
+  }
+
+  /** Xuất danh sách theo đúng bộ lọc và thứ tự đang xem (SPRINT-70), tối đa EXPORT_MAX_ROWS dòng */
+  async export(dto: ExportAdminUsersDto): Promise<ExportFile> {
+    const where = buildWhere(dto);
+    const total = await this.prisma.user.count({ where });
+    if (total > EXPORT_MAX_ROWS) {
+      throw new AppException(
+        ErrorCode.EXPORT_TOO_LARGE,
+        `Có ${total} người dùng, mỗi lần xuất tối đa ${EXPORT_MAX_ROWS}. Hãy thêm điều kiện lọc`,
+        { total, max: EXPORT_MAX_ROWS },
+      );
+    }
+
+    const rows = await this.prisma.user.findMany({
+      where,
+      select: listSelect,
+      orderBy: [orderOf(dto.sort), { id: 'asc' }],
+      take: EXPORT_MAX_ROWS,
+    });
+
+    // Danh sách có họ tên, email: ghi lại ai xuất, lọc gì, bao nhiêu dòng
+    const { format, ...filters } = dto;
+    this.audit.setMeta({ format, rows: rows.length, filters: { ...filters } });
+    return buildUserExport(format, rows.map(toListItem));
   }
 
   async findOne(id: string): Promise<AdminUserDetail> {
@@ -192,6 +204,31 @@ export class AdminUsersService {
     if (!isManagedRole(user.role.code)) throw new AppException(ErrorCode.ADMIN_ACCOUNT_PROTECTED);
     return user;
   }
+}
+
+function buildWhere(filter: AdminUserFilterDto): Prisma.UserWhereInput {
+  const q = filter.q || undefined;
+  return {
+    role: { code: filter.role ?? { in: [...MANAGED_ROLES] } },
+    status: filter.status,
+    OR: q
+      ? [
+          { fullName: { contains: q, mode: 'insensitive' } },
+          { email: { contains: q, mode: 'insensitive' } },
+        ]
+      : undefined,
+  };
+}
+
+function orderOf(sort: AdminUserSort): Prisma.UserOrderByWithRelationInput {
+  const [field, direction] = sort.split(':') as [
+    'createdAt' | 'lastLoginAt' | 'fullName' | 'email',
+    Prisma.SortOrder,
+  ];
+  // Người chưa đăng nhập lần nào (lastLoginAt null) luôn xếp cuối, sắp xếp chiều nào cũng vậy
+  return field === 'lastLoginAt'
+    ? { lastLoginAt: { sort: direction, nulls: 'last' } }
+    : { [field]: direction };
 }
 
 function toListItem({ role, ...user }: ListRow): AdminUserListItem {

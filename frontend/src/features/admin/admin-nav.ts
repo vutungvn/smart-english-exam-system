@@ -45,7 +45,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
       { path: 'subjects', label: 'Chương trình thi & chủ đề', icon: BookOpen },
       { path: 'settings', label: 'Cấu hình hệ thống', icon: Settings },
       { path: 'ai-usage', label: 'Thống kê AI', icon: Sparkles },
-      { path: 'reports', label: 'Báo cáo', icon: ChartNoAxesColumn, comingSoon: true },
+      { path: 'reports', label: 'Báo cáo', icon: ChartNoAxesColumn },
       { path: 'audit-logs', label: 'Nhật ký kiểm toán', icon: ScrollText },
     ],
   },

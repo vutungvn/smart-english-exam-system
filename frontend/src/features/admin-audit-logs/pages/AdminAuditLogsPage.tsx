@@ -6,6 +6,7 @@ import {
   useListAuditLogsQuery,
   type AuditLogListItem,
 } from '@/api/generated';
+import { ExportMenu } from '@/components/ExportMenu';
 import { FormAlert } from '@/components/form/FormAlert';
 import { PageHeader } from '@/components/PageHeader';
 import { Pagination } from '@/components/Pagination';
@@ -17,7 +18,6 @@ import {
 import { AuditLogDetailDialog } from '../components/AuditLogDetailDialog';
 import { AuditLogFilters } from '../components/AuditLogFilters';
 import { AuditLogTable, AuditLogTableSkeleton } from '../components/AuditLogTable';
-import { ExportMenu } from '../components/ExportMenu';
 import { useAuditLabels } from '../hooks/use-audit-labels';
 import {
   PAGE_SIZES,
@@ -73,6 +73,7 @@ export function AdminAuditLogsPage() {
         description="Tra cứu các thao tác quản trị: ai làm, lúc nào, từ đâu và dữ liệu thay đổi ra sao."
         actions={
           <ExportMenu
+            label="Xuất nhật ký"
             exporting={exporting}
             disabled={!meta || meta.total === 0}
             onExport={(format) => void handleExport(format)}

@@ -47,6 +47,9 @@ export const ErrorCode = {
   AUDIT_LOG_NOT_FOUND: 'AUDIT_LOG_NOT_FOUND',
   AUDIT_EXPORT_TOO_LARGE: 'AUDIT_EXPORT_TOO_LARGE',
 
+  // Báo cáo, xuất danh sách người dùng (SPRINT-70)
+  EXPORT_TOO_LARGE: 'EXPORT_TOO_LARGE',
+
   // Cấu hình hệ thống
   SETTING_GROUP_NOT_FOUND: 'SETTING_GROUP_NOT_FOUND',
 
@@ -272,6 +275,12 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorDefinition> = {
   [ErrorCode.AUDIT_EXPORT_TOO_LARGE]: {
     status: HttpStatus.UNPROCESSABLE_ENTITY,
     message: 'Quá nhiều bản ghi để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc',
+  },
+
+  // Báo cáo, xuất danh sách người dùng
+  [ErrorCode.EXPORT_TOO_LARGE]: {
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    message: 'Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc',
   },
 
   // Cấu hình hệ thống

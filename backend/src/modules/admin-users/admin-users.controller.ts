@@ -8,8 +8,9 @@ import {
   Patch,
   Post,
   Query,
+  StreamableFile,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { RoleCode } from '../../common/constants/roles.js';
 import { Audit } from '../../common/decorators/audit.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
@@ -23,13 +24,15 @@ import { LoginHistoryItem } from '../me/me.types.js';
 import { AdminUsersService } from './admin-users.service.js';
 import { AdminUserDetail, AdminUserListItem } from './admin-users.types.js';
 import { AdminUpdateUserDto } from './dto/admin-update-user.dto.js';
-import { AdminUserQueryDto } from './dto/admin-user-query.dto.js';
+import { AdminUserQueryDto, ExportAdminUsersDto } from './dto/admin-user-query.dto.js';
+import { EXPORT_CONTENT_TYPES, EXPORT_MAX_ROWS } from '../../common/export/tabular-export.js';
 import { LockUserDto } from './dto/lock-user.dto.js';
 import { PermissionModule } from '../../common/constants/permissions.js';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
 import { PermissionAction } from '../../generated/prisma/enums.js';
 
 const UserId = UuidParam(ErrorCode.USER_NOT_FOUND);
+const BINARY = { schema: { type: 'string', format: 'binary' } } as const;
 
 @ApiTags('Admin Users')
 @ApiBearerAuth()
@@ -47,6 +50,28 @@ export class AdminUsersController {
   @ApiPaginatedEnvelope(AdminUserListItem)
   listAdminUsers(@Query() query: AdminUserQueryDto): Promise<WithMeta<AdminUserListItem[]>> {
     return this.adminUsersService.findAll(query);
+  }
+
+  @Post('export')
+  @RequirePermission(PermissionModule.USER, PermissionAction.VIEW)
+  @HttpCode(HttpStatus.OK)
+  @Audit('user.export')
+  @ApiOperation({
+    summary: 'Xuất danh sách học viên, giáo viên ra CSV hoặc Excel (SPRINT-70)',
+    description: `Cùng bộ lọc và thứ tự với danh sách, tối đa ${EXPORT_MAX_ROWS} dòng.`,
+  })
+  @ApiProduces(EXPORT_CONTENT_TYPES.csv, EXPORT_CONTENT_TYPES.xlsx)
+  @ApiOkResponse({
+    description: 'Tệp .csv hoặc .xlsx',
+    content: { [EXPORT_CONTENT_TYPES.csv]: BINARY, [EXPORT_CONTENT_TYPES.xlsx]: BINARY },
+  })
+  @ApiErrors(ErrorCode.EXPORT_TOO_LARGE)
+  async exportAdminUsers(@Body() dto: ExportAdminUsersDto): Promise<StreamableFile> {
+    const file = await this.adminUsersService.export(dto);
+    return new StreamableFile(file.buffer, {
+      type: file.contentType,
+      disposition: `attachment; filename="${file.fileName}"`,
+    });
   }
 
   @Get(':id')

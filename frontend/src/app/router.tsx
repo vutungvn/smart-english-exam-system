@@ -372,6 +372,13 @@ export const router = createBrowserRouter([
                 ),
               },
               {
+                path: 'reports',
+                ...lazyPage(
+                  () => import('@/features/admin-reports/pages/AdminReportsPage'),
+                  'AdminReportsPage',
+                ),
+              },
+              {
                 path: 'subjects',
                 ...lazyPage(
                   () => import('@/features/admin-subjects/pages/AdminSubjectsPage'),

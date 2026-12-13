@@ -255,5 +255,44 @@ export const enhancedApi = api.enhanceEndpoints({
         responseHandler: downloadResponse(`nhat-ky-kiem-toan.${body.format ?? 'xlsx'}`),
       }),
     },
+
+    // Xuất báo cáo, danh sách người dùng (SPRINT-70): tệp lưu thẳng xuống máy. Không làm báo cáo
+    // tải lại (số liệu không đổi), chỉ nhật ký kiểm toán đổi vì có dòng report.export / user.export
+    exportStudentActivity: {
+      query: (body) => ({
+        url: '/api/v1/admin/reports/student-activity/export',
+        method: 'POST',
+        body,
+        responseHandler: downloadResponse(`bao-cao-hoat-dong-hoc-vien.${body.format ?? 'xlsx'}`),
+      }),
+      invalidatesTags: ['Admin Audit Logs'],
+    },
+    exportContentUsage: {
+      query: (body) => ({
+        url: '/api/v1/admin/reports/content-usage/export',
+        method: 'POST',
+        body,
+        responseHandler: downloadResponse(`bao-cao-su-dung-noi-dung.${body.format ?? 'xlsx'}`),
+      }),
+      invalidatesTags: ['Admin Audit Logs'],
+    },
+    exportAiContent: {
+      query: (body) => ({
+        url: '/api/v1/admin/reports/ai-content/export',
+        method: 'POST',
+        body,
+        responseHandler: downloadResponse(`bao-cao-noi-dung-ai.${body.format ?? 'xlsx'}`),
+      }),
+      invalidatesTags: ['Admin Audit Logs'],
+    },
+    exportAdminUsers: {
+      query: (body) => ({
+        url: '/api/v1/admin/users/export',
+        method: 'POST',
+        body,
+        responseHandler: downloadResponse(`nguoi-dung.${body.format ?? 'xlsx'}`),
+      }),
+      invalidatesTags: ['Admin Audit Logs'],
+    },
   },
 });
