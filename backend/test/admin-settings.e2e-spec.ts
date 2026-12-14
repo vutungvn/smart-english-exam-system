@@ -103,25 +103,31 @@ describe('Cấu hình hệ thống /admin/settings (e2e)', () => {
     it('sửa hạn mức AI: có hiệu lực ngay với học viên, ghi nhật ký giá trị cũ và mới', async () => {
       const { ai } = await current();
       const res = await admin.patch('/admin/settings/ai', {
-        dailyBudget: 1000,
+        ...SETTING_DEFAULTS.ai,
         explainDailyLimit: 3,
+        swGradingDailyLimit: 25,
         updatedAt: ai.updatedAt,
       });
       expect(res.status).toBe(200);
       expect(data<AdminSettings>(res).ai).toMatchObject({
-        values: { dailyBudget: 1000, explainDailyLimit: 3 },
+        values: { ...SETTING_DEFAULTS.ai, explainDailyLimit: 3, swGradingDailyLimit: 25 },
         defaults: SETTING_DEFAULTS.ai,
         isDefault: false,
         updatedBy: { id: adminId },
+        ranges: {
+          swGradingReservedPercent: { min: 0, max: 90 },
+          swGradingDailyLimit: { min: 1, max: 500 },
+        },
       });
 
       const quotas = data<AiQuotas>(await student.get('/me/ai-quotas'));
       expect(quotas.explanation.limit).toBe(3);
+      expect(quotas.swGrading).toMatchObject({ limit: 25, used: 0, remaining: 25 });
 
       expect(await lastLog()).toMatchObject({
         action: 'setting.update',
-        before: { explainDailyLimit: 20 },
-        after: { explainDailyLimit: 3 },
+        before: { explainDailyLimit: 20, swGradingDailyLimit: 40 },
+        after: { explainDailyLimit: 3, swGradingDailyLimit: 25 },
         meta: { group: 'ai' },
       });
     });
@@ -147,14 +153,17 @@ describe('Cấu hình hệ thống /admin/settings (e2e)', () => {
 
     it('giá trị sai → 400 kèm trường lỗi, không lưu phần nào', async () => {
       const { scoring, ai, recording } = await current();
-      const aiBody = (dailyBudget: number, explainDailyLimit: number) => ({
-        dailyBudget,
-        explainDailyLimit,
+      const aiBody = (values: Partial<typeof SETTING_DEFAULTS.ai>) => ({
+        ...SETTING_DEFAULTS.ai,
+        ...values,
         updatedAt: ai.updatedAt,
       });
       const cases: [group: string, body: object, field: string][] = [
-        ['ai', aiBody(10, 11), 'explainDailyLimit'],
-        ['ai', aiBody(1.5, 1), 'dailyBudget'],
+        // 100 lượt, giữ 30% cho chấm Speaking/Writing → giải thích tối đa 70
+        ['ai', aiBody({ dailyBudget: 100, explainDailyLimit: 71 }), 'explainDailyLimit'],
+        ['ai', aiBody({ dailyBudget: 1.5 }), 'dailyBudget'],
+        ['ai', aiBody({ swGradingReservedPercent: 95 }), 'swGradingReservedPercent'],
+        ['ai', aiBody({ dailyBudget: 30, explainDailyLimit: 5 }), 'swGradingDailyLimit'],
         ['recording', { retentionDays: 31, updatedAt: recording.updatedAt }, 'retentionDays'],
         [
           'scoring',

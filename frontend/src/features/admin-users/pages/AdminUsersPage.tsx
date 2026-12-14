@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Users } from 'lucide-react';
 import { toApiError } from '@/api/errors';
-import { useListAdminUsersQuery, type AdminUserListItem } from '@/api/generated';
+import {
+  useExportAdminUsersMutation,
+  useListAdminUsersQuery,
+  type AdminUserListItem,
+  type ExportFormat,
+} from '@/api/generated';
+import { ExportMenu } from '@/components/ExportMenu';
+import { FormAlert } from '@/components/form/FormAlert';
 import { PageHeader } from '@/components/PageHeader';
 import { Pagination } from '@/components/Pagination';
 import {
@@ -16,6 +23,8 @@ import { PAGE_SIZES, toListArg, useUserFilters } from '../hooks/use-user-filters
 
 type Action = { kind: 'edit' | 'lock' | 'unlock'; user: AdminUserListItem };
 
+const FORMAT_NAMES: Record<ExportFormat, string> = { xlsx: 'Excel', csv: 'CSV' };
+
 // Trang Quản lý người dùng `/admin/users`: học viên và giáo viên (admin không nằm trong danh sách)
 export function AdminUsersPage() {
   const { filters, update, hasFilters, clear } = useUserFilters();
@@ -24,6 +33,8 @@ export function AdminUsersPage() {
   );
   const [action, setAction] = useState<Action | null>(null);
   const [flash, setFlash] = useState<string>();
+  const [exportUsers, { isLoading: exporting }] = useExportAdminUsersMutation();
+  const [exportError, setExportError] = useState<string>();
 
   const meta = data?.meta;
   // Đang ở trang cuối mà số người giảm (lọc theo trạng thái rồi khóa/mở): lùi về trang có dữ liệu
@@ -41,15 +52,37 @@ export function AdminUsersPage() {
   };
   const target = (kind: Action['kind']) => (action?.kind === kind ? action.user : null);
 
+  // Xuất đúng bộ lọc và thứ tự đang xem (không phân trang)
+  const handleExport = async (format: ExportFormat) => {
+    setFlash(undefined);
+    setExportError(undefined);
+    const { q, role, status, sort } = toListArg(filters);
+    try {
+      await exportUsers({ q, role, status, sort, format }).unwrap();
+      setFlash(`Đã tải xuống danh sách người dùng dạng ${FORMAT_NAMES[format]}.`);
+    } catch (err) {
+      setExportError(toApiError(err).message);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <title>Người dùng – Smart English Exam</title>
       <PageHeader
         title="Người dùng"
         description="Quản lý tài khoản học viên và giáo viên: tìm kiếm, chỉnh sửa, khóa hoặc mở khóa."
+        actions={
+          <ExportMenu
+            label="Xuất danh sách"
+            exporting={exporting}
+            disabled={!meta || meta.total === 0}
+            onExport={(format) => void handleExport(format)}
+          />
+        }
       />
 
       {flash && <SuccessBanner message={flash} onClose={() => setFlash(undefined)} />}
+      {exportError && <FormAlert message={exportError} onClose={() => setExportError(undefined)} />}
 
       <UserFilters filters={filters} hasFilters={hasFilters} onChange={update} onClear={clear} />
 

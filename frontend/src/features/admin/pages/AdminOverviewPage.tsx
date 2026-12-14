@@ -17,7 +17,11 @@ import { useDashboardFilters } from '../hooks/use-dashboard-filters';
 const QUICK_LINKS = [
   { path: 'users', hint: 'Tìm kiếm, sửa, khóa tài khoản', tone: 'bg-accent text-primary' },
   { path: 'roles', hint: 'Phân quyền theo vai trò', tone: 'bg-violet-50 text-violet-600' },
-  { path: 'settings', hint: 'Bảng quy đổi điểm, hạn mức AI', tone: 'bg-slate-100 text-slate-600' },
+  {
+    path: 'settings',
+    hint: 'Bảng quy đổi điểm, ghi âm Speaking',
+    tone: 'bg-slate-100 text-slate-600',
+  },
   {
     path: 'audit-logs',
     hint: 'Tra cứu thao tác quản trị',

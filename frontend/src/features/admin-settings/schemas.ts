@@ -1,7 +1,5 @@
 import * as z from 'zod';
 import type {
-  AiRanges,
-  AiSettingsDto,
   ConversionPointDto,
   RecordingRanges,
   RecordingSettingsDto,
@@ -27,36 +25,6 @@ function integerInRange(range: SettingRange) {
       (value) => !isInteger(value) || (Number(value) >= range.min && Number(value) <= range.max),
       rangeHint(range),
     );
-}
-
-// ---------------------------------------------------------------------------------------------
-// Hạn mức AI
-
-export interface AiForm {
-  dailyBudget: string;
-  explainDailyLimit: string;
-}
-
-export const toAiForm = (values: AiSettingsDto): AiForm => ({
-  dailyBudget: String(values.dailyBudget),
-  explainDailyLimit: String(values.explainDailyLimit),
-});
-
-export function aiSchema(ranges: AiRanges) {
-  return z
-    .object({
-      dailyBudget: integerInRange(ranges.dailyBudget),
-      explainDailyLimit: integerInRange(ranges.explainDailyLimit),
-    })
-    .superRefine((values, ctx) => {
-      if (Number(values.explainDailyLimit) > Number(values.dailyBudget)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['explainDailyLimit'],
-          message: 'Không được lớn hơn tổng lượt AI mỗi ngày',
-        });
-      }
-    });
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -1,15 +1,15 @@
-import { BotMessageSquare, Calculator, Mic, type LucideIcon } from 'lucide-react';
+import { Calculator, Mic, type LucideIcon } from 'lucide-react';
 import type { ScoringSettingsDto, SettingGroup } from '@/api/generated';
 
 export interface SettingTab {
-  value: SettingGroup;
+  /** Hạn mức AI không có tab ở đây: sửa ở trang Thống kê AI */
+  value: Exclude<SettingGroup, 'ai'>;
   label: string;
   icon: LucideIcon;
 }
 
 export const SETTING_TABS: SettingTab[] = [
   { value: 'scoring', label: 'Quy đổi điểm', icon: Calculator },
-  { value: 'ai', label: 'Hạn mức AI', icon: BotMessageSquare },
   { value: 'recording', label: 'Ghi âm Speaking', icon: Mic },
 ];
 

@@ -15,12 +15,14 @@ import {
 import { toApiError } from '@/api/errors';
 import {
   useGetAttemptQuery,
+  useGetMyAiQuotasQuery,
   type AttemptResult,
   type GradingProgress,
   type SkillScoreItem,
 } from '@/api/generated';
 import { ButtonLink } from '@/components/ButtonLink';
 import { PageHeader } from '@/components/PageHeader';
+import { PERMISSION, useHasPermission } from '@/features/auth/permissions';
 import { EmptyState, ErrorState } from '@/features/question-bank/components/ListStates';
 import { SkillPill } from '@/features/question-bank/components/Pills';
 import { cn } from '@/lib/utils';
@@ -217,6 +219,15 @@ function ScoreHero({ result }: { result: AttemptResult }) {
 function GradingCard({ grading, reviewPath }: { grading: GradingProgress; reviewPath: string }) {
   const percent = grading.total ? (grading.done / grading.total) * 100 : 0;
   const running = grading.pending > 0;
+  // Số câu được AI chấm mỗi ngày của học viên (SPRINT-71): giảm dần khi đang chấm nên hỏi lại cùng nhịp
+  const canSeeQuota = useHasPermission(PERMISSION.AI_EXPLANATION_VIEW);
+  const quota = useGetMyAiQuotasQuery(undefined, {
+    skip: !canSeeQuota,
+    refetchOnMountOrArgChange: true,
+    pollingInterval: running ? GRADING_POLL_MS : 0,
+    skipPollingIfUnfocused: true,
+  }).data?.data.swGrading;
+  const ownLimitReached = quota !== undefined && quota.remaining === 0;
   return (
     <section
       aria-live="polite"
@@ -243,7 +254,9 @@ function GradingCard({ grading, reviewPath }: { grading: GradingProgress; review
         {grading.waitingUntil ? (
           <li className="flex items-start gap-2">
             <Hourglass className="mt-0.5 size-4 shrink-0" />
-            AI tạm hết lượt hôm nay, các câu còn lại sẽ được chấm tiếp sau{' '}
+            {ownLimitReached
+              ? `Bạn đã dùng hết ${quota.limit} câu được AI chấm hôm nay, các câu còn lại sẽ được chấm tiếp sau `
+              : 'AI tạm hết lượt hôm nay, các câu còn lại sẽ được chấm tiếp sau '}
             {formatTime(grading.waitingUntil)}.
           </li>
         ) : (
@@ -253,6 +266,12 @@ function GradingCard({ grading, reviewPath }: { grading: GradingProgress; review
               Trang tự cập nhật, bạn có thể rời trang và quay lại sau.
             </li>
           )
+        )}
+        {quota && !ownLimitReached && (
+          <li className="flex items-start gap-2">
+            <Bot className="mt-0.5 size-4 shrink-0" />
+            Hôm nay bạn còn {quota.remaining}/{quota.limit} câu Speaking/Writing được AI chấm.
+          </li>
         )}
         {grading.failed > 0 && (
           <li className="flex flex-wrap items-center gap-2 font-semibold text-rose-700">

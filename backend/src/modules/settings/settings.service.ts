@@ -47,6 +47,8 @@ export class SettingsService {
         ranges: {
           dailyBudget: SETTING_RANGES.dailyBudget,
           explainDailyLimit: SETTING_RANGES.explainDailyLimit,
+          swGradingReservedPercent: SETTING_RANGES.swGradingReservedPercent,
+          swGradingDailyLimit: SETTING_RANGES.swGradingDailyLimit,
         },
       },
       recording: {

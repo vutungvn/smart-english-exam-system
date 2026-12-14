@@ -19,6 +19,13 @@ export class AiQuota {
 export class AiQuotas {
   @ApiProperty({ type: AiQuota, description: 'Giải thích đáp án bằng AI' })
   explanation: AiQuota;
+
+  @ApiProperty({
+    type: AiQuota,
+    description:
+      'Số câu Speaking/Writing được AI chấm (tính cả chấm lại); hết thì câu chờ ngày mới',
+  })
+  swGrading: AiQuota;
 }
 
 export class ExplanationOption {

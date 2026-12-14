@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RoleCode } from '../src/common/constants/roles.js';
 import { AssessmentStatus } from '../src/generated/prisma/enums.js';
 import type { PrismaService } from '../src/infra/prisma/prisma.service.js';
+import type { AiQuotas } from '../src/modules/ai-explanations/ai-explanations.types.js';
 import type { QuestionAssessment } from '../src/modules/assessments/assessments.types.js';
 import type {
   AttemptDetail,
@@ -247,6 +248,43 @@ describe('Chấm Writing bằng AI (e2e, FakeAiProvider)', () => {
     const res = await student.post(`/attempts/${attemptId}/assessments/${row.id}/regrade`);
     expect(res.status).toBe(409);
     expect(errorOf(res).code).toBe('ASSESSMENT_REGRADE_LIMIT');
+  });
+
+  it('học viên hết số câu được chấm trong ngày: câu vượt chờ ngày mới, không thành lỗi', async () => {
+    // Học viên riêng: bộ đếm lượt theo từng học viên, không lẫn với các test khác
+    const learner = api(app, await login(app, (await createUser(prisma, RoleCode.STUDENT)).email));
+    await prisma.systemSetting.update({
+      where: { group: 'ai' },
+      data: { value: { swGradingDailyLimit: 2 } },
+    });
+    try {
+      const exam = await createWritingExam(prisma, teacherId);
+      const attemptId = await startAndWrite(exam, FULL_ANSWERS, undefined, learner);
+      await submit(attemptId, learner);
+
+      // 2 câu được chấm, câu còn lại hẹn giờ chấm tiếp (nextRunAt) thay vì FAILED
+      const until = Date.now() + 25_000;
+      let assessments: QuestionAssessment[] = [];
+      for (;;) {
+        const review = data<AttemptReview>(await learner.get(`/attempts/${attemptId}/review`));
+        assessments = review.sections
+          .flatMap((section) => section.blocks.flatMap((block) => block.questions))
+          .map((question) => question.assessment as QuestionAssessment);
+        const done = assessments.filter((item) => item.status === 'DONE').length;
+        if (done === 2 && assessments.some((item) => item.nextRunAt)) break;
+        if (Date.now() > until)
+          throw new Error(`Hết thời gian chờ: ${JSON.stringify(assessments)}`);
+        await sleep(300);
+      }
+      const waiting = assessments.filter((item) => item.status === 'PENDING');
+      expect(waiting).toHaveLength(1);
+      expect(new Date(waiting[0].nextRunAt as Date).getTime()).toBeGreaterThan(Date.now());
+
+      const quotas = data<AiQuotas>(await learner.get('/me/ai-quotas'));
+      expect(quotas.swGrading).toMatchObject({ limit: 2, used: 2, remaining: 0 });
+    } finally {
+      await prisma.systemSetting.update({ where: { group: 'ai' }, data: { value: {} } });
+    }
   });
 
   it('học viên khác không xem được kết quả chấm', async () => {

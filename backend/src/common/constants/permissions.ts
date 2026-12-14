@@ -19,6 +19,7 @@ export const PermissionModule = {
   AUDIT_LOG: 'audit-log',
   SUBJECT: 'subject',
   STATISTIC: 'statistic',
+  REPORT: 'report',
 } as const;
 
 export type PermissionModule = (typeof PermissionModule)[keyof typeof PermissionModule];
@@ -150,6 +151,13 @@ export const PERMISSION_CATALOG: PermissionModuleDef[] = [
     role: RoleCode.ADMIN,
     label: 'Thống kê tổng quan',
     description: 'Trang tổng quan và xu hướng của hệ thống',
+    actions: [VIEW],
+  },
+  {
+    module: PermissionModule.REPORT,
+    role: RoleCode.ADMIN,
+    label: 'Báo cáo',
+    description: 'Báo cáo hoạt động học viên, sử dụng nội dung, nội dung AI và xuất CSV/Excel',
     actions: [VIEW],
   },
 ];

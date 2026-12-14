@@ -9,16 +9,18 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { AUDIT_LOGS_PATH } from '@/features/admin-audit-logs/labels';
 import { ErrorState } from '@/features/question-bank/components/ListStates';
 import { cn } from '@/lib/utils';
-import { AiSettingsForm } from '../components/AiSettingsForm';
 import { RecordingSettingsForm } from '../components/RecordingSettingsForm';
 import { ScoringSettingsForm } from '../components/ScoringSettingsForm';
 import { SETTING_TABS } from '../labels';
 
-const NO_CHANGES: Record<SettingGroup, boolean> = { scoring: false, ai: false, recording: false };
+/** Nhóm có form trên trang này; hạn mức AI nằm ở trang Thống kê AI */
+type PageGroup = Exclude<SettingGroup, 'ai'>;
+
+const NO_CHANGES: Record<PageGroup, boolean> = { scoring: false, recording: false };
 
 /**
- * Trang Cấu hình hệ thống `/admin/settings` (SPRINT-69): quy đổi điểm, hạn mức AI, ghi âm Speaking.
- * Cả ba form luôn được gắn vào trang, đổi tab chỉ ẩn/hiện nên không mất phần đang sửa
+ * Trang Cấu hình hệ thống `/admin/settings` (SPRINT-69): quy đổi điểm, ghi âm Speaking.
+ * Hạn mức AI chuyển sang trang Thống kê AI (SPRINT-71). Các form luôn được gắn vào trang, đổi tab chỉ ẩn/hiện nên không mất phần đang sửa
  */
 export function AdminSettingsPage() {
   const [params, setParams] = useSearchParams();
@@ -32,12 +34,11 @@ export function AdminSettingsPage() {
   const [dirty, setDirty] = useState(NO_CHANGES);
   const anyDirty = Object.values(dirty).some(Boolean);
   const markDirty = useCallback(
-    (group: SettingGroup, value: boolean) =>
+    (group: PageGroup, value: boolean) =>
       setDirty((current) => (current[group] === value ? current : { ...current, [group]: value })),
     [],
   );
   const onScoringDirty = useCallback((value: boolean) => markDirty('scoring', value), [markDirty]);
-  const onAiDirty = useCallback((value: boolean) => markDirty('ai', value), [markDirty]);
   const onRecordingDirty = useCallback(
     (value: boolean) => markDirty('recording', value),
     [markDirty],
@@ -131,7 +132,6 @@ export function AdminSettingsPage() {
                   onDirtyChange={onScoringDirty}
                 />
               )}
-              {value === 'ai' && <AiSettingsForm settings={settings} onDirtyChange={onAiDirty} />}
               {value === 'recording' && (
                 <RecordingSettingsForm settings={settings} onDirtyChange={onRecordingDirty} />
               )}

@@ -32,8 +32,11 @@ export interface AiGenerateRequest<T> {
   userId: string | null;
   /** Lượt mỗi ngày của người dùng cho tính năng này; không có thì chỉ tính ngân sách chung */
   userDailyLimit?: number;
-  /** Phần ngân sách chung tính năng này được dùng (0–1), mặc định toàn bộ */
-  budgetShare?: number;
+  /**
+   * Tính năng chỉ được gọi khi tổng lượt trong ngày còn dưới phần trăm này của ngân sách chung
+   * (0–100, số nguyên), mặc định 100
+   */
+  budgetPercent?: number;
   schema: z.ZodType<T>;
   systemInstruction: string;
   prompt: string;
@@ -55,5 +58,15 @@ export interface AiQuotaStatus {
   used: number;
   remaining: number;
   /** Lúc có lượt mới */
+  resetAt: Date;
+}
+
+/** Lượt AI hôm nay của cả hệ thống (ngày theo giờ Thái Bình Dương) */
+export interface AiTodayUsage {
+  /** Tổng lượt đã dùng (yêu cầu thành công) */
+  used: number;
+  /** Lượt đã dùng của từng tính năng, cộng lại bằng used */
+  byFeature: Record<AiFeature, number>;
+  /** Lúc bộ đếm về 0 */
   resetAt: Date;
 }

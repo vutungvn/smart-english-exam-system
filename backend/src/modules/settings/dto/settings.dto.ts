@@ -6,7 +6,14 @@ import { RAW_MAX, SETTING_RANGES } from '../../../infra/settings/settings.schema
 // DTO chỉ kiểm tra kiểu; khoảng giá trị và quan hệ giữa các tham số kiểm tra ở validateSettings
 // (settings.schema.ts) để luật nằm một chỗ
 
-const { conversionPoints, dailyBudget, explainDailyLimit, retentionDays } = SETTING_RANGES;
+const {
+  conversionPoints,
+  dailyBudget,
+  explainDailyLimit,
+  retentionDays,
+  swGradingDailyLimit,
+  swGradingReservedPercent,
+} = SETTING_RANGES;
 
 export class ConversionPointDto {
   @ApiProperty({
@@ -74,6 +81,26 @@ export class AiSettingsDto {
   })
   @IsInt({ message: 'Lượt giải thích đáp án phải là số nguyên' })
   explainDailyLimit: number;
+
+  @ApiProperty({
+    example: 30,
+    minimum: swGradingReservedPercent.min,
+    maximum: swGradingReservedPercent.max,
+    description:
+      '% tổng lượt giữ riêng cho chấm Speaking/Writing; giải thích đáp án chỉ dùng phần còn lại',
+  })
+  @IsInt({ message: 'Tỉ lệ dành cho chấm Speaking/Writing phải là số nguyên' })
+  swGradingReservedPercent: number;
+
+  @ApiProperty({
+    example: 40,
+    minimum: swGradingDailyLimit.min,
+    maximum: swGradingDailyLimit.max,
+    description:
+      'Số câu Speaking/Writing chấm bằng AI của mỗi học viên mỗi ngày (tính cả chấm lại)',
+  })
+  @IsInt({ message: 'Số câu chấm Speaking/Writing phải là số nguyên' })
+  swGradingDailyLimit: number;
 }
 
 export class RecordingSettingsDto {

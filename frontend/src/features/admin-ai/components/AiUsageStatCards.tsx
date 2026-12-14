@@ -1,0 +1,64 @@
+import { Activity, CircleCheck, Coins, Timer } from 'lucide-react';
+import type { AiUsageSummary } from '@/api/generated';
+import { formatNumber, formatPercent } from '@/features/admin/dashboard-meta';
+import { StatCard, StatCardSkeleton, StatRow } from '@/features/admin/components/StatCard';
+import { formatLatency, formatTokens } from '../ai-meta';
+
+/** Bốn thẻ chỉ số của kỳ: lượt gọi, tỉ lệ thành công, token, độ trễ */
+export function AiUsageStatCards({ summary }: { summary: AiUsageSummary }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <StatCard
+        title="Lượt gọi AI"
+        icon={Activity}
+        tone="bg-accent text-primary"
+        value={formatNumber(summary.calls)}
+        caption="Kể cả lần thử lại, model dự phòng"
+      >
+        <StatRow label="Học viên đã dùng AI" value={formatNumber(summary.users)} />
+      </StatCard>
+
+      <StatCard
+        title="Tỉ lệ thành công"
+        icon={CircleCheck}
+        tone="bg-emerald-50 text-emerald-600"
+        value={formatPercent(summary.successRate)}
+        caption={`${formatNumber(summary.success)} lượt thành công`}
+      >
+        <StatRow label="Lỗi khi gọi" value={formatNumber(summary.failed)} />
+        <StatRow label="Sai cấu trúc" value={formatNumber(summary.invalidOutput)} />
+      </StatCard>
+
+      <StatCard
+        title="Token"
+        icon={Coins}
+        tone="bg-amber-50 text-amber-600"
+        value={formatTokens(summary.inputTokens + summary.outputTokens)}
+        caption="Gói miễn phí, không quy ra tiền"
+      >
+        <StatRow label="Gửi đi" value={formatTokens(summary.inputTokens)} />
+        <StatRow label="Nhận về (gồm suy nghĩ)" value={formatTokens(summary.outputTokens)} />
+      </StatCard>
+
+      <StatCard
+        title="Độ trễ trung bình"
+        icon={Timer}
+        tone="bg-violet-50 text-violet-600"
+        value={formatLatency(summary.avgLatencyMs)}
+        caption="Chỉ tính lượt thành công"
+      >
+        <StatRow label="95% lượt nhanh hơn" value={formatLatency(summary.p95LatencyMs)} />
+      </StatCard>
+    </div>
+  );
+}
+
+export function AiUsageStatCardsSkeleton() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {Array.from({ length: 4 }, (_, index) => (
+        <StatCardSkeleton key={index} />
+      ))}
+    </div>
+  );
+}

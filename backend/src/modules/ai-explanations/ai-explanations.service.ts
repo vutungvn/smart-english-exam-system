@@ -22,8 +22,6 @@ import {
 } from './explanation.js';
 
 const SUBMITTED: AttemptStatus[] = [AttemptStatus.SUBMITTED, AttemptStatus.GRADED];
-/** Giải thích đáp án dùng tối đa 70% ngân sách AI chung, phần còn lại để chấm Speaking/Writing */
-const EXPLANATION_BUDGET_SHARE = 0.7;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const questionSelect = {
@@ -56,8 +54,14 @@ export class AiExplanationsService {
     private readonly settings: SystemSettingsService,
   ) {}
 
+  /** Lượt còn lại hôm nay: giải thích đáp án và số câu Speaking/Writing được AI chấm */
   async quotas(user: AuthUser): Promise<AiQuotas> {
-    return { explanation: await this.quota(user) };
+    const { swGradingDailyLimit } = await this.settings.get('ai');
+    const [explanation, swGrading] = await Promise.all([
+      this.quota(user),
+      this.ai.usage(AiFeature.SW_GRADING, user.id, swGradingDailyLimit),
+    ]);
+    return { explanation, swGrading };
   }
 
   async explain(attemptId: string, examQuestionId: string, user: AuthUser): Promise<AiExplanation> {
@@ -94,12 +98,13 @@ export class AiExplanationsService {
     }
 
     const image = await this.loadImage(question.imageKey ?? question.group?.imageKey ?? null);
-    const { explainDailyLimit } = await this.settings.get('ai');
+    const { explainDailyLimit, swGradingReservedPercent } = await this.settings.get('ai');
     const result = await this.ai.generate({
       feature: AiFeature.EXPLANATION,
       userId: user.id,
       userDailyLimit: explainDailyLimit,
-      budgetShare: EXPLANATION_BUDGET_SHARE,
+      // Phần giữ riêng cho chấm Speaking/Writing thì giải thích đáp án không được dùng
+      budgetPercent: 100 - swGradingReservedPercent,
       schema,
       systemInstruction: EXPLANATION_SYSTEM,
       prompt: explanationPrompt(source, image !== null),

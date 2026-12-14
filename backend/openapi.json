@@ -19554,7 +19554,7 @@
     },
     "/api/v1/me/ai-quotas": {
       "get": {
-        "description": "Ngày tính theo giờ Thái Bình Dương như hạn mức của Gemini (resetAt).",
+        "description": "Giải thích đáp án và số câu Speaking/Writing được AI chấm. Ngày tính theo giờ Thái Bình Dương như hạn mức của Gemini (resetAt).",
         "operationId": "getMyAiQuotas",
         "parameters": [],
         "responses": {
@@ -19905,6 +19905,201 @@
           }
         ],
         "summary": "Danh sách học viên, giáo viên (tìm kiếm, lọc, phân trang)",
+        "tags": [
+          "Admin Users"
+        ]
+      }
+    },
+    "/api/v1/admin/users/export": {
+      "post": {
+        "description": "Cùng bộ lọc và thứ tự với danh sách, tối đa 10000 dòng.",
+        "operationId": "exportAdminUsers",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportAdminUsersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tệp .csv hoặc .xlsx",
+            "content": {
+              "text/csv; charset=utf-8": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "q",
+                            "message": "q không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi, error.code thuộc: EXPORT_TOO_LARGE",
+            "content": {
+              "text/csv; charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "EXPORT_TOO_LARGE": {
+                    "summary": "EXPORT_TOO_LARGE: Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc",
+                    "value": {
+                      "success": false,
+                      "status": 422,
+                      "error": {
+                        "code": "EXPORT_TOO_LARGE",
+                        "message": "Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc"
+                      }
+                    }
+                  }
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "EXPORT_TOO_LARGE": {
+                    "summary": "EXPORT_TOO_LARGE: Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc",
+                    "value": {
+                      "success": false,
+                      "status": 422,
+                      "error": {
+                        "code": "EXPORT_TOO_LARGE",
+                        "message": "Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xuất danh sách học viên, giáo viên ra CSV hoặc Excel (SPRINT-70)",
         "tags": [
           "Admin Users"
         ]
@@ -22293,6 +22488,2289 @@
         ]
       }
     },
+    "/api/v1/admin/ai/usage": {
+      "get": {
+        "description": "Đếm mỗi lần gọi model (kể cả thử lại, model dự phòng); lấy từ cache không gọi model nên không tính. Ngày theo giờ Việt Nam, kỳ tối đa 366 ngày. Số liệu lưu tạm 5 phút, POST /admin/dashboard/refresh xóa sớm.",
+        "operationId": "getAiUsage",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước \"to\". Kỳ tối đa 366 ngày",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "granularity",
+            "required": false,
+            "in": "query",
+            "description": "Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai)",
+            "schema": {
+              "default": "day",
+              "type": "string",
+              "enum": [
+                "day",
+                "week"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AiUsageStats"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: BAD_REQUEST, VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "BAD_REQUEST": {
+                    "summary": "BAD_REQUEST: Ngày bắt đầu phải trước hoặc trùng ngày kết thúc",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc"
+                      }
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "from",
+                            "message": "from không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Thống kê lượt gọi AI theo kỳ",
+        "tags": [
+          "Admin AI"
+        ]
+      }
+    },
+    "/api/v1/admin/ai/today": {
+      "get": {
+        "description": "Đếm theo hạn mức: mỗi yêu cầu thành công một lượt, ngày theo giờ Thái Bình Dương như Gemini. Không lưu tạm.",
+        "operationId": "getAiToday",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AiTodayStats"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lượt AI đã dùng hôm nay so với hạn mức",
+        "tags": [
+          "Admin AI"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/student-activity": {
+      "get": {
+        "description": "Chỉ tính lượt đã nộp, theo thời điểm nộp. Kỳ from/to theo giờ Việt Nam, mặc định 30 ngày gần nhất, tối đa 366 ngày.",
+        "operationId": "getStudentActivityReport",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước \"to\". Kỳ tối đa 366 ngày",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "granularity",
+            "required": false,
+            "in": "query",
+            "description": "Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai)",
+            "schema": {
+              "default": "day",
+              "type": "string",
+              "enum": [
+                "day",
+                "week"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentActivityReport"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: BAD_REQUEST, VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "BAD_REQUEST": {
+                    "summary": "BAD_REQUEST: Ngày bắt đầu phải trước hoặc trùng ngày kết thúc",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc"
+                      }
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "from",
+                            "message": "from không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hoạt động học viên: số liệu tổng và biểu đồ lượt nộp bài theo ngày/tuần",
+        "tags": [
+          "Admin Reports"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/student-activity/students": {
+      "get": {
+        "description": "Mặc định chỉ học viên có nộp bài trong kỳ. Kỳ from/to theo giờ Việt Nam, mặc định 30 ngày gần nhất, tối đa 366 ngày.",
+        "operationId": "listStudentActivity",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước \"to\". Kỳ tối đa 366 ngày",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "granularity",
+            "required": false,
+            "in": "query",
+            "description": "Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai)",
+            "schema": {
+              "default": "day",
+              "type": "string",
+              "enum": [
+                "day",
+                "week"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Tìm theo họ tên hoặc email",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "activity",
+            "required": false,
+            "in": "query",
+            "description": "active: có nộp bài trong kỳ · inactive: không nộp bài nào · all: tất cả",
+            "schema": {
+              "$ref": "#/components/schemas/StudentActivity"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/StudentActivitySort"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentActivityRow"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: BAD_REQUEST, VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "BAD_REQUEST": {
+                    "summary": "BAD_REQUEST: Ngày bắt đầu phải trước hoặc trùng ngày kết thúc",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc"
+                      }
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "page",
+                            "message": "page không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hoạt động học viên: bảng từng học viên (lọc, sắp xếp, phân trang)",
+        "tags": [
+          "Admin Reports"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/student-activity/export": {
+      "post": {
+        "description": "Excel: sheet Tóm tắt, Học viên, Theo ngày/tuần; CSV: bảng học viên. Tối đa 10000 dòng mỗi bảng. Ghi nhật ký report.export.",
+        "operationId": "exportStudentActivity",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportStudentActivityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tệp .csv hoặc .xlsx",
+            "content": {
+              "text/csv; charset=utf-8": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "from",
+                            "message": "from không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi, error.code thuộc: EXPORT_TOO_LARGE",
+            "content": {
+              "text/csv; charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "EXPORT_TOO_LARGE": {
+                    "summary": "EXPORT_TOO_LARGE: Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc",
+                    "value": {
+                      "success": false,
+                      "status": 422,
+                      "error": {
+                        "code": "EXPORT_TOO_LARGE",
+                        "message": "Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc"
+                      }
+                    }
+                  }
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "EXPORT_TOO_LARGE": {
+                    "summary": "EXPORT_TOO_LARGE: Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc",
+                    "value": {
+                      "success": false,
+                      "status": 422,
+                      "error": {
+                        "code": "EXPORT_TOO_LARGE",
+                        "message": "Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xuất báo cáo hoạt động học viên ra CSV hoặc Excel",
+        "tags": [
+          "Admin Reports"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/content-usage": {
+      "get": {
+        "description": "Kỳ from/to theo giờ Việt Nam, mặc định 30 ngày gần nhất, tối đa 366 ngày.",
+        "operationId": "getContentUsageReport",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước \"to\". Kỳ tối đa 366 ngày",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ContentUsageReport"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: BAD_REQUEST, VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "BAD_REQUEST": {
+                    "summary": "BAD_REQUEST: Ngày bắt đầu phải trước hoặc trùng ngày kết thúc",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc"
+                      }
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "from",
+                            "message": "from không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mức độ sử dụng đề thi, câu hỏi: số liệu tổng, top đề, tỉ lệ đúng theo Part",
+        "tags": [
+          "Admin Reports"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/content-usage/exams": {
+      "get": {
+        "description": "Lượt bắt đầu trong kỳ, tính cả lượt hủy. Kỳ from/to theo giờ Việt Nam, mặc định 30 ngày gần nhất, tối đa 366 ngày.",
+        "operationId": "listExamUsage",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước \"to\". Kỳ tối đa 366 ngày",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "granularity",
+            "required": false,
+            "in": "query",
+            "description": "Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai)",
+            "schema": {
+              "default": "day",
+              "type": "string",
+              "enum": [
+                "day",
+                "week"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Tìm theo tên đề",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ScoringScale"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ExamUsageSort"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ExamUsageRow"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: BAD_REQUEST, VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "BAD_REQUEST": {
+                    "summary": "BAD_REQUEST: Ngày bắt đầu phải trước hoặc trùng ngày kết thúc",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc"
+                      }
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "page",
+                            "message": "page không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mức độ sử dụng: bảng đề thi",
+        "tags": [
+          "Admin Reports"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/content-usage/questions": {
+      "get": {
+        "description": "Sắp xếp scorePercent:asc để thấy câu nhiều học viên sai nhất. Kỳ from/to theo giờ Việt Nam, mặc định 30 ngày gần nhất, tối đa 366 ngày.",
+        "operationId": "listQuestionUsage",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước \"to\". Kỳ tối đa 366 ngày",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "granularity",
+            "required": false,
+            "in": "query",
+            "description": "Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai)",
+            "schema": {
+              "default": "day",
+              "type": "string",
+              "enum": [
+                "day",
+                "week"
+              ]
+            }
+          },
+          {
+            "name": "skill",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Skill"
+            }
+          },
+          {
+            "name": "part",
+            "required": false,
+            "in": "query",
+            "description": "Part trong kỹ năng",
+            "schema": {
+              "minimum": 1,
+              "maximum": 7,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "scorePercent:asc: câu nhiều học viên sai nhất trước",
+            "schema": {
+              "$ref": "#/components/schemas/QuestionUsageSort"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/QuestionUsageRow"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: BAD_REQUEST, VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "BAD_REQUEST": {
+                    "summary": "BAD_REQUEST: Ngày bắt đầu phải trước hoặc trùng ngày kết thúc",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc"
+                      }
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "page",
+                            "message": "page không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mức độ sử dụng: bảng câu hỏi có học viên trả lời trong kỳ",
+        "tags": [
+          "Admin Reports"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/content-usage/export": {
+      "post": {
+        "description": "Excel: sheet Tóm tắt, Đề thi, Câu hỏi, Theo Part; CSV: bảng chọn ở table. Tối đa 10000 dòng mỗi bảng. Ghi nhật ký report.export.",
+        "operationId": "exportContentUsage",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportContentUsageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tệp .csv hoặc .xlsx",
+            "content": {
+              "text/csv; charset=utf-8": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "from",
+                            "message": "from không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi, error.code thuộc: EXPORT_TOO_LARGE",
+            "content": {
+              "text/csv; charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "EXPORT_TOO_LARGE": {
+                    "summary": "EXPORT_TOO_LARGE: Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc",
+                    "value": {
+                      "success": false,
+                      "status": 422,
+                      "error": {
+                        "code": "EXPORT_TOO_LARGE",
+                        "message": "Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc"
+                      }
+                    }
+                  }
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "EXPORT_TOO_LARGE": {
+                    "summary": "EXPORT_TOO_LARGE: Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc",
+                    "value": {
+                      "success": false,
+                      "status": 422,
+                      "error": {
+                        "code": "EXPORT_TOO_LARGE",
+                        "message": "Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xuất báo cáo mức độ sử dụng nội dung ra CSV hoặc Excel",
+        "tags": [
+          "Admin Reports"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/ai-content": {
+      "get": {
+        "description": "Chấm SW tính theo câu AI nhận chấm trong kỳ; độ lệch so với giáo viên chỉ dùng cặp chấm đối chiếu (giáo viên chưa thấy điểm AI). Kỳ from/to theo giờ Việt Nam, mặc định 30 ngày gần nhất, tối đa 366 ngày.",
+        "operationId": "getAiContentReport",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước \"to\". Kỳ tối đa 366 ngày",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AiContentReport"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: BAD_REQUEST, VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "BAD_REQUEST": {
+                    "summary": "BAD_REQUEST: Ngày bắt đầu phải trước hoặc trùng ngày kết thúc",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc"
+                      }
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "from",
+                            "message": "from không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hiệu quả nội dung AI: độ phủ giải thích, chất lượng chấm Speaking/Writing theo Part",
+        "tags": [
+          "Admin Reports"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/ai-content/export": {
+      "post": {
+        "description": "Excel: sheet Tóm tắt, Chấm theo Part, Giải thích theo Part; CSV: bảng chọn ở table. Tối đa 10000 dòng mỗi bảng. Ghi nhật ký report.export.",
+        "operationId": "exportAiContent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportAiContentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tệp .csv hoặc .xlsx",
+            "content": {
+              "text/csv; charset=utf-8": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "from",
+                            "message": "from không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi, error.code thuộc: EXPORT_TOO_LARGE",
+            "content": {
+              "text/csv; charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "EXPORT_TOO_LARGE": {
+                    "summary": "EXPORT_TOO_LARGE: Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc",
+                    "value": {
+                      "success": false,
+                      "status": 422,
+                      "error": {
+                        "code": "EXPORT_TOO_LARGE",
+                        "message": "Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc"
+                      }
+                    }
+                  }
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "EXPORT_TOO_LARGE": {
+                    "summary": "EXPORT_TOO_LARGE: Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc",
+                    "value": {
+                      "success": false,
+                      "status": 422,
+                      "error": {
+                        "code": "EXPORT_TOO_LARGE",
+                        "message": "Quá nhiều dòng để xuất, hãy thu hẹp khoảng thời gian hoặc thêm điều kiện lọc"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xuất báo cáo nội dung AI ra CSV hoặc Excel",
+        "tags": [
+          "Admin Reports"
+        ]
+      }
+    },
     "/api/v1/admin/settings": {
       "get": {
         "operationId": "getAdminSettings",
@@ -24043,6 +26521,7 @@
           "USER_NOT_LOCKED",
           "AUDIT_LOG_NOT_FOUND",
           "AUDIT_EXPORT_TOO_LARGE",
+          "EXPORT_TOO_LARGE",
           "SETTING_GROUP_NOT_FOUND",
           "ROLE_NOT_FOUND",
           "ROLE_PERMISSIONS_FIXED",
@@ -31095,10 +33574,19 @@
                 "$ref": "#/components/schemas/AiQuota"
               }
             ]
+          },
+          "swGrading": {
+            "description": "Số câu Speaking/Writing được AI chấm (tính cả chấm lại); hết thì câu chờ ngày mới",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiQuota"
+              }
+            ]
           }
         },
         "required": [
-          "explanation"
+          "explanation",
+          "swGrading"
         ]
       },
       "ManagedRole": {
@@ -31167,6 +33655,58 @@
           "lastLoginAt",
           "createdAt"
         ]
+      },
+      "ExportFormat": {
+        "type": "string",
+        "enum": [
+          "csv",
+          "xlsx"
+        ]
+      },
+      "ExportAdminUsersDto": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Tìm theo họ tên hoặc email (không phân biệt hoa thường)"
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ManagedRole"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserStatus"
+              }
+            ]
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "createdAt:desc",
+              "createdAt:asc",
+              "lastLoginAt:desc",
+              "lastLoginAt:asc",
+              "fullName:asc",
+              "fullName:desc",
+              "email:asc",
+              "email:desc"
+            ],
+            "default": "createdAt:desc"
+          },
+          "format": {
+            "default": "xlsx",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportFormat"
+              }
+            ]
+          }
+        }
       },
       "AdminTeacherProfile": {
         "type": "object",
@@ -31940,6 +34480,1408 @@
           "refreshedAt"
         ]
       },
+      "AiUsageSummary": {
+        "type": "object",
+        "properties": {
+          "calls": {
+            "type": "number",
+            "description": "Lượt gọi model, kể cả lần thử lại và model dự phòng",
+            "example": 320
+          },
+          "success": {
+            "type": "number",
+            "example": 300
+          },
+          "failed": {
+            "type": "number",
+            "description": "Lỗi khi gọi (429, 5xx, quá thời gian chờ…)",
+            "example": 15
+          },
+          "invalidOutput": {
+            "type": "number",
+            "description": "Model trả kết quả sai cấu trúc",
+            "example": 5
+          },
+          "successRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "% lượt thành công, làm tròn 1 chữ số; null khi chưa có lượt nào",
+            "example": 93.8
+          },
+          "inputTokens": {
+            "type": "number",
+            "example": 512000
+          },
+          "outputTokens": {
+            "type": "number",
+            "description": "Gồm cả token \"suy nghĩ\"",
+            "example": 96000
+          },
+          "avgLatencyMs": {
+            "type": "number",
+            "nullable": true,
+            "description": "Độ trễ trung bình (ms) của lượt thành công",
+            "example": 2100
+          },
+          "p95LatencyMs": {
+            "type": "number",
+            "nullable": true,
+            "description": "95% lượt thành công nhanh hơn mức này (ms)",
+            "example": 4800
+          },
+          "users": {
+            "type": "number",
+            "description": "Số học viên đã dùng AI trong kỳ",
+            "example": 42
+          }
+        },
+        "required": [
+          "calls",
+          "success",
+          "failed",
+          "invalidOutput",
+          "successRate",
+          "inputTokens",
+          "outputTokens",
+          "avgLatencyMs",
+          "p95LatencyMs",
+          "users"
+        ]
+      },
+      "AiUsagePoint": {
+        "type": "object",
+        "properties": {
+          "bucket": {
+            "type": "string",
+            "format": "date",
+            "description": "Ngày đầu mốc (giờ Việt Nam)"
+          },
+          "explanation": {
+            "type": "number",
+            "description": "Lượt gọi cho giải thích đáp án"
+          },
+          "swGrading": {
+            "type": "number",
+            "description": "Lượt gọi cho chấm Speaking/Writing"
+          }
+        },
+        "required": [
+          "bucket",
+          "explanation",
+          "swGrading"
+        ]
+      },
+      "AiModelRole": {
+        "type": "string",
+        "enum": [
+          "PRIMARY",
+          "FALLBACK",
+          "OTHER"
+        ],
+        "description": "PRIMARY: model chính · FALLBACK: model dự phòng · OTHER: model không còn dùng"
+      },
+      "AiModelUsage": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "example": "gemini-3.5-flash-lite"
+          },
+          "role": {
+            "description": "PRIMARY: model chính · FALLBACK: model dự phòng · OTHER: model không còn dùng",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiModelRole"
+              }
+            ]
+          },
+          "calls": {
+            "type": "number"
+          },
+          "success": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "role",
+          "calls",
+          "success"
+        ]
+      },
+      "AiErrorType": {
+        "type": "string",
+        "enum": [
+          "RATE_LIMITED",
+          "SERVER_ERROR",
+          "TIMEOUT",
+          "INVALID_OUTPUT",
+          "OTHER"
+        ],
+        "description": "RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác"
+      },
+      "AiErrorCount": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiErrorType"
+              }
+            ]
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "count"
+        ]
+      },
+      "AiUsageStats": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/DashboardRangeInfo"
+          },
+          "granularity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardGranularity"
+              }
+            ]
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "simulated": {
+            "type": "boolean",
+            "description": "true: chưa có GEMINI_API_KEY, kết quả AI là dữ liệu giả lập"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/AiUsageSummary"
+          },
+          "points": {
+            "description": "Tăng dần, đủ mọi mốc trong kỳ",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiUsagePoint"
+            }
+          },
+          "models": {
+            "description": "Nhiều lượt nhất đứng trước",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiModelUsage"
+            }
+          },
+          "errors": {
+            "description": "Đủ mọi loại lỗi, loại không có là 0",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiErrorCount"
+            }
+          }
+        },
+        "required": [
+          "range",
+          "granularity",
+          "generatedAt",
+          "simulated",
+          "summary",
+          "points",
+          "models",
+          "errors"
+        ]
+      },
+      "AiTodayStats": {
+        "type": "object",
+        "properties": {
+          "used": {
+            "type": "number",
+            "description": "Lượt đã dùng hôm nay (yêu cầu thành công)",
+            "example": 420
+          },
+          "budget": {
+            "type": "number",
+            "description": "Tổng lượt AI mỗi ngày đang cấu hình",
+            "example": 1000
+          },
+          "explanationUsed": {
+            "type": "number",
+            "example": 300
+          },
+          "explanationCap": {
+            "type": "number",
+            "description": "Giải thích đáp án dừng khi tổng lượt đã dùng chạm mức này",
+            "example": 700
+          },
+          "swGradingUsed": {
+            "type": "number",
+            "example": 120
+          },
+          "swGradingReserved": {
+            "type": "number",
+            "description": "Số lượt giữ riêng cho chấm Speaking/Writing",
+            "example": 300
+          },
+          "resetAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Lúc bộ đếm về 0: 0h giờ Thái Bình Dương (14h hoặc 15h giờ Việt Nam)"
+          },
+          "simulated": {
+            "type": "boolean",
+            "description": "true: chưa có GEMINI_API_KEY, kết quả AI là dữ liệu giả lập"
+          }
+        },
+        "required": [
+          "used",
+          "budget",
+          "explanationUsed",
+          "explanationCap",
+          "swGradingUsed",
+          "swGradingReserved",
+          "resetAt",
+          "simulated"
+        ]
+      },
+      "StudentActivitySummary": {
+        "type": "object",
+        "properties": {
+          "totalStudents": {
+            "type": "number",
+            "description": "Tổng số tài khoản học viên hiện có",
+            "example": 120
+          },
+          "newStudents": {
+            "type": "number",
+            "description": "Học viên đăng ký trong kỳ",
+            "example": 15
+          },
+          "loggedInStudents": {
+            "type": "number",
+            "description": "Học viên có đăng nhập trong kỳ",
+            "example": 64
+          },
+          "activeStudents": {
+            "type": "number",
+            "description": "Học viên có nộp ít nhất một bài trong kỳ",
+            "example": 48
+          },
+          "submittedAttempts": {
+            "type": "number",
+            "description": "Lượt nộp bài trong kỳ (cả đề và luyện Part)",
+            "example": 310
+          },
+          "attemptsPerActiveStudent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Lượt nộp bài trung bình của một học viên có hoạt động",
+            "example": 6.5
+          },
+          "studyMinutes": {
+            "type": "number",
+            "description": "Tổng thời gian làm bài (phút) của các lượt đã nộp",
+            "example": 9400
+          },
+          "lrAverage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Điểm TB thang 990 của lượt làm cả đề TOEIC Listening & Reading",
+            "example": 615
+          }
+        },
+        "required": [
+          "totalStudents",
+          "newStudents",
+          "loggedInStudents",
+          "activeStudents",
+          "submittedAttempts",
+          "attemptsPerActiveStudent",
+          "studyMinutes",
+          "lrAverage"
+        ]
+      },
+      "StudentActivityPoint": {
+        "type": "object",
+        "properties": {
+          "bucket": {
+            "type": "string",
+            "format": "date",
+            "description": "Ngày đầu mốc",
+            "example": "2026-12-01"
+          },
+          "attempts": {
+            "type": "number",
+            "description": "Lượt nộp bài",
+            "example": 21
+          },
+          "activeStudents": {
+            "type": "number",
+            "description": "Số học viên có nộp bài trong mốc",
+            "example": 9
+          }
+        },
+        "required": [
+          "bucket",
+          "attempts",
+          "activeStudents"
+        ]
+      },
+      "StudentActivityReport": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/DashboardRangeInfo"
+          },
+          "granularity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardGranularity"
+              }
+            ]
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/StudentActivitySummary"
+          },
+          "points": {
+            "description": "Tăng dần, đủ mọi mốc trong kỳ",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentActivityPoint"
+            }
+          }
+        },
+        "required": [
+          "range",
+          "granularity",
+          "generatedAt",
+          "summary",
+          "points"
+        ]
+      },
+      "StudentActivityRow": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserStatus"
+              }
+            ]
+          },
+          "registeredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastLoginAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "attempts": {
+            "type": "number",
+            "description": "Lượt nộp bài trong kỳ",
+            "example": 8
+          },
+          "fullAttempts": {
+            "type": "number",
+            "description": "Trong đó: làm cả đề",
+            "example": 3
+          },
+          "partAttempts": {
+            "type": "number",
+            "description": "Trong đó: luyện theo Part",
+            "example": 5
+          },
+          "exams": {
+            "type": "number",
+            "description": "Số đề khác nhau đã nộp",
+            "example": 4
+          },
+          "lrAverage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Điểm TB TOEIC LR (thang 990)",
+            "example": 640
+          },
+          "lrBest": {
+            "type": "number",
+            "nullable": true,
+            "description": "Điểm cao nhất TOEIC LR",
+            "example": 705
+          },
+          "speakingAverage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Điểm TB Speaking (0–200)",
+            "example": 140
+          },
+          "writingAverage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Điểm TB Writing (0–200)",
+            "example": 150
+          },
+          "studyMinutes": {
+            "type": "number",
+            "description": "Tổng thời gian làm bài (phút)",
+            "example": 245
+          },
+          "lastAttemptAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "userId",
+          "fullName",
+          "email",
+          "status",
+          "registeredAt",
+          "lastLoginAt",
+          "attempts",
+          "fullAttempts",
+          "partAttempts",
+          "exams",
+          "lrAverage",
+          "lrBest",
+          "speakingAverage",
+          "writingAverage",
+          "studyMinutes",
+          "lastAttemptAt"
+        ]
+      },
+      "StudentActivity": {
+        "type": "string",
+        "enum": [
+          "active",
+          "inactive",
+          "all"
+        ]
+      },
+      "StudentActivitySort": {
+        "type": "string",
+        "enum": [
+          "attempts:desc",
+          "attempts:asc",
+          "lastAttemptAt:desc",
+          "lrAverage:desc",
+          "studyMinutes:desc",
+          "fullName:asc"
+        ]
+      },
+      "ExportStudentActivityDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước \"to\". Kỳ tối đa 366 ngày",
+            "example": "2026-11-01"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay",
+            "example": "2026-11-30"
+          },
+          "granularity": {
+            "type": "string",
+            "enum": [
+              "day",
+              "week"
+            ],
+            "default": "day",
+            "description": "Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai)"
+          },
+          "q": {
+            "type": "string",
+            "description": "Tìm theo họ tên hoặc email"
+          },
+          "activity": {
+            "default": "active",
+            "description": "active: có nộp bài trong kỳ · inactive: không nộp bài nào · all: tất cả",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentActivity"
+              }
+            ]
+          },
+          "sort": {
+            "default": "attempts:desc",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentActivitySort"
+              }
+            ]
+          },
+          "format": {
+            "default": "xlsx",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportFormat"
+              }
+            ]
+          }
+        }
+      },
+      "ContentUsageSummary": {
+        "type": "object",
+        "properties": {
+          "publishedExams": {
+            "type": "number",
+            "description": "Đề đang xuất bản (hiện trạng)",
+            "example": 12
+          },
+          "usedExams": {
+            "type": "number",
+            "description": "Đề có lượt làm bắt đầu trong kỳ",
+            "example": 9
+          },
+          "startedAttempts": {
+            "type": "number",
+            "description": "Lượt bắt đầu làm bài trong kỳ, tính cả lượt hủy",
+            "example": 340
+          },
+          "submittedAttempts": {
+            "type": "number",
+            "description": "Trong số đó, lượt đã nộp",
+            "example": 290
+          },
+          "completionRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "submitted / started (%)",
+            "example": 85.3
+          },
+          "activeQuestions": {
+            "type": "number",
+            "description": "Câu hỏi đang dùng (ACTIVE)",
+            "example": 800
+          },
+          "answeredQuestions": {
+            "type": "number",
+            "description": "Câu hỏi có học viên trả lời trong kỳ",
+            "example": 420
+          },
+          "unusedQuestions": {
+            "type": "number",
+            "description": "Câu ACTIVE chưa nằm trong đề nào",
+            "example": 35
+          }
+        },
+        "required": [
+          "publishedExams",
+          "usedExams",
+          "startedAttempts",
+          "submittedAttempts",
+          "completionRate",
+          "activeQuestions",
+          "answeredQuestions",
+          "unusedQuestions"
+        ]
+      },
+      "ExamUsageBrief": {
+        "type": "object",
+        "properties": {
+          "examId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "started": {
+            "type": "number",
+            "example": 40
+          },
+          "submitted": {
+            "type": "number",
+            "example": 35
+          }
+        },
+        "required": [
+          "examId",
+          "title",
+          "started",
+          "submitted"
+        ]
+      },
+      "PartUsage": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "number",
+            "example": 5
+          },
+          "answered": {
+            "type": "number",
+            "description": "Lượt trả lời trong các bài đã nộp",
+            "example": 1250
+          },
+          "scorePercent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Listening/Reading: tỉ lệ đúng (%) · Speaking/Writing: điểm TB quy về % thang",
+            "example": 68.4
+          }
+        },
+        "required": [
+          "skill",
+          "part",
+          "answered",
+          "scorePercent"
+        ]
+      },
+      "ContentUsageReport": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/DashboardRangeInfo"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ContentUsageSummary"
+          },
+          "topExams": {
+            "description": "10 đề có nhiều lượt nộp nhất",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamUsageBrief"
+            }
+          },
+          "byPart": {
+            "description": "Theo thứ tự L1…L4, R5…R7, S1…S5, W1…W3",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartUsage"
+            }
+          }
+        },
+        "required": [
+          "range",
+          "generatedAt",
+          "summary",
+          "topExams",
+          "byPart"
+        ]
+      },
+      "ExamUsageRow": {
+        "type": "object",
+        "properties": {
+          "examId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "authorName": {
+            "type": "string",
+            "description": "Giáo viên soạn đề"
+          },
+          "scoringScale": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScoringScale"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExamStatus"
+              }
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "questionCount": {
+            "type": "number",
+            "example": 200
+          },
+          "started": {
+            "type": "number",
+            "description": "Lượt bắt đầu trong kỳ",
+            "example": 40
+          },
+          "submitted": {
+            "type": "number",
+            "description": "Lượt đã nộp",
+            "example": 35
+          },
+          "students": {
+            "type": "number",
+            "description": "Số học viên khác nhau",
+            "example": 20
+          },
+          "completionRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "submitted / started (%)",
+            "example": 87.5
+          },
+          "averageScore": {
+            "type": "number",
+            "nullable": true,
+            "description": "Điểm TB theo thang của đề, lượt làm cả đề đã có điểm",
+            "example": 610
+          },
+          "averageMinutes": {
+            "type": "number",
+            "nullable": true,
+            "description": "Thời gian làm cả đề trung bình (phút)",
+            "example": 95
+          }
+        },
+        "required": [
+          "examId",
+          "title",
+          "authorName",
+          "scoringScale",
+          "status",
+          "publishedAt",
+          "questionCount",
+          "started",
+          "submitted",
+          "students",
+          "completionRate",
+          "averageScore",
+          "averageMinutes"
+        ]
+      },
+      "ExamUsageSort": {
+        "type": "string",
+        "enum": [
+          "submitted:desc",
+          "started:desc",
+          "completionRate:asc",
+          "averageScore:desc",
+          "publishedAt:desc",
+          "title:asc"
+        ]
+      },
+      "QuestionUsageRow": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true,
+            "example": "P5-001"
+          },
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "number",
+            "example": 5
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionType"
+              }
+            ]
+          },
+          "difficulty": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Difficulty"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionStatus"
+              }
+            ]
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Câu đã bị xóa (vẫn giữ số liệu bài làm cũ)"
+          },
+          "excerpt": {
+            "type": "string",
+            "description": "Nội dung câu, tối đa 160 ký tự"
+          },
+          "topicName": {
+            "type": "string"
+          },
+          "answered": {
+            "type": "number",
+            "description": "Lượt trả lời trong các bài đã nộp",
+            "example": 42
+          },
+          "correct": {
+            "type": "number",
+            "description": "Lượt đúng (câu trắc nghiệm)",
+            "example": 30
+          },
+          "scorePercent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Trắc nghiệm: tỉ lệ đúng (%) · Speaking/Writing: điểm TB quy về % thang",
+            "example": 71.4
+          }
+        },
+        "required": [
+          "questionId",
+          "code",
+          "skill",
+          "part",
+          "type",
+          "difficulty",
+          "status",
+          "deleted",
+          "excerpt",
+          "topicName",
+          "answered",
+          "correct",
+          "scorePercent"
+        ]
+      },
+      "QuestionUsageSort": {
+        "type": "string",
+        "enum": [
+          "answered:desc",
+          "scorePercent:asc",
+          "scorePercent:desc",
+          "code:asc"
+        ]
+      },
+      "ContentUsageTable": {
+        "type": "string",
+        "enum": [
+          "exams",
+          "questions"
+        ],
+        "description": "Bảng xuất ra CSV (Excel luôn gồm cả hai bảng)"
+      },
+      "ExportContentUsageDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước \"to\". Kỳ tối đa 366 ngày",
+            "example": "2026-11-01"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay",
+            "example": "2026-11-30"
+          },
+          "format": {
+            "default": "xlsx",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportFormat"
+              }
+            ]
+          },
+          "table": {
+            "default": "exams",
+            "description": "Bảng xuất ra CSV (Excel luôn gồm cả hai bảng)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContentUsageTable"
+              }
+            ]
+          },
+          "q": {
+            "type": "string",
+            "description": "Bảng đề thi: tìm theo tên đề"
+          },
+          "scale": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScoringScale"
+              }
+            ]
+          },
+          "examSort": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExamUsageSort"
+              }
+            ]
+          },
+          "skill": {
+            "description": "Bảng câu hỏi",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 7,
+            "description": "Bảng câu hỏi"
+          },
+          "questionSort": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionUsageSort"
+              }
+            ]
+          }
+        }
+      },
+      "AiExplanationSummary": {
+        "type": "object",
+        "properties": {
+          "questions": {
+            "type": "number",
+            "description": "Câu trắc nghiệm đang dùng (ACTIVE)",
+            "example": 760
+          },
+          "withExplanation": {
+            "type": "number",
+            "description": "Trong đó, câu đã có giải thích AI",
+            "example": 310
+          },
+          "coverage": {
+            "type": "number",
+            "nullable": true,
+            "description": "withExplanation / questions (%)",
+            "example": 40.8
+          },
+          "generatedInRange": {
+            "type": "number",
+            "description": "Giải thích sinh mới hoặc sinh lại trong kỳ",
+            "example": 85
+          }
+        },
+        "required": [
+          "questions",
+          "withExplanation",
+          "coverage",
+          "generatedInRange"
+        ]
+      },
+      "AiGradingStats": {
+        "type": "object",
+        "properties": {
+          "assessed": {
+            "type": "number",
+            "description": "Câu trả lời AI nhận chấm trong kỳ",
+            "example": 220
+          },
+          "done": {
+            "type": "number",
+            "description": "AI chấm xong",
+            "example": 205
+          },
+          "failed": {
+            "type": "number",
+            "description": "AI chấm lỗi (hết số lần thử)",
+            "example": 5
+          },
+          "pending": {
+            "type": "number",
+            "description": "Đang chờ chấm",
+            "example": 10
+          },
+          "failureRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "failed / (done + failed) (%)",
+            "example": 2.4
+          },
+          "regrades": {
+            "type": "number",
+            "description": "Lượt học viên bấm \"Chấm lại\"",
+            "example": 14
+          },
+          "reviewRequests": {
+            "type": "number",
+            "description": "Câu học viên yêu cầu giáo viên phúc khảo",
+            "example": 6
+          },
+          "teacherGraded": {
+            "type": "number",
+            "description": "Câu có bản giáo viên chấm (ghi đè điểm AI)",
+            "example": 30
+          },
+          "aiMeanPercent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Điểm TB của AI, quy về % thang",
+            "example": 72.5
+          },
+          "blindPairs": {
+            "type": "number",
+            "description": "Cặp điểm chấm đối chiếu (giáo viên chấm khi chưa thấy điểm AI)",
+            "example": 25
+          },
+          "maePercent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Độ lệch tuyệt đối TB giữa AI và giáo viên, % thang",
+            "example": 8.5
+          },
+          "biasPercent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Độ lệch có dấu TB (dương: AI chấm cao hơn), % thang",
+            "example": 3.1
+          },
+          "exactRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Tỉ lệ AI chấm trùng điểm (%)",
+            "example": 44
+          },
+          "withinOneRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Tỉ lệ lệch không quá 1 điểm (%)",
+            "example": 92
+          },
+          "teacherMeanPercent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Điểm TB của giáo viên trên các cặp đối chiếu, % thang",
+            "example": 69.4
+          },
+          "pairAiMeanPercent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Điểm TB của AI trên cùng các cặp đối chiếu, % thang",
+            "example": 72.5
+          }
+        },
+        "required": [
+          "assessed",
+          "done",
+          "failed",
+          "pending",
+          "failureRate",
+          "regrades",
+          "reviewRequests",
+          "teacherGraded",
+          "aiMeanPercent",
+          "blindPairs",
+          "maePercent",
+          "biasPercent",
+          "exactRate",
+          "withinOneRate",
+          "teacherMeanPercent",
+          "pairAiMeanPercent"
+        ]
+      },
+      "AiContentSummary": {
+        "type": "object",
+        "properties": {
+          "explanation": {
+            "$ref": "#/components/schemas/AiExplanationSummary"
+          },
+          "grading": {
+            "$ref": "#/components/schemas/AiGradingStats"
+          }
+        },
+        "required": [
+          "explanation",
+          "grading"
+        ]
+      },
+      "AiGradingPart": {
+        "type": "object",
+        "properties": {
+          "assessed": {
+            "type": "number",
+            "description": "Câu trả lời AI nhận chấm trong kỳ",
+            "example": 220
+          },
+          "done": {
+            "type": "number",
+            "description": "AI chấm xong",
+            "example": 205
+          },
+          "failed": {
+            "type": "number",
+            "description": "AI chấm lỗi (hết số lần thử)",
+            "example": 5
+          },
+          "pending": {
+            "type": "number",
+            "description": "Đang chờ chấm",
+            "example": 10
+          },
+          "failureRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "failed / (done + failed) (%)",
+            "example": 2.4
+          },
+          "regrades": {
+            "type": "number",
+            "description": "Lượt học viên bấm \"Chấm lại\"",
+            "example": 14
+          },
+          "reviewRequests": {
+            "type": "number",
+            "description": "Câu học viên yêu cầu giáo viên phúc khảo",
+            "example": 6
+          },
+          "teacherGraded": {
+            "type": "number",
+            "description": "Câu có bản giáo viên chấm (ghi đè điểm AI)",
+            "example": 30
+          },
+          "aiMeanPercent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Điểm TB của AI, quy về % thang",
+            "example": 72.5
+          },
+          "blindPairs": {
+            "type": "number",
+            "description": "Cặp điểm chấm đối chiếu (giáo viên chấm khi chưa thấy điểm AI)",
+            "example": 25
+          },
+          "maePercent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Độ lệch tuyệt đối TB giữa AI và giáo viên, % thang",
+            "example": 8.5
+          },
+          "biasPercent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Độ lệch có dấu TB (dương: AI chấm cao hơn), % thang",
+            "example": 3.1
+          },
+          "exactRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Tỉ lệ AI chấm trùng điểm (%)",
+            "example": 44
+          },
+          "withinOneRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Tỉ lệ lệch không quá 1 điểm (%)",
+            "example": 92
+          },
+          "teacherMeanPercent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Điểm TB của giáo viên trên các cặp đối chiếu, % thang",
+            "example": 69.4
+          },
+          "pairAiMeanPercent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Điểm TB của AI trên cùng các cặp đối chiếu, % thang",
+            "example": 72.5
+          },
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "number",
+            "example": 2
+          }
+        },
+        "required": [
+          "assessed",
+          "done",
+          "failed",
+          "pending",
+          "failureRate",
+          "regrades",
+          "reviewRequests",
+          "teacherGraded",
+          "aiMeanPercent",
+          "blindPairs",
+          "maePercent",
+          "biasPercent",
+          "exactRate",
+          "withinOneRate",
+          "teacherMeanPercent",
+          "pairAiMeanPercent",
+          "skill",
+          "part"
+        ]
+      },
+      "AiExplanationPart": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "number",
+            "example": 5
+          },
+          "questions": {
+            "type": "number",
+            "example": 120
+          },
+          "withExplanation": {
+            "type": "number",
+            "example": 60
+          },
+          "coverage": {
+            "type": "number",
+            "nullable": true,
+            "example": 50
+          },
+          "generatedInRange": {
+            "type": "number",
+            "example": 12
+          }
+        },
+        "required": [
+          "skill",
+          "part",
+          "questions",
+          "withExplanation",
+          "coverage",
+          "generatedInRange"
+        ]
+      },
+      "AiContentReport": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/DashboardRangeInfo"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/AiContentSummary"
+          },
+          "gradingByPart": {
+            "description": "Theo thứ tự S1…S5, W1…W3",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiGradingPart"
+            }
+          },
+          "explanationsByPart": {
+            "description": "Theo thứ tự L1…L4, R5…R7",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiExplanationPart"
+            }
+          }
+        },
+        "required": [
+          "range",
+          "generatedAt",
+          "summary",
+          "gradingByPart",
+          "explanationsByPart"
+        ]
+      },
+      "AiContentTable": {
+        "type": "string",
+        "enum": [
+          "grading",
+          "explanations"
+        ],
+        "description": "Bảng xuất ra CSV (Excel luôn gồm cả hai bảng)"
+      },
+      "ExportAiContentDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước \"to\". Kỳ tối đa 366 ngày",
+            "example": "2026-11-01"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay",
+            "example": "2026-11-30"
+          },
+          "granularity": {
+            "type": "string",
+            "enum": [
+              "day",
+              "week"
+            ],
+            "default": "day",
+            "description": "Gom số liệu theo ngày hoặc theo tuần (tuần bắt đầu thứ Hai)"
+          },
+          "format": {
+            "default": "xlsx",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExportFormat"
+              }
+            ]
+          },
+          "table": {
+            "default": "grading",
+            "description": "Bảng xuất ra CSV (Excel luôn gồm cả hai bảng)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiContentTable"
+              }
+            ]
+          }
+        }
+      },
       "SettingEditor": {
         "type": "object",
         "properties": {
@@ -32150,11 +36092,27 @@
             "minimum": 1,
             "maximum": 500,
             "description": "Lượt giải thích đáp án của mỗi học viên mỗi ngày"
+          },
+          "swGradingReservedPercent": {
+            "type": "number",
+            "example": 30,
+            "minimum": 0,
+            "maximum": 90,
+            "description": "% tổng lượt giữ riêng cho chấm Speaking/Writing; giải thích đáp án chỉ dùng phần còn lại"
+          },
+          "swGradingDailyLimit": {
+            "type": "number",
+            "example": 40,
+            "minimum": 1,
+            "maximum": 500,
+            "description": "Số câu Speaking/Writing chấm bằng AI của mỗi học viên mỗi ngày (tính cả chấm lại)"
           }
         },
         "required": [
           "dailyBudget",
-          "explainDailyLimit"
+          "explainDailyLimit",
+          "swGradingReservedPercent",
+          "swGradingDailyLimit"
         ]
       },
       "AiRanges": {
@@ -32165,11 +36123,19 @@
           },
           "explainDailyLimit": {
             "$ref": "#/components/schemas/SettingRange"
+          },
+          "swGradingReservedPercent": {
+            "$ref": "#/components/schemas/SettingRange"
+          },
+          "swGradingDailyLimit": {
+            "$ref": "#/components/schemas/SettingRange"
           }
         },
         "required": [
           "dailyBudget",
-          "explainDailyLimit"
+          "explainDailyLimit",
+          "swGradingReservedPercent",
+          "swGradingDailyLimit"
         ]
       },
       "AiSettingsView": {
@@ -32378,6 +36344,20 @@
             "maximum": 500,
             "description": "Lượt giải thích đáp án của mỗi học viên mỗi ngày"
           },
+          "swGradingReservedPercent": {
+            "type": "number",
+            "example": 30,
+            "minimum": 0,
+            "maximum": 90,
+            "description": "% tổng lượt giữ riêng cho chấm Speaking/Writing; giải thích đáp án chỉ dùng phần còn lại"
+          },
+          "swGradingDailyLimit": {
+            "type": "number",
+            "example": 40,
+            "minimum": 1,
+            "maximum": 500,
+            "description": "Số câu Speaking/Writing chấm bằng AI của mỗi học viên mỗi ngày (tính cả chấm lại)"
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
@@ -32387,6 +36367,8 @@
         "required": [
           "dailyBudget",
           "explainDailyLimit",
+          "swGradingReservedPercent",
+          "swGradingDailyLimit",
           "updatedAt"
         ]
       },
@@ -32547,7 +36529,8 @@
           "setting",
           "audit-log",
           "subject",
-          "statistic"
+          "statistic",
+          "report"
         ]
       },
       "PermissionCell": {

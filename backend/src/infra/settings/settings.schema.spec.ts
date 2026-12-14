@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  explanationBudget,
   parseSettings,
   SETTING_DEFAULTS,
   SETTING_GROUPS,
@@ -24,9 +25,12 @@ describe('Cấu hình hệ thống', () => {
   });
 
   it('phần đã lưu đè lên mặc định; {} hoặc chưa có dòng → mặc định', () => {
+    // Dữ liệu lưu trước khi có 2 thông số chấm Speaking/Writing vẫn đọc được, phần thiếu lấy mặc định
     expect(parseSettings('ai', { explainDailyLimit: 5 })).toEqual({
       dailyBudget: 1000,
       explainDailyLimit: 5,
+      swGradingReservedPercent: 30,
+      swGradingDailyLimit: 40,
     });
     expect(parseSettings('ai', {})).toEqual(SETTING_DEFAULTS.ai);
     expect(parseSettings('recording', undefined)).toEqual(SETTING_DEFAULTS.recording);
@@ -63,10 +67,43 @@ describe('Cấu hình hệ thống', () => {
     expect(listeningErrors([START])).toEqual(['listening: Bảng quy đổi cần từ 2 đến 30 mốc']);
   });
 
-  it('hạn mức AI: ngoài khoảng, hoặc lượt một học viên lớn hơn tổng → lỗi', () => {
-    expect(validateSettings('ai', { dailyBudget: 9, explainDailyLimit: 1 }).success).toBe(false);
-    const result = validateSettings('ai', { dailyBudget: 10, explainDailyLimit: 11 });
-    expect(result.error?.issues.map((issue) => issue.path)).toEqual([['explainDailyLimit']]);
+  describe('hạn mức AI', () => {
+    const ai = (values: Partial<typeof SETTING_DEFAULTS.ai>) => ({
+      ...SETTING_DEFAULTS.ai,
+      ...values,
+    });
+    const errorPaths = (values: Partial<typeof SETTING_DEFAULTS.ai>) => {
+      const result = validateSettings('ai', ai(values));
+      return result.success ? [] : result.error.issues.map((issue) => issue.path.join('.'));
+    };
+
+    it('ngoài khoảng cho phép → lỗi', () => {
+      expect(errorPaths({ dailyBudget: 9 })).toContain('dailyBudget');
+      expect(errorPaths({ swGradingReservedPercent: 91 })).toEqual(['swGradingReservedPercent']);
+      expect(errorPaths({ swGradingDailyLimit: 0 })).toEqual(['swGradingDailyLimit']);
+    });
+
+    it('lượt giải thích của một học viên không vượt phần không giữ cho chấm Speaking/Writing', () => {
+      // 100 lượt, giữ 30% → giải thích tối đa 70 lượt
+      const base = { dailyBudget: 100, swGradingReservedPercent: 30, swGradingDailyLimit: 10 };
+      expect(errorPaths({ ...base, explainDailyLimit: 70 })).toEqual([]);
+      expect(errorPaths({ ...base, explainDailyLimit: 71 })).toEqual(['explainDailyLimit']);
+      expect(errorPaths({ ...base, swGradingReservedPercent: 0, explainDailyLimit: 100 })).toEqual(
+        [],
+      );
+    });
+
+    it('số câu chấm của một học viên không vượt tổng lượt mỗi ngày', () => {
+      expect(
+        errorPaths({ dailyBudget: 20, explainDailyLimit: 5, swGradingDailyLimit: 21 }),
+      ).toEqual(['swGradingDailyLimit']);
+    });
+
+    it('trần giải thích tính bằng số nguyên, làm tròn xuống', () => {
+      expect(explanationBudget({ dailyBudget: 1000, swGradingReservedPercent: 30 })).toBe(700);
+      expect(explanationBudget({ dailyBudget: 15, swGradingReservedPercent: 29 })).toBe(10);
+      expect(explanationBudget({ dailyBudget: 10, swGradingReservedPercent: 0 })).toBe(10);
+    });
   });
 
   it('số ngày giữ ghi âm chỉ từ 7 đến 30', () => {

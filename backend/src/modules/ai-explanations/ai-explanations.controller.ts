@@ -52,7 +52,9 @@ export class AiExplanationsController {
   @RequirePermission(PermissionModule.AI_EXPLANATION, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Lượt dùng AI hôm nay của học viên',
-    description: 'Ngày tính theo giờ Thái Bình Dương như hạn mức của Gemini (resetAt).',
+    description:
+      'Giải thích đáp án và số câu Speaking/Writing được AI chấm. Ngày tính theo giờ Thái Bình ' +
+      'Dương như hạn mức của Gemini (resetAt).',
   })
   @ApiEnvelope(AiQuotas)
   getMyAiQuotas(@CurrentUser() user: AuthUser): Promise<AiQuotas> {
