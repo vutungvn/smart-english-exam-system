@@ -1,4 +1,4 @@
-import { Bot, ChartColumn, Layers, Mic, Sparkles, Timer } from 'lucide-react';
+import { Bot, ChartColumn, Lightbulb, Mic, Sparkles, Timer } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Section, SectionHeading } from './Section';
 
@@ -35,9 +35,9 @@ const FEATURES = [
     tone: 'bg-skill-speaking/12 text-skill-speaking',
   },
   {
-    icon: Layers,
-    title: 'Flashcard từ vựng',
-    description: 'Ôn từ trọng tâm theo lịch nhắc lại ngắt quãng, nhớ lâu hơn.',
+    icon: Lightbulb,
+    title: 'Giải thích đáp án bằng AI',
+    description: 'Xem lại bài kèm lý do đúng, sai của từng phương án và mẹo làm bài.',
     tone: 'bg-skill-listening/12 text-skill-listening',
   },
 ];

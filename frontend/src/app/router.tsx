@@ -24,7 +24,6 @@ import { AdminLayout } from './layouts/admin/AdminLayout';
 const STUDENT_PLACEHOLDERS = [
   { path: 'ai-analysis', title: 'Phân tích AI' },
   { path: 'assistant', title: 'Trợ giảng AI' },
-  { path: 'flashcards', title: 'Flashcard' },
 ];
 
 /**

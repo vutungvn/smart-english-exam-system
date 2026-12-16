@@ -7,14 +7,12 @@ import {
   CircleCheck,
   FileText,
   House,
-  Layers,
 } from 'lucide-react';
 import { useGetProfileQuery } from '@/api/generated';
 import { PERMISSION } from '@/features/auth/permissions';
 import { AppSidebar, type SidebarSection } from '../shared/AppSidebar';
 import type { SidebarSlotProps } from '../shared/AppShell';
 
-// TẠM: badge "24" là dữ liệu mẫu, lấy từ API flashcard khi có
 const SECTIONS: SidebarSection[] = [
   [
     { to: '/app', label: 'Trang chủ', icon: House, end: true },
@@ -38,7 +36,6 @@ const SECTIONS: SidebarSection[] = [
     },
     { to: '/app/ai-analysis', label: 'Phân tích AI', icon: BrainCircuit },
     { to: '/app/assistant', label: 'Trợ giảng AI', icon: Bot, badge: 'AI', badgeTone: 'ai' },
-    { to: '/app/flashcards', label: 'Flashcard', icon: Layers, badge: '24' },
   ],
 ];
 

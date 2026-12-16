@@ -7,7 +7,6 @@ import { WeakTopicsCard } from '@/features/progress/components/WeakTopicsCard';
 import type { ProgressRange } from '@/features/progress/progress-meta';
 import { useAppSelector } from '@/hooks/hooks';
 import { selectCurrentUser } from '@/store/slice/auth-slice';
-import { FlashcardTodayCard } from './components/FlashcardTodayCard';
 import { InProgressExamCard } from './components/InProgressExamCard';
 import { NewExamsCard } from './components/NewExamsCard';
 import { SkillScoreCards } from './components/SkillScoreCards';
@@ -19,8 +18,7 @@ const CHART_RANGES: readonly ProgressRange[] = ['30d', '90d', 'all'];
 
 /**
  * Trang chủ học viên `/app` (theo Stitch, màn "Trang chủ học viên"). Điểm 4 kỹ năng, bài làm dở,
- * biểu đồ, gợi ý luyện tập lấy từ API tiến độ; đề thi mới lấy từ danh sách đề công khai;
- * flashcard còn dữ liệu mẫu (chưa có chức năng)
+ * biểu đồ, gợi ý luyện tập lấy từ API tiến độ; đề thi mới lấy từ danh sách đề công khai
  */
 export function StudentDashboardPage() {
   const user = useAppSelector(selectCurrentUser);
@@ -93,10 +91,7 @@ export function StudentDashboardPage() {
           )}
         </div>
       )}
-      <div className={ROW}>
-        {canAttempt && <NewExamsCard />}
-        <FlashcardTodayCard />
-      </div>
+      {canAttempt && <NewExamsCard />}
     </div>
   );
 }
