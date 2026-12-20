@@ -124,6 +124,8 @@ export const ErrorCode = {
   AI_QUOTA_EXCEEDED: 'AI_QUOTA_EXCEEDED',
   AI_UNAVAILABLE: 'AI_UNAVAILABLE',
   AI_EXPLANATION_NOT_SUPPORTED: 'AI_EXPLANATION_NOT_SUPPORTED',
+  ANALYSIS_NOT_ENOUGH_DATA: 'ANALYSIS_NOT_ENOUGH_DATA',
+  ANALYSIS_NOT_FOUND: 'ANALYSIS_NOT_FOUND',
 
   // Thông báo
   NOTIFICATION_NOT_FOUND: 'NOTIFICATION_NOT_FOUND',
@@ -520,6 +522,15 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorDefinition> = {
   [ErrorCode.AI_EXPLANATION_NOT_SUPPORTED]: {
     status: HttpStatus.UNPROCESSABLE_ENTITY,
     message: 'Chỉ giải thích bằng AI được câu trắc nghiệm (Listening, Reading)',
+  },
+  [ErrorCode.ANALYSIS_NOT_ENOUGH_DATA]: {
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    message:
+      'Chưa đủ dữ liệu để phân tích: hãy làm thêm bài (ít nhất 20 câu trắc nghiệm hoặc 3 câu Speaking/Writing đã chấm trong 90 ngày)',
+  },
+  [ErrorCode.ANALYSIS_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Không tìm thấy lượt phân tích',
   },
 
   // Thông báo

@@ -135,6 +135,8 @@ enum AiFeature {
   EXPLANATION
   /// Chấm Speaking/Writing (SPRINT-86)
   SW_GRADING
+  /// Phân tích năng lực (SPRINT-60)
+  ANALYSIS
 
   @@map("ai_feature")
 }
@@ -288,8 +290,9 @@ model Student {
   /// Lúc đồng ý cho hệ thống ghi âm và xử lý giọng nói (D19); null: chưa đồng ý, chưa làm được Speaking
   voiceConsentAt DateTime? @map("voice_consent_at") @db.Timestamptz(6)
 
-  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_students_user_id")
-  attempts ExamAttempt[]
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_students_user_id")
+  attempts   ExamAttempt[]
+  aiAnalyses AiAnalysis[]
 
   @@map("students")
 }
@@ -785,6 +788,65 @@ model AiExplanation {
   question Question @relation(fields: [questionId], references: [id], onDelete: Cascade, map: "fk_ai_explanations_question_id")
 
   @@map("ai_explanations")
+}
+
+/// PENDING: đang chờ hàng đợi xử lý · DONE: đã có nội dung (do AI viết hoặc theo quy tắc)
+enum AiAnalysisStatus {
+  PENDING
+  DONE
+
+  @@map("ai_analysis_status")
+}
+
+/// AI: Gemini (hoặc dữ liệu mẫu khi chưa có key) viết · RULE: lời khuyên soạn sẵn theo quy tắc
+enum AiAnalysisSource {
+  AI
+  RULE
+
+  @@map("ai_analysis_source")
+}
+
+/// Lý do dùng lời khuyên theo quy tắc thay cho AI
+enum AiAnalysisFallback {
+  /// AI lỗi hoặc trả sai cấu trúc quá số lần thử
+  AI_ERROR
+  /// Cả hệ thống đã dùng hết lượt AI trong ngày
+  AI_BUDGET_EXHAUSTED
+  /// Học viên hết lượt phân tích trong ngày lúc hàng đợi xử lý (admin vừa hạ hạn mức)
+  USER_QUOTA_EXCEEDED
+
+  @@map("ai_analysis_fallback")
+}
+
+/// Mỗi lần học viên yêu cầu phân tích năng lực (SPRINT-60 phần 2). Điểm yếu, con số do hệ thống tính
+/// (ảnh chụp ở stats), AI chỉ diễn giải (content). Giữ lịch sử; mỗi học viên tối đa một lượt PENDING
+/// (chỉ mục một phần viết tay trong migration)
+model AiAnalysis {
+  id             String              @id(map: "pk_ai_analyses") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId      String              @map("student_id") @db.Uuid
+  status         AiAnalysisStatus    @default(PENDING)
+  /// Có khi DONE
+  source         AiAnalysisSource?
+  fallbackReason AiAnalysisFallback? @map("fallback_reason")
+  /// Ảnh chụp số liệu năng lực lúc yêu cầu (AbilityStats)
+  stats          Json
+  /// SHA-256 của số liệu (bỏ mốc ngày) và phiên bản prompt: trùng thì dùng lại kết quả AI cũ
+  fingerprint    String              @db.Char(64)
+  /// { summary, weaknesses: [{ ..., explanation, actions }], strengths, notes }; có khi DONE
+  content        Json?
+  /// Model AI đã viết; null khi RULE
+  model          String?             @db.VarChar(100)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  completedAt    DateTime?           @map("completed_at") @db.Timestamptz(6)
+
+  student Student @relation(fields: [studentId], references: [userId], onDelete: Cascade, map: "fk_ai_analyses_student_id")
+
+  /// Lần mới nhất của học viên
+  @@index([studentId, createdAt(sort: Desc)], map: "ix_ai_analyses_student_created")
+  /// Quét lượt PENDING bị kẹt
+  @@index([status, updatedAt], map: "ix_ai_analyses_status_updated")
+  @@map("ai_analyses")
 }
 
 // ================================================================

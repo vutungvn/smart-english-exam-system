@@ -26,6 +26,9 @@ export class AiQuotas {
       'Số câu Speaking/Writing được AI chấm (tính cả chấm lại); hết thì câu chờ ngày mới',
   })
   swGrading: AiQuota;
+
+  @ApiProperty({ type: AiQuota, description: 'Phân tích năng lực bằng AI' })
+  analysis: AiQuota;
 }
 
 export class ExplanationOption {

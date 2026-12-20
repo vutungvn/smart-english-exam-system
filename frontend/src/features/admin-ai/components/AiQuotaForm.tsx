@@ -78,7 +78,10 @@ export function AiQuotaForm({ settings, onDirtyChange }: AiQuotaFormProps) {
             autoComplete="off"
             aria-invalid={!!errors.dailyBudget}
             className={inputClass}
-            {...form.register('dailyBudget', recheck('explainDailyLimit', 'swGradingDailyLimit'))}
+            {...form.register(
+              'dailyBudget',
+              recheck('explainDailyLimit', 'swGradingDailyLimit', 'analysisDailyLimit'),
+            )}
           />
         </QuotaField>
 
@@ -89,8 +92,8 @@ export function AiQuotaForm({ settings, onDirtyChange }: AiQuotaFormProps) {
           error={errors.swGradingReservedPercent?.message}
           note={
             cap === null
-              ? 'Giải thích đáp án chỉ được dùng phần còn lại.'
-              : `Giải thích đáp án dùng tối đa ${formatNumber(cap)} lượt/ngày, còn lại để chấm Speaking/Writing.`
+              ? 'Giải thích đáp án và phân tích năng lực chỉ được dùng phần còn lại.'
+              : `Giải thích đáp án và phân tích năng lực dùng chung tối đa ${formatNumber(cap)} lượt/ngày, còn lại để chấm Speaking/Writing.`
           }
         >
           <input
@@ -99,7 +102,10 @@ export function AiQuotaForm({ settings, onDirtyChange }: AiQuotaFormProps) {
             autoComplete="off"
             aria-invalid={!!errors.swGradingReservedPercent}
             className={inputClass}
-            {...form.register('swGradingReservedPercent', recheck('explainDailyLimit'))}
+            {...form.register(
+              'swGradingReservedPercent',
+              recheck('explainDailyLimit', 'analysisDailyLimit'),
+            )}
           />
         </QuotaField>
 
@@ -134,6 +140,23 @@ export function AiQuotaForm({ settings, onDirtyChange }: AiQuotaFormProps) {
             aria-invalid={!!errors.swGradingDailyLimit}
             className={inputClass}
             {...form.register('swGradingDailyLimit')}
+          />
+        </QuotaField>
+
+        <QuotaField
+          id="ai-analysis-limit"
+          label="Lượt phân tích năng lực / học viên / ngày"
+          range={rangeHint(ranges.analysisDailyLimit)}
+          error={errors.analysisDailyLimit?.message}
+          note="Chỉ trừ khi AI viết xong. Số liệu không đổi thì dùng lại kết quả cũ, không tính lượt."
+        >
+          <input
+            id="ai-analysis-limit"
+            inputMode="numeric"
+            autoComplete="off"
+            aria-invalid={!!errors.analysisDailyLimit}
+            className={inputClass}
+            {...form.register('analysisDailyLimit')}
           />
         </QuotaField>
       </div>

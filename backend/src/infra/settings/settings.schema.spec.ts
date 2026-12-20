@@ -31,6 +31,7 @@ describe('Cấu hình hệ thống', () => {
       explainDailyLimit: 5,
       swGradingReservedPercent: 30,
       swGradingDailyLimit: 40,
+      analysisDailyLimit: 3,
     });
     expect(parseSettings('ai', {})).toEqual(SETTING_DEFAULTS.ai);
     expect(parseSettings('recording', undefined)).toEqual(SETTING_DEFAULTS.recording);
@@ -81,6 +82,15 @@ describe('Cấu hình hệ thống', () => {
       expect(errorPaths({ dailyBudget: 9 })).toContain('dailyBudget');
       expect(errorPaths({ swGradingReservedPercent: 91 })).toEqual(['swGradingReservedPercent']);
       expect(errorPaths({ swGradingDailyLimit: 0 })).toEqual(['swGradingDailyLimit']);
+      expect(errorPaths({ analysisDailyLimit: 0 })).toEqual(['analysisDailyLimit']);
+      expect(errorPaths({ analysisDailyLimit: 51 })).toEqual(['analysisDailyLimit']);
+    });
+
+    it('lượt phân tích của một học viên không vượt phần dùng chung với giải thích đáp án', () => {
+      // 40 lượt, giữ 30% → giải thích và phân tích tối đa 28 lượt
+      const base = { dailyBudget: 40, explainDailyLimit: 5, swGradingDailyLimit: 10 };
+      expect(errorPaths({ ...base, analysisDailyLimit: 28 })).toEqual([]);
+      expect(errorPaths({ ...base, analysisDailyLimit: 29 })).toEqual(['analysisDailyLimit']);
     });
 
     it('lượt giải thích của một học viên không vượt phần không giữ cho chấm Speaking/Writing', () => {

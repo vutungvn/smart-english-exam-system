@@ -16,6 +16,7 @@ export const addTagTypes = [
   'Teacher Assessments',
   'Progress',
   'AI Explanations',
+  'AI Analyses',
   'Admin Users',
   'Admin Audit Logs',
   'Admin Dashboard',
@@ -773,6 +774,10 @@ const injectedRtkApi = api
         }),
         providesTags: ['Progress'],
       }),
+      getAbilityStats: build.query<GetAbilityStatsApiResponse, GetAbilityStatsApiArg>({
+        query: () => ({ url: `/api/v1/me/progress/ability-stats` }),
+        providesTags: ['Progress'],
+      }),
       getAiExplanation: build.query<GetAiExplanationApiResponse, GetAiExplanationApiArg>({
         query: (queryArg) => ({
           url: `/api/v1/attempts/${queryArg.id}/questions/${queryArg.examQuestionId}/ai-explanation`,
@@ -782,6 +787,18 @@ const injectedRtkApi = api
       getMyAiQuotas: build.query<GetMyAiQuotasApiResponse, GetMyAiQuotasApiArg>({
         query: () => ({ url: `/api/v1/me/ai-quotas` }),
         providesTags: ['AI Explanations'],
+      }),
+      requestAnalysis: build.mutation<RequestAnalysisApiResponse, RequestAnalysisApiArg>({
+        query: () => ({ url: `/api/v1/ai/analyses`, method: 'POST' }),
+        invalidatesTags: ['AI Analyses'],
+      }),
+      getLatestAnalysis: build.query<GetLatestAnalysisApiResponse, GetLatestAnalysisApiArg>({
+        query: () => ({ url: `/api/v1/ai/analyses/latest` }),
+        providesTags: ['AI Analyses'],
+      }),
+      getAnalysis: build.query<GetAnalysisApiResponse, GetAnalysisApiArg>({
+        query: (queryArg) => ({ url: `/api/v1/ai/analyses/${queryArg}` }),
+        providesTags: ['AI Analyses'],
       }),
       listAdminUsers: build.query<ListAdminUsersApiResponse, ListAdminUsersApiArg>({
         query: (queryArg) => ({
@@ -1901,6 +1918,12 @@ export type GetProgressSkillsApiResponse = /** status 200 Thành công */ {
   data: ProgressSkills;
 };
 export type GetProgressSkillsApiArg = ('30d' | '90d' | '1y' | 'all') | undefined;
+export type GetAbilityStatsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AbilityStats;
+};
+export type GetAbilityStatsApiArg = void;
 export type GetAiExplanationApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -1916,6 +1939,24 @@ export type GetMyAiQuotasApiResponse = /** status 200 Thành công */ {
   data: AiQuotas;
 };
 export type GetMyAiQuotasApiArg = void;
+export type RequestAnalysisApiResponse = /** status 202 Thành công */ {
+  success: true;
+  status: number;
+  data: AiAnalysisRequest;
+};
+export type RequestAnalysisApiArg = void;
+export type GetLatestAnalysisApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AiAnalysisLatest;
+};
+export type GetLatestAnalysisApiArg = void;
+export type GetAnalysisApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AiAnalysisView;
+};
+export type GetAnalysisApiArg = string;
 export type ListAdminUsersApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -2338,6 +2379,8 @@ export type ErrorCode =
   | 'AI_QUOTA_EXCEEDED'
   | 'AI_UNAVAILABLE'
   | 'AI_EXPLANATION_NOT_SUPPORTED'
+  | 'ANALYSIS_NOT_ENOUGH_DATA'
+  | 'ANALYSIS_NOT_FOUND'
   | 'NOTIFICATION_NOT_FOUND'
   | 'TEACHER_APPLICATION_NOT_FOUND'
   | 'TEACHER_APPLICATION_ALREADY_REVIEWED'
@@ -3990,6 +4033,190 @@ export type ProgressSkills = {
   minTopicQuestions: number;
   weakAccuracy: number;
 };
+export type AbilityWindowInfo = {
+  /** Bắt đầu khoảng 90 ngày */
+  from: string;
+  /** Bắt đầu kỳ gần đây (30 ngày) */
+  recentFrom: string;
+  to: string;
+};
+export type AbilityDataStatus = 'ENOUGH' | 'LOW' | 'NONE';
+export type AbilityTrendDirection = 'IMPROVING' | 'DECLINING' | 'STABLE' | 'INSUFFICIENT_DATA';
+export type AbilityTrend = {
+  /** So kỳ 30 ngày gần nhất với 60 ngày trước đó: chênh ≥ 5 điểm % là IMPROVING/DECLINING; một kỳ thiếu mẫu là INSUFFICIENT_DATA */
+  direction: AbilityTrendDirection;
+  /** Tỉ lệ kỳ gần đây (%) */
+  recent: number | null;
+  /** Tỉ lệ kỳ trước (%) */
+  previous: number | null;
+  /** recent − previous (điểm %) */
+  delta: number | null;
+};
+export type AbilitySkill = {
+  skill: Skill;
+  /** ENOUGH: trắc nghiệm ≥ 20 lượt câu, Speaking/Writing ≥ 3 câu đã có điểm · LOW: có làm nhưng chưa đủ · NONE: chưa làm (không bị coi là yếu) */
+  dataStatus: AbilityDataStatus;
+  /** Trắc nghiệm: số lượt câu · Speaking/Writing: số câu đã có điểm */
+  samples: number;
+  /** Trắc nghiệm: % đúng · Speaking/Writing: % điểm so với điểm tối đa */
+  rate: number | null;
+  /** Speaking/Writing: số câu chờ chấm hoặc chấm lỗi (chưa tính); trắc nghiệm luôn 0 */
+  pending: number;
+  /** Trắc nghiệm: số lượt câu bỏ trống · Speaking/Writing: số câu bỏ trống (0 điểm, không tính câu chờ chấm) */
+  skipped: number;
+  /** skipped / samples (%); null khi chưa có mẫu */
+  skipRate: number | null;
+  /** Bỏ trống nhiều: skipRate ≥ 30% và đủ mẫu (trắc nghiệm ≥ 10 lượt câu, Speaking/Writing ≥ 3 câu). Gợi ý vấn đề làm không hết bài (thời gian, bỏ dở) chứ không hẳn thiếu kiến thức */
+  highSkip: boolean;
+  trend: AbilityTrend;
+};
+export type AbilityDifficulty = {
+  /** Số lượt câu trắc nghiệm (một câu làm ở 2 bài tính 2) */
+  total: number;
+  correct: number;
+  wrong: number;
+  skipped: number;
+  /** % đúng trên tổng câu trắc nghiệm (câu bỏ trống tính là sai); null khi chưa làm câu nào */
+  accuracy: number | null;
+  skill: Skill;
+  difficulty: Difficulty;
+};
+export type AbilityAssessment = 'WEAK' | 'STRONG' | 'OK' | 'INSUFFICIENT_DATA';
+export type AbilitySeverity = 'SEVERE' | 'MODERATE';
+export type AbilityTopic = {
+  /** Số lượt câu trắc nghiệm (một câu làm ở 2 bài tính 2) */
+  total: number;
+  correct: number;
+  wrong: number;
+  skipped: number;
+  /** % đúng trên tổng câu trắc nghiệm (câu bỏ trống tính là sai); null khi chưa làm câu nào */
+  accuracy: number | null;
+  topicId: string;
+  name: string;
+  skill: Skill;
+  parts: number[];
+  /** WEAK: đủ mẫu và dưới ngưỡng yếu · STRONG: đạt ngưỡng mạnh · OK: giữa hai ngưỡng · INSUFFICIENT_DATA: chưa đủ mẫu để kết luận */
+  assessment: AbilityAssessment;
+  /** Chỉ khi WEAK: SEVERE hụt ngưỡng yếu hơn 30 điểm % (trắc nghiệm đúng dưới 50%), còn lại MODERATE */
+  severity: AbilitySeverity | null;
+  trend: AbilityTrend;
+};
+export type AbilityOpenPart = {
+  /** Số lượt câu Speaking/Writing (bỏ trống vẫn tính) */
+  total: number;
+  /** Số câu đã có điểm (câu bỏ trống tính 0 điểm) */
+  scored: number;
+  /** Câu đã trả lời nhưng chưa có điểm (chờ AI chấm hoặc chấm lỗi), chưa tính vào điểm */
+  pending: number;
+  /** Tổng điểm thô của các câu đã có điểm */
+  earned: number;
+  /** Tổng điểm tối đa của các câu đã có điểm */
+  max: number;
+  /** % điểm đạt (earned / max); null khi chưa có câu nào có điểm */
+  percent: number | null;
+  skill: Skill;
+  part: number;
+  name: string;
+  /** Điểm tối đa một câu của dạng câu (Writing P1: 3…) */
+  maxScore: number;
+  /** Điểm trung bình một câu theo thang của dạng câu; null khi chưa có câu nào có điểm */
+  average: number | null;
+  /** Số câu bỏ trống (nằm trong scored, tính 0 điểm) */
+  blank: number;
+  /** WEAK: đủ mẫu và dưới ngưỡng yếu · STRONG: đạt ngưỡng mạnh · OK: giữa hai ngưỡng · INSUFFICIENT_DATA: chưa đủ mẫu để kết luận */
+  assessment: AbilityAssessment;
+  severity: AbilitySeverity | null;
+  trend: AbilityTrend;
+};
+export type AbilityCriterion = {
+  skill: Skill;
+  key: string;
+  label: string;
+  /** Số câu đã chấm có điểm tiêu chí này */
+  samples: number;
+  /** Điểm trung bình 0–5 */
+  average: number | null;
+  /** average / 5, quy ra % */
+  rate: number | null;
+  /** WEAK: đủ mẫu và dưới ngưỡng yếu · STRONG: đạt ngưỡng mạnh · OK: giữa hai ngưỡng · INSUFFICIENT_DATA: chưa đủ mẫu để kết luận */
+  assessment: AbilityAssessment;
+  severity: AbilitySeverity | null;
+  trend: AbilityTrend;
+};
+export type AbilityItemKind = 'TOPIC' | 'OPEN_PART' | 'CRITERION';
+export type AbilityItemView = {
+  /** TOPIC: chủ đề trắc nghiệm · OPEN_PART: dạng câu Speaking/Writing · CRITERION: tiêu chí */
+  kind: AbilityItemKind;
+  skill: Skill;
+  /** OPEN_PART: Part; còn lại null */
+  part: number | null;
+  /** TOPIC: các Part dùng chủ đề */
+  parts: number[];
+  topicId: string | null;
+  /** CRITERION: khóa tiêu chí */
+  criterion: string | null;
+  name: string;
+  /** % đúng hoặc % điểm */
+  rate: number;
+  /** Ngưỡng yếu của loại mục (%) */
+  threshold: number;
+  /** threshold − rate (dương là hụt) */
+  gap: number;
+  /** Số lượt câu hoặc số câu đã có điểm */
+  samples: number;
+  severity: AbilitySeverity | null;
+  trend: AbilityTrend;
+};
+export type AbilityThresholds = {
+  windowDays: number;
+  recentDays: number;
+  /** Chủ đề: số lượt câu tối thiểu */
+  minTopicQuestions: number;
+  /** Chủ đề yếu khi đúng dưới mức này (%) */
+  weakAccuracy: number;
+  /** Chủ đề mạnh khi đúng từ mức này (%) */
+  strongAccuracy: number;
+  /** Speaking/Writing: số câu tối thiểu */
+  minOpenScored: number;
+  /** Dạng câu, tiêu chí yếu khi dưới (%) */
+  openWeakPercent: number;
+  /** Dạng câu, tiêu chí mạnh khi từ (%) */
+  openStrongPercent: number;
+  /** Hụt ngưỡng yếu hơn mức này là nặng */
+  severeGap: number;
+  /** Chênh lệch hai kỳ để có xu hướng */
+  trendDelta: number;
+  /** Đủ dữ liệu: số lượt câu trắc nghiệm (hoặc minOpenScored câu Speaking/Writing) */
+  enoughChoiceQuestions: number;
+  /** Bỏ trống nhiều khi từ mức này (%) */
+  highSkipPercent: number;
+  /** Trắc nghiệm: số lượt câu tối thiểu để xét bỏ trống nhiều */
+  minSkipChoiceQuestions: number;
+};
+export type AbilityStats = {
+  window: AbilityWindowInfo;
+  /** Đủ dữ liệu để phân tích: ≥ 20 lượt câu trắc nghiệm hoặc ≥ 3 câu Speaking/Writing đã có điểm */
+  enoughData: boolean;
+  /** Luôn đủ 4 kỹ năng: L, R, S, W */
+  skills: AbilitySkill[];
+  /** Trắc nghiệm theo Part (L1…L4, R5…R7) */
+  parts: PartProgress[];
+  /** Trắc nghiệm theo độ khó của từng kỹ năng */
+  difficulties: AbilityDifficulty[];
+  /** Hổng kiến thức nền: kỹ năng có ≥ 5 lượt câu Dễ mà đúng dưới 80% */
+  foundationGaps: AbilityDifficulty[];
+  /** Mọi chủ đề đã làm, yếu nhất trước */
+  topics: AbilityTopic[];
+  /** Speaking/Writing theo dạng câu */
+  openParts: AbilityOpenPart[];
+  /** Speaking/Writing theo tiêu chí (0–5) */
+  criteria: AbilityCriterion[];
+  /** Điểm yếu ưu tiên (chủ đề, dạng câu, tiêu chí), tối đa 5: hụt ngưỡng nhiều nhất trước, rồi nhiều câu hơn, rồi xu hướng giảm */
+  weaknesses: AbilityItemView[];
+  /** Điểm mạnh, tối đa 5 (tối đa 3 chủ đề), cao nhất trước */
+  strengths: AbilityItemView[];
+  thresholds: AbilityThresholds;
+};
 export type ExplanationOption = {
   label: string;
   /** Vì sao phương án này đúng hoặc sai */
@@ -4033,6 +4260,66 @@ export type AiQuotas = {
   explanation: AiQuota;
   /** Số câu Speaking/Writing được AI chấm (tính cả chấm lại); hết thì câu chờ ngày mới */
   swGrading: AiQuota;
+  /** Phân tích năng lực bằng AI */
+  analysis: AiQuota;
+};
+export type AiAnalysisStatus = 'PENDING' | 'DONE';
+export type AiAnalysisSource = 'AI' | 'RULE';
+export type AiAnalysisFallback = 'AI_ERROR' | 'AI_BUDGET_EXHAUSTED' | 'USER_QUOTA_EXCEEDED';
+export type AnalysisWeaknessNoteView = {
+  kind: AbilityItemKind;
+  skill: Skill;
+  part: number | null;
+  parts: number[];
+  topicId: string | null;
+  criterion: string | null;
+  name: string;
+  /** Vì sao có thể yếu */
+  explanation: string;
+  /** 2–3 việc nên làm */
+  actions: string[];
+};
+export type AnalysisContentView = {
+  /** Nhận xét tổng quan */
+  summary: string;
+  /** Đúng các điểm yếu của stats.weaknesses, cùng thứ tự; con số lấy từ stats */
+  weaknesses: AnalysisWeaknessNoteView[];
+  /** Ghi nhận điểm mạnh; "" khi không có */
+  strengths: string;
+  /** Lưu ý (bỏ trống nhiều, hổng kiến thức nền), ≤ 3 */
+  notes: string[];
+};
+export type AiAnalysisView = {
+  id: string;
+  /** PENDING: đang chạy nền (hỏi lại sau vài giây) · DONE: xong */
+  status: AiAnalysisStatus;
+  /** AI: do AI viết · RULE: lời khuyên soạn sẵn theo quy tắc; null khi đang chạy */
+  source: AiAnalysisSource | null;
+  /** Chỉ khi RULE: AI_ERROR (AI lỗi hoặc trả sai cấu trúc) · AI_BUDGET_EXHAUSTED (hệ thống tạm hết lượt AI) · USER_QUOTA_EXCEEDED (học viên hết lượt trong lúc chờ) */
+  fallbackReason: AiAnalysisFallback | null;
+  /** null khi đang chạy */
+  content: AnalysisContentView | null;
+  /** Số liệu năng lực tại lúc yêu cầu phân tích */
+  stats: AbilityStats;
+  /** "fake" khi chưa có API key; null khi đang chạy hoặc theo quy tắc */
+  model: string | null;
+  createdAt: string;
+  completedAt: string | null;
+};
+export type AiAnalysisRequest = {
+  analysis: AiAnalysisView;
+  /** true: số liệu không đổi so với lần AI phân tích gần nhất, trả lại kết quả đó, không tính lượt */
+  reused: boolean;
+  /** Lượt phân tích bằng AI hôm nay */
+  quota: AiQuota;
+};
+export type AiAnalysisLatest = {
+  /** Lần phân tích mới nhất; null khi chưa phân tích lần nào */
+  analysis: AiAnalysisView | null;
+  /** true: học viên đã làm thêm bài (số liệu hiện tại khác lần phân tích này), nên mời phân tích lại */
+  statsChanged: boolean;
+  /** Lượt phân tích bằng AI hôm nay */
+  quota: AiQuota;
 };
 export type ManagedRole = 'STUDENT' | 'TEACHER';
 export type AdminUserListItem = {
@@ -4292,6 +4579,8 @@ export type AiUsagePoint = {
   explanation: number;
   /** Lượt gọi cho chấm Speaking/Writing */
   swGrading: number;
+  /** Lượt gọi cho phân tích năng lực */
+  analysis: number;
 };
 export type AiModelRole = 'PRIMARY' | 'FALLBACK' | 'OTHER';
 export type AiModelUsage = {
@@ -4327,8 +4616,10 @@ export type AiTodayStats = {
   /** Tổng lượt AI mỗi ngày đang cấu hình */
   budget: number;
   explanationUsed: number;
-  /** Giải thích đáp án dừng khi tổng lượt đã dùng chạm mức này */
+  /** Giải thích đáp án và phân tích năng lực dừng khi tổng lượt đã dùng chạm mức này */
   explanationCap: number;
+  /** Lượt dùng cho phân tích năng lực */
+  analysisUsed: number;
   swGradingUsed: number;
   /** Số lượt giữ riêng cho chấm Speaking/Writing */
   swGradingReserved: number;
@@ -4698,12 +4989,15 @@ export type AiSettingsDto = {
   swGradingReservedPercent: number;
   /** Số câu Speaking/Writing chấm bằng AI của mỗi học viên mỗi ngày (tính cả chấm lại) */
   swGradingDailyLimit: number;
+  /** Lượt phân tích năng lực bằng AI của mỗi học viên mỗi ngày; dùng chung phần ngân sách với giải thích đáp án */
+  analysisDailyLimit: number;
 };
 export type AiRanges = {
   dailyBudget: SettingRange;
   explainDailyLimit: SettingRange;
   swGradingReservedPercent: SettingRange;
   swGradingDailyLimit: SettingRange;
+  analysisDailyLimit: SettingRange;
 };
 export type AiSettingsView = {
   /** true: đang dùng đúng giá trị mặc định */
@@ -4760,6 +5054,8 @@ export type UpdateAiSettingsDto = {
   swGradingReservedPercent: number;
   /** Số câu Speaking/Writing chấm bằng AI của mỗi học viên mỗi ngày (tính cả chấm lại) */
   swGradingDailyLimit: number;
+  /** Lượt phân tích năng lực bằng AI của mỗi học viên mỗi ngày; dùng chung phần ngân sách với giải thích đáp án */
+  analysisDailyLimit: number;
   /** updatedAt nhận được lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
   updatedAt: string;
 };
@@ -4805,6 +5101,7 @@ export type PermissionModule =
   | 'attempt'
   | 'result'
   | 'ai-explanation'
+  | 'ai-analysis'
   | 'regrade'
   | 'role'
   | 'user'
@@ -4937,8 +5234,12 @@ export const {
   useGradeTeacherAssessmentMutation,
   useGetScoreTrendQuery,
   useGetProgressSkillsQuery,
+  useGetAbilityStatsQuery,
   useGetAiExplanationQuery,
   useGetMyAiQuotasQuery,
+  useRequestAnalysisMutation,
+  useGetLatestAnalysisQuery,
+  useGetAnalysisQuery,
   useListAdminUsersQuery,
   useExportAdminUsersMutation,
   useGetAdminUserQuery,

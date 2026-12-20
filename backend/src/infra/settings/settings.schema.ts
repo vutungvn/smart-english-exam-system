@@ -38,6 +38,8 @@ export const SETTING_RANGES = {
   swGradingReservedPercent: { min: 0, max: 90 },
   /** Số câu Speaking/Writing chấm bằng AI của mỗi học viên mỗi ngày */
   swGradingDailyLimit: { min: 1, max: 500 },
+  /** Lượt phân tích năng lực bằng AI của mỗi học viên mỗi ngày (SPRINT-60) */
+  analysisDailyLimit: { min: 1, max: 50 },
   // Tối đa 30: học viên đã đồng ý "lưu tối đa 30 ngày" khi cho phép ghi âm (D19)
   retentionDays: { min: 7, max: 30 },
 };
@@ -129,6 +131,7 @@ const SETTING_SCHEMAS = {
         'Số câu chấm Speaking/Writing',
         SETTING_RANGES.swGradingDailyLimit,
       ),
+      analysisDailyLimit: intInRange('Lượt phân tích năng lực', SETTING_RANGES.analysisDailyLimit),
     })
     .superRefine((ai, ctx) => {
       const explanationCap = explanationBudget(ai);
@@ -137,6 +140,14 @@ const SETTING_SCHEMAS = {
           code: 'custom',
           path: ['explainDailyLimit'],
           message: `Lượt của một học viên không được lớn hơn phần dành cho giải thích đáp án (${explanationCap} lượt)`,
+        });
+      }
+      // Phân tích năng lực dùng chung phần ngân sách với giải thích đáp án
+      if (ai.analysisDailyLimit > explanationCap) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['analysisDailyLimit'],
+          message: `Lượt phân tích của một học viên không được lớn hơn phần dành cho giải thích đáp án và phân tích (${explanationCap} lượt)`,
         });
       }
       if (ai.swGradingDailyLimit > ai.dailyBudget) {
@@ -235,6 +246,8 @@ export const SETTING_DEFAULTS: SettingsValues = {
     explainDailyLimit: 20,
     swGradingReservedPercent: 30,
     swGradingDailyLimit: 40,
+    // Đủ cho: phân tích, làm thêm bài, phân tích lại; số liệu không đổi thì dùng lại kết quả cũ
+    analysisDailyLimit: 3,
   },
   recording: { retentionDays: 30 },
 };

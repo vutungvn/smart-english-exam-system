@@ -54,14 +54,15 @@ export class AiExplanationsService {
     private readonly settings: SystemSettingsService,
   ) {}
 
-  /** Lượt còn lại hôm nay: giải thích đáp án và số câu Speaking/Writing được AI chấm */
+  /** Lượt còn lại hôm nay: giải thích đáp án, số câu Speaking/Writing được AI chấm, phân tích năng lực */
   async quotas(user: AuthUser): Promise<AiQuotas> {
-    const { swGradingDailyLimit } = await this.settings.get('ai');
-    const [explanation, swGrading] = await Promise.all([
+    const { swGradingDailyLimit, analysisDailyLimit } = await this.settings.get('ai');
+    const [explanation, swGrading, analysis] = await Promise.all([
       this.quota(user),
       this.ai.usage(AiFeature.SW_GRADING, user.id, swGradingDailyLimit),
+      this.ai.usage(AiFeature.ANALYSIS, user.id, analysisDailyLimit),
     ]);
-    return { explanation, swGrading };
+    return { explanation, swGrading, analysis };
   }
 
   async explain(attemptId: string, examQuestionId: string, user: AuthUser): Promise<AiExplanation> {

@@ -12,10 +12,16 @@ function toFormData(file: Blob): FormData {
 const SUBJECT_TAGS = ['Admin Subjects', 'Subjects', 'Admin Audit Logs'] as const;
 
 /**
- * Sửa cấu hình: số ngày giữ ghi âm công khai, lượt AI của học viên, khối "Hôm nay" ở trang
+ * Sửa cấu hình: số ngày giữ ghi âm công khai, lượt AI của học viên (cả lượt phân tích), khối "Hôm nay" ở trang
  * Thống kê AI, nhật ký kiểm toán đổi theo
  */
-const SETTINGS_TAGS = ['Settings', 'AI Explanations', 'Admin AI', 'Admin Audit Logs'] as const;
+const SETTINGS_TAGS = [
+  'Settings',
+  'AI Explanations',
+  'AI Analyses',
+  'Admin AI',
+  'Admin Audit Logs',
+] as const;
 
 /**
  * Mọi thao tác ghi cấu hình trả lại toàn bộ cấu hình: ghi thẳng vào cache thay vì tải lại

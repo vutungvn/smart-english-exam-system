@@ -27,7 +27,10 @@ export function AiUsageChartCard({
   fetching,
   className,
 }: AiUsageChartCardProps) {
-  const total = points.reduce((sum, point) => sum + point.explanation + point.swGrading, 0);
+  const total = points.reduce(
+    (sum, point) => sum + AI_FEATURES.reduce((acc, { key }) => acc + point[key], 0),
+    0,
+  );
 
   return (
     <section
@@ -69,7 +72,8 @@ export function AiUsageChartCard({
           <BarChart3 className="size-8 text-subtle" />
           <p className="font-semibold text-foreground">Chưa có lượt gọi AI trong kỳ này</p>
           <p className="text-sm text-muted-foreground">
-            Học viên dùng giải thích đáp án hoặc nộp bài Speaking/Writing thì số liệu sẽ hiện ở đây.
+            Học viên dùng giải thích đáp án, phân tích năng lực hoặc nộp bài Speaking/Writing thì số
+            liệu sẽ hiện ở đây.
           </p>
         </div>
       ) : (
@@ -141,8 +145,9 @@ export function AiUsageChartCard({
                 {points.map((point) => (
                   <tr key={point.bucket}>
                     <td>{bucketLabel(point.bucket, by)}</td>
-                    <td>{point.explanation}</td>
-                    <td>{point.swGrading}</td>
+                    {AI_FEATURES.map(({ key }) => (
+                      <td key={key}>{point[key]}</td>
+                    ))}
                   </tr>
                 ))}
               </tbody>

@@ -91,6 +91,7 @@ const FIELD_LABELS: Record<string, string> = {
   explainDailyLimit: 'Lượt giải thích mỗi học viên / ngày',
   swGradingReservedPercent: 'Giữ riêng cho chấm Speaking/Writing (%)',
   swGradingDailyLimit: 'Câu Speaking/Writing được chấm mỗi học viên / ngày',
+  analysisDailyLimit: 'Lượt phân tích năng lực mỗi học viên / ngày',
   retentionDays: 'Số ngày giữ bản ghi âm',
   group: 'Nhóm cấu hình',
   // Thông tin thêm

@@ -3,7 +3,13 @@ import { toApiError } from '@/api/errors';
 import { useGetAiTodayQuery, type AiTodayStats } from '@/api/generated';
 import { formatNumber } from '@/features/admin/dashboard-meta';
 import { cn } from '@/lib/utils';
-import { AI_FEATURES, formatResetTime, TODAY_WARNING_RATIO, usedPercent } from '../ai-meta';
+import {
+  AI_FEATURES,
+  formatResetTime,
+  TODAY_WARNING_RATIO,
+  usedPercent,
+  type AiFeatureKey,
+} from '../ai-meta';
 
 /** Số liệu hôm nay luôn là số thực (không lưu tạm): hỏi lại mỗi phút khi đang mở trang */
 const POLL_MS = 60_000;
@@ -66,6 +72,9 @@ function TodayBody({ today }: { today: AiTodayStats }) {
   const over = today.used >= today.budget;
   const warning = !over && today.used >= today.budget * TODAY_WARNING_RATIO;
   const explanationStopped = today.used >= today.explanationCap;
+  const sharedDetail = explanationStopped
+    ? 'Đang tạm dừng: tổng lượt đã chạm mức dành cho giải thích và phân tích'
+    : `Dừng khi tổng lượt đạt ${formatNumber(today.explanationCap)}`;
 
   return (
     <div className="mt-5 space-y-5">
@@ -95,7 +104,7 @@ function TodayBody({ today }: { today: AiTodayStats }) {
           aria-valuenow={Math.min(today.used, today.budget)}
           className="relative mt-3 h-3 overflow-hidden rounded-full bg-slate-100"
         >
-          {/* Mỗi tính năng một đoạn màu; vạch dọc là mức giải thích đáp án tạm dừng */}
+          {/* Mỗi tính năng một đoạn màu; vạch dọc là mức giải thích, phân tích tạm dừng */}
           <div className="flex h-full">
             {AI_FEATURES.map(({ key, color }) => (
               <div
@@ -115,7 +124,7 @@ function TodayBody({ today }: { today: AiTodayStats }) {
           />
         </div>
         <p className="mt-2 text-xs text-subtle">
-          Vạch xám: giải thích đáp án tạm dừng khi tổng lượt chạm{' '}
+          Vạch xám: giải thích đáp án và phân tích năng lực tạm dừng khi tổng lượt chạm{' '}
           {formatNumber(today.explanationCap)}, phần sau vạch giữ cho chấm Speaking/Writing.
         </p>
       </div>
@@ -137,30 +146,32 @@ function TodayBody({ today }: { today: AiTodayStats }) {
         </p>
       )}
 
-      <dl className="grid gap-3 sm:grid-cols-2">
-        <FeatureStat
-          label="Giải thích đáp án"
-          color={AI_FEATURES[0].color}
-          used={today.explanationUsed}
-          detail={
-            explanationStopped
-              ? 'Đang tạm dừng: tổng lượt đã chạm mức dành cho giải thích'
-              : `Dừng khi tổng lượt đạt ${formatNumber(today.explanationCap)}`
-          }
-        />
-        <FeatureStat
-          label="Chấm Speaking/Writing"
-          color={AI_FEATURES[1].color}
-          used={today.swGradingUsed}
-          detail={`Giữ riêng ${formatNumber(today.swGradingReserved)} lượt, được dùng cả phần còn trống`}
-        />
+      <dl className="grid gap-3 sm:grid-cols-3">
+        {AI_FEATURES.map(({ key, label, color }) => (
+          <FeatureStat
+            key={key}
+            label={label}
+            color={color}
+            used={featureUsed(today, key)}
+            detail={
+              key === 'swGrading'
+                ? `Giữ riêng ${formatNumber(today.swGradingReserved)} lượt, được dùng cả phần còn trống`
+                : sharedDetail
+            }
+          />
+        ))}
       </dl>
     </div>
   );
 }
 
-function featureUsed(today: AiTodayStats, key: (typeof AI_FEATURES)[number]['key']): number {
-  return key === 'explanation' ? today.explanationUsed : today.swGradingUsed;
+function featureUsed(today: AiTodayStats, key: AiFeatureKey): number {
+  const used: Record<AiFeatureKey, number> = {
+    explanation: today.explanationUsed,
+    analysis: today.analysisUsed,
+    swGrading: today.swGradingUsed,
+  };
+  return used[key];
 }
 
 function FeatureStat({

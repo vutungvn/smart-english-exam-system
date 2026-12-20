@@ -19252,6 +19252,134 @@
         ]
       }
     },
+    "/api/v1/me/progress/ability-stats": {
+      "get": {
+        "description": "Tính trên bài đã nộp trong 90 ngày. Trắc nghiệm: % đúng theo kỹ năng, Part, chủ đề, độ khó (bỏ trống tính sai); chủ đề yếu khi ≥ 5 lượt câu và đúng < 80%, mạnh khi ≥ 90%. Speaking/Writing: % điểm theo dạng câu và điểm tiêu chí 0–5 (giáo viên ưu tiên hơn AI); yếu khi ≥ 3 câu và < 60%, mạnh khi ≥ 80%. Xu hướng so 30 ngày gần nhất với 60 ngày trước đó. weaknesses: tối đa 5 điểm yếu ưu tiên. skills[].highSkip: bỏ trống ≥ 30% (làm không hết bài).",
+        "operationId": "getAbilityStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AbilityStats"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Số liệu năng lực 90 ngày gần nhất (đầu vào của AI phân tích năng lực)",
+        "tags": [
+          "Progress"
+        ]
+      }
+    },
     "/api/v1/attempts/{id}/questions/{examQuestionId}/ai-explanation": {
       "get": {
         "description": "Chỉ câu trắc nghiệm (Listening, Reading) của bài đã nộp, của chính học viên. Lời giải thích dùng chung mọi học viên: đã có (cached = true) thì trả ngay, không tính lượt; chưa có hoặc giáo viên đã sửa câu thì gọi AI, tính 1 lượt (mặc định 20 lượt/ngày). Kèm số lượt còn lại.",
@@ -19554,7 +19682,7 @@
     },
     "/api/v1/me/ai-quotas": {
       "get": {
-        "description": "Giải thích đáp án và số câu Speaking/Writing được AI chấm. Ngày tính theo giờ Thái Bình Dương như hạn mức của Gemini (resetAt).",
+        "description": "Giải thích đáp án, số câu Speaking/Writing được AI chấm, phân tích năng lực. Ngày tính theo giờ Thái Bình Dương như hạn mức của Gemini (resetAt).",
         "operationId": "getMyAiQuotas",
         "parameters": [],
         "responses": {
@@ -19677,6 +19805,497 @@
         "summary": "Lượt dùng AI hôm nay của học viên",
         "tags": [
           "AI Explanations"
+        ]
+      }
+    },
+    "/api/v1/ai/analyses": {
+      "post": {
+        "description": "Cần đủ dữ liệu (≥ 20 lượt câu trắc nghiệm hoặc ≥ 3 câu Speaking/Writing đã chấm trong 90 ngày). Đang có lượt chạy thì trả lượt đó. Số liệu không đổi so với lần AI phân tích gần nhất thì trả lại kết quả đó (reused = true, không tính lượt). Còn lại tạo lượt PENDING chạy nền: hỏi lại bằng GET /ai/analyses/{id} tới khi DONE. Lượt chỉ bị trừ khi AI trả kết quả; AI lỗi hoặc hệ thống hết lượt thì kết quả là lời khuyên theo quy tắc (source = RULE).",
+        "operationId": "requestAnalysis",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 202
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AiAnalysisRequest"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi, error.code thuộc: ANALYSIS_NOT_ENOUGH_DATA",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "ANALYSIS_NOT_ENOUGH_DATA": {
+                    "summary": "ANALYSIS_NOT_ENOUGH_DATA: Chưa đủ dữ liệu để phân tích: hãy làm thêm bài (ít nhất 20 câu trắc nghiệm hoặc 3 câu Speaking/Writing đã chấm trong 90 ngày)",
+                    "value": {
+                      "success": false,
+                      "status": 422,
+                      "error": {
+                        "code": "ANALYSIS_NOT_ENOUGH_DATA",
+                        "message": "Chưa đủ dữ liệu để phân tích: hãy làm thêm bài (ít nhất 20 câu trắc nghiệm hoặc 3 câu Speaking/Writing đã chấm trong 90 ngày)"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi, error.code thuộc: AI_QUOTA_EXCEEDED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "AI_QUOTA_EXCEEDED": {
+                    "summary": "AI_QUOTA_EXCEEDED: Bạn đã dùng hết lượt AI hôm nay",
+                    "value": {
+                      "success": false,
+                      "status": 429,
+                      "error": {
+                        "code": "AI_QUOTA_EXCEEDED",
+                        "message": "Bạn đã dùng hết lượt AI hôm nay"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yêu cầu AI phân tích năng lực",
+        "tags": [
+          "AI Analyses"
+        ]
+      }
+    },
+    "/api/v1/ai/analyses/latest": {
+      "get": {
+        "description": "analysis = null khi chưa phân tích lần nào. statsChanged = true khi học viên đã làm thêm bài sau lần phân tích này. Kèm lượt phân tích bằng AI còn lại hôm nay.",
+        "operationId": "getLatestAnalysis",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AiAnalysisLatest"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lần phân tích năng lực mới nhất",
+        "tags": [
+          "AI Analyses"
+        ]
+      }
+    },
+    "/api/v1/ai/analyses/{id}": {
+      "get": {
+        "description": "Chỉ lượt của chính học viên.",
+        "operationId": "getAnalysis",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AiAnalysisView"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "id",
+                            "message": "id không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: ANALYSIS_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "ANALYSIS_NOT_FOUND": {
+                    "summary": "ANALYSIS_NOT_FOUND: Không tìm thấy lượt phân tích",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "ANALYSIS_NOT_FOUND",
+                        "message": "Không tìm thấy lượt phân tích"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Một lượt phân tích năng lực (theo dõi trạng thái)",
+        "tags": [
+          "AI Analyses"
         ]
       }
     },
@@ -26579,6 +27198,8 @@
           "AI_QUOTA_EXCEEDED",
           "AI_UNAVAILABLE",
           "AI_EXPLANATION_NOT_SUPPORTED",
+          "ANALYSIS_NOT_ENOUGH_DATA",
+          "ANALYSIS_NOT_FOUND",
           "NOTIFICATION_NOT_FOUND",
           "TEACHER_APPLICATION_NOT_FOUND",
           "TEACHER_APPLICATION_ALREADY_REVIEWED",
@@ -33443,6 +34064,714 @@
           "weakAccuracy"
         ]
       },
+      "AbilityWindowInfo": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Bắt đầu khoảng 90 ngày"
+          },
+          "recentFrom": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Bắt đầu kỳ gần đây (30 ngày)"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "from",
+          "recentFrom",
+          "to"
+        ]
+      },
+      "AbilityDataStatus": {
+        "type": "string",
+        "enum": [
+          "ENOUGH",
+          "LOW",
+          "NONE"
+        ],
+        "description": "ENOUGH: trắc nghiệm ≥ 20 lượt câu, Speaking/Writing ≥ 3 câu đã có điểm · LOW: có làm nhưng chưa đủ · NONE: chưa làm (không bị coi là yếu)"
+      },
+      "AbilityTrendDirection": {
+        "type": "string",
+        "enum": [
+          "IMPROVING",
+          "DECLINING",
+          "STABLE",
+          "INSUFFICIENT_DATA"
+        ],
+        "description": "So kỳ 30 ngày gần nhất với 60 ngày trước đó: chênh ≥ 5 điểm % là IMPROVING/DECLINING; một kỳ thiếu mẫu là INSUFFICIENT_DATA"
+      },
+      "AbilityTrend": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "description": "So kỳ 30 ngày gần nhất với 60 ngày trước đó: chênh ≥ 5 điểm % là IMPROVING/DECLINING; một kỳ thiếu mẫu là INSUFFICIENT_DATA",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilityTrendDirection"
+              }
+            ]
+          },
+          "recent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Tỉ lệ kỳ gần đây (%)"
+          },
+          "previous": {
+            "type": "number",
+            "nullable": true,
+            "description": "Tỉ lệ kỳ trước (%)"
+          },
+          "delta": {
+            "type": "number",
+            "nullable": true,
+            "description": "recent − previous (điểm %)"
+          }
+        },
+        "required": [
+          "direction",
+          "recent",
+          "previous",
+          "delta"
+        ]
+      },
+      "AbilitySkill": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "dataStatus": {
+            "description": "ENOUGH: trắc nghiệm ≥ 20 lượt câu, Speaking/Writing ≥ 3 câu đã có điểm · LOW: có làm nhưng chưa đủ · NONE: chưa làm (không bị coi là yếu)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilityDataStatus"
+              }
+            ]
+          },
+          "samples": {
+            "type": "integer",
+            "description": "Trắc nghiệm: số lượt câu · Speaking/Writing: số câu đã có điểm"
+          },
+          "rate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Trắc nghiệm: % đúng · Speaking/Writing: % điểm so với điểm tối đa"
+          },
+          "pending": {
+            "type": "integer",
+            "description": "Speaking/Writing: số câu chờ chấm hoặc chấm lỗi (chưa tính); trắc nghiệm luôn 0"
+          },
+          "skipped": {
+            "type": "integer",
+            "description": "Trắc nghiệm: số lượt câu bỏ trống · Speaking/Writing: số câu bỏ trống (0 điểm, không tính câu chờ chấm)"
+          },
+          "skipRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "skipped / samples (%); null khi chưa có mẫu"
+          },
+          "highSkip": {
+            "type": "boolean",
+            "description": "Bỏ trống nhiều: skipRate ≥ 30% và đủ mẫu (trắc nghiệm ≥ 10 lượt câu, Speaking/Writing ≥ 3 câu). Gợi ý vấn đề làm không hết bài (thời gian, bỏ dở) chứ không hẳn thiếu kiến thức"
+          },
+          "trend": {
+            "$ref": "#/components/schemas/AbilityTrend"
+          }
+        },
+        "required": [
+          "skill",
+          "dataStatus",
+          "samples",
+          "rate",
+          "pending",
+          "skipped",
+          "skipRate",
+          "highSkip",
+          "trend"
+        ]
+      },
+      "AbilityDifficulty": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "Số lượt câu trắc nghiệm (một câu làm ở 2 bài tính 2)"
+          },
+          "correct": {
+            "type": "integer"
+          },
+          "wrong": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "integer"
+          },
+          "accuracy": {
+            "type": "number",
+            "nullable": true,
+            "description": "% đúng trên tổng câu trắc nghiệm (câu bỏ trống tính là sai); null khi chưa làm câu nào"
+          },
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "difficulty": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Difficulty"
+              }
+            ]
+          }
+        },
+        "required": [
+          "total",
+          "correct",
+          "wrong",
+          "skipped",
+          "accuracy",
+          "skill",
+          "difficulty"
+        ]
+      },
+      "AbilityAssessment": {
+        "type": "string",
+        "enum": [
+          "WEAK",
+          "STRONG",
+          "OK",
+          "INSUFFICIENT_DATA"
+        ],
+        "description": "WEAK: đủ mẫu và dưới ngưỡng yếu · STRONG: đạt ngưỡng mạnh · OK: giữa hai ngưỡng · INSUFFICIENT_DATA: chưa đủ mẫu để kết luận"
+      },
+      "AbilitySeverity": {
+        "type": "string",
+        "enum": [
+          "SEVERE",
+          "MODERATE"
+        ],
+        "description": "Chỉ khi WEAK: SEVERE hụt ngưỡng yếu hơn 30 điểm % (trắc nghiệm đúng dưới 50%), còn lại MODERATE"
+      },
+      "AbilityTopic": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "Số lượt câu trắc nghiệm (một câu làm ở 2 bài tính 2)"
+          },
+          "correct": {
+            "type": "integer"
+          },
+          "wrong": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "integer"
+          },
+          "accuracy": {
+            "type": "number",
+            "nullable": true,
+            "description": "% đúng trên tổng câu trắc nghiệm (câu bỏ trống tính là sai); null khi chưa làm câu nào"
+          },
+          "topicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "P5/P6 – Từ loại"
+          },
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "assessment": {
+            "description": "WEAK: đủ mẫu và dưới ngưỡng yếu · STRONG: đạt ngưỡng mạnh · OK: giữa hai ngưỡng · INSUFFICIENT_DATA: chưa đủ mẫu để kết luận",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilityAssessment"
+              }
+            ]
+          },
+          "severity": {
+            "nullable": true,
+            "description": "Chỉ khi WEAK: SEVERE hụt ngưỡng yếu hơn 30 điểm % (trắc nghiệm đúng dưới 50%), còn lại MODERATE",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilitySeverity"
+              }
+            ]
+          },
+          "trend": {
+            "$ref": "#/components/schemas/AbilityTrend"
+          }
+        },
+        "required": [
+          "total",
+          "correct",
+          "wrong",
+          "skipped",
+          "accuracy",
+          "topicId",
+          "name",
+          "skill",
+          "parts",
+          "assessment",
+          "severity",
+          "trend"
+        ]
+      },
+      "AbilityOpenPart": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "Số lượt câu Speaking/Writing (bỏ trống vẫn tính)"
+          },
+          "scored": {
+            "type": "integer",
+            "description": "Số câu đã có điểm (câu bỏ trống tính 0 điểm)"
+          },
+          "pending": {
+            "type": "integer",
+            "description": "Câu đã trả lời nhưng chưa có điểm (chờ AI chấm hoặc chấm lỗi), chưa tính vào điểm"
+          },
+          "earned": {
+            "type": "number",
+            "description": "Tổng điểm thô của các câu đã có điểm"
+          },
+          "max": {
+            "type": "number",
+            "description": "Tổng điểm tối đa của các câu đã có điểm"
+          },
+          "percent": {
+            "type": "number",
+            "nullable": true,
+            "description": "% điểm đạt (earned / max); null khi chưa có câu nào có điểm"
+          },
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "example": "Respond to a written request"
+          },
+          "maxScore": {
+            "type": "number",
+            "description": "Điểm tối đa một câu của dạng câu (Writing P1: 3…)"
+          },
+          "average": {
+            "type": "number",
+            "nullable": true,
+            "description": "Điểm trung bình một câu theo thang của dạng câu; null khi chưa có câu nào có điểm"
+          },
+          "blank": {
+            "type": "integer",
+            "description": "Số câu bỏ trống (nằm trong scored, tính 0 điểm)"
+          },
+          "assessment": {
+            "description": "WEAK: đủ mẫu và dưới ngưỡng yếu · STRONG: đạt ngưỡng mạnh · OK: giữa hai ngưỡng · INSUFFICIENT_DATA: chưa đủ mẫu để kết luận",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilityAssessment"
+              }
+            ]
+          },
+          "severity": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilitySeverity"
+              }
+            ]
+          },
+          "trend": {
+            "$ref": "#/components/schemas/AbilityTrend"
+          }
+        },
+        "required": [
+          "total",
+          "scored",
+          "pending",
+          "earned",
+          "max",
+          "percent",
+          "skill",
+          "part",
+          "name",
+          "maxScore",
+          "average",
+          "blank",
+          "assessment",
+          "severity",
+          "trend"
+        ]
+      },
+      "AbilityCriterion": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "key": {
+            "type": "string",
+            "example": "grammar"
+          },
+          "label": {
+            "type": "string",
+            "example": "Ngữ pháp"
+          },
+          "samples": {
+            "type": "integer",
+            "description": "Số câu đã chấm có điểm tiêu chí này"
+          },
+          "average": {
+            "type": "number",
+            "nullable": true,
+            "description": "Điểm trung bình 0–5"
+          },
+          "rate": {
+            "type": "number",
+            "nullable": true,
+            "description": "average / 5, quy ra %"
+          },
+          "assessment": {
+            "description": "WEAK: đủ mẫu và dưới ngưỡng yếu · STRONG: đạt ngưỡng mạnh · OK: giữa hai ngưỡng · INSUFFICIENT_DATA: chưa đủ mẫu để kết luận",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilityAssessment"
+              }
+            ]
+          },
+          "severity": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilitySeverity"
+              }
+            ]
+          },
+          "trend": {
+            "$ref": "#/components/schemas/AbilityTrend"
+          }
+        },
+        "required": [
+          "skill",
+          "key",
+          "label",
+          "samples",
+          "average",
+          "rate",
+          "assessment",
+          "severity",
+          "trend"
+        ]
+      },
+      "AbilityItemKind": {
+        "type": "string",
+        "enum": [
+          "TOPIC",
+          "OPEN_PART",
+          "CRITERION"
+        ],
+        "description": "TOPIC: chủ đề trắc nghiệm · OPEN_PART: dạng câu Speaking/Writing · CRITERION: tiêu chí"
+      },
+      "AbilityItemView": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "TOPIC: chủ đề trắc nghiệm · OPEN_PART: dạng câu Speaking/Writing · CRITERION: tiêu chí",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilityItemKind"
+              }
+            ]
+          },
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "integer",
+            "nullable": true,
+            "description": "OPEN_PART: Part; còn lại null"
+          },
+          "parts": {
+            "description": "TOPIC: các Part dùng chủ đề",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "topicId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "criterion": {
+            "type": "string",
+            "nullable": true,
+            "description": "CRITERION: khóa tiêu chí"
+          },
+          "name": {
+            "type": "string",
+            "example": "P5/P6 – Từ loại"
+          },
+          "rate": {
+            "type": "number",
+            "description": "% đúng hoặc % điểm"
+          },
+          "threshold": {
+            "type": "number",
+            "description": "Ngưỡng yếu của loại mục (%)"
+          },
+          "gap": {
+            "type": "number",
+            "description": "threshold − rate (dương là hụt)"
+          },
+          "samples": {
+            "type": "integer",
+            "description": "Số lượt câu hoặc số câu đã có điểm"
+          },
+          "severity": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilitySeverity"
+              }
+            ]
+          },
+          "trend": {
+            "$ref": "#/components/schemas/AbilityTrend"
+          }
+        },
+        "required": [
+          "kind",
+          "skill",
+          "part",
+          "parts",
+          "topicId",
+          "criterion",
+          "name",
+          "rate",
+          "threshold",
+          "gap",
+          "samples",
+          "severity",
+          "trend"
+        ]
+      },
+      "AbilityThresholds": {
+        "type": "object",
+        "properties": {
+          "windowDays": {
+            "type": "integer",
+            "example": 90
+          },
+          "recentDays": {
+            "type": "integer",
+            "example": 30
+          },
+          "minTopicQuestions": {
+            "type": "integer",
+            "example": 5,
+            "description": "Chủ đề: số lượt câu tối thiểu"
+          },
+          "weakAccuracy": {
+            "type": "number",
+            "example": 80,
+            "description": "Chủ đề yếu khi đúng dưới mức này (%)"
+          },
+          "strongAccuracy": {
+            "type": "number",
+            "example": 90,
+            "description": "Chủ đề mạnh khi đúng từ mức này (%)"
+          },
+          "minOpenScored": {
+            "type": "integer",
+            "example": 3,
+            "description": "Speaking/Writing: số câu tối thiểu"
+          },
+          "openWeakPercent": {
+            "type": "number",
+            "example": 60,
+            "description": "Dạng câu, tiêu chí yếu khi dưới (%)"
+          },
+          "openStrongPercent": {
+            "type": "number",
+            "example": 80,
+            "description": "Dạng câu, tiêu chí mạnh khi từ (%)"
+          },
+          "severeGap": {
+            "type": "number",
+            "example": 30,
+            "description": "Hụt ngưỡng yếu hơn mức này là nặng"
+          },
+          "trendDelta": {
+            "type": "number",
+            "example": 5,
+            "description": "Chênh lệch hai kỳ để có xu hướng"
+          },
+          "enoughChoiceQuestions": {
+            "type": "integer",
+            "example": 20,
+            "description": "Đủ dữ liệu: số lượt câu trắc nghiệm (hoặc minOpenScored câu Speaking/Writing)"
+          },
+          "highSkipPercent": {
+            "type": "number",
+            "example": 30,
+            "description": "Bỏ trống nhiều khi từ mức này (%)"
+          },
+          "minSkipChoiceQuestions": {
+            "type": "integer",
+            "example": 10,
+            "description": "Trắc nghiệm: số lượt câu tối thiểu để xét bỏ trống nhiều"
+          }
+        },
+        "required": [
+          "windowDays",
+          "recentDays",
+          "minTopicQuestions",
+          "weakAccuracy",
+          "strongAccuracy",
+          "minOpenScored",
+          "openWeakPercent",
+          "openStrongPercent",
+          "severeGap",
+          "trendDelta",
+          "enoughChoiceQuestions",
+          "highSkipPercent",
+          "minSkipChoiceQuestions"
+        ]
+      },
+      "AbilityStats": {
+        "type": "object",
+        "properties": {
+          "window": {
+            "$ref": "#/components/schemas/AbilityWindowInfo"
+          },
+          "enoughData": {
+            "type": "boolean",
+            "description": "Đủ dữ liệu để phân tích: ≥ 20 lượt câu trắc nghiệm hoặc ≥ 3 câu Speaking/Writing đã có điểm"
+          },
+          "skills": {
+            "description": "Luôn đủ 4 kỹ năng: L, R, S, W",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbilitySkill"
+            }
+          },
+          "parts": {
+            "description": "Trắc nghiệm theo Part (L1…L4, R5…R7)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartProgress"
+            }
+          },
+          "difficulties": {
+            "description": "Trắc nghiệm theo độ khó của từng kỹ năng",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbilityDifficulty"
+            }
+          },
+          "foundationGaps": {
+            "description": "Hổng kiến thức nền: kỹ năng có ≥ 5 lượt câu Dễ mà đúng dưới 80%",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbilityDifficulty"
+            }
+          },
+          "topics": {
+            "description": "Mọi chủ đề đã làm, yếu nhất trước",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbilityTopic"
+            }
+          },
+          "openParts": {
+            "description": "Speaking/Writing theo dạng câu",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbilityOpenPart"
+            }
+          },
+          "criteria": {
+            "description": "Speaking/Writing theo tiêu chí (0–5)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbilityCriterion"
+            }
+          },
+          "weaknesses": {
+            "description": "Điểm yếu ưu tiên (chủ đề, dạng câu, tiêu chí), tối đa 5: hụt ngưỡng nhiều nhất trước, rồi nhiều câu hơn, rồi xu hướng giảm",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbilityItemView"
+            }
+          },
+          "strengths": {
+            "description": "Điểm mạnh, tối đa 5 (tối đa 3 chủ đề), cao nhất trước",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbilityItemView"
+            }
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/AbilityThresholds"
+          }
+        },
+        "required": [
+          "window",
+          "enoughData",
+          "skills",
+          "parts",
+          "difficulties",
+          "foundationGaps",
+          "topics",
+          "openParts",
+          "criteria",
+          "weaknesses",
+          "strengths",
+          "thresholds"
+        ]
+      },
       "ExplanationOption": {
         "type": "object",
         "properties": {
@@ -33582,11 +34911,278 @@
                 "$ref": "#/components/schemas/AiQuota"
               }
             ]
+          },
+          "analysis": {
+            "description": "Phân tích năng lực bằng AI",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiQuota"
+              }
+            ]
           }
         },
         "required": [
           "explanation",
-          "swGrading"
+          "swGrading",
+          "analysis"
+        ]
+      },
+      "AiAnalysisStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "DONE"
+        ],
+        "description": "PENDING: đang chạy nền (hỏi lại sau vài giây) · DONE: xong"
+      },
+      "AiAnalysisSource": {
+        "type": "string",
+        "enum": [
+          "AI",
+          "RULE"
+        ],
+        "description": "AI: do AI viết · RULE: lời khuyên soạn sẵn theo quy tắc; null khi đang chạy"
+      },
+      "AiAnalysisFallback": {
+        "type": "string",
+        "enum": [
+          "AI_ERROR",
+          "AI_BUDGET_EXHAUSTED",
+          "USER_QUOTA_EXCEEDED"
+        ],
+        "description": "Chỉ khi RULE: AI_ERROR (AI lỗi hoặc trả sai cấu trúc) · AI_BUDGET_EXHAUSTED (hệ thống tạm hết lượt AI) · USER_QUOTA_EXCEEDED (học viên hết lượt trong lúc chờ)"
+      },
+      "AnalysisWeaknessNoteView": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilityItemKind"
+              }
+            ]
+          },
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "integer",
+            "nullable": true
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "topicId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "criterion": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "example": "P5/P6 – Từ loại"
+          },
+          "explanation": {
+            "type": "string",
+            "description": "Vì sao có thể yếu"
+          },
+          "actions": {
+            "description": "2–3 việc nên làm",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "skill",
+          "part",
+          "parts",
+          "topicId",
+          "criterion",
+          "name",
+          "explanation",
+          "actions"
+        ]
+      },
+      "AnalysisContentView": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "description": "Nhận xét tổng quan"
+          },
+          "weaknesses": {
+            "description": "Đúng các điểm yếu của stats.weaknesses, cùng thứ tự; con số lấy từ stats",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalysisWeaknessNoteView"
+            }
+          },
+          "strengths": {
+            "type": "string",
+            "description": "Ghi nhận điểm mạnh; \"\" khi không có"
+          },
+          "notes": {
+            "description": "Lưu ý (bỏ trống nhiều, hổng kiến thức nền), ≤ 3",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "summary",
+          "weaknesses",
+          "strengths",
+          "notes"
+        ]
+      },
+      "AiAnalysisView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "description": "PENDING: đang chạy nền (hỏi lại sau vài giây) · DONE: xong",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiAnalysisStatus"
+              }
+            ]
+          },
+          "source": {
+            "nullable": true,
+            "description": "AI: do AI viết · RULE: lời khuyên soạn sẵn theo quy tắc; null khi đang chạy",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiAnalysisSource"
+              }
+            ]
+          },
+          "fallbackReason": {
+            "nullable": true,
+            "description": "Chỉ khi RULE: AI_ERROR (AI lỗi hoặc trả sai cấu trúc) · AI_BUDGET_EXHAUSTED (hệ thống tạm hết lượt AI) · USER_QUOTA_EXCEEDED (học viên hết lượt trong lúc chờ)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiAnalysisFallback"
+              }
+            ]
+          },
+          "content": {
+            "nullable": true,
+            "description": "null khi đang chạy",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisContentView"
+              }
+            ]
+          },
+          "stats": {
+            "description": "Số liệu năng lực tại lúc yêu cầu phân tích",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilityStats"
+              }
+            ]
+          },
+          "model": {
+            "type": "string",
+            "nullable": true,
+            "example": "gemini-3.5-flash-lite",
+            "description": "\"fake\" khi chưa có API key; null khi đang chạy hoặc theo quy tắc"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "completedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "source",
+          "fallbackReason",
+          "content",
+          "stats",
+          "model",
+          "createdAt",
+          "completedAt"
+        ]
+      },
+      "AiAnalysisRequest": {
+        "type": "object",
+        "properties": {
+          "analysis": {
+            "$ref": "#/components/schemas/AiAnalysisView"
+          },
+          "reused": {
+            "type": "boolean",
+            "description": "true: số liệu không đổi so với lần AI phân tích gần nhất, trả lại kết quả đó, không tính lượt"
+          },
+          "quota": {
+            "description": "Lượt phân tích bằng AI hôm nay",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiQuota"
+              }
+            ]
+          }
+        },
+        "required": [
+          "analysis",
+          "reused",
+          "quota"
+        ]
+      },
+      "AiAnalysisLatest": {
+        "type": "object",
+        "properties": {
+          "analysis": {
+            "nullable": true,
+            "description": "Lần phân tích mới nhất; null khi chưa phân tích lần nào",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiAnalysisView"
+              }
+            ]
+          },
+          "statsChanged": {
+            "type": "boolean",
+            "description": "true: học viên đã làm thêm bài (số liệu hiện tại khác lần phân tích này), nên mời phân tích lại"
+          },
+          "quota": {
+            "description": "Lượt phân tích bằng AI hôm nay",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiQuota"
+              }
+            ]
+          }
+        },
+        "required": [
+          "analysis",
+          "statsChanged",
+          "quota"
         ]
       },
       "ManagedRole": {
@@ -34563,12 +36159,17 @@
           "swGrading": {
             "type": "number",
             "description": "Lượt gọi cho chấm Speaking/Writing"
+          },
+          "analysis": {
+            "type": "number",
+            "description": "Lượt gọi cho phân tích năng lực"
           }
         },
         "required": [
           "bucket",
           "explanation",
-          "swGrading"
+          "swGrading",
+          "analysis"
         ]
       },
       "AiModelRole": {
@@ -34716,8 +36317,13 @@
           },
           "explanationCap": {
             "type": "number",
-            "description": "Giải thích đáp án dừng khi tổng lượt đã dùng chạm mức này",
+            "description": "Giải thích đáp án và phân tích năng lực dừng khi tổng lượt đã dùng chạm mức này",
             "example": 700
+          },
+          "analysisUsed": {
+            "type": "number",
+            "description": "Lượt dùng cho phân tích năng lực",
+            "example": 15
           },
           "swGradingUsed": {
             "type": "number",
@@ -34743,6 +36349,7 @@
           "budget",
           "explanationUsed",
           "explanationCap",
+          "analysisUsed",
           "swGradingUsed",
           "swGradingReserved",
           "resetAt",
@@ -36106,13 +37713,21 @@
             "minimum": 1,
             "maximum": 500,
             "description": "Số câu Speaking/Writing chấm bằng AI của mỗi học viên mỗi ngày (tính cả chấm lại)"
+          },
+          "analysisDailyLimit": {
+            "type": "number",
+            "example": 3,
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Lượt phân tích năng lực bằng AI của mỗi học viên mỗi ngày; dùng chung phần ngân sách với giải thích đáp án"
           }
         },
         "required": [
           "dailyBudget",
           "explainDailyLimit",
           "swGradingReservedPercent",
-          "swGradingDailyLimit"
+          "swGradingDailyLimit",
+          "analysisDailyLimit"
         ]
       },
       "AiRanges": {
@@ -36129,13 +37744,17 @@
           },
           "swGradingDailyLimit": {
             "$ref": "#/components/schemas/SettingRange"
+          },
+          "analysisDailyLimit": {
+            "$ref": "#/components/schemas/SettingRange"
           }
         },
         "required": [
           "dailyBudget",
           "explainDailyLimit",
           "swGradingReservedPercent",
-          "swGradingDailyLimit"
+          "swGradingDailyLimit",
+          "analysisDailyLimit"
         ]
       },
       "AiSettingsView": {
@@ -36358,6 +37977,13 @@
             "maximum": 500,
             "description": "Số câu Speaking/Writing chấm bằng AI của mỗi học viên mỗi ngày (tính cả chấm lại)"
           },
+          "analysisDailyLimit": {
+            "type": "number",
+            "example": 3,
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Lượt phân tích năng lực bằng AI của mỗi học viên mỗi ngày; dùng chung phần ngân sách với giải thích đáp án"
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
@@ -36369,6 +37995,7 @@
           "explainDailyLimit",
           "swGradingReservedPercent",
           "swGradingDailyLimit",
+          "analysisDailyLimit",
           "updatedAt"
         ]
       },
@@ -36523,6 +38150,7 @@
           "attempt",
           "result",
           "ai-explanation",
+          "ai-analysis",
           "regrade",
           "role",
           "user",

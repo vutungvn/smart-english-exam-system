@@ -7,6 +7,7 @@ import { RAW_MAX, SETTING_RANGES } from '../../../infra/settings/settings.schema
 // (settings.schema.ts) để luật nằm một chỗ
 
 const {
+  analysisDailyLimit,
   conversionPoints,
   dailyBudget,
   explainDailyLimit,
@@ -101,6 +102,16 @@ export class AiSettingsDto {
   })
   @IsInt({ message: 'Số câu chấm Speaking/Writing phải là số nguyên' })
   swGradingDailyLimit: number;
+
+  @ApiProperty({
+    example: 3,
+    minimum: analysisDailyLimit.min,
+    maximum: analysisDailyLimit.max,
+    description:
+      'Lượt phân tích năng lực bằng AI của mỗi học viên mỗi ngày; dùng chung phần ngân sách với giải thích đáp án',
+  })
+  @IsInt({ message: 'Lượt phân tích năng lực phải là số nguyên' })
+  analysisDailyLimit: number;
 }
 
 export class RecordingSettingsDto {
