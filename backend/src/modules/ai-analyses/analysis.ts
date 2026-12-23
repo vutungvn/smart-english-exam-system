@@ -2,16 +2,22 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { Skill } from '../../generated/prisma/enums.js';
 import type { Pseudonyms } from '../../infra/ai/anonymizer.service.js';
-import type { AbilityItemKind } from '../progress/ability-stats.js';
+import type {
+  AbilityItemKind,
+  Assessment,
+  DataStatus,
+  Severity,
+  TrendDirection,
+} from '../progress/ability-stats.js';
 import type {
   AbilityItemView,
   AbilityStats,
   AbilityTrend,
 } from '../progress/ability-stats.types.js';
-import { ruleAdvice, weaknessRef } from './rule-advice.js';
+import { ruleAdvice, SKILL_LABELS, weaknessRef } from './rule-advice.js';
 
 /** Đổi prompt, cấu trúc kết quả hoặc dữ liệu gửi AI thì tăng số này: số liệu cũ coi như đã đổi */
-export const ANALYSIS_VERSION = 1;
+export const ANALYSIS_VERSION = 2;
 
 /** Tiền tố mã tạm của điểm yếu gửi AI (W1, W2…) */
 export const WEAKNESS_PREFIX = 'W';
@@ -23,8 +29,37 @@ const STRENGTHS_MAX = 600;
 const NOTE_MAX = 400;
 const NOTES_LIMIT = 3;
 
-/** AI không được nhắc mã tạm trong lời văn (học viên không biết W1 là gì) */
-const CODE_IN_TEXT = /\bW\d{1,2}\b/;
+/**
+ * Mã tạm (W1…) và giá trị thô (SEVERE, LISTENING…) không được xuất hiện trong lời văn: học viên
+ * không hiểu. Chỉ bắt chữ IN HOA nên "Listening", "Reading" viết thường vẫn hợp lệ
+ */
+const RAW_VALUE_IN_TEXT =
+  /\bW\d{1,2}\b|\b(?:SEVERE|MODERATE|IMPROVING|DECLINING|STABLE|INSUFFICIENT_DATA|LISTENING|READING|SPEAKING|WRITING|TOPIC|OPEN_PART|CRITERION)\b/;
+
+// Giá trị gửi AI viết sẵn bằng chữ dễ hiểu, vì AI hay chép nguyên giá trị vào lời văn
+const SEVERITY_TEXT: Record<Severity, string> = { SEVERE: 'yếu nặng', MODERATE: 'yếu vừa' };
+const TREND_TEXT: Record<TrendDirection, string> = {
+  IMPROVING: 'đang tăng',
+  DECLINING: 'đang giảm',
+  STABLE: 'ổn định',
+  INSUFFICIENT_DATA: 'chưa đủ dữ liệu để so sánh',
+};
+const DATA_STATUS_TEXT: Record<DataStatus, string> = {
+  ENOUGH: 'đủ dữ liệu',
+  LOW: 'ít dữ liệu',
+  NONE: 'chưa làm',
+};
+const ASSESSMENT_TEXT: Record<Assessment, string> = {
+  WEAK: 'yếu',
+  STRONG: 'mạnh',
+  OK: 'ổn',
+  INSUFFICIENT_DATA: 'chưa đủ mẫu',
+};
+const KIND_TEXT: Record<AbilityItemKind, string> = {
+  TOPIC: 'chủ đề trắc nghiệm',
+  OPEN_PART: 'dạng câu Speaking/Writing',
+  CRITERION: 'tiêu chí chấm Speaking/Writing',
+};
 
 /** Một điểm yếu kèm lời giải thích; phần định danh lấy từ số liệu hệ thống, không lấy từ AI */
 export interface AnalysisWeaknessNote {
@@ -70,7 +105,7 @@ export function fingerprintOf(stats: AbilityStats): string {
 
 function trendView(trend: AbilityTrend) {
   return {
-    direction: trend.direction,
+    direction: TREND_TEXT[trend.direction],
     recentPercent: trend.recent,
     previousPercent: trend.previous,
     deltaPoints: trend.delta,
@@ -79,8 +114,8 @@ function trendView(trend: AbilityTrend) {
 
 function itemView(item: AbilityItemView) {
   return {
-    type: item.kind,
-    skill: item.skill,
+    type: KIND_TEXT[item.kind],
+    skill: SKILL_LABELS[item.skill],
     ...(item.kind === 'TOPIC' ? { parts: item.parts } : {}),
     ...(item.kind === 'OPEN_PART' ? { part: item.part } : {}),
     name: item.name,
@@ -104,8 +139,8 @@ export function analysisPayload(stats: AbilityStats, codes: readonly string[]) {
       highSkipFromPercent: thresholds.highSkipPercent,
     },
     skills: stats.skills.map((skill) => ({
-      skill: skill.skill,
-      dataStatus: skill.dataStatus,
+      skill: SKILL_LABELS[skill.skill],
+      dataStatus: DATA_STATUS_TEXT[skill.dataStatus],
       samples: skill.samples,
       ratePercent: skill.rate,
       waitingForGrading: skill.pending,
@@ -115,7 +150,7 @@ export function analysisPayload(stats: AbilityStats, codes: readonly string[]) {
       trend: trendView(skill.trend),
     })),
     choiceParts: stats.parts.map((part) => ({
-      skill: part.skill,
+      skill: SKILL_LABELS[part.skill],
       part: part.part,
       name: part.name,
       questions: part.total,
@@ -127,27 +162,27 @@ export function analysisPayload(stats: AbilityStats, codes: readonly string[]) {
     speakingWritingParts: stats.openParts
       .filter((part) => part.total > 0)
       .map((part) => ({
-        skill: part.skill,
+        skill: SKILL_LABELS[part.skill],
         part: part.part,
         name: part.name,
         scoredQuestions: part.scored,
         blankQuestions: part.blank,
         scorePercent: part.percent,
-        assessment: part.assessment,
+        assessment: ASSESSMENT_TEXT[part.assessment],
         trend: trendView(part.trend),
       })),
     criteria: stats.criteria
       .filter((criterion) => criterion.samples > 0)
       .map((criterion) => ({
-        skill: criterion.skill,
+        skill: SKILL_LABELS[criterion.skill],
         criterion: criterion.label,
         averageOutOf5: criterion.average,
         samples: criterion.samples,
-        assessment: criterion.assessment,
+        assessment: ASSESSMENT_TEXT[criterion.assessment],
         trend: trendView(criterion.trend),
       })),
     foundationGaps: stats.foundationGaps.map((gap) => ({
-      skill: gap.skill,
+      skill: SKILL_LABELS[gap.skill],
       easyQuestions: gap.total,
       easyAccuracyPercent: gap.accuracy,
     })),
@@ -155,7 +190,7 @@ export function analysisPayload(stats: AbilityStats, codes: readonly string[]) {
       code: codes[index],
       ...itemView(item),
       weakBelowPercent: item.threshold,
-      severity: item.severity,
+      severity: item.severity ? SEVERITY_TEXT[item.severity] : null,
       trend: trendView(item.trend),
     })),
     strengths: stats.strengths.map(itemView),
@@ -167,10 +202,11 @@ export type AnalysisPayload = ReturnType<typeof analysisPayload>;
 export const ANALYSIS_SYSTEM = [
   'You are a TOEIC study coach for Vietnamese learners.',
   'You receive pre-computed statistics of one learner over the last days (JSON). The system already decided which items are weaknesses and strengths: explain them, do not re-judge them.',
-  'Write everything in Vietnamese, friendly and concrete. Keep TOEIC terms, skill names and Part names in English (Listening, Part 5, Incomplete Sentences...).',
+  'Write everything in Vietnamese, friendly and concrete, addressing the learner directly as "bạn" (never "học viên"). Keep TOEIC terms and Part names in English (Part 5, Incomplete Sentences...). Write skill names exactly as Listening, Reading, Speaking, Writing.',
+  'Write for the learner, not for a developer: never copy JSON field names or raw values (ratePercent, severity, highSkip, dataStatus...) and never write words in ALL CAPS.',
   'Use only numbers that appear in the data; never invent scores, percentages, question counts or facts.',
-  'summary: 3-5 sentences on the current level across the skills that have data, their trends and the most important point. Skills with dataStatus NONE were not practised: do not call them weak.',
-  'weaknesses: exactly one entry per weakness code given, no more, no less. For each: explain why the learner is probably weak at it (based on the question type, the criterion, the trend and the severity), then give 2-3 concrete actions.',
+  'summary: 3-5 sentences on the current level across the skills that have data, their trends and the most important point. Skills with dataStatus "chưa làm" were not practised: do not call them weak.',
+  'weaknesses: exactly one entry per weakness code given, no more, no less. The screen already shows each weakness\'s percentage, threshold and number of questions next to your text, so do not repeat them. In 2-3 sentences explain the likely causes specific to this question type or criterion (and the trend when it is "đang giảm"); say "đây là điểm yếu nặng" in plain words when severity is "yếu nặng". Then give 2-3 concrete, practical actions.',
   'Never write the codes (W1, W2...) in any text: refer to items by their name.',
   'strengths: 1-2 sentences acknowledging the strengths; empty string when there is none.',
   'notes: at most 3 short notes. When highSkip is true, say the learner leaves many questions blank and advise finishing the test and managing time, which is different from studying knowledge. When foundationGaps is not empty, advise reviewing basic knowledge before hard questions. Otherwise notes may be empty.',
@@ -231,8 +267,8 @@ export function analysisSchema(codes: readonly string[]) {
           output.strengths,
           ...output.notes,
           ...output.weaknesses.flatMap((item) => [item.explanation, ...item.actions]),
-        ].some((text) => CODE_IN_TEXT.test(text)),
-      'Không được nhắc mã điểm yếu trong lời văn',
+        ].some((text) => RAW_VALUE_IN_TEXT.test(text)),
+      'Không được nhắc mã điểm yếu hoặc giá trị thô trong lời văn',
     );
 }
 

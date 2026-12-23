@@ -21,10 +21,7 @@ import { TeacherLayout } from './layouts/teacher/TeacherLayout';
 import { AdminLayout } from './layouts/admin/AdminLayout';
 
 // TẠM: các mục menu học viên chưa làm, hiện trang "đang phát triển" trong layout
-const STUDENT_PLACEHOLDERS = [
-  { path: 'ai-analysis', title: 'Phân tích AI' },
-  { path: 'assistant', title: 'Trợ giảng AI' },
-];
+const STUDENT_PLACEHOLDERS = [{ path: 'assistant', title: 'Trợ giảng AI' }];
 
 /**
  * Tải chậm một trang: mỗi trang thành một chunk riêng, chỉ tải khi vào route đó, để bundle chính
@@ -139,6 +136,15 @@ export const router = createBrowserRouter([
                   ...lazyPage(
                     () => import('@/features/progress/pages/ProgressPage'),
                     'ProgressPage',
+                  ),
+                },
+              ]),
+              withPermission(PERMISSION.AI_ANALYSIS_VIEW, [
+                {
+                  path: 'ai-analysis',
+                  ...lazyPage(
+                    () => import('@/features/ai-analysis/pages/AiAnalysisPage'),
+                    'AiAnalysisPage',
                   ),
                 },
               ]),

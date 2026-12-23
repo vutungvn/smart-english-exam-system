@@ -34,7 +34,12 @@ const SECTIONS: SidebarSection[] = [
       icon: ChartNoAxesColumn,
       permission: PERMISSION.RESULT_VIEW,
     },
-    { to: '/app/ai-analysis', label: 'Phân tích AI', icon: BrainCircuit },
+    {
+      to: '/app/ai-analysis',
+      label: 'Phân tích AI',
+      icon: BrainCircuit,
+      permission: PERMISSION.AI_ANALYSIS_VIEW,
+    },
     { to: '/app/assistant', label: 'Trợ giảng AI', icon: Bot, badge: 'AI', badgeTone: 'ai' },
   ],
 ];

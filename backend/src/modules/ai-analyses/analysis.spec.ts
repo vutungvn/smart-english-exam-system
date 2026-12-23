@@ -106,11 +106,17 @@ describe('analysisPayload, analysisPrompt', () => {
     expect(payload.weaknesses.map((item) => item.code)).toEqual(
       stats.weaknesses.map((_, index) => `W${index + 1}`),
     );
-    expect(payload.weaknesses[0]).toMatchObject({ name: 'P5/P6 – Từ loại', severity: 'SEVERE' });
-    expect(payload.skills.find((skill) => skill.skill === LISTENING)?.highSkip).toBe(true);
+    expect(payload.weaknesses[0]).toMatchObject({
+      name: 'P5/P6 – Từ loại',
+      skill: 'Reading',
+      severity: 'yếu nặng',
+    });
+    expect(payload.skills.find((skill) => skill.skill === 'Listening')?.highSkip).toBe(true);
     expect(payload.foundationGaps).toEqual([
-      { skill: READING, easyQuestions: 20, easyAccuracyPercent: 25 },
+      { skill: 'Reading', easyQuestions: 20, easyAccuracyPercent: 25 },
     ]);
+    // Giá trị thô không được gửi đi (AI hay chép nguyên vào lời văn)
+    expect(prompt).not.toMatch(/SEVERE|MODERATE|DECLINING|INSUFFICIENT_DATA|"READING"|"LISTENING"/);
     expect(prompt).toContain(`exactly these, in this order): ${codes.join(', ')}`);
   });
 });
@@ -149,6 +155,11 @@ describe('analysisSchema', () => {
       { ...output, summary: 'x'.repeat(1501) },
       { ...output, weaknesses: [{ ...first, actions: ['Một việc'] }, ...rest] },
       { ...output, weaknesses: [{ ...first, explanation: 'Mục W1 còn yếu.' }, ...rest] },
+      {
+        ...output,
+        weaknesses: [{ ...first, explanation: 'Mức độ nghiêm trọng là SEVERE.' }, ...rest],
+      },
+      { ...output, summary: 'Kỹ năng LISTENING còn yếu.' },
       { ...output, notes: ['a', 'b', 'c', 'd'] },
     ];
     for (const bad of cases) expect(schema.safeParse(bad).success).toBe(false);

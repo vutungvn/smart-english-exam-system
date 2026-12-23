@@ -7,6 +7,7 @@ import { WeakTopicsCard } from '@/features/progress/components/WeakTopicsCard';
 import type { ProgressRange } from '@/features/progress/progress-meta';
 import { useAppSelector } from '@/hooks/hooks';
 import { selectCurrentUser } from '@/store/slice/auth-slice';
+import { AiAnalysisCard } from './components/AiAnalysisCard';
 import { InProgressExamCard } from './components/InProgressExamCard';
 import { NewExamsCard } from './components/NewExamsCard';
 import { SkillScoreCards } from './components/SkillScoreCards';
@@ -28,6 +29,7 @@ export function StudentDashboardPage() {
   const can = useCan();
   const canResult = can(PERMISSION.RESULT_VIEW);
   const canAttempt = can(PERMISSION.ATTEMPT_VIEW);
+  const canAnalysis = can(PERMISSION.AI_ANALYSIS_VIEW);
   const trendQuery = useGetScoreTrendQuery('all', { skip: !canResult });
   const skillsQuery = useGetProgressSkillsQuery('all', { skip: !canResult });
   const trend = trendQuery.data?.data;
@@ -69,6 +71,7 @@ export function StudentDashboardPage() {
         {canAttempt && <InProgressExamCard />}
       </div>
       {canResult && !failed && <SkillScoreCards trend={trend} skills={skills} />}
+      {canAnalysis && <AiAnalysisCard canResult={canResult} />}
       {canResult && (
         <div className={ROW}>
           <ScoreTrendCard
