@@ -86,18 +86,12 @@ export function AdminUsersPage() {
 
       <UserFilters filters={filters} hasFilters={hasFilters} onChange={update} onClear={clear} />
 
-      <section
-        aria-label="Danh sách người dùng"
-        className="overflow-hidden rounded-3xl border border-border bg-white shadow-2xs"
-      >
-        <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
-          <h2 className="flex items-center gap-2 font-bold text-foreground">
-            <Users className="size-5 text-primary" />
-            Danh sách người dùng
-          </h2>
+      <section aria-label="Danh sách người dùng" className="overflow-hidden surface-card">
+        <div className="flex items-center gap-3 px-5 py-4 sm:px-6">
+          <h2 className="text-lg font-semibold text-foreground">Danh sách người dùng</h2>
           {meta && (
-            <span className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">{meta.total}</span> người dùng
+            <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-brand-deep tabular-nums">
+              {meta.total} người dùng
             </span>
           )}
         </div>
@@ -115,7 +109,7 @@ export function AdminUsersPage() {
               <button
                 type="button"
                 onClick={clear}
-                className="h-10 rounded-xl border border-border px-4 text-sm font-semibold text-slate-700 hover:bg-accent"
+                className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
                 Xóa bộ lọc
               </button>
@@ -136,20 +130,20 @@ export function AdminUsersPage() {
             onUnlock={(user) => setAction({ kind: 'unlock', user })}
           />
         )}
-
-        {meta && meta.total > 0 && (
-          <div className="border-t border-border px-5 py-4">
-            <Pagination
-              page={filters.page}
-              totalPages={meta.totalPages}
-              limit={filters.limit}
-              pageSizes={PAGE_SIZES}
-              onPageChange={(page) => update({ page })}
-              onLimitChange={(limit) => update({ limit })}
-            />
-          </div>
-        )}
       </section>
+
+      {meta && meta.total > 0 && (
+        <div className="surface-card px-5 py-4 sm:px-6">
+          <Pagination
+            page={filters.page}
+            totalPages={meta.totalPages}
+            limit={filters.limit}
+            pageSizes={PAGE_SIZES}
+            onPageChange={(page) => update({ page })}
+            onLimitChange={(limit) => update({ limit })}
+          />
+        </div>
+      )}
 
       <EditUserDialog user={target('edit')} onClose={closeAction} onDone={done} />
       <LockUserDialog user={target('lock')} onClose={closeAction} onDone={done} />

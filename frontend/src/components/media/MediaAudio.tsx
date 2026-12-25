@@ -57,7 +57,7 @@ export function MediaAudio({ url, className }: MediaAudioProps) {
   if (src) return <AudioPlayer src={src} className={className} />;
 
   const boxClass = cn(
-    'flex h-13.5 w-full items-center gap-2.5 rounded-full bg-slate-100 px-4 text-sm',
+    'flex h-13.5 w-full items-center gap-2.5 rounded-full bg-background px-4 text-sm',
     className,
   );
 

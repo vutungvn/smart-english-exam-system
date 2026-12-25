@@ -67,7 +67,7 @@ export function AdminSettingsPage() {
             to={`${AUDIT_LOGS_PATH}?entity=setting`}
             className={cn(
               buttonVariants({ variant: 'outline' }),
-              'h-10 rounded-xl bg-white px-4 font-semibold shadow-2xs',
+              'h-11 rounded-xl bg-white px-4 font-semibold',
             )}
           >
             <History />
@@ -79,7 +79,7 @@ export function AdminSettingsPage() {
       {isLoading ? (
         <SettingsSkeleton />
       ) : !settings ? (
-        <section className="rounded-3xl border border-border bg-white shadow-2xs">
+        <section className="surface-card">
           <ErrorState
             message={error ? toApiError(error).message : 'Không tải được dữ liệu'}
             onRetry={() => void refetch()}
@@ -90,7 +90,7 @@ export function AdminSettingsPage() {
           <div
             role="tablist"
             aria-label="Nhóm cấu hình"
-            className="flex gap-0.5 overflow-x-auto rounded-2xl border border-border bg-white p-1.5 shadow-2xs sm:gap-1"
+            className="flex gap-0.5 overflow-x-auto rounded-2xl bg-white shadow-card p-1.5 sm:gap-1"
           >
             {SETTING_TABS.map(({ value, label, icon: Icon }) => (
               <button
@@ -102,16 +102,16 @@ export function AdminSettingsPage() {
                 aria-controls={`settings-panel-${value}`}
                 onClick={() => setParams({ tab: value }, { replace: true })}
                 className={cn(
-                  'flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl px-1.5 text-[13px] font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-primary/30 sm:flex-none sm:gap-2 sm:px-4 sm:text-sm',
+                  'flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-1.5 text-[13px] font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-primary/30 sm:flex-none sm:gap-2 sm:px-4 sm:text-sm',
                   tab === value
-                    ? 'bg-accent text-brand'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-foreground',
+                    ? 'bg-primary text-white'
+                    : 'text-muted-foreground hover:bg-surface-low hover:text-foreground',
                 )}
               >
                 <Icon className="hidden size-4 sm:block" />
                 {label}
                 {dirty[value] && (
-                  <span className="size-1.5 rounded-full bg-primary" title="Có thay đổi chưa lưu" />
+                  <span className="size-1.5 rounded-full bg-warning" title="Có thay đổi chưa lưu" />
                 )}
               </button>
             ))}
@@ -150,14 +150,14 @@ export function AdminSettingsPage() {
             <Button
               type="button"
               variant="ghost"
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
               onClick={() => blocker.reset?.()}
             >
               Ở lại
             </Button>
             <Button
               type="button"
-              className="h-10 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
+              className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
               onClick={() => blocker.proceed?.()}
             >
               Rời trang
@@ -180,8 +180,8 @@ export function AdminSettingsPage() {
 function SettingsSkeleton() {
   return (
     <div aria-hidden className="space-y-6">
-      <div className="h-13 animate-pulse rounded-2xl bg-slate-100" />
-      <div className="h-96 animate-pulse rounded-3xl bg-slate-100" />
+      <div className="h-13 animate-pulse rounded-2xl bg-border/60" />
+      <div className="h-96 animate-pulse rounded-3xl bg-border/60" />
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { formatNumber, formatPercent } from '@/features/admin/dashboard-meta';
 import { cn } from '@/lib/utils';
 import { AI_ERROR_LABELS, AI_MODEL_ROLE_LABELS } from '../ai-meta';
 
-const cardClass = 'rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6';
+const cardClass = 'surface-card p-5 sm:p-6';
 
 /** Phân bổ lượt gọi theo model: dùng model dự phòng nhiều là dấu hiệu model chính hay hết lượt */
 export function AiModelsCard({ models, calls }: { models: AiModelUsage[]; calls: number }) {
@@ -16,7 +16,7 @@ export function AiModelsCard({ models, calls }: { models: AiModelUsage[]; calls:
         Model chính hết lượt thì hệ thống tự chuyển sang model dự phòng
       </p>
       {models.length === 0 ? (
-        <p className="mt-5 rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm text-muted-foreground">
+        <p className="mt-5 rounded-2xl bg-surface-low px-4 py-6 text-center text-sm text-muted-foreground">
           Chưa có lượt gọi nào trong kỳ.
         </p>
       ) : (
@@ -74,7 +74,7 @@ export function AiErrorsCard({ errors }: { errors: AiErrorCount[] }) {
                   {formatNumber(item.count)}
                 </span>
               </div>
-              <ShareBar value={item.count} total={total} className="bg-rose-400" />
+              <ShareBar value={item.count} total={total} className="bg-destructive/70" />
             </li>
           );
         })}
@@ -93,7 +93,7 @@ function ShareBar({
   className: string;
 }) {
   return (
-    <div aria-hidden className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
+    <div aria-hidden className="mt-1.5 h-2 overflow-hidden rounded-full bg-background">
       <div
         className={cn('h-full rounded-full', className)}
         style={{ width: `${total > 0 ? (value / total) * 100 : 0}%` }}

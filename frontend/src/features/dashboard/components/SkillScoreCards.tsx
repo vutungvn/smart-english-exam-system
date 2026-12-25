@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Minus, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronUp, Minus } from 'lucide-react';
 import type { ProgressSkills, ScoreTrend, Skill } from '@/api/generated';
 import { formatPercent } from '@/features/progress/progress-meta';
 import { cn } from '@/lib/utils';
@@ -84,65 +84,61 @@ export function SkillScoreCards({
 }) {
   if (!trend || !skills) {
     return (
-      <ul aria-busy className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+      <ul aria-busy className="grid grid-cols-2 gap-4 xl:grid-cols-4 xl:gap-6">
         {SKILLS.map((skill) => (
-          <li
-            key={skill}
-            className="h-48 animate-pulse rounded-[20px] border border-border bg-white"
-          />
+          <li key={skill} className="h-38 animate-pulse surface-card" />
         ))}
       </ul>
     );
   }
 
   return (
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+    <ul className="grid grid-cols-2 gap-4 xl:grid-cols-4 xl:gap-6">
       {SKILLS.map((skill) => {
         const meta = SKILL_META[skill];
         const Icon = meta.icon;
         const card = cardOf(skill, trend, skills);
 
         return (
-          <li key={skill} className="rounded-[20px] border border-border bg-white p-5 shadow-2xs">
-            <div className="flex items-center justify-between">
-              <span
-                className={cn(
-                  'flex size-11 items-center justify-center rounded-xl',
-                  meta.soft,
-                  meta.iconColor,
-                )}
-              >
-                <Icon className="size-5" />
+          <li
+            key={skill}
+            title={card.note}
+            className={cn('flex flex-col rounded-3xl p-4 shadow-card sm:p-5', meta.soft, meta.ink)}
+          >
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-white sm:size-10">
+                <Icon className={cn('size-5', meta.iconColor)} />
               </span>
+              {/* Màn hẹp: tên kỹ năng xuống dòng riêng dưới icon */}
+              <h3 className="font-semibold max-sm:order-last max-sm:w-full">{meta.label}</h3>
               {card.delta !== null && <DeltaBadge delta={card.delta} />}
             </div>
-
-            <div className="mt-4 flex items-center gap-2">
-              <h3 className="font-semibold text-foreground">{meta.label}</h3>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:mt-4">
+              <p className="whitespace-nowrap">
+                <span className="text-xl font-bold tracking-tight text-foreground tabular-nums sm:text-2xl">
+                  {card.value}
+                </span>
+                {card.max && <span className="text-sm tabular-nums"> / {card.max}</span>}
+              </p>
               {meta.aiScored && (
                 <span
                   title="Điểm do AI chấm theo tiêu chí, không phải điểm thi chính thức"
-                  className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-brand"
+                  className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold whitespace-nowrap"
                 >
-                  <Sparkles className="size-3" />
                   AI ước lượng
                 </span>
               )}
             </div>
-            <p className="mt-1">
-              <span className="text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
-                {card.value}
-              </span>
-              {card.max && <span className="text-sm font-medium text-subtle"> / {card.max}</span>}
-            </p>
-
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className={cn('h-full rounded-full', meta.bar)}
-                style={{ width: `${card.percent}%` }}
-              />
+            {/* Có điểm quy đổi thì con số đã đủ rõ, chỉ giữ ghi chú cho trình đọc màn hình */}
+            <p className={card.max ? 'sr-only' : 'mt-1 text-xs'}>{card.note}</p>
+            <div className="mt-auto pt-3 sm:pt-4">
+              <div className="h-2 overflow-hidden rounded-full bg-white">
+                <div
+                  className={cn('h-full rounded-full', meta.bar)}
+                  style={{ width: `${card.percent}%` }}
+                />
+              </div>
             </div>
-            <p className="mt-3 text-sm text-muted-foreground">{card.note}</p>
           </li>
         );
       })}
@@ -156,12 +152,8 @@ function DeltaBadge({ delta }: { delta: number }) {
     <span
       title="So với lần trước"
       className={cn(
-        'inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold tabular-nums',
-        delta > 0
-          ? 'bg-emerald-50 text-emerald-700'
-          : delta < 0
-            ? 'bg-danger-soft text-destructive'
-            : 'bg-slate-100 text-slate-600',
+        'ml-auto inline-flex items-center gap-0.5 rounded-full bg-white px-2 py-0.5 text-xs font-semibold tabular-nums',
+        delta < 0 && 'text-destructive',
       )}
     >
       <Icon className="size-3.5" />

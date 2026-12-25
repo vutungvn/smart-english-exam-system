@@ -34,9 +34,9 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
       title="Bảo mật & đăng nhập"
       description="Quản lý mật khẩu và theo dõi các lần đăng nhập vào tài khoản"
     >
-      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl bg-surface-low p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3.5">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-2xs">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary">
             <KeyRound className="size-5" />
           </span>
           <div>
@@ -50,7 +50,7 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
         </div>
         <Link
           to={`${areaPath}/profile/password`}
-          className="inline-flex h-10 w-fit items-center gap-1.5 rounded-xl border border-primary/30 bg-white px-4 text-sm font-semibold text-primary transition-colors hover:bg-accent"
+          className="inline-flex h-11 w-fit items-center gap-1.5 rounded-xl border border-primary/30 bg-white px-4 text-sm font-semibold text-primary transition-colors hover:bg-accent"
         >
           {hasPassword ? 'Đổi mật khẩu' : 'Tạo mật khẩu'}
           <ArrowRight className="size-4" />
@@ -73,7 +73,7 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
       {/* Màn hẹp: bảng cuộn ngang trong khung, không làm tràn trang */}
       <div className="mt-3 overflow-x-auto rounded-2xl border border-border">
         <table className="w-full min-w-160 text-sm">
-          <thead className="bg-background text-left text-xs font-semibold text-muted-foreground">
+          <thead className="bg-surface-low text-left text-xs font-semibold text-muted-foreground">
             <tr>
               <th scope="col" className="px-4 py-3">
                 Thời gian
@@ -94,7 +94,7 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
               Array.from({ length: 3 }, (_, i) => (
                 <tr key={i}>
                   <td colSpan={4} className="px-4 py-3">
-                    <span className="block h-5 animate-pulse rounded-md bg-slate-100" />
+                    <span className="block h-5 animate-pulse rounded-md bg-border/60" />
                   </td>
                 </tr>
               ))}
@@ -139,7 +139,7 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
                   >
                     {formatDateTime(item.createdAt)}
                     {index === 0 && item.success && (
-                      <span className="ml-2 rounded-md bg-skill-listening/12 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                      <span className="ml-2 rounded-md bg-skill-listening/12 px-1.5 py-0.5 text-[11px] font-semibold text-success">
                         Mới nhất
                       </span>
                     )}
@@ -155,7 +155,7 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
                     {item.success ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-skill-listening/12 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-skill-listening/12 px-2.5 py-1 text-xs font-semibold text-success">
                         <Check className="size-3.5" />
                         Thành công
                       </span>

@@ -16,7 +16,7 @@ const SAMPLE_QUESTIONS = [
     badge: 'P1',
     title: 'Mô tả tranh văn phòng',
     meta: 'Đã duyệt · Audio + hình ảnh',
-    tone: 'bg-skill-listening/12 text-emerald-700',
+    tone: 'bg-skill-listening/12 text-success',
   },
   {
     badge: 'P5',
@@ -28,7 +28,7 @@ const SAMPLE_QUESTIONS = [
     badge: 'SW',
     title: 'Speaking: mô tả bức ảnh',
     meta: 'Đã duyệt · Có tiêu chí chấm AI',
-    tone: 'bg-skill-speaking/12 text-violet-700',
+    tone: 'bg-skill-speaking/12 text-skill-speaking-ink',
   },
 ];
 
@@ -54,7 +54,7 @@ export function TeacherSection() {
           {/* TẠM: trang đăng ký giáo viên kèm minh chứng làm ở SPRINT-36 */}
           <Link
             to="/register"
-            className="mt-9 inline-flex h-12 items-center gap-2 rounded-xl bg-linear-to-r from-primary to-brand px-6 font-semibold text-white shadow-lg shadow-primary/30 transition hover:brightness-95"
+            className="mt-9 inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-6 font-semibold text-white shadow-lg shadow-primary/30 transition hover:bg-brand"
           >
             Đăng ký làm giáo viên
             <ArrowRight className="size-4" />
@@ -64,7 +64,7 @@ export function TeacherSection() {
         <div
           role="img"
           aria-label="Minh họa giao diện ngân hàng câu hỏi dành cho giáo viên"
-          className="rounded-3xl border border-border bg-background p-5 shadow-xl shadow-slate-900/5 sm:p-6"
+          className="rounded-3xl border border-border bg-background p-5 shadow-xl shadow-navy/5 sm:p-6"
         >
           <div className="flex items-center justify-between gap-3">
             <p className="flex items-center gap-2 font-bold text-foreground">

@@ -16,7 +16,7 @@ export function PartSummary({ parts }: { parts: ImportPartCount[] }) {
       ) : (
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-xs font-semibold tracking-wider text-subtle uppercase">
+            <tr className="border-b border-border bg-surface-low text-left text-xs font-semibold text-muted-foreground">
               <th className="px-5 py-3 font-semibold">Part</th>
               <th className="px-3 py-3 text-right font-semibold">Nhóm</th>
               <th className="px-5 py-3 text-right font-semibold">Câu</th>

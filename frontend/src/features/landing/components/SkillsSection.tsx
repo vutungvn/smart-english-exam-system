@@ -11,10 +11,10 @@ const SKILLS = [
     scale: '5–495',
     description: 'Part 1–4: mô tả tranh, hỏi đáp, hội thoại và bài nói. Xem lại kèm lời thoại.',
     count: '100 câu hỏi',
-    border: 'border-l-skill-listening',
-    soft: 'bg-skill-listening/12',
+    card: 'bg-skill-listening-soft',
+    soft: 'bg-white',
     iconColor: 'text-skill-listening',
-    text: 'text-emerald-700',
+    text: 'text-skill-listening-ink',
   },
   {
     icon: BookOpen,
@@ -22,10 +22,10 @@ const SKILLS = [
     scale: '5–495',
     description: 'Part 5–7: hoàn thành câu, hoàn thành đoạn văn, đọc hiểu đơn và đa văn bản.',
     count: '100 câu hỏi',
-    border: 'border-l-skill-reading',
-    soft: 'bg-skill-reading/12',
+    card: 'bg-skill-reading-soft',
+    soft: 'bg-white',
     iconColor: 'text-skill-reading',
-    text: 'text-brand',
+    text: 'text-skill-reading-ink',
   },
   {
     icon: Mic,
@@ -33,10 +33,10 @@ const SKILLS = [
     scale: '0–200',
     description: 'Ghi âm ngay trên trình duyệt, có thời gian chuẩn bị và trả lời như thi thật.',
     count: '11 câu hỏi',
-    border: 'border-l-skill-speaking',
-    soft: 'bg-skill-speaking/12',
+    card: 'bg-skill-speaking-soft',
+    soft: 'bg-white',
     iconColor: 'text-skill-speaking',
-    text: 'text-violet-700',
+    text: 'text-skill-speaking-ink',
   },
   {
     icon: PenLine,
@@ -44,10 +44,10 @@ const SKILLS = [
     scale: '0–200',
     description: 'Từ viết câu theo tranh, trả lời email đến bài luận nêu quan điểm.',
     count: '8 câu hỏi',
-    border: 'border-l-skill-writing',
-    soft: 'bg-skill-writing/15',
-    iconColor: 'text-amber-500',
-    text: 'text-amber-700',
+    card: 'bg-skill-writing-soft',
+    soft: 'bg-white',
+    iconColor: 'text-warning',
+    text: 'text-on-warning-soft',
   },
 ];
 
@@ -60,15 +60,15 @@ export function SkillsSection() {
         description="Bao quát trọn vẹn từ nghe, đọc trắc nghiệm đến nói và viết tự luận."
       />
 
-      <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {SKILLS.map((skill) => {
           const Icon = skill.icon;
           return (
             <li
               key={skill.name}
               className={cn(
-                'flex flex-col rounded-[20px] border border-l-4 border-border bg-background p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5',
-                skill.border,
+                'flex flex-col rounded-3xl p-6 transition duration-300 hover:-translate-y-1 hover:shadow-card-hover',
+                skill.card,
               )}
             >
               <span

@@ -75,6 +75,7 @@ export class AdminAiService {
       budget: ai.dailyBudget,
       explanationUsed: usage.byFeature[AiFeature.EXPLANATION],
       explanationCap,
+      analysisUsed: usage.byFeature[AiFeature.ANALYSIS],
       swGradingUsed: usage.byFeature[AiFeature.SW_GRADING],
       swGradingReserved: ai.dailyBudget - explanationCap,
       resetAt: usage.resetAt,
@@ -136,6 +137,7 @@ export class AdminAiService {
       );
     const explanation = series(AiFeature.EXPLANATION);
     const swGrading = series(AiFeature.SW_GRADING);
+    const analysis = series(AiFeature.ANALYSIS);
 
     return {
       range: { from: range.from, to: range.to },
@@ -147,6 +149,7 @@ export class AdminAiService {
         bucket,
         explanation: explanation[index],
         swGrading: swGrading[index],
+        analysis: analysis[index],
       })),
       models: countModels(
         modelRows.map((row) => ({ model: row.model, status: row.status, count: row._count._all })),

@@ -11,7 +11,7 @@ export function AuthCard({ children, className, accent }: AuthCardProps) {
   return (
     <section
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-slate-100 bg-card p-6 shadow-xl shadow-slate-200/60 tall:sm:p-8',
+        'relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-xl shadow-navy/5 tall:sm:p-8',
         className,
       )}
     >

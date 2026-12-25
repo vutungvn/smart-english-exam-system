@@ -82,7 +82,9 @@ export function AiExplanationPanel({ attemptId, question, blanks }: AiExplanatio
         role="alert"
         className={cn(
           'mt-4 flex flex-wrap items-start gap-x-3 gap-y-2 rounded-2xl px-4 py-3 text-sm',
-          quotaExceeded ? 'bg-amber-50 text-amber-800' : 'bg-danger-soft text-destructive',
+          quotaExceeded
+            ? 'bg-warning-soft text-on-warning-soft'
+            : 'bg-danger-soft text-destructive',
         )}
       >
         <CircleAlert className="mt-0.5 size-4 shrink-0" />
@@ -125,7 +127,7 @@ function QuotaHint({ quota }: { quota: AiQuota }) {
     );
   }
   return (
-    <span className="text-xs text-amber-700">
+    <span className="text-xs text-on-warning-soft">
       Hết lượt hôm nay (lượt mới lúc {formatTime(quota.resetAt)}); câu đã có lời giải thích sẵn vẫn
       xem được
     </span>
@@ -149,12 +151,12 @@ function ExplanationView({
         <Sparkles className="size-4" />
         Giải thích bằng AI
         {explanation.model === 'fake' && (
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">
+          <span className="rounded-full bg-warning/20 px-2 py-0.5 text-xs font-semibold text-on-warning-soft">
             Dữ liệu mẫu
           </span>
         )}
       </h3>
-      <p className="mt-2 wrap-break-word whitespace-pre-line text-slate-800">
+      <p className="mt-2 wrap-break-word whitespace-pre-line text-foreground">
         {explanation.summary}
       </p>
 
@@ -168,22 +170,22 @@ function ExplanationView({
               key={item.label}
               className={cn(
                 'flex gap-3 rounded-xl px-3 py-2',
-                correct ? 'bg-emerald-50' : chosen ? 'bg-danger-soft' : 'bg-white',
+                correct ? 'bg-success-soft' : chosen ? 'bg-danger-soft' : 'bg-white',
               )}
             >
               <span
                 className={cn(
                   'flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold',
                   correct
-                    ? 'bg-emerald-500 text-white'
+                    ? 'bg-skill-listening text-white'
                     : chosen
                       ? 'bg-destructive text-white'
-                      : 'bg-slate-100 text-slate-600',
+                      : 'bg-background text-muted-foreground',
                 )}
               >
                 {item.label}
               </span>
-              <p className="min-w-0 flex-1 wrap-break-word text-slate-700">
+              <p className="min-w-0 flex-1 wrap-break-word text-foreground">
                 {chosen && (
                   <span
                     className={cn(
@@ -206,7 +208,7 @@ function ExplanationView({
           <p className="text-xs font-semibold text-subtle">Từ vựng, ngữ pháp cần nhớ</p>
           <ul className="mt-1.5 space-y-1">
             {explanation.keyPoints.map((point) => (
-              <li key={point.term} className="wrap-break-word text-slate-700">
+              <li key={point.term} className="wrap-break-word text-foreground">
                 <span className="font-semibold text-foreground">{point.term}</span>: {point.note}
               </li>
             ))}
@@ -215,8 +217,8 @@ function ExplanationView({
       )}
 
       {explanation.tip && (
-        <p className="mt-3 flex gap-2 rounded-xl bg-white px-3 py-2 text-slate-700">
-          <Lightbulb className="mt-0.5 size-4 shrink-0 text-amber-500" />
+        <p className="mt-3 flex gap-2 rounded-xl bg-white px-3 py-2 text-foreground">
+          <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" />
           <span className="min-w-0 wrap-break-word">
             <span className="font-semibold text-foreground">Mẹo: </span>
             {explanation.tip}

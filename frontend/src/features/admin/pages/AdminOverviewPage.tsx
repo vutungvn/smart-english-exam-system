@@ -16,16 +16,20 @@ import { useDashboardFilters } from '../hooks/use-dashboard-filters';
 // Lối tắt tới các mục quản trị hay dùng (theo Stitch, khối "Truy cập nhanh")
 const QUICK_LINKS = [
   { path: 'users', hint: 'Tìm kiếm, sửa, khóa tài khoản', tone: 'bg-accent text-primary' },
-  { path: 'roles', hint: 'Phân quyền theo vai trò', tone: 'bg-violet-50 text-violet-600' },
+  {
+    path: 'roles',
+    hint: 'Phân quyền theo vai trò',
+    tone: 'bg-skill-speaking-soft text-skill-speaking',
+  },
   {
     path: 'settings',
     hint: 'Bảng quy đổi điểm, ghi âm Speaking',
-    tone: 'bg-slate-100 text-slate-600',
+    tone: 'bg-background text-muted-foreground',
   },
   {
     path: 'audit-logs',
     hint: 'Tra cứu thao tác quản trị',
-    tone: 'bg-emerald-50 text-emerald-600',
+    tone: 'bg-success-soft text-success',
   },
 ];
 
@@ -65,7 +69,7 @@ export function AdminOverviewPage() {
       ) : error && !overview ? (
         <section
           role="alert"
-          className="flex flex-col items-center gap-3 rounded-3xl border border-border bg-white px-6 py-12 text-center"
+          className="flex flex-col items-center gap-3 surface-card px-6 py-12 text-center"
         >
           <p className="font-semibold text-foreground">Không tải được số liệu thống kê</p>
           <p className="text-sm text-muted-foreground">{toApiError(error).message}</p>
@@ -89,20 +93,17 @@ export function AdminOverviewPage() {
         )
       )}
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <TrendChartCard arg={arg} by={by} onByChange={setBy} className="xl:col-span-2" />
         <RecentAuditCard />
       </div>
 
-      <section
-        aria-labelledby="quick-links"
-        className="rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6"
-      >
+      <section aria-labelledby="quick-links" className="surface-card p-5 sm:p-6">
         <h2 id="quick-links" className="text-lg font-bold text-foreground">
           Truy cập nhanh
         </h2>
         <p className="mt-0.5 text-sm text-muted-foreground">Các mục quản trị thường dùng</p>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {QUICK_LINKS.map(({ path, hint, tone }) => {
             const item = adminNavItem(path);
             if (!item) return null;

@@ -72,7 +72,7 @@ export function ScoringSettingsForm({ settings, active, onDirtyChange }: Scoring
         showInvalidSkill(Object.fromEntries(invalid.map((item) => [item.value, true])));
       }, showInvalidSkill)}
     >
-      <p className="flex items-start gap-2.5 rounded-2xl bg-accent p-4 text-sm text-slate-700">
+      <p className="flex items-start gap-2.5 rounded-2xl bg-accent p-4 text-sm text-foreground">
         <Info className="mt-0.5 size-4 shrink-0 text-brand" />
         <span>
           Đây là <strong>bảng tham khảo</strong>, không phải bảng chính thức của ETS. Thay đổi chỉ
@@ -103,7 +103,7 @@ export function ScoringSettingsForm({ settings, active, onDirtyChange }: Scoring
         className="grid grid-cols-2 sm:flex"
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ConversionTable
           key={skill}
           form={form}

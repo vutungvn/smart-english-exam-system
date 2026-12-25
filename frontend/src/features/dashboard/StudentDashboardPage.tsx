@@ -7,7 +7,7 @@ import { WeakTopicsCard } from '@/features/progress/components/WeakTopicsCard';
 import type { ProgressRange } from '@/features/progress/progress-meta';
 import { useAppSelector } from '@/hooks/hooks';
 import { selectCurrentUser } from '@/store/slice/auth-slice';
-import { FlashcardTodayCard } from './components/FlashcardTodayCard';
+import { AiAnalysisCard } from './components/AiAnalysisCard';
 import { InProgressExamCard } from './components/InProgressExamCard';
 import { NewExamsCard } from './components/NewExamsCard';
 import { SkillScoreCards } from './components/SkillScoreCards';
@@ -19,8 +19,7 @@ const CHART_RANGES: readonly ProgressRange[] = ['30d', '90d', 'all'];
 
 /**
  * Trang chủ học viên `/app` (theo Stitch, màn "Trang chủ học viên"). Điểm 4 kỹ năng, bài làm dở,
- * biểu đồ, gợi ý luyện tập lấy từ API tiến độ; đề thi mới lấy từ danh sách đề công khai;
- * flashcard còn dữ liệu mẫu (chưa có chức năng)
+ * biểu đồ, gợi ý luyện tập lấy từ API tiến độ; đề thi mới lấy từ danh sách đề công khai
  */
 export function StudentDashboardPage() {
   const user = useAppSelector(selectCurrentUser);
@@ -30,6 +29,7 @@ export function StudentDashboardPage() {
   const can = useCan();
   const canResult = can(PERMISSION.RESULT_VIEW);
   const canAttempt = can(PERMISSION.ATTEMPT_VIEW);
+  const canAnalysis = can(PERMISSION.AI_ANALYSIS_VIEW);
   const trendQuery = useGetScoreTrendQuery('all', { skip: !canResult });
   const skillsQuery = useGetProgressSkillsQuery('all', { skip: !canResult });
   const trend = trendQuery.data?.data;
@@ -71,6 +71,7 @@ export function StudentDashboardPage() {
         {canAttempt && <InProgressExamCard />}
       </div>
       {canResult && !failed && <SkillScoreCards trend={trend} skills={skills} />}
+      {canAnalysis && <AiAnalysisCard canResult={canResult} />}
       {canResult && (
         <div className={ROW}>
           <ScoreTrendCard
@@ -84,19 +85,11 @@ export function StudentDashboardPage() {
           {skills ? (
             <WeakTopicsCard data={skills} title="Gợi ý luyện tập" limit={3} />
           ) : (
-            !failed && (
-              <div
-                aria-busy
-                className="h-80 animate-pulse rounded-3xl border border-border bg-white"
-              />
-            )
+            !failed && <div aria-busy className="h-80 animate-pulse surface-card" />
           )}
         </div>
       )}
-      <div className={ROW}>
-        {canAttempt && <NewExamsCard />}
-        <FlashcardTodayCard />
-      </div>
+      {canAttempt && <NewExamsCard />}
     </div>
   );
 }

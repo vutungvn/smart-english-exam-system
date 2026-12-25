@@ -20,8 +20,10 @@ import { cn } from '@/lib/utils';
 import {
   attemptPath,
   attemptResultPath,
+  attemptScope,
+  examHomePath,
   formatDateTime,
-  practiceExamPath,
+  isPracticeSet,
   RESULTS_PATH,
 } from '../practice-meta';
 import { ReviewBlockView } from '../review/ReviewBlockView';
@@ -56,7 +58,7 @@ export function AttemptReviewPage() {
   if (!data) {
     const apiError = toApiError(error);
     return (
-      <div className="rounded-3xl border border-border bg-white">
+      <div className="surface-card">
         {apiError.code === 'ATTEMPT_NOT_SUBMITTED' ? (
           apiError.message.includes('hủy') ? (
             <EmptyState
@@ -64,7 +66,7 @@ export function AttemptReviewPage() {
               title="Bài làm đã hủy"
               description="Bài này đã hủy nên không có đáp án để xem lại."
             >
-              <ButtonLink to={RESULTS_PATH} className="h-10 w-auto px-5">
+              <ButtonLink to={RESULTS_PATH} className="h-11 w-auto px-5">
                 Về lịch sử làm bài
               </ButtonLink>
             </EmptyState>
@@ -74,7 +76,7 @@ export function AttemptReviewPage() {
               title="Bài làm chưa nộp"
               description="Đáp án và giải thích hiện ngay sau khi bạn nộp bài."
             >
-              <ButtonLink to={attemptPath(id)} className="h-10 w-auto px-5">
+              <ButtonLink to={attemptPath(id)} className="h-11 w-auto px-5">
                 Làm tiếp bài
               </ButtonLink>
             </EmptyState>
@@ -85,7 +87,7 @@ export function AttemptReviewPage() {
             title="Không tìm thấy bài làm"
             description="Bài làm không tồn tại hoặc không phải của bạn."
           >
-            <ButtonLink to={RESULTS_PATH} className="h-10 w-auto px-5">
+            <ButtonLink to={RESULTS_PATH} className="h-11 w-auto px-5">
               Về lịch sử làm bài
             </ButtonLink>
           </EmptyState>
@@ -136,9 +138,7 @@ function ReviewContent({ review }: { review: AttemptReview }) {
   const { result } = review;
   const score = formatScore(result);
   const choice = hasChoice(result);
-  const subtitle = review.section
-    ? `Luyện Part ${review.section.part} · ${review.section.name}`
-    : 'Làm cả đề';
+  const subtitle = attemptScope(review);
 
   return (
     <div className="space-y-6">
@@ -146,7 +146,7 @@ function ReviewContent({ review }: { review: AttemptReview }) {
       <PageHeader
         breadcrumbs={[
           { label: 'Kết quả & xem lại', to: RESULTS_PATH },
-          { label: review.exam.title, to: practiceExamPath(review.exam.id) },
+          { label: review.exam.title, to: examHomePath(review.exam) },
           { label: 'Xem lại đáp án' },
         ]}
         title="Xem lại đáp án"
@@ -156,24 +156,26 @@ function ReviewContent({ review }: { review: AttemptReview }) {
             <ButtonLink
               to={attemptResultPath(review.id)}
               variant="secondary"
-              className="h-10 w-auto bg-white px-4 shadow-2xs ring-1 ring-border"
+              className="h-11 w-auto bg-white px-4 ring-1 ring-border"
             >
               <BarChart3 />
               Kết quả
             </ButtonLink>
-            <ButtonLink to={practiceExamPath(review.exam.id)} className="h-10 w-auto px-4">
+            <ButtonLink to={examHomePath(review.exam)} className="h-11 w-auto px-4">
               <ListRestart />
-              Làm lại đề
+              {isPracticeSet(review.exam) ? 'Bộ luyện tập' : 'Làm lại đề'}
             </ButtonLink>
           </>
         }
       />
 
-      <section className="flex flex-col gap-4 rounded-3xl border border-border bg-white p-5 shadow-2xs sm:flex-row sm:items-center sm:gap-6 sm:p-6">
+      <section className="flex flex-col gap-4 surface-card p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
         <div className="min-w-0 sm:w-48 sm:shrink-0">
           <p className="text-xs font-semibold text-subtle">{scoreLabel(result)}</p>
           <p className="text-2xl font-bold text-foreground tabular-nums">
-            {score ?? <span className="text-base font-semibold text-amber-700">Chờ AI chấm</span>}
+            {score ?? (
+              <span className="text-base font-semibold text-on-warning-soft">Chờ AI chấm</span>
+            )}
           </p>
           <p className="text-xs text-muted-foreground">{choiceSummary(result)}</p>
         </div>
@@ -183,7 +185,7 @@ function ReviewContent({ review }: { review: AttemptReview }) {
               <Stat
                 label="Đúng"
                 value={totalOf(review.sections, 'correct')}
-                tone="bg-emerald-50 text-success"
+                tone="bg-success-soft text-success"
               />
               <Stat
                 label="Sai"
@@ -196,24 +198,24 @@ function ReviewContent({ review }: { review: AttemptReview }) {
               <Stat
                 label="Đã chấm"
                 value={totalOf(review.sections, 'scored')}
-                tone="bg-sky-50 text-sky-700"
+                tone="bg-accent text-brand-deep"
               />
               <Stat
                 label="Chấm lỗi"
                 value={totalOf(review.sections, 'failed')}
-                tone="bg-rose-50 text-rose-700"
+                tone="bg-danger-soft text-on-danger-soft"
               />
             </>
           )}
           <Stat
             label="Bỏ trống"
             value={totalOf(review.sections, 'skipped')}
-            tone="bg-slate-100 text-slate-600"
+            tone="bg-background text-muted-foreground"
           />
           <Stat
             label="Chờ chấm"
             value={totalOf(review.sections, 'pending')}
-            tone="bg-amber-50 text-amber-700"
+            tone="bg-warning-soft text-on-warning-soft"
           />
         </dl>
       </section>
@@ -234,14 +236,14 @@ function ReviewContent({ review }: { review: AttemptReview }) {
               'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition-colors',
               filter === value
                 ? 'border-primary bg-primary text-white'
-                : 'border-border bg-white text-slate-700 hover:border-primary/40',
+                : 'border-border bg-white text-foreground hover:border-primary/40',
             )}
           >
             {label}
             <span
               className={cn(
                 'rounded-full px-1.5 text-xs tabular-nums',
-                filter === value ? 'bg-white/20' : 'bg-slate-100 text-slate-600',
+                filter === value ? 'bg-white/20' : 'bg-background text-muted-foreground',
               )}
             >
               {counts[value]}
@@ -251,7 +253,7 @@ function ReviewContent({ review }: { review: AttemptReview }) {
       </div>
 
       {/* pb-20 trên màn hẹp: chừa chỗ cho nút "Bảng câu hỏi" nổi ở góc dưới */}
-      <div className="grid items-start gap-6 pb-20 lg:grid-cols-[minmax(0,1fr)_260px] lg:pb-0">
+      <div className="grid grid-cols-1 items-start gap-6 pb-20 lg:grid-cols-[minmax(0,1fr)_260px] lg:pb-0">
         <div className="min-w-0 space-y-8">
           {visibleSections.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-border bg-white">
@@ -291,13 +293,13 @@ function ReviewContent({ review }: { review: AttemptReview }) {
           )}
         </div>
 
-        <aside className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] space-y-4 overflow-y-auto rounded-3xl border border-border bg-white p-5 shadow-2xs lg:block">
+        <aside className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] space-y-4 overflow-y-auto surface-card p-5 lg:block">
           <h2 className="font-bold text-foreground">Bảng câu hỏi</h2>
           <ReviewNavigator sections={review.sections} onJump={jump} />
           <ButtonLink
             to={RESULTS_PATH}
             variant="ghost"
-            className="h-9 w-full justify-start px-2 text-sm text-slate-600"
+            className="h-9 w-full justify-start px-2 text-sm text-muted-foreground"
           >
             <History />
             Lịch sử làm bài
@@ -323,7 +325,7 @@ function ReviewContent({ review }: { review: AttemptReview }) {
           <Button
             type="button"
             variant="outline"
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
             onClick={() => setNavOpen(false)}
           >
             Đóng
@@ -353,17 +355,17 @@ function ReviewSkeleton() {
   return (
     <div aria-busy className="space-y-6">
       <div className="space-y-3">
-        <div className="h-4 w-56 animate-pulse rounded bg-slate-200/70" />
-        <div className="h-8 w-72 animate-pulse rounded bg-slate-200/70" />
+        <div className="h-4 w-56 animate-pulse rounded bg-border/60" />
+        <div className="h-8 w-72 animate-pulse rounded bg-border/60" />
       </div>
-      <div className="h-28 animate-pulse rounded-3xl border border-border bg-white" />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
+      <div className="h-28 animate-pulse surface-card" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div className="space-y-4">
           {[0, 1].map((i) => (
-            <div key={i} className="h-64 animate-pulse rounded-3xl border border-border bg-white" />
+            <div key={i} className="h-64 animate-pulse surface-card" />
           ))}
         </div>
-        <div className="hidden h-80 animate-pulse rounded-3xl border border-border bg-white lg:block" />
+        <div className="hidden h-80 animate-pulse surface-card lg:block" />
       </div>
     </div>
   );

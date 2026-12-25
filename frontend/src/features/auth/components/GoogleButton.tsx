@@ -33,7 +33,7 @@ export function GoogleButton({ label = 'Tiếp tục với Google', className }:
         asChild
         variant="outline"
         className={cn(
-          'h-11 w-full gap-3 rounded-xl border-slate-200/90 bg-white text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 hover:shadow-xs',
+          'h-11 w-full gap-3 rounded-xl border-border bg-white text-sm font-semibold text-foreground hover:bg-surface-low hover:shadow-xs',
           redirecting && 'pointer-events-none opacity-70',
         )}
       >
@@ -56,8 +56,11 @@ export function GoogleButton({ label = 'Tiếp tục với Google', className }:
       </Button>
       <p className="text-center text-[11px] leading-relaxed text-subtle">
         Khi tiếp tục bằng Google, bạn đồng ý với{' '}
-        <span className="font-semibold text-slate-600">Điều khoản sử dụng</span> và{' '}
-        <span className="font-semibold text-slate-600">Chính sách xử lý dữ liệu cá nhân</span>.
+        <span className="font-semibold text-muted-foreground">Điều khoản sử dụng</span> và{' '}
+        <span className="font-semibold text-muted-foreground">
+          Chính sách xử lý dữ liệu cá nhân
+        </span>
+        .
       </p>
     </div>
   );

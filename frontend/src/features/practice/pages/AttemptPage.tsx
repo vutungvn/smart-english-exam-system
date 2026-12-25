@@ -30,7 +30,7 @@ import { ErrorState } from '@/features/question-bank/components/ListStates';
 import { cn } from '@/lib/utils';
 import { allQuestions, progressOf } from '../attempt/attempt-progress';
 import { BlockView } from '../attempt/BlockView';
-import { QuestionNavigator } from '../attempt/QuestionNavigator';
+import { NavigatorLegend, QuestionNavigator } from '../attempt/QuestionNavigator';
 import { clearAnswerQueue, useAnswerSync, type SyncStatus } from '../attempt/use-answer-sync';
 import { useCountdown } from '../attempt/use-countdown';
 import { SpeakingSection } from '../speaking/SpeakingSection';
@@ -38,7 +38,13 @@ import { useRecordingUploads } from '../speaking/use-recording-uploads';
 import { WritingStepBar } from '../writing/WritingStepBar';
 import { useWritingSteps } from '../writing/use-writing-steps';
 import { clearPosition, writingSteps } from '../writing/writing-steps';
-import { attemptResultPath, formatClock, PRACTICE_PATH, practiceExamPath } from '../practice-meta';
+import {
+  attemptResultPath,
+  attemptScope,
+  examHomePath,
+  formatClock,
+  PRACTICE_PATH,
+} from '../practice-meta';
 
 /** Dưới 5 phút: đồng hồ chuyển đỏ */
 const WARNING_SECONDS = 5 * 60;
@@ -74,11 +80,11 @@ export function AttemptPage() {
   if (failed) {
     const apiError = toApiError(error);
     return (
-      <div className="mx-auto mt-16 max-w-lg rounded-3xl border border-border bg-white">
+      <div className="mx-auto mt-16 max-w-lg surface-card">
         {apiError.code === 'ATTEMPT_NOT_FOUND' ? (
           <div className="p-8 text-center">
             <p className="text-lg font-bold text-foreground">Không tìm thấy bài làm</p>
-            <ButtonLink to={PRACTICE_PATH} className="mt-5 h-10 w-auto px-5">
+            <ButtonLink to={PRACTICE_PATH} className="mt-5 h-11 w-auto px-5">
               Về danh sách đề
             </ButtonLink>
           </div>
@@ -91,8 +97,7 @@ export function AttemptPage() {
   if (!data) return null;
   const attempt = data.data;
   // Bài đã nộp (hoặc đã hủy) thì không làm tiếp được
-  if (attempt.status === 'CANCELLED')
-    return <Navigate to={practiceExamPath(attempt.exam.id)} replace />;
+  if (attempt.status === 'CANCELLED') return <Navigate to={examHomePath(attempt.exam)} replace />;
   if (attempt.status !== 'IN_PROGRESS')
     return <Navigate to={attemptResultPath(attempt.id)} replace />;
   return <AttemptWorkspace key={attempt.id} attempt={attempt} />;
@@ -234,7 +239,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
 
   const exit = async () => {
     await flush();
-    void navigate(practiceExamPath(attempt.exam.id));
+    void navigate(examHomePath(attempt.exam));
   };
 
   const cancel = async () => {
@@ -242,7 +247,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
       await cancelAttempt(attempt.id).unwrap();
       clearAnswerQueue(attempt.id);
       clearPosition(attempt.id);
-      void navigate(practiceExamPath(attempt.exam.id), { replace: true });
+      void navigate(examHomePath(attempt.exam), { replace: true });
     } catch (cause) {
       setActionError(toApiError(cause).message);
       setDialog(null);
@@ -270,43 +275,42 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
       <title>{`${attempt.exam.title} – Làm bài`}</title>
 
       {/* Thanh trên: tên đề, đồng hồ, trạng thái lưu, nộp bài */}
-      <header className="sticky top-0 z-30 border-b border-border bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 lg:px-8">
-          <span className="hidden size-9 shrink-0 items-center justify-center rounded-xl bg-accent text-primary sm:flex">
+      <header className="sticky top-0 z-30 bg-white shadow-card">
+        <div className="mx-auto flex h-16 max-w-[1360px] items-center gap-3 px-4 lg:px-8">
+          <span className="hidden size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white sm:flex">
             <GraduationCap className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-foreground sm:text-base">
+            <p className="truncate text-base font-semibold text-foreground sm:text-lg">
               {attempt.exam.title}
             </p>
-            <p className="truncate text-xs text-subtle">
-              {attempt.section
-                ? `Luyện Part ${attempt.section.part} · ${attempt.section.name}`
-                : 'Làm cả đề'}
-            </p>
+            <p className="truncate text-xs text-muted-foreground">{attemptScope(attempt)}</p>
           </div>
 
           <div
             role="timer"
             aria-label="Thời gian còn lại"
             className={cn(
-              'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-bold tabular-nums sm:text-lg',
-              !timed && 'bg-slate-100 text-sm font-semibold text-slate-600 sm:text-sm',
-              timed && !warning && 'bg-accent text-brand',
+              'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 font-semibold tabular-nums sm:h-11 sm:px-4',
+              !timed && 'bg-surface-low text-sm text-muted-foreground',
+              timed && !warning && 'bg-accent text-brand-deep',
               warning && 'animate-pulse bg-danger-soft text-destructive',
             )}
           >
-            <Timer className="size-4 sm:size-5" />
+            <Timer className="size-4" />
             {timed ? formatClock(remaining) : 'Không giới hạn'}
           </div>
 
-          <SaveIndicator status={status} className="hidden lg:flex" />
+          <SaveIndicator
+            status={status}
+            className="hidden h-11 rounded-full bg-surface-low px-3.5 lg:flex"
+          />
           <Button
             type="button"
             variant="ghost"
             onClick={() => void exit()}
             disabled={speaking}
-            className="hidden h-10 rounded-xl px-3 text-slate-600 sm:inline-flex"
+            className="hidden h-11 rounded-xl px-4 font-semibold text-muted-foreground sm:inline-flex"
           >
             <LogOut />
             Thoát
@@ -315,42 +319,44 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
             type="button"
             onClick={() => setDialog('submit')}
             disabled={submitting || speaking}
-            className="h-10 shrink-0 rounded-xl bg-linear-to-r from-primary to-brand px-4 font-semibold shadow-md shadow-primary/30"
+            className="h-11 shrink-0 rounded-xl px-4 font-semibold sm:px-5"
           >
-            {submitting ? <Loader2 className="animate-spin" /> : <Send />}
+            {submitting ? <Loader2 className="animate-spin" /> : <Send className="max-sm:hidden" />}
             Nộp bài
           </Button>
         </div>
 
         {/* Các Part */}
-        <div className="mx-auto flex max-w-[1440px] items-center gap-2 overflow-x-auto px-4 pb-3 lg:px-8">
-          {sections.map((item, index) => {
-            const count = allQuestions([item]).length;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => goSection(index)}
-                disabled={(speaking || timedWriting) && index !== currentIndex}
-                aria-current={index === currentIndex}
-                className={cn(
-                  'shrink-0 rounded-xl px-3 py-1.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-                  index === currentIndex
-                    ? 'bg-accent text-brand ring-1 ring-primary/30'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
-                )}
-              >
-                {item.skill.charAt(0) + item.skill.slice(1).toLowerCase()} · Part {item.part} (
-                {count})
-              </button>
-            );
-          })}
-          <SaveIndicator status={status} className="ml-auto flex shrink-0 lg:hidden" />
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-2 border-t border-border/60 px-4 py-2.5 lg:px-8">
+          <div className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:w-full lg:px-0">
+            {sections.map((item, index) => {
+              const count = allQuestions([item]).length;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => goSection(index)}
+                  disabled={(speaking || timedWriting) && index !== currentIndex}
+                  aria-current={index === currentIndex}
+                  className={cn(
+                    'h-9 shrink-0 rounded-full px-3.5 text-xs font-semibold tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+                    index === currentIndex
+                      ? 'bg-primary text-white'
+                      : 'bg-surface-low text-muted-foreground hover:bg-accent',
+                  )}
+                >
+                  {item.skill.charAt(0) + item.skill.slice(1).toLowerCase()} · Part {item.part} (
+                  {count})
+                </button>
+              );
+            })}
+          </div>
+          <SaveIndicator status={status} className="flex pt-1.5 lg:hidden" />
         </div>
       </header>
 
       {/* pb-24 trên màn hẹp: chừa chỗ cho nút "Bảng câu hỏi" nổi ở góc dưới */}
-      <main className="mx-auto grid max-w-[1440px] items-start gap-6 px-4 pt-6 pb-24 lg:grid-cols-[minmax(0,1fr)_260px] lg:px-8 lg:pb-6">
+      <main className="mx-auto grid grid-cols-1 max-w-[1360px] items-start gap-6 px-4 pt-4 pb-24 lg:grid-cols-[minmax(0,1fr)_280px] lg:px-8 lg:py-7">
         <div className="min-w-0 space-y-5">
           {actionError && (
             <FormAlert message={actionError} onClose={() => setActionError(undefined)} />
@@ -362,7 +368,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
             </p>
           )}
 
-          <h1 className="text-lg font-bold text-foreground">
+          <h1 className="text-xl font-bold text-foreground">
             Part {section.part} · {section.name}
           </h1>
           {writing.step && (
@@ -406,7 +412,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
               <Button
                 type="button"
                 onClick={() => setDialog(lastStep ? 'submit' : 'next')}
-                className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-4 font-semibold"
+                className="h-11 rounded-xl px-4 font-semibold"
               >
                 {lastStep ? <Send /> : <ChevronRight />}
                 {lastStep ? 'Nộp bài' : 'Sang phần tiếp'}
@@ -419,7 +425,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
                 variant="outline"
                 disabled={sectionIndex === 0 || speaking}
                 onClick={() => goSection(sectionIndex - 1)}
-                className="h-10 rounded-xl bg-white px-4"
+                className="h-11 rounded-xl border-transparent bg-white px-5 font-semibold shadow-card max-sm:flex-1"
               >
                 <ChevronLeft />
                 Part trước
@@ -429,7 +435,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
                   type="button"
                   onClick={() => setDialog('submit')}
                   disabled={speaking}
-                  className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-4 font-semibold"
+                  className="h-11 rounded-xl px-4 font-semibold"
                 >
                   <Send />
                   Nộp bài
@@ -440,7 +446,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
                   variant="outline"
                   disabled={speaking}
                   onClick={() => goSection(sectionIndex + 1)}
-                  className="h-10 rounded-xl bg-white px-4"
+                  className="h-11 rounded-xl border-transparent bg-white px-5 font-semibold text-brand-deep shadow-card max-sm:flex-1"
                 >
                   Part tiếp
                   <ChevronRight />
@@ -451,15 +457,21 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
         </div>
 
         {/* Bảng câu hỏi: cột phải trên màn rộng, hộp thoại trên màn hẹp */}
-        <aside className="sticky top-36 hidden space-y-4 rounded-3xl border border-border bg-white p-5 shadow-2xs lg:block">
-          <NavigatorHeader progress={progress} />
+        <aside className="surface-card sticky top-36 hidden max-h-[calc(100dvh-10rem)] flex-col gap-4 p-5 lg:flex">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">Bảng câu hỏi</h2>
+            <ProgressLine progress={progress} />
+          </div>
           <QuestionNavigator
+            className="min-h-0 flex-1 overflow-y-auto border-t border-border/60 pt-3"
             sections={sections}
+            currentIndex={currentIndex}
             answers={answers}
             recorded={recordings.recorded}
             activeId={activeId}
             onJump={jump}
           />
+          <NavigatorLegend />
           <CancelButton onClick={() => setDialog('cancel')} />
         </aside>
       </main>
@@ -467,16 +479,16 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
       <button
         type="button"
         onClick={() => setDialog('nav')}
-        className="fixed right-4 bottom-4 z-20 inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-foreground shadow-lg ring-1 ring-border lg:hidden"
+        className="fixed right-4 bottom-4 z-20 inline-flex h-12 items-center gap-2 rounded-full bg-navy px-4 text-sm font-semibold text-white tabular-nums shadow-lg shadow-navy/30 lg:hidden"
       >
-        <LayoutGrid className="size-4 text-primary" />
+        <LayoutGrid className="size-4 text-highlight" />
         Bảng câu hỏi · {progress.answered}/{progress.total}
       </button>
 
       {(status.state === 'offline' || recordings.offline) && (
         <div
           role="status"
-          className="fixed bottom-20 left-4 z-20 flex max-w-xs items-start gap-3 rounded-2xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900 shadow-lg lg:bottom-4"
+          className="fixed bottom-20 left-4 z-20 flex max-w-xs items-start gap-3 rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-on-warning-soft shadow-lg lg:bottom-4"
         >
           <CloudOff className="mt-0.5 size-5 shrink-0" />
           <div>
@@ -492,13 +504,21 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
       <AppDialog
         open={dialog === 'nav'}
         onOpenChange={(open) => !open && setDialog(null)}
+        sheet
         title="Bảng câu hỏi"
         description="Bấm vào số câu để chuyển tới câu đó."
-        footer={<CancelButton onClick={() => setDialog('cancel')} />}
+        footer={
+          <div className="w-full space-y-2 border-t border-border/60 pt-3">
+            <NavigatorLegend />
+            <CancelButton onClick={() => setDialog('cancel')} />
+          </div>
+        }
       >
-        <NavigatorHeader progress={progress} />
+        <ProgressLine progress={progress} />
         <div className="mt-4">
           <QuestionNavigator
+            className="max-h-[45dvh] overflow-y-auto"
+            currentIndex={currentIndex}
             sections={sections}
             answers={answers}
             recorded={recordings.recorded}
@@ -521,7 +541,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
               variant="outline"
               disabled={submitting}
               onClick={() => setDialog(null)}
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
             >
               Làm tiếp
             </Button>
@@ -529,7 +549,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
               type="button"
               disabled={submitting}
               onClick={() => void submit()}
-              className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-5 font-semibold"
+              className="h-11 rounded-xl px-5 font-semibold"
             >
               {submitting ? <Loader2 className="animate-spin" /> : <Send />}
               {submitting ? 'Đang nộp…' : 'Nộp bài'}
@@ -545,12 +565,12 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
         <div className="mt-3 space-y-1 text-sm text-muted-foreground">
           {timed && <p>Còn {formatClock(remaining)} làm bài.</p>}
           {recordings.pending > 0 && (
-            <p className="text-amber-700">
+            <p className="text-on-warning-soft">
               Còn {recordings.pending} bài nói chưa tải lên, hệ thống sẽ gửi trước khi nộp.
             </p>
           )}
           {status.pending > 0 && (
-            <p className="text-amber-700">
+            <p className="text-on-warning-soft">
               Còn {status.pending} câu chưa đồng bộ, hệ thống sẽ gửi trước khi nộp.
             </p>
           )}
@@ -568,7 +588,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
               type="button"
               variant="outline"
               onClick={() => setDialog(null)}
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
             >
               Ở lại
             </Button>
@@ -580,7 +600,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
                 setDialog(null);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-5 font-semibold"
+              className="h-11 rounded-xl px-5 font-semibold"
             >
               <ChevronRight />
               Sang phần tiếp
@@ -607,7 +627,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
               variant="outline"
               disabled={cancelling}
               onClick={() => setDialog(null)}
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
             >
               Làm tiếp
             </Button>
@@ -615,7 +635,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
               type="button"
               disabled={cancelling}
               onClick={() => void cancel()}
-              className="h-10 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
+              className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
             >
               <Trash2 />
               {cancelling ? 'Đang hủy…' : 'Hủy bài'}
@@ -636,7 +656,7 @@ function SaveIndicator({ status, className }: { status: SyncStatus; className?: 
   // className chứa lớp hiển thị (hidden lg:flex / flex lg:hidden): không tự thêm "flex" ở đây
   if (status.state === 'saving' || (status.pending > 0 && status.state !== 'offline')) {
     return (
-      <span className={cn(base, 'text-slate-500')}>
+      <span className={cn(base, 'text-muted-foreground')}>
         <Loader2 className="size-4 animate-spin" />
         Đang lưu…
       </span>
@@ -644,7 +664,7 @@ function SaveIndicator({ status, className }: { status: SyncStatus; className?: 
   }
   if (status.state === 'offline') {
     return (
-      <span className={cn(base, 'text-amber-700')}>
+      <span className={cn(base, 'text-on-warning-soft')}>
         <CloudOff className="size-4" />
         Chờ đồng bộ {status.pending} câu
       </span>
@@ -679,15 +699,11 @@ function SaveIndicator({ status, className }: { status: SyncStatus; className?: 
   );
 }
 
-function NavigatorHeader({ progress }: { progress: ReturnType<typeof progressOf> }) {
+function ProgressLine({ progress }: { progress: ReturnType<typeof progressOf> }) {
   return (
-    <div>
-      <h2 className="font-bold text-foreground">Bảng câu hỏi</h2>
-      <p className="mt-1 rounded-xl bg-accent px-3 py-1.5 text-xs text-slate-700">
-        Đã làm <span className="font-bold text-brand">{progress.answered}</span>/{progress.total} ·
-        Đánh dấu <span className="font-bold text-amber-700">{progress.flagged}</span>
-      </p>
-    </div>
+    <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+      Đã làm {progress.answered}/{progress.total} · Đánh dấu {progress.flagged}
+    </p>
   );
 }
 
@@ -696,7 +712,7 @@ function CancelButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 text-sm font-semibold text-destructive hover:underline"
+      className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold text-on-danger-soft transition-colors hover:bg-danger-soft"
     >
       <Trash2 className="size-4" />
       Hủy bài làm
@@ -706,9 +722,13 @@ function CancelButton({ onClick }: { onClick: () => void }) {
 
 function Tile({ label, value, warn }: { label: string; value: string | number; warn?: boolean }) {
   return (
-    <div className={cn('rounded-2xl px-3 py-2 text-center', warn ? 'bg-amber-50' : 'bg-accent/70')}>
+    <div
+      className={cn('rounded-2xl px-3 py-2 text-center', warn ? 'bg-warning-soft' : 'bg-accent')}
+    >
       <dt className="text-xs text-subtle">{label}</dt>
-      <dd className={cn('text-lg font-bold', warn ? 'text-amber-700' : 'text-brand')}>{value}</dd>
+      <dd className={cn('text-lg font-bold', warn ? 'text-on-warning-soft' : 'text-brand-deep')}>
+        {value}
+      </dd>
     </div>
   );
 }

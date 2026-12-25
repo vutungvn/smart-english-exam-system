@@ -29,9 +29,9 @@ const HIGHLIGHTS = [
 // Báo cáo minh họa (không phải dữ liệu thật); thanh màu nhạt để nổi trên nền gradient
 const REPORT_SKILLS = [
   { icon: Headphones, label: 'Listening', percent: 88, bar: 'bg-highlight' },
-  { icon: BookOpen, label: 'Reading', percent: 76, bar: 'bg-blue-200' },
-  { icon: Mic, label: 'Speaking', percent: 64, bar: 'bg-violet-300' },
-  { icon: PenLine, label: 'Writing', percent: 58, bar: 'bg-amber-300' },
+  { icon: BookOpen, label: 'Reading', percent: 76, bar: 'bg-white/80' },
+  { icon: Mic, label: 'Speaking', percent: 64, bar: 'bg-[#b197fc]' },
+  { icon: PenLine, label: 'Writing', percent: 58, bar: 'bg-warning' },
 ];
 
 // Số liệu theo kế hoạch: đề TOEIC LR 7 Part, SW 19 câu (11 Speaking + 8 Writing);
@@ -89,7 +89,7 @@ export function HeroSection() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 to={signedIn ? session.homePath : '/register'}
-                className="inline-flex h-13 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-primary to-brand px-7 font-semibold whitespace-nowrap text-white shadow-lg shadow-primary/30 transition hover:brightness-95 active:scale-[0.99]"
+                className="inline-flex h-13 items-center justify-center gap-2 rounded-xl bg-primary px-7 font-semibold whitespace-nowrap text-white shadow-lg shadow-primary/30 transition hover:bg-brand active:scale-[0.99]"
               >
                 {signedIn ? 'Tiếp tục luyện thi' : 'Bắt đầu luyện thi'}
                 <ArrowRight className="size-4" />
@@ -120,7 +120,7 @@ export function HeroSection() {
 
       {/* Dải số liệu đè lên mép dưới Hero */}
       <div className="relative z-10 mx-auto -mt-16 w-full max-w-300 px-4 sm:px-6 lg:-mt-20">
-        <ul className="grid grid-cols-1 gap-6 rounded-3xl border border-border bg-white p-6 shadow-xl shadow-slate-900/5 sm:grid-cols-2 xl:grid-cols-4 xl:gap-0 xl:divide-x xl:divide-border xl:p-8">
+        <ul className="grid grid-cols-1 gap-6 surface-card p-6 sm:grid-cols-2 xl:grid-cols-4 xl:gap-0 xl:divide-x xl:divide-border xl:p-8">
           {STATS.map(({ icon: Icon, value, label }) => (
             <li key={value} className="flex items-start gap-3.5 xl:px-6 xl:first:pl-0 xl:last:pr-0">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
@@ -161,28 +161,28 @@ function HeroVisual() {
         </div>
 
         {/* Thẻ báo cáo minh họa (số liệu mẫu) */}
-        <div className="absolute -bottom-10 -left-10 hidden w-60 overflow-hidden rounded-2xl bg-linear-to-br from-brand via-primary to-primary-light p-4 text-white shadow-2xl shadow-primary/40 ring-1 ring-white/30 sm:block">
+        <div className="absolute -bottom-10 -left-10 hidden w-60 overflow-hidden rounded-2xl bg-linear-to-br from-brand to-brand-deep p-4 text-white shadow-2xl shadow-primary/40 ring-1 ring-white/30 sm:block">
           <BrandPattern />
           <div className="relative">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold tracking-wider text-blue-100 uppercase">
+              <span className="text-[11px] font-bold tracking-wider text-white/85 uppercase">
                 Báo cáo năng lực
               </span>
-              <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200/40 bg-emerald-400/25 px-1.5 py-0.5 text-xs font-bold">
+              <span className="inline-flex items-center gap-1 rounded-md border border-highlight/40 bg-highlight/25 px-1.5 py-0.5 text-xs font-bold">
                 <TrendingUp className="size-3.5 text-highlight" />
                 +45
               </span>
             </div>
             <p className="mt-2">
               <span className="text-3xl font-extrabold tracking-tight">785</span>
-              <span className="text-sm font-medium text-blue-100"> / 990 điểm ước tính</span>
+              <span className="text-sm font-medium text-white/85"> / 990 điểm ước tính</span>
             </p>
 
             <ul className="mt-3 space-y-2">
               {REPORT_SKILLS.map(({ icon: Icon, label, percent, bar }) => (
                 <li key={label}>
                   <div className="mb-1 flex items-center justify-between text-[11px] font-medium">
-                    <span className="flex items-center gap-1.5 text-blue-50">
+                    <span className="flex items-center gap-1.5 text-white">
                       <Icon className="size-3" />
                       {label}
                     </span>
@@ -216,7 +216,7 @@ function HeroVisual() {
           </div>
         </div>
 
-        <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-violet-700 shadow-lg ring-1 ring-border backdrop-blur-sm">
+        <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-skill-speaking-ink shadow-lg ring-1 ring-border backdrop-blur-sm">
           <Sparkles className="size-3.5" />
           AI vừa chấm Speaking
         </span>

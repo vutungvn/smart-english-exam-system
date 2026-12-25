@@ -34,9 +34,9 @@ export function DataSafetySection() {
         description="Cam kết minh bạch về cách hệ thống xử lý dữ liệu cá nhân và bài làm của bạn."
       />
 
-      <ul className="mt-12 grid gap-5 rounded-3xl bg-accent p-5 sm:p-8 md:grid-cols-3">
+      <ul className="mt-12 grid grid-cols-1 gap-5 rounded-3xl bg-accent p-5 sm:p-8 md:grid-cols-3">
         {items.map(({ icon: Icon, title, description }) => (
-          <li key={title} className="rounded-[20px] border border-border bg-white p-6">
+          <li key={title} className="surface-card p-6">
             <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-primary">
               <Icon className="size-5" />
             </span>

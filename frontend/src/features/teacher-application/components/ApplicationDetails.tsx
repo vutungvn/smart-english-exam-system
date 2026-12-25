@@ -15,7 +15,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 /** Nội dung một lần gửi hồ sơ: thời điểm gửi, xét duyệt, đơn vị, chuyên môn, tệp minh chứng */
 export function ApplicationDetails({ application }: { application: MyTeacherApplication }) {
   return (
-    <dl className="flex flex-col gap-3.5 rounded-xl border border-slate-100 bg-slate-50/60 p-4">
+    <dl className="flex flex-col gap-3.5 rounded-xl border border-border bg-surface-low p-4">
       <div className="grid grid-cols-1 gap-3.5 min-[400px]:grid-cols-2">
         <Row label="Ngày gửi">{formatDateTime(application.submittedAt)}</Row>
         {application.reviewedAt && (

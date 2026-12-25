@@ -3,7 +3,13 @@ import { toApiError } from '@/api/errors';
 import { useGetAiTodayQuery, type AiTodayStats } from '@/api/generated';
 import { formatNumber } from '@/features/admin/dashboard-meta';
 import { cn } from '@/lib/utils';
-import { AI_FEATURES, formatResetTime, TODAY_WARNING_RATIO, usedPercent } from '../ai-meta';
+import {
+  AI_FEATURES,
+  formatResetTime,
+  TODAY_WARNING_RATIO,
+  usedPercent,
+  type AiFeatureKey,
+} from '../ai-meta';
 
 /** Số liệu hôm nay luôn là số thực (không lưu tạm): hỏi lại mỗi phút khi đang mở trang */
 const POLL_MS = 60_000;
@@ -20,10 +26,7 @@ export function AiTodayCard() {
   const today = data?.data;
 
   return (
-    <section
-      aria-labelledby="ai-today-title"
-      className="rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6"
-    >
+    <section aria-labelledby="ai-today-title" className="surface-card p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="ai-today-title" className="text-lg font-bold text-foreground">
@@ -34,7 +37,7 @@ export function AiTodayCard() {
           </p>
         </div>
         {today && (
-          <p className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+          <p className="flex items-center gap-1.5 rounded-full bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
             <CalendarClock className="size-3.5" />
             Làm mới lúc {formatResetTime(today.resetAt)}
           </p>
@@ -42,9 +45,9 @@ export function AiTodayCard() {
       </div>
 
       {isLoading ? (
-        <div aria-hidden className="mt-5 h-36 animate-pulse rounded-2xl bg-slate-100" />
+        <div aria-hidden className="mt-5 h-36 animate-pulse rounded-2xl bg-border/60" />
       ) : error && !today ? (
-        <div className="mt-5 flex flex-col items-center gap-2 rounded-2xl bg-slate-50 px-6 py-8 text-center text-sm text-muted-foreground">
+        <div className="mt-5 flex flex-col items-center gap-2 rounded-2xl bg-surface-low px-6 py-8 text-center text-sm text-muted-foreground">
           {toApiError(error).message}
           <button
             type="button"
@@ -66,6 +69,9 @@ function TodayBody({ today }: { today: AiTodayStats }) {
   const over = today.used >= today.budget;
   const warning = !over && today.used >= today.budget * TODAY_WARNING_RATIO;
   const explanationStopped = today.used >= today.explanationCap;
+  const sharedDetail = explanationStopped
+    ? 'Đang tạm dừng: tổng lượt đã chạm mức dành cho giải thích và phân tích'
+    : `Dừng khi tổng lượt đạt ${formatNumber(today.explanationCap)}`;
 
   return (
     <div className="mt-5 space-y-5">
@@ -81,7 +87,11 @@ function TodayBody({ today }: { today: AiTodayStats }) {
           <span
             className={cn(
               'text-sm font-semibold tabular-nums',
-              over ? 'text-destructive' : warning ? 'text-amber-700' : 'text-muted-foreground',
+              over
+                ? 'text-destructive'
+                : warning
+                  ? 'text-on-warning-soft'
+                  : 'text-muted-foreground',
             )}
           >
             {percent}%
@@ -93,9 +103,9 @@ function TodayBody({ today }: { today: AiTodayStats }) {
           aria-valuemin={0}
           aria-valuemax={today.budget}
           aria-valuenow={Math.min(today.used, today.budget)}
-          className="relative mt-3 h-3 overflow-hidden rounded-full bg-slate-100"
+          className="relative mt-3 h-3 overflow-hidden rounded-full bg-background"
         >
-          {/* Mỗi tính năng một đoạn màu; vạch dọc là mức giải thích đáp án tạm dừng */}
+          {/* Mỗi tính năng một đoạn màu; vạch dọc là mức giải thích, phân tích tạm dừng */}
           <div className="flex h-full">
             {AI_FEATURES.map(({ key, color }) => (
               <div
@@ -110,12 +120,12 @@ function TodayBody({ today }: { today: AiTodayStats }) {
           </div>
           <span
             aria-hidden
-            className="absolute inset-y-0 w-0.5 bg-slate-500/70"
+            className="absolute inset-y-0 w-0.5 bg-subtle"
             style={{ left: `${Math.min(100, (today.explanationCap / today.budget) * 100)}%` }}
           />
         </div>
         <p className="mt-2 text-xs text-subtle">
-          Vạch xám: giải thích đáp án tạm dừng khi tổng lượt chạm{' '}
+          Vạch xám: giải thích đáp án và phân tích năng lực tạm dừng khi tổng lượt chạm{' '}
           {formatNumber(today.explanationCap)}, phần sau vạch giữ cho chấm Speaking/Writing.
         </p>
       </div>
@@ -125,7 +135,7 @@ function TodayBody({ today }: { today: AiTodayStats }) {
           role="status"
           className={cn(
             'flex items-start gap-2 rounded-2xl px-4 py-3 text-sm font-medium',
-            over ? 'bg-danger-soft text-on-danger-soft' : 'bg-amber-50 text-amber-800',
+            over ? 'bg-danger-soft text-on-danger-soft' : 'bg-warning-soft text-on-warning-soft',
           )}
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
@@ -137,30 +147,32 @@ function TodayBody({ today }: { today: AiTodayStats }) {
         </p>
       )}
 
-      <dl className="grid gap-3 sm:grid-cols-2">
-        <FeatureStat
-          label="Giải thích đáp án"
-          color={AI_FEATURES[0].color}
-          used={today.explanationUsed}
-          detail={
-            explanationStopped
-              ? 'Đang tạm dừng: tổng lượt đã chạm mức dành cho giải thích'
-              : `Dừng khi tổng lượt đạt ${formatNumber(today.explanationCap)}`
-          }
-        />
-        <FeatureStat
-          label="Chấm Speaking/Writing"
-          color={AI_FEATURES[1].color}
-          used={today.swGradingUsed}
-          detail={`Giữ riêng ${formatNumber(today.swGradingReserved)} lượt, được dùng cả phần còn trống`}
-        />
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {AI_FEATURES.map(({ key, label, color }) => (
+          <FeatureStat
+            key={key}
+            label={label}
+            color={color}
+            used={featureUsed(today, key)}
+            detail={
+              key === 'swGrading'
+                ? `Giữ riêng ${formatNumber(today.swGradingReserved)} lượt, được dùng cả phần còn trống`
+                : sharedDetail
+            }
+          />
+        ))}
       </dl>
     </div>
   );
 }
 
-function featureUsed(today: AiTodayStats, key: (typeof AI_FEATURES)[number]['key']): number {
-  return key === 'explanation' ? today.explanationUsed : today.swGradingUsed;
+function featureUsed(today: AiTodayStats, key: AiFeatureKey): number {
+  const used: Record<AiFeatureKey, number> = {
+    explanation: today.explanationUsed,
+    analysis: today.analysisUsed,
+    swGrading: today.swGradingUsed,
+  };
+  return used[key];
 }
 
 function FeatureStat({

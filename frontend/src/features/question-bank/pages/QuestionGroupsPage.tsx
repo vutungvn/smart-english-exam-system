@@ -119,10 +119,7 @@ export function QuestionGroupsPage() {
         description="Đoạn hội thoại, bài nói, đoạn văn dùng chung cho nhiều câu hỏi (Listening Part 3–4, Reading Part 6–7, Speaking Part 4)."
         actions={
           canCreate && (
-            <ButtonLink
-              to={createPath}
-              className="h-10 w-auto bg-linear-to-r from-primary to-brand px-4 shadow-primary/30"
-            >
+            <ButtonLink to={createPath} className="h-11 w-auto px-4">
               <Plus />
               Tạo nhóm câu
             </ButtonLink>
@@ -143,17 +140,17 @@ export function QuestionGroupsPage() {
       {isLoading ? (
         <GroupGridSkeleton count={Math.min(filters.limit, 6)} />
       ) : error && !data ? (
-        <div className="rounded-3xl border border-border bg-white">
+        <div className="surface-card">
           <ErrorState message={toApiError(error).message} onRetry={() => void refetch()} />
         </div>
       ) : groups.length === 0 ? (
-        <div className="rounded-3xl border border-border bg-white">
+        <div className="surface-card">
           {hasFilters || filters.mine ? (
             <EmptyState title="Không có nhóm phù hợp" description="Thử bỏ bớt điều kiện lọc.">
               <button
                 type="button"
                 onClick={clear}
-                className="h-10 rounded-xl border border-border px-4 text-sm font-semibold text-slate-700 hover:bg-accent"
+                className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
                 Xóa bộ lọc
               </button>
@@ -165,7 +162,7 @@ export function QuestionGroupsPage() {
               description="Tạo nhóm cho đoạn hội thoại, bài nói hoặc đoạn văn, rồi thêm các câu hỏi dùng chung nội dung đó."
             >
               {canCreate && (
-                <ButtonLink to={createPath} className="h-10 w-auto px-5">
+                <ButtonLink to={createPath} className="h-11 w-auto px-5">
                   <Plus />
                   Tạo nhóm câu
                 </ButtonLink>
@@ -176,14 +173,14 @@ export function QuestionGroupsPage() {
       ) : (
         <div className="space-y-3">
           {canDelete && myIds.length > 0 && (
-            <div className="flex items-center gap-1 rounded-2xl border border-border bg-white px-3 py-1.5 text-sm shadow-2xs">
+            <div className="flex items-center gap-1 rounded-2xl bg-white shadow-card px-3 py-1.5 text-sm">
               <SelectCheckbox
                 checked={allMineSelected}
                 indeterminate={selection.count > 0}
                 label="Chọn tất cả nhóm của bạn trong trang"
                 onChange={(checked) => selection.setMany(myIds, checked)}
               />
-              <span className="text-slate-600">
+              <span className="text-muted-foreground">
                 Chọn tất cả nhóm của bạn trong trang ({myIds.length})
               </span>
             </div>
@@ -191,7 +188,7 @@ export function QuestionGroupsPage() {
           <div
             aria-busy={isFetching}
             className={cn(
-              'grid gap-5 transition-opacity sm:grid-cols-2 xl:grid-cols-3',
+              'grid grid-cols-1 gap-5 transition-opacity sm:grid-cols-2 xl:grid-cols-3',
               isFetching && 'opacity-60',
             )}
           >
@@ -210,7 +207,7 @@ export function QuestionGroupsPage() {
       )}
 
       {meta && meta.total > 0 && (
-        <div className="rounded-3xl border border-border bg-white px-5 py-4 shadow-2xs">
+        <div className="surface-card px-5 py-4">
           <Pagination
             page={filters.page}
             totalPages={meta.totalPages}
@@ -239,7 +236,7 @@ export function QuestionGroupsPage() {
         onClose={() => setBulkOpen(false)}
         onConfirm={() => void confirmBulk()}
       >
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-slate-50 px-4 py-3">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-surface-low px-4 py-3">
           <input
             type="checkbox"
             checked={withQuestions}
@@ -286,10 +283,7 @@ function GroupFilterCard({ filters, hasFilters, onChange, onClear }: GroupFilter
   const { topics, isLoading: topicsLoading } = useToeicTopics(filters.skill, filters.part);
 
   return (
-    <section
-      aria-label="Bộ lọc nhóm câu"
-      className="space-y-4 rounded-3xl border border-border bg-white p-4 shadow-2xs sm:p-5"
-    >
+    <section aria-label="Bộ lọc nhóm câu" className="space-y-4 surface-card p-4 sm:p-5">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <SegmentedControl<Skill>
           label="Kỹ năng"
@@ -317,7 +311,7 @@ function GroupFilterCard({ filters, hasFilters, onChange, onClear }: GroupFilter
         />
       </div>
 
-      <div className="grid gap-3 border-t border-border pt-4 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto] lg:items-end">
+      <div className="grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto] lg:items-end">
         <FilterSelect
           label="Part"
           value={filters.part ? String(filters.part) : ''}
@@ -363,7 +357,7 @@ function GroupFilterCard({ filters, hasFilters, onChange, onClear }: GroupFilter
           type="button"
           onClick={onClear}
           disabled={!hasFilters}
-          className="h-10 rounded-xl px-4 text-sm font-semibold whitespace-nowrap text-slate-600 transition-colors hover:bg-accent hover:text-destructive disabled:pointer-events-none disabled:opacity-40"
+          className="h-11 rounded-xl px-4 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-destructive disabled:pointer-events-none disabled:opacity-40"
         >
           Xóa bộ lọc
         </button>
@@ -377,7 +371,7 @@ function SkillCountLabel({ label, skill, mine }: { label: string; skill?: Skill;
   return (
     <>
       {label}
-      <span className="ml-1.5 text-xs font-normal text-subtle tabular-nums">{count ?? '–'}</span>
+      <span className="ml-1.5 text-xs font-normal tabular-nums opacity-75">{count ?? '–'}</span>
     </>
   );
 }

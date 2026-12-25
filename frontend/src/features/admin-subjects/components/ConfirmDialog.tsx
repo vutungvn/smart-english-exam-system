@@ -48,7 +48,7 @@ export function ConfirmDialog({
           <Button
             type="button"
             variant="ghost"
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
             disabled={busy}
             onClick={onClose}
           >
@@ -60,7 +60,7 @@ export function ConfirmDialog({
               disabled={busy}
               onClick={onConfirm}
               className={cn(
-                'h-10 rounded-xl px-4',
+                'h-11 rounded-xl px-4',
                 tone === 'danger' && 'bg-destructive text-white hover:bg-destructive/90',
               )}
             >

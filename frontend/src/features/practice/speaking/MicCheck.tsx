@@ -52,7 +52,7 @@ export function MicCheck({ onReady }: MicCheckProps) {
   };
 
   return (
-    <section className="space-y-4 rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6">
+    <section className="space-y-4 surface-card p-5 sm:p-6">
       <div>
         <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
           <Mic className="size-5 text-primary" />
@@ -77,7 +77,7 @@ export function MicCheck({ onReady }: MicCheckProps) {
             type="button"
             variant="outline"
             onClick={() => void stop()}
-            className="h-10 rounded-xl"
+            className="h-11 rounded-xl"
           >
             <Square className="fill-current" />
             Dừng ({left}s)
@@ -87,7 +87,7 @@ export function MicCheck({ onReady }: MicCheckProps) {
             type="button"
             variant="outline"
             onClick={() => void record()}
-            className="h-10 rounded-xl"
+            className="h-11 rounded-xl"
           >
             {sample ? <RotateCw /> : <Mic />}
             {sample ? 'Ghi lại' : 'Ghi thử'}
@@ -102,7 +102,7 @@ export function MicCheck({ onReady }: MicCheckProps) {
       </div>
 
       {sample && (
-        <div className="space-y-3 rounded-2xl bg-slate-50 p-4">
+        <div className="space-y-3 rounded-2xl bg-surface-low p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <Play className="size-4 text-primary" />
             Nghe lại bản ghi thử
@@ -114,7 +114,7 @@ export function MicCheck({ onReady }: MicCheckProps) {
               recorder.release();
               onReady();
             }}
-            className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-5 font-semibold"
+            className="h-11 rounded-xl px-5 font-semibold"
           >
             <CircleCheck />
             Nghe rõ, bắt đầu phần Speaking

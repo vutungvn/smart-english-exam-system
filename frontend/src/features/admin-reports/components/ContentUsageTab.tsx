@@ -264,7 +264,7 @@ export function ContentUsageTab({ arg }: ContentUsageTabProps) {
       {report.isLoading ? (
         <KpiSkeleton />
       ) : !summary ? (
-        <section className="rounded-3xl border border-border bg-white shadow-2xs">
+        <section className="surface-card">
           <ErrorState
             message={report.error ? toApiError(report.error).message : 'Không tải được số liệu'}
             onRetry={() => void report.refetch()}
@@ -286,46 +286,46 @@ export function ContentUsageTab({ arg }: ContentUsageTabProps) {
             value={formatNumber(summary.startedAttempts)}
             hint="Tính cả lượt hủy, lượt làm dở"
             icon={PlayCircle}
-            tone="bg-sky-50 text-sky-700"
+            tone="bg-accent text-brand-deep"
           />
           <KpiTile
             label="Tỉ lệ nộp bài"
             value={formatPct(summary.completionRate)}
             hint={`${formatNumber(summary.submittedAttempts)} lượt đã nộp`}
             icon={BookCheck}
-            tone="bg-emerald-50 text-emerald-700"
+            tone="bg-success-soft text-success"
           />
           <KpiTile
             label="Câu hỏi đang dùng"
             value={formatNumber(summary.activeQuestions)}
             hint="Trạng thái ACTIVE trong ngân hàng"
             icon={FileQuestion}
-            tone="bg-violet-50 text-violet-700"
+            tone="bg-skill-speaking-soft text-skill-speaking-ink"
           />
           <KpiTile
             label="Câu có học viên trả lời"
             value={formatNumber(summary.answeredQuestions)}
             hint="Trong các bài nộp trong kỳ"
             icon={ListChecks}
-            tone="bg-amber-50 text-amber-700"
+            tone="bg-warning-soft text-on-warning-soft"
           />
           <KpiTile
             label="Câu chưa nằm trong đề nào"
             value={formatNumber(summary.unusedQuestions)}
             hint="Câu đang dùng nhưng chưa được ghép đề"
             icon={CircleSlash}
-            tone="bg-rose-50 text-rose-700"
+            tone="bg-danger-soft text-on-danger-soft"
           />
         </div>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <ReportCard
           title="Đề được làm nhiều nhất"
           description="10 đề có nhiều lượt nộp nhất trong kỳ"
         >
           {report.isLoading ? (
-            <div aria-hidden className="h-64 animate-pulse rounded-2xl bg-slate-100" />
+            <div aria-hidden className="h-64 animate-pulse rounded-2xl bg-border/60" />
           ) : !stats || stats.topExams.length === 0 ? (
             <ChartEmpty
               icon={BarChart3}
@@ -342,7 +342,7 @@ export function ContentUsageTab({ arg }: ContentUsageTabProps) {
           description="Listening, Reading: tỉ lệ câu đúng · Speaking, Writing: điểm TB quy về % thang"
         >
           {report.isLoading ? (
-            <div aria-hidden className="h-64 animate-pulse rounded-2xl bg-slate-100" />
+            <div aria-hidden className="h-64 animate-pulse rounded-2xl bg-border/60" />
           ) : !stats || stats.byPart.length === 0 ? (
             <ChartEmpty
               icon={BarChart3}
@@ -534,7 +534,7 @@ function ExamTable({
               <button
                 type="button"
                 onClick={onReset}
-                className="h-10 rounded-xl border border-border px-4 text-sm font-semibold text-slate-700 hover:bg-accent"
+                className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
                 Xóa bộ lọc
               </button>
@@ -633,7 +633,7 @@ function QuestionTable({
               <button
                 type="button"
                 onClick={onReset}
-                className="h-10 rounded-xl border border-border px-4 text-sm font-semibold text-slate-700 hover:bg-accent"
+                className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
                 Xóa bộ lọc
               </button>

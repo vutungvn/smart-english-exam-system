@@ -2,8 +2,8 @@ import type { PermissionModuleRow, RoleCode } from '@/api/generated';
 
 export const ROLE_TONES: Record<RoleCode, string> = {
   STUDENT: 'bg-accent text-brand',
-  TEACHER: 'bg-violet-50 text-violet-700',
-  ADMIN: 'bg-amber-50 text-amber-700',
+  TEACHER: 'bg-skill-speaking-soft text-skill-speaking-ink',
+  ADMIN: 'bg-warning-soft text-on-warning-soft',
 };
 
 /** Các mã quyền có trong một phân hệ (bỏ ô không áp dụng) */

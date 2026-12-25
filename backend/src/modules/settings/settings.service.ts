@@ -49,6 +49,7 @@ export class SettingsService {
           explainDailyLimit: SETTING_RANGES.explainDailyLimit,
           swGradingReservedPercent: SETTING_RANGES.swGradingReservedPercent,
           swGradingDailyLimit: SETTING_RANGES.swGradingDailyLimit,
+          analysisDailyLimit: SETTING_RANGES.analysisDailyLimit,
         },
       },
       recording: {

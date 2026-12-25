@@ -31,14 +31,14 @@ export function ResultStep({ result, fileName, onImportAnother }: ResultStepProp
       ? [
           {
             icon: ToggleRight,
-            tile: 'bg-emerald-50 text-emerald-700',
+            tile: 'bg-success-soft text-success',
             text: 'Duyệt xong thì chuyển câu sang Đang dùng để đưa vào đề xuất bản.',
           },
         ]
       : []),
     {
       icon: FileText,
-      tile: 'bg-violet-50 text-violet-700',
+      tile: 'bg-skill-speaking-soft text-skill-speaking-ink',
       text: 'Vào Đề thi để thêm các câu, nhóm câu vừa nhập vào đề.',
     },
   ];
@@ -84,10 +84,7 @@ export function ResultStep({ result, fileName, onImportAnother }: ResultStepProp
             <FilePlus2 />
             Nhập tệp khác
           </Button>
-          <ButtonLink
-            to={QUESTION_LIST_PATH}
-            className="h-11 w-auto bg-linear-to-r from-primary to-brand px-5 shadow-primary/30"
-          >
+          <ButtonLink to={QUESTION_LIST_PATH} className="h-11 w-auto px-5">
             Xem trong ngân hàng câu hỏi
             <ArrowRight />
           </ButtonLink>

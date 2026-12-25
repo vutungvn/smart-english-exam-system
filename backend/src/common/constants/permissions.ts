@@ -11,6 +11,8 @@ export const PermissionModule = {
   ATTEMPT: 'attempt',
   RESULT: 'result',
   AI_EXPLANATION: 'ai-explanation',
+  AI_ANALYSIS: 'ai-analysis',
+  AI_PRACTICE: 'ai-practice',
   REGRADE: 'regrade',
   // Quản trị
   ROLE: 'role',
@@ -99,6 +101,21 @@ export const PERMISSION_CATALOG: PermissionModuleDef[] = [
     label: 'Giải thích bằng AI',
     description: 'Giải thích đáp án bằng AI khi xem lại bài',
     actions: [VIEW],
+  },
+  {
+    module: PermissionModule.AI_ANALYSIS,
+    role: RoleCode.STUDENT,
+    label: 'Phân tích năng lực AI',
+    description: 'Xem số liệu năng lực và kết quả phân tích, yêu cầu AI phân tích (Thêm)',
+    actions: [VIEW, CREATE],
+  },
+  {
+    module: PermissionModule.AI_PRACTICE,
+    role: RoleCode.STUDENT,
+    label: 'Bộ luyện tập AI',
+    description:
+      'Xem bộ luyện tập của mình, tạo bộ theo chủ đề yếu (Thêm), bỏ bộ đang làm dở (Xóa)',
+    actions: [VIEW, CREATE, DELETE],
   },
   {
     module: PermissionModule.REGRADE,

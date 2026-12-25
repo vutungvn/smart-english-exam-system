@@ -73,7 +73,7 @@ export function SectionPanel({
   let number = 0;
 
   return (
-    <section className="rounded-3xl border border-border bg-white p-4 shadow-2xs sm:p-6">
+    <section className="surface-card p-4 sm:p-6">
       {/* Tiêu đề Part một hàng riêng (tên Part có thể dài); số câu, gợi ý và nút ở hàng dưới */}
       <h2 className="flex items-start gap-2 text-base leading-snug font-bold text-foreground">
         <span
@@ -87,7 +87,7 @@ export function SectionPanel({
         <span
           className={cn(
             'rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums',
-            ok ? 'bg-success-soft/40 text-success' : 'bg-amber-50 text-amber-700',
+            ok ? 'bg-success-soft/40 text-success' : 'bg-warning-soft text-on-warning-soft',
           )}
         >
           {expected === null
@@ -101,7 +101,7 @@ export function SectionPanel({
               type="button"
               disabled={busy}
               onClick={onAddQuestions}
-              className="h-10 flex-1 rounded-xl bg-linear-to-r from-primary to-brand px-4 font-semibold shadow-md shadow-primary/25 hover:brightness-95 sm:flex-none"
+              className="h-11 flex-1 rounded-xl px-4 font-semibold sm:flex-none"
             >
               <Plus />
               {grouped ? 'Thêm nhóm từ ngân hàng' : 'Thêm câu từ ngân hàng'}
@@ -133,7 +133,7 @@ export function SectionPanel({
               : 'Chọn câu từ ngân hàng câu hỏi.'}
           </p>
           {!readOnly && (
-            <Button className="mt-4 h-10 rounded-xl px-4" onClick={onAddQuestions}>
+            <Button className="mt-4 h-11 rounded-xl px-4" onClick={onAddQuestions}>
               <Plus />
               {grouped ? 'Thêm nhóm đầu tiên' : 'Thêm câu đầu tiên'}
             </Button>
@@ -160,7 +160,7 @@ export function SectionPanel({
             return (
               <li
                 key={block.groupId}
-                className="rounded-2xl border border-border bg-slate-50/70 p-3 sm:p-4"
+                className="rounded-2xl border border-border bg-surface-low p-3 sm:p-4"
               >
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <span className="flex min-w-0 flex-1 items-center gap-2 text-sm font-semibold text-foreground">
@@ -169,7 +169,7 @@ export function SectionPanel({
                     <span className="shrink-0 font-normal text-subtle">· {count} câu</span>
                   </span>
                   {size && badSize && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-on-warning-soft">
                       <CircleAlert className="size-3.5" />
                       Chuẩn {groupSizeLabel(size)}
                     </span>
@@ -185,7 +185,7 @@ export function SectionPanel({
                       type="button"
                       disabled={busy}
                       onClick={() => onRemoveQuestion(block.items[0].id)}
-                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-danger-soft hover:text-destructive disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-danger-soft hover:text-destructive disabled:opacity-50"
                     >
                       <X className="size-3.5" />
                       Gỡ nhóm

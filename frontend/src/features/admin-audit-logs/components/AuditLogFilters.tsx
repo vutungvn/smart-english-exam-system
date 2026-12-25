@@ -23,7 +23,7 @@ interface AuditLogFiltersProps {
 }
 
 const dateInput =
-  'h-10 w-full min-w-0 rounded-xl border border-border bg-white px-3 text-sm text-foreground tabular-nums outline-none transition-colors hover:border-slate-300 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20';
+  'h-11 w-full min-w-0 rounded-xl border border-transparent bg-surface-low px-3 text-sm text-foreground tabular-nums outline-none transition-colors hover:border-primary/40 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20';
 
 function DateField({
   label,
@@ -41,7 +41,7 @@ function DateField({
   const id = useId();
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-semibold text-slate-700">
+      <label htmlFor={id} className="text-xs font-semibold text-foreground">
         {label}
       </label>
       <input
@@ -68,10 +68,7 @@ export function AuditLogFilters({
   onClear,
 }: AuditLogFiltersProps) {
   return (
-    <section
-      aria-label="Bộ lọc nhật ký"
-      className="space-y-4 rounded-3xl border border-border bg-white p-4 shadow-2xs sm:p-5"
-    >
+    <section aria-label="Bộ lọc nhật ký" className="space-y-4 surface-card p-4 sm:p-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
         <SearchInput
           value={filters.q}
@@ -111,7 +108,7 @@ export function AuditLogFilters({
 
       <div className="flex flex-col gap-3 border-t border-border pt-4 lg:flex-row lg:items-end">
         <div className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-xs font-semibold text-slate-700">Thời gian</span>
+          <span className="text-xs font-semibold text-foreground">Thời gian</span>
           <SegmentedControl
             label="Khoảng thời gian"
             value={quickRange}
@@ -156,7 +153,7 @@ export function AuditLogFilters({
           <button
             type="button"
             onClick={onClear}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold whitespace-nowrap text-primary transition-colors hover:bg-accent"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold whitespace-nowrap text-primary transition-colors hover:bg-accent"
           >
             <RotateCcw className="size-4" />
             Xóa bộ lọc

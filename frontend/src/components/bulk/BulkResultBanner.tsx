@@ -21,7 +21,7 @@ export function BulkResultBanner({
       className={cn(
         'rounded-2xl border px-4 py-3 text-sm',
         warn
-          ? 'border-amber-300/60 bg-amber-50 text-amber-800'
+          ? 'border-warning/40 bg-warning-soft text-on-warning-soft'
           : 'border-success/25 bg-success-soft text-success',
       )}
     >
@@ -52,7 +52,7 @@ export function BulkResultBanner({
       </div>
 
       {open && (
-        <ul className="mt-3 max-h-60 space-y-1.5 overflow-y-auto rounded-xl bg-white/80 p-3 text-slate-700">
+        <ul className="mt-3 max-h-60 space-y-1.5 overflow-y-auto rounded-xl bg-white/80 p-3 text-foreground">
           {outcome.skipped.map((item) => (
             <li key={item.id} className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
               <span className="font-semibold break-all text-foreground sm:max-w-64 sm:truncate">

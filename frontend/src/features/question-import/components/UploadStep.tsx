@@ -65,7 +65,7 @@ export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
   };
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
       <ImportCard className="lg:col-span-2">
         <CardTitle icon={CloudUpload} title="Chọn tệp nhập" />
 
@@ -112,7 +112,7 @@ export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
             onDrop={onDrop}
             className={cn(
               'flex flex-col items-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors sm:py-12',
-              dragging ? 'border-primary bg-accent' : 'border-primary/30 bg-slate-50/60',
+              dragging ? 'border-primary bg-accent' : 'border-primary/30 bg-surface-low',
             )}
           >
             <span className="flex size-16 items-center justify-center rounded-2xl bg-accent text-primary">
@@ -124,7 +124,7 @@ export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
               type="button"
               disabled={isLoading}
               onClick={() => inputRef.current?.click()}
-              className="mt-3 h-10 rounded-xl bg-linear-to-r from-primary to-brand px-5 font-semibold shadow-md shadow-primary/30"
+              className="mt-3 h-11 rounded-xl px-5 font-semibold"
             >
               <FolderOpen />
               Chọn tệp từ máy
@@ -177,7 +177,7 @@ export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
               type="button"
               disabled={!file || isLoading}
               onClick={() => void submit()}
-              className="h-11 shrink-0 rounded-xl bg-linear-to-r from-primary to-brand px-5 font-semibold shadow-md shadow-primary/30"
+              className="h-11 shrink-0 rounded-xl px-5 font-semibold"
             >
               {isLoading ? <Loader2 className="animate-spin" /> : <ArrowRight />}
               {isLoading ? 'Đang kiểm tra tệp…' : 'Tải lên & kiểm tra'}
@@ -210,20 +210,20 @@ function TemplateCard() {
           variant="outline"
           disabled={pending === 'template'}
           onClick={() => void downloadTemplate()}
-          className="h-10 w-full rounded-xl bg-white font-semibold"
+          className="h-11 w-full rounded-xl bg-white font-semibold"
         >
           {pending === 'template' ? <Loader2 className="animate-spin" /> : <Download />}
           Tải tệp mẫu (.zip)
         </Button>
         {error && <p className="text-xs text-destructive">{error}</p>}
 
-        <pre className="overflow-x-auto rounded-2xl bg-slate-900 p-4 font-mono text-xs leading-6 text-slate-300">
-          <span className="text-amber-300">cau-hoi.zip</span>
+        <pre className="overflow-x-auto rounded-2xl bg-navy p-4 font-mono text-xs leading-6 text-subtle">
+          <span className="text-warning">cau-hoi.zip</span>
           {'\n├─ '}
-          <span className="text-emerald-300">questions.xlsx</span>
-          <span className="text-slate-500"> (sheet groups, questions)</span>
+          <span className="text-highlight">questions.xlsx</span>
+          <span className="text-muted-foreground"> (sheet groups, questions)</span>
           {'\n└─ '}
-          <span className="text-sky-300">media/</span>
+          <span className="text-navy-muted">media/</span>
           {'\n   ├─ P1-003.mp3\n   └─ W1-01-02.jpg'}
         </pre>
         <p className="text-xs text-subtle">

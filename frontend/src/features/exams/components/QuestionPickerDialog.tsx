@@ -131,9 +131,9 @@ export function QuestionPickerDialog({
   return (
     <Dialog.Root open onOpenChange={(open) => !open && !submitting && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-navy/50 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         {/* Màn hẹp: toàn màn hình; từ sm: hộp thoại giữa màn, tối đa 85% chiều cao */}
-        <Dialog.Content className="fixed inset-0 z-50 flex flex-col bg-white shadow-2xl shadow-slate-900/20 outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85dvh] sm:w-[calc(100%-2rem)] sm:max-w-4xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:border sm:border-border">
+        <Dialog.Content className="fixed inset-0 z-50 flex flex-col bg-white shadow-2xl shadow-navy/20 outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85dvh] sm:w-[calc(100%-2rem)] sm:max-w-4xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:border sm:border-border">
           <div className="flex items-start gap-4 border-b border-border px-5 pt-5 pb-4 sm:px-6">
             <div className="min-w-0 flex-1">
               <Dialog.Title className="flex flex-wrap items-center gap-2 text-lg font-bold text-foreground">
@@ -163,8 +163,8 @@ export function QuestionPickerDialog({
             </Dialog.Close>
           </div>
 
-          <div className="space-y-3 border-b border-border bg-accent/50 px-5 py-4 sm:px-6">
-            <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_200px]">
+          <div className="space-y-3 border-b border-border px-5 py-4 sm:px-6">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_200px]">
               {/* API danh sách nhóm chưa có tìm kiếm theo từ khóa: Part nhóm lọc theo chủ đề */}
               {grouped ? (
                 <div className="[&_label]:sr-only">
@@ -246,7 +246,7 @@ export function QuestionPickerDialog({
             {list.isLoading ? (
               <div aria-hidden className="space-y-2">
                 {Array.from({ length: 5 }, (_, i) => (
-                  <div key={i} className="h-20 animate-pulse rounded-2xl bg-slate-100" />
+                  <div key={i} className="h-20 animate-pulse rounded-2xl bg-border/60" />
                 ))}
               </div>
             ) : list.error && !list.data ? (
@@ -265,7 +265,7 @@ export function QuestionPickerDialog({
                   {meta.total} {grouped ? 'nhóm' : 'câu'} phù hợp
                 </p>
                 {grouped ? (
-                  <ul className="grid gap-3 md:grid-cols-2">
+                  <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {(groups.data?.data ?? []).map((group) => (
                       <GroupOption
                         key={group.id}
@@ -311,7 +311,7 @@ export function QuestionPickerDialog({
               <FormAlert message={submitError} onClose={() => setSubmitError(undefined)} />
             )}
             <div className="flex flex-wrap items-center gap-3">
-              <p className="min-w-0 flex-1 text-sm text-slate-700">
+              <p className="min-w-0 flex-1 text-sm text-foreground">
                 Đã chọn{' '}
                 <span className="font-semibold text-brand">
                   {grouped
@@ -322,7 +322,9 @@ export function QuestionPickerDialog({
                   <span
                     className={cn(
                       'mt-1 flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold sm:mt-0 sm:ml-2 sm:inline-flex',
-                      over ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600',
+                      over
+                        ? 'bg-warning-soft text-on-warning-soft'
+                        : 'bg-background text-muted-foreground',
                     )}
                   >
                     {over && <CircleAlert className="size-3.5" />}
@@ -336,7 +338,7 @@ export function QuestionPickerDialog({
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-10 flex-1 rounded-xl px-4 sm:flex-none"
+                  className="h-11 flex-1 rounded-xl px-4 sm:flex-none"
                   disabled={submitting}
                   onClick={onClose}
                 >
@@ -346,7 +348,7 @@ export function QuestionPickerDialog({
                   type="button"
                   disabled={selected.size === 0 || submitting}
                   onClick={() => void confirm()}
-                  className="h-10 flex-1 rounded-xl bg-linear-to-r from-primary to-brand px-5 font-semibold shadow-md shadow-primary/30 hover:brightness-95 sm:flex-none"
+                  className="h-11 flex-1 rounded-xl px-5 font-semibold sm:flex-none"
                 >
                   {submitting
                     ? 'Đang thêm…'
@@ -382,7 +384,7 @@ function QuestionOption({
           used && 'cursor-not-allowed opacity-55',
           checked
             ? 'border-primary bg-accent shadow-[inset_3px_0_0_var(--color-primary)]'
-            : 'border-border hover:border-slate-300',
+            : 'border-border hover:border-primary/40',
         )}
       >
         <input
@@ -407,13 +409,13 @@ function QuestionOption({
             <DifficultyPill difficulty={question.difficulty} />
             <StatusPill status={question.status} />
             {used && (
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">
+              <span className="rounded-full bg-background px-2 py-0.5 font-semibold text-muted-foreground">
                 Đã có trong đề
               </span>
             )}
           </span>
           {question.status === 'DRAFT' && !used && (
-            <span className="mt-1.5 block text-xs text-amber-700">
+            <span className="mt-1.5 block text-xs text-on-warning-soft">
               Câu Nháp vẫn thêm được, nhưng phải chuyển sang Đang dùng trước khi xuất bản đề.
             </span>
           )}
@@ -446,7 +448,7 @@ function GroupOption({
           disabled && 'cursor-not-allowed opacity-55',
           checked
             ? 'border-primary bg-accent ring-1 ring-primary'
-            : 'border-border hover:border-slate-300',
+            : 'border-border hover:border-primary/40',
         )}
       >
         <input
@@ -461,28 +463,28 @@ function GroupOption({
             <Layers className="size-4 shrink-0 text-primary" />
             <span className="truncate">{group.topic.name}</span>
           </span>
-          <span className="mt-1.5 line-clamp-3 block text-sm whitespace-pre-line text-slate-600">
+          <span className="mt-1.5 line-clamp-3 block text-sm whitespace-pre-line text-muted-foreground">
             {groupText(group) || 'Chưa có nội dung'}
           </span>
           <span className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 font-semibold text-slate-700 ring-1 ring-border">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 font-semibold text-foreground ring-1 ring-border">
               <ListChecks className="size-3.5" />
               {group.questionCount} câu hỏi
             </span>
             <StatusPill status={group.status} />
             {size && badSize && !empty && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-700">
+              <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 font-semibold text-on-warning-soft">
                 <CircleAlert className="size-3.5" />
                 Chuẩn {groupSizeLabel(size)}
               </span>
             )}
             {empty && (
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">
+              <span className="rounded-full bg-background px-2 py-0.5 font-semibold text-muted-foreground">
                 Nhóm chưa có câu
               </span>
             )}
             {used && (
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">
+              <span className="rounded-full bg-background px-2 py-0.5 font-semibold text-muted-foreground">
                 Đã có trong đề
               </span>
             )}

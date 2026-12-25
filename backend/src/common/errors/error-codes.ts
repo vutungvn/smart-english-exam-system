@@ -124,6 +124,12 @@ export const ErrorCode = {
   AI_QUOTA_EXCEEDED: 'AI_QUOTA_EXCEEDED',
   AI_UNAVAILABLE: 'AI_UNAVAILABLE',
   AI_EXPLANATION_NOT_SUPPORTED: 'AI_EXPLANATION_NOT_SUPPORTED',
+  ANALYSIS_NOT_ENOUGH_DATA: 'ANALYSIS_NOT_ENOUGH_DATA',
+  ANALYSIS_NOT_FOUND: 'ANALYSIS_NOT_FOUND',
+  PRACTICE_SET_NOT_FOUND: 'PRACTICE_SET_NOT_FOUND',
+  PRACTICE_SET_IN_PROGRESS: 'PRACTICE_SET_IN_PROGRESS',
+  PRACTICE_SET_DAILY_LIMIT: 'PRACTICE_SET_DAILY_LIMIT',
+  PRACTICE_SET_NOT_ENOUGH_QUESTIONS: 'PRACTICE_SET_NOT_ENOUGH_QUESTIONS',
 
   // Thông báo
   NOTIFICATION_NOT_FOUND: 'NOTIFICATION_NOT_FOUND',
@@ -520,6 +526,31 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorDefinition> = {
   [ErrorCode.AI_EXPLANATION_NOT_SUPPORTED]: {
     status: HttpStatus.UNPROCESSABLE_ENTITY,
     message: 'Chỉ giải thích bằng AI được câu trắc nghiệm (Listening, Reading)',
+  },
+  [ErrorCode.ANALYSIS_NOT_ENOUGH_DATA]: {
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    message:
+      'Chưa đủ dữ liệu để phân tích: hãy làm thêm bài (ít nhất 20 câu trắc nghiệm hoặc 3 câu Speaking/Writing đã chấm trong 90 ngày)',
+  },
+  [ErrorCode.ANALYSIS_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Không tìm thấy lượt phân tích',
+  },
+  [ErrorCode.PRACTICE_SET_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Không tìm thấy bộ luyện tập',
+  },
+  [ErrorCode.PRACTICE_SET_IN_PROGRESS]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Bạn đang có một bộ luyện tập chưa nộp, hãy làm tiếp hoặc bỏ bộ đó trước',
+  },
+  [ErrorCode.PRACTICE_SET_DAILY_LIMIT]: {
+    status: HttpStatus.TOO_MANY_REQUESTS,
+    message: 'Bạn đã tạo đủ số bộ luyện tập hôm nay',
+  },
+  [ErrorCode.PRACTICE_SET_NOT_ENOUGH_QUESTIONS]: {
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    message: 'Ngân hàng chưa đủ câu cho chủ đề này, hãy chọn thêm chủ đề',
   },
 
   // Thông báo

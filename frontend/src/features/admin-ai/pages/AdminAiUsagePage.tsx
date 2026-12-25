@@ -40,7 +40,7 @@ export function AdminAiUsagePage() {
       </header>
 
       {stats?.simulated && (
-        <p className="flex items-start gap-2 rounded-2xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <p className="flex items-start gap-2 rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-on-warning-soft">
           <FlaskConical className="mt-0.5 size-4 shrink-0" />
           Chưa cấu hình GEMINI_API_KEY: kết quả AI là dữ liệu giả lập, số liệu dưới đây không phản
           ánh mức dùng Gemini thật.
@@ -96,13 +96,13 @@ function PeriodStats({
     return (
       <>
         <AiUsageStatCardsSkeleton />
-        <div aria-hidden className="h-80 animate-pulse rounded-3xl bg-slate-100" />
+        <div aria-hidden className="h-80 animate-pulse rounded-3xl bg-border/60" />
       </>
     );
   }
   if (!stats) {
     return (
-      <section className="rounded-3xl border border-border bg-white shadow-2xs">
+      <section className="surface-card">
         <ErrorState
           message={error ? toApiError(error).message : 'Không tải được số liệu'}
           onRetry={onRetry}
@@ -112,7 +112,7 @@ function PeriodStats({
   }
   if (stats.summary.calls === 0) {
     return (
-      <section className="rounded-3xl border border-border bg-white shadow-2xs">
+      <section className="surface-card">
         <EmptyState
           icon={Sparkles}
           title="Chưa có lượt gọi AI trong kỳ này"
@@ -130,7 +130,7 @@ function PeriodStats({
     >
       <AiUsageStatCards summary={stats.summary} />
       <AiUsageChartCard points={stats.points} by={by} onByChange={onByChange} fetching={fetching} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <AiModelsCard models={stats.models} calls={stats.summary.calls} />
         <AiErrorsCard errors={stats.errors} />
       </div>
@@ -161,9 +161,9 @@ function QuotaSection() {
   return (
     <>
       {isLoading ? (
-        <div aria-hidden className="h-96 animate-pulse rounded-3xl bg-slate-100" />
+        <div aria-hidden className="h-96 animate-pulse rounded-3xl bg-border/60" />
       ) : !settings ? (
-        <section className="rounded-3xl border border-border bg-white shadow-2xs">
+        <section className="surface-card">
           <ErrorState
             message={error ? toApiError(error).message : 'Không tải được hạn mức AI'}
             onRetry={() => void refetch()}
@@ -183,14 +183,14 @@ function QuotaSection() {
             <Button
               type="button"
               variant="ghost"
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
               onClick={() => blocker.reset?.()}
             >
               Ở lại
             </Button>
             <Button
               type="button"
-              className="h-10 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
+              className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
               onClick={() => blocker.proceed?.()}
             >
               Rời trang

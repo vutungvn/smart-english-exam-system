@@ -7,14 +7,13 @@ import {
   CircleCheck,
   FileText,
   House,
-  Layers,
+  Target,
 } from 'lucide-react';
 import { useGetProfileQuery } from '@/api/generated';
 import { PERMISSION } from '@/features/auth/permissions';
 import { AppSidebar, type SidebarSection } from '../shared/AppSidebar';
 import type { SidebarSlotProps } from '../shared/AppShell';
 
-// TẠM: badge "24" là dữ liệu mẫu, lấy từ API flashcard khi có
 const SECTIONS: SidebarSection[] = [
   [
     { to: '/app', label: 'Trang chủ', icon: House, end: true },
@@ -36,9 +35,13 @@ const SECTIONS: SidebarSection[] = [
       icon: ChartNoAxesColumn,
       permission: PERMISSION.RESULT_VIEW,
     },
-    { to: '/app/ai-analysis', label: 'Phân tích AI', icon: BrainCircuit },
+    {
+      to: '/app/ai-analysis',
+      label: 'Phân tích AI',
+      icon: BrainCircuit,
+      permission: PERMISSION.AI_ANALYSIS_VIEW,
+    },
     { to: '/app/assistant', label: 'Trợ giảng AI', icon: Bot, badge: 'AI', badgeTone: 'ai' },
-    { to: '/app/flashcards', label: 'Flashcard', icon: Layers, badge: '24' },
   ],
 ];
 
@@ -65,20 +68,26 @@ function TargetScoreCard({ onNavigate }: { onNavigate?: () => void }) {
       : 0;
 
   return (
-    <div className="rounded-2xl border border-primary/20 bg-accent p-4">
-      <div className="flex items-center justify-between gap-2 text-xs font-bold">
-        <span className="tracking-wider text-brand uppercase">Mục tiêu của bạn</span>
-        <span className="text-sm text-primary">
+    <div className="rounded-3xl bg-navy-surface p-5">
+      <div className="flex items-center justify-between gap-2 text-sm text-navy-muted">
+        Mục tiêu của bạn
+        <Target aria-hidden className="size-4 text-highlight" />
+      </div>
+      <div className="mt-2 flex items-baseline justify-between gap-2">
+        <span className="text-xl font-bold text-white tabular-nums">
           {targetScore ? `${targetScore}+ điểm` : 'Chưa đặt'}
         </span>
+        {targetScore !== null && (
+          <span className="text-xs font-semibold text-highlight tabular-nums">{progress}%</span>
+        )}
       </div>
-      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white">
-        <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-navy">
+        <div className="h-full rounded-full bg-highlight" style={{ width: `${progress}%` }} />
       </div>
       <Link
         to="/app/profile"
         onClick={onNavigate}
-        className="mt-3 flex items-center justify-between text-xs font-semibold text-brand hover:underline"
+        className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-navy-muted hover:text-white"
       >
         {targetScore ? 'Chỉnh mục tiêu' : 'Đặt mục tiêu ngay'}
         <ChevronRight className="size-4" />

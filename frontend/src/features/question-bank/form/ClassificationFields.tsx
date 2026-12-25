@@ -1,5 +1,5 @@
 import { useFormContext, useWatch } from 'react-hook-form';
-import { Info, Layers, Square } from 'lucide-react';
+import { CircleCheck, Info, Layers, Square } from 'lucide-react';
 import type { Skill } from '@/api/generated';
 import { FieldError } from '@/components/form/FieldError';
 import { FormField } from '@/components/form/FormField';
@@ -77,8 +77,8 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
     <div className="space-y-6">
       <LockedArea locked={locked} className="space-y-6">
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-slate-700">
-            Kỹ năng <span className="text-rose-500">*</span>
+          <p className="text-sm font-semibold text-foreground">
+            Kỹ năng <span className="text-destructive">*</span>
           </p>
           <div
             role="radiogroup"
@@ -97,16 +97,20 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
                   aria-checked={active}
                   onClick={() => selectSkill(item)}
                   className={cn(
-                    'flex items-center gap-3 rounded-2xl border p-3 text-left transition-all outline-none focus-visible:ring-3 focus-visible:ring-primary/30 disabled:cursor-not-allowed',
+                    'relative flex flex-col items-start gap-2.5 rounded-2xl border p-3.5 text-left transition-all outline-none focus-visible:ring-3 focus-visible:ring-primary/30 disabled:cursor-not-allowed',
                     active
                       ? 'border-primary bg-accent ring-1 ring-primary'
-                      : 'border-border hover:border-slate-300 hover:bg-slate-50',
+                      : 'border-border bg-surface-low hover:border-primary/40',
                   )}
                 >
+                  {active && (
+                    <CircleCheck className="absolute top-4 right-3.5 size-4 text-primary" />
+                  )}
                   <span
                     className={cn(
-                      'flex size-10 shrink-0 items-center justify-center rounded-xl',
+                      'flex size-9 shrink-0 items-center justify-center rounded-xl',
                       meta.tile,
+                      active && 'bg-primary text-white',
                     )}
                   >
                     <Icon className="size-5" />
@@ -123,14 +127,14 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
         </div>
 
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-slate-700">
-            Part <span className="text-rose-500">*</span>
+          <p className="text-sm font-semibold text-foreground">
+            Part <span className="text-destructive">*</span>
           </p>
           {skill ? (
             <div
               role="radiogroup"
               aria-label="Part"
-              className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3"
+              className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3"
             >
               {partsOfSkill(skill).map((item) => {
                 const active = rule?.part === item.part;
@@ -146,14 +150,14 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
                       'rounded-xl border px-3.5 py-3 text-left transition-all outline-none focus-visible:ring-3 focus-visible:ring-primary/30 disabled:cursor-not-allowed',
                       active
                         ? 'border-primary bg-accent ring-1 ring-primary'
-                        : 'border-border hover:border-slate-300 hover:bg-slate-50',
+                        : 'border-border bg-surface-low hover:border-primary/40',
                     )}
                   >
                     <span className="flex items-center justify-between gap-2">
                       <span
                         className={cn(
                           'text-sm font-bold',
-                          active ? 'text-brand' : 'text-foreground',
+                          active ? 'text-brand-deep' : 'text-foreground',
                         )}
                       >
                         Part {item.part}
@@ -161,14 +165,16 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
                       <span
                         className={cn(
                           'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold',
-                          grouped ? 'bg-violet-50 text-violet-700' : 'bg-slate-100 text-slate-600',
+                          grouped
+                            ? 'bg-skill-speaking-soft text-skill-speaking-ink'
+                            : 'bg-white text-muted-foreground',
                         )}
                       >
                         {grouped ? <Layers className="size-3" /> : <Square className="size-3" />}
                         {grouped ? 'Nhóm câu' : 'Đơn lẻ'}
                       </span>
                     </span>
-                    <span className="mt-1 block truncate text-sm text-slate-700">{item.name}</span>
+                    <span className="mt-1 block truncate text-sm text-foreground">{item.name}</span>
                     <span className="mt-0.5 block text-xs text-subtle">{partHint(item)}</span>
                   </button>
                 );
@@ -183,7 +189,7 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
         </div>
       </LockedArea>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <FormField id="topicId" label="Chủ đề" required error={errors.topicId?.message}>
           <NativeSelect
             id="topicId"
@@ -206,13 +212,13 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
         </FormField>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-semibold text-slate-700">
-            Độ khó <span className="text-rose-500">*</span>
+          <span className="text-sm font-semibold text-foreground">
+            Độ khó <span className="text-destructive">*</span>
           </span>
           <div
             role="radiogroup"
             aria-label="Độ khó"
-            className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1"
+            className="grid grid-cols-3 gap-1 rounded-xl bg-surface-low p-1"
           >
             {(Object.keys(DIFFICULTY_META) as (keyof typeof DIFFICULTY_META)[]).map((key) => (
               <label key={key} className="cursor-pointer">
@@ -222,7 +228,7 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
                   className="peer sr-only"
                   {...register('difficulty')}
                 />
-                <span className="flex h-8 items-center justify-center rounded-lg text-sm font-medium text-slate-600 transition-colors peer-checked:bg-white peer-checked:font-semibold peer-checked:text-brand peer-checked:shadow-sm peer-focus-visible:ring-3 peer-focus-visible:ring-primary/30 peer-disabled:cursor-not-allowed">
+                <span className="flex h-9 items-center justify-center rounded-lg text-sm font-medium text-muted-foreground transition-colors peer-checked:bg-primary peer-checked:font-semibold peer-checked:text-white peer-focus-visible:ring-3 peer-focus-visible:ring-primary/30 peer-disabled:cursor-not-allowed">
                   {DIFFICULTY_META[key].label}
                 </span>
               </label>
@@ -232,7 +238,7 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
       </div>
 
       {rule && (
-        <p className="flex items-start gap-2 rounded-xl bg-accent/70 px-4 py-3 text-sm text-slate-700">
+        <p className="flex items-start gap-2 rounded-xl bg-surface-low px-4 py-3 text-sm text-muted-foreground">
           <Info className="mt-0.5 size-4 shrink-0 text-primary" />
           <span>
             {rule.type === 'SINGLE_CHOICE'

@@ -53,7 +53,7 @@ export class AiExplanationsController {
   @ApiOperation({
     summary: 'Lượt dùng AI hôm nay của học viên',
     description:
-      'Giải thích đáp án và số câu Speaking/Writing được AI chấm. Ngày tính theo giờ Thái Bình ' +
+      'Giải thích đáp án, số câu Speaking/Writing được AI chấm, phân tích năng lực. Ngày tính theo giờ Thái Bình ' +
       'Dương như hạn mức của Gemini (resetAt).',
   })
   @ApiEnvelope(AiQuotas)

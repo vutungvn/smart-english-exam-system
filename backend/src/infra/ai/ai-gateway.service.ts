@@ -32,6 +32,7 @@ const RETRY_BASE_MS = 1000;
 const FEATURE_LABEL: Record<AiFeature, string> = {
   [AiFeature.EXPLANATION]: 'giải thích đáp án bằng AI',
   [AiFeature.SW_GRADING]: 'chấm Speaking/Writing bằng AI',
+  [AiFeature.ANALYSIS]: 'phân tích năng lực bằng AI',
 };
 
 type QuotaScope = Pick<

@@ -22,6 +22,11 @@ export const PERMISSION = {
   ATTEMPT_UPDATE: 'attempt.update',
   RESULT_VIEW: 'result.view',
   AI_EXPLANATION_VIEW: 'ai-explanation.view',
+  AI_ANALYSIS_VIEW: 'ai-analysis.view',
+  AI_ANALYSIS_CREATE: 'ai-analysis.create',
+  AI_PRACTICE_VIEW: 'ai-practice.view',
+  AI_PRACTICE_CREATE: 'ai-practice.create',
+  AI_PRACTICE_DELETE: 'ai-practice.delete',
   REGRADE_CREATE: 'regrade.create',
 } as const;
 

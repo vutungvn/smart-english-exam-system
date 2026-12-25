@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface PageHeaderProps {
   breadcrumbs?: { label: string; to?: string }[]; // mục cuối là trang hiện tại, không có `to`
@@ -47,11 +48,14 @@ export function PageHeader({ breadcrumbs, title, description, backTo, actions }:
         </Link>
       )}
 
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+      <div
+        className={cn(
+          'flex flex-wrap items-end justify-between gap-4',
+          (breadcrumbs || backTo) && 'mt-3',
+        )}
+      >
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
-            {title}
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">{title}</h1>
           <p className="mt-1 text-muted-foreground">{description}</p>
         </div>
         {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}

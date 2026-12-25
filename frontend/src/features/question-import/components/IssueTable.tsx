@@ -19,7 +19,7 @@ export function IssueTable({ issues, total, tone }: IssueTableProps) {
   })).filter((item) => item.count > 0);
   const shown = sheet ? issues.filter((issue) => issue.sheet === sheet) : issues;
   const columnPill =
-    tone === 'error' ? 'bg-danger-soft text-destructive' : 'bg-amber-50 text-amber-700';
+    tone === 'error' ? 'bg-danger-soft text-destructive' : 'bg-warning-soft text-on-warning-soft';
 
   if (issues.length === 0) {
     return (
@@ -48,7 +48,7 @@ export function IssueTable({ issues, total, tone }: IssueTableProps) {
               'rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
               sheet === chip.key
                 ? 'border-primary bg-accent text-brand'
-                : 'border-border bg-white text-slate-600 hover:border-slate-300',
+                : 'border-border bg-white text-muted-foreground hover:border-primary/40',
             )}
           >
             {chip.label}
@@ -60,7 +60,7 @@ export function IssueTable({ issues, total, tone }: IssueTableProps) {
       <div className="mt-3 hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-xs font-semibold tracking-wider text-subtle uppercase">
+            <tr className="border-b border-border bg-surface-low text-left text-xs font-semibold text-muted-foreground">
               <th className="px-6 py-3 font-semibold">Sheet</th>
               <th className="px-3 py-3 text-right font-semibold">Dòng</th>
               <th className="px-3 py-3 font-semibold">Cột</th>

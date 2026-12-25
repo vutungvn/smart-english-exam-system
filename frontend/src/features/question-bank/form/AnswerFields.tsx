@@ -83,11 +83,11 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
 
         {rule?.type === 'SINGLE_CHOICE' && (
           <fieldset className="space-y-3">
-            <legend className="mb-2 flex w-full items-center justify-between gap-2 text-xs font-semibold text-slate-700">
-              <span>
-                Phương án <span className="text-rose-500">*</span>
+            <legend className="mb-2 flex w-full items-center justify-between gap-2 text-sm font-semibold text-foreground">
+              <span className="shrink-0">
+                Phương án <span className="text-destructive">*</span>
               </span>
-              <span className="font-normal text-subtle">
+              <span className="text-xs font-normal text-muted-foreground">
                 Chọn ô tròn bên trái để đặt đáp án đúng
               </span>
             </legend>
@@ -98,9 +98,11 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
                 <div key={label}>
                   <div
                     className={cn(
-                      'flex items-center gap-3 rounded-xl border p-2 pr-3 transition-colors',
-                      isCorrect ? 'border-success/50 bg-success-soft/60' : 'border-border',
-                      error && 'border-destructive',
+                      'flex items-center gap-3 rounded-2xl border p-2.5 pl-3 transition-colors sm:p-3',
+                      isCorrect
+                        ? 'border-skill-listening bg-success-soft'
+                        : 'border-border bg-surface-low',
+                      error && 'border-destructive bg-danger-soft',
                     )}
                   >
                     <label
@@ -116,8 +118,10 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
                       />
                       <span
                         className={cn(
-                          'flex size-8 items-center justify-center rounded-lg text-sm font-bold',
-                          isCorrect ? 'bg-success text-white' : 'bg-slate-100 text-slate-600',
+                          'flex size-7 items-center justify-center rounded-full text-xs font-semibold',
+                          isCorrect
+                            ? 'bg-success text-white'
+                            : 'border border-border bg-white text-foreground',
                         )}
                       >
                         {label}
@@ -128,11 +132,11 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
                       placeholder={`Nội dung phương án ${label}`}
                       aria-label={`Nội dung phương án ${label}`}
                       aria-invalid={!!error}
-                      className="h-9 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-subtle disabled:cursor-not-allowed"
+                      className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-white px-3.5 text-sm outline-none placeholder:text-subtle focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 disabled:cursor-not-allowed aria-invalid:border-destructive"
                       {...register(`options.${index}.content`)}
                     />
                     {isCorrect && (
-                      <span className="hidden shrink-0 items-center gap-1 text-xs font-semibold text-success sm:inline-flex">
+                      <span className="hidden shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-success sm:inline-flex">
                         <CircleCheck className="size-4" />
                         Đáp án đúng
                       </span>
@@ -167,7 +171,7 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
           </FormField>
 
           {rule.skill === 'SPEAKING' && (
-            <LockedArea locked={locked} className="grid gap-5 sm:grid-cols-2">
+            <LockedArea locked={locked} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <FormField
                 id="prepSeconds"
                 label="Thời gian chuẩn bị (giây)"

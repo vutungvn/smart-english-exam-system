@@ -1,9 +1,13 @@
 import type { AiErrorType, AiModelRole } from '@/api/generated';
 import { formatNumber } from '@/features/admin/dashboard-meta';
 
-/** Hai tính năng dùng AI, màu dùng chung cho biểu đồ và khối "Hôm nay" */
+/**
+ * Các tính năng dùng AI, màu dùng chung cho biểu đồ và khối "Hôm nay". Giải thích đáp án và phân tích
+ * năng lực dùng chung phần không giữ cho chấm Speaking/Writing nên đứng trước
+ */
 export const AI_FEATURES = [
   { key: 'explanation', label: 'Giải thích đáp án', color: 'var(--primary)' },
+  { key: 'analysis', label: 'Phân tích năng lực', color: 'var(--skill-listening)' },
   { key: 'swGrading', label: 'Chấm Speaking/Writing', color: 'var(--skill-speaking)' },
 ] as const;
 export type AiFeatureKey = (typeof AI_FEATURES)[number]['key'];
@@ -24,8 +28,8 @@ export const AI_ERROR_LABELS: Record<AiErrorType, { label: string; hint: string 
 
 export const AI_MODEL_ROLE_LABELS: Record<AiModelRole, { label: string; tone: string }> = {
   PRIMARY: { label: 'Model chính', tone: 'bg-accent text-brand' },
-  FALLBACK: { label: 'Dự phòng', tone: 'bg-amber-50 text-amber-700' },
-  OTHER: { label: 'Không còn dùng', tone: 'bg-slate-100 text-slate-600' },
+  FALLBACK: { label: 'Dự phòng', tone: 'bg-warning-soft text-on-warning-soft' },
+  OTHER: { label: 'Không còn dùng', tone: 'bg-background text-muted-foreground' },
 };
 
 /** Ngưỡng cảnh báo khối "Hôm nay": đã dùng từ 80% tổng lượt */

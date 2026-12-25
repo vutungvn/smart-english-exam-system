@@ -33,7 +33,7 @@ import { ApplicationStatusBadge } from '../components/ApplicationStatusBadge';
 import { ApproveDialog, RejectDialog } from '../components/ReviewDialogs';
 import { APPLICATIONS_PATH } from '../labels';
 
-const outlineButton = 'h-10 rounded-xl bg-white px-4 shadow-2xs font-semibold';
+const outlineButton = 'h-11 rounded-xl bg-white px-4 font-semibold';
 
 // Trang duyệt một hồ sơ `/admin/teacher-applications/:id`
 export function AdminTeacherApplicationDetailPage() {
@@ -65,14 +65,14 @@ export function AdminTeacherApplicationDetailPage() {
           title="Hồ sơ giáo viên"
           description="Nội dung hồ sơ và kết quả xét duyệt"
         />
-        <section className="rounded-3xl border border-border bg-white shadow-2xs">
+        <section className="surface-card">
           {apiError?.code === 'TEACHER_APPLICATION_NOT_FOUND' ? (
             <EmptyState
               icon={FileSearch}
               title="Không tìm thấy hồ sơ"
               description="Hồ sơ không tồn tại hoặc đường dẫn không đúng."
             >
-              <ButtonLink to={APPLICATIONS_PATH} className="h-10 w-auto px-5">
+              <ButtonLink to={APPLICATIONS_PATH} className="h-11 w-auto px-5">
                 Về danh sách hồ sơ
               </ButtonLink>
             </EmptyState>
@@ -125,14 +125,14 @@ export function AdminTeacherApplicationDetailPage() {
       {warning && (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800"
+          className="flex items-start gap-3 rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm font-medium text-on-warning-soft"
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           <p className="flex-1">{warning}</p>
         </div>
       )}
 
-      <section className="rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6">
+      <section className="surface-card p-5 sm:p-6">
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             <UserAvatar
@@ -167,7 +167,7 @@ export function AdminTeacherApplicationDetailPage() {
                 Từ chối
               </Button>
               <Button
-                className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-4 shadow-md shadow-primary/30"
+                className="h-11 rounded-xl px-4"
                 disabled={isFetching}
                 onClick={() => setDialog('approve')}
               >
@@ -181,7 +181,7 @@ export function AdminTeacherApplicationDetailPage() {
         <ReviewResult application={application} />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <SectionCard icon={FileText} title="Nội dung hồ sơ" className="lg:col-span-7">
           <div className="flex flex-col gap-3">
             <ApplicationDetails application={application} />
@@ -212,7 +212,7 @@ export function AdminTeacherApplicationDetailPage() {
                 {teacher.emailVerifiedAt ? (
                   formatDateTime(teacher.emailVerifiedAt)
                 ) : (
-                  <span className="text-amber-700">Chưa xác minh</span>
+                  <span className="text-on-warning-soft">Chưa xác minh</span>
                 )}
               </InfoRow>
               <InfoRow label="Trạng thái">
@@ -222,7 +222,7 @@ export function AdminTeacherApplicationDetailPage() {
           </SectionCard>
 
           {application.otherApplications.length > 0 && (
-            <section className="rounded-3xl border border-border bg-white p-6 shadow-2xs">
+            <section className="surface-card p-6">
               <ApplicationHistory
                 title="Các lần gửi khác"
                 applications={application.otherApplications}
@@ -257,7 +257,7 @@ function ReviewResult({ application }: { application: AdminTeacherApplicationDet
     return (
       <div
         role="status"
-        className="mt-5 flex items-start gap-3 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+        className="mt-5 flex items-start gap-3 rounded-2xl bg-success-soft px-4 py-3 text-sm text-success"
       >
         <CircleCheck className="mt-0.5 size-4 shrink-0" />
         <p>
@@ -290,7 +290,7 @@ function ReviewResult({ application }: { application: AdminTeacherApplicationDet
     return (
       <div
         role="status"
-        className="mt-5 flex items-start gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800"
+        className="mt-5 flex items-start gap-3 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-on-warning-soft"
       >
         <TriangleAlert className="mt-0.5 size-4 shrink-0" />
         <p>
@@ -316,11 +316,11 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
 function DetailSkeleton() {
   return (
     <div aria-hidden className="space-y-6">
-      <div className="h-16 w-1/3 animate-pulse rounded-xl bg-slate-100" />
-      <div className="h-32 animate-pulse rounded-3xl bg-slate-100" />
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="h-80 animate-pulse rounded-3xl bg-slate-100 lg:col-span-7" />
-        <div className="h-80 animate-pulse rounded-3xl bg-slate-100 lg:col-span-5" />
+      <div className="h-16 w-1/3 animate-pulse rounded-xl bg-border/60" />
+      <div className="h-32 animate-pulse rounded-3xl bg-border/60" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="h-80 animate-pulse rounded-3xl bg-border/60 lg:col-span-7" />
+        <div className="h-80 animate-pulse rounded-3xl bg-border/60 lg:col-span-5" />
       </div>
     </div>
   );

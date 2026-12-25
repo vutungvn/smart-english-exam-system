@@ -37,7 +37,7 @@ interface AutoFillDialogProps {
   onStale: () => void;
 }
 
-const primaryButton = 'h-10 rounded-xl bg-linear-to-r from-primary to-brand px-5 font-semibold';
+const primaryButton = 'h-11 rounded-xl px-5 font-semibold';
 
 /**
  * Rút đề tự động (SPRINT-50): bước 1 đặt ma trận (số lượng, độ khó, chủ đề) cạnh số câu ngân hàng
@@ -146,7 +146,7 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
         variant="ghost"
         disabled={busy}
         onClick={() => setPreview(undefined)}
-        className="h-10 rounded-xl px-4"
+        className="h-11 rounded-xl px-4"
       >
         <ArrowLeft />
         Sửa ma trận
@@ -156,7 +156,7 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
         variant="outline"
         disabled={busy}
         onClick={() => void runPreview()}
-        className="h-10 rounded-xl px-4"
+        className="h-11 rounded-xl px-4"
       >
         {previewState.isLoading ? <Loader2 className="animate-spin" /> : <Dices />}
         Rút lại
@@ -173,7 +173,7 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
         variant="ghost"
         disabled={busy}
         onClick={onClose}
-        className="h-10 rounded-xl px-4"
+        className="h-11 rounded-xl px-4"
       >
         Hủy
       </Button>
@@ -223,9 +223,9 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
           <PreviewParts preview={preview} />
         ) : (
           <>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <fieldset className="rounded-2xl border border-border p-3">
-                <legend className="px-1 text-xs font-semibold text-slate-700">Phạm vi</legend>
+                <legend className="px-1 text-xs font-semibold text-foreground">Phạm vi</legend>
                 {(
                   [
                     ['EMPTY_PARTS', 'Chỉ các Part còn trống', 'Part đã có câu giữ nguyên'],
@@ -258,7 +258,7 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
                 />
                 <div className="flex flex-wrap items-end gap-2">
                   {(['easy', 'medium', 'hard'] as const).map((level) => (
-                    <label key={level} className="text-xs font-semibold text-slate-700">
+                    <label key={level} className="text-xs font-semibold text-foreground">
                       {{ easy: 'Dễ %', medium: 'Vừa %', hard: 'Khó %' }[level]}
                       <input
                         type="number"
@@ -283,7 +283,7 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
             </div>
 
             {parts.length === 0 ? (
-              <p className="rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm text-muted-foreground">
+              <p className="rounded-2xl bg-surface-low px-4 py-6 text-center text-sm text-muted-foreground">
                 Loại đề này chưa có Part nào để rút.
               </p>
             ) : (

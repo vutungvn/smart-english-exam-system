@@ -40,7 +40,7 @@ export function AppShell({
   }, [drawerOpen]);
 
   return (
-    <div className="min-h-dvh bg-background lg:pl-72">
+    <div className="min-h-dvh bg-background lg:pl-68">
       <div className="fixed inset-y-0 left-0 z-40 hidden lg:block">{renderSidebar({})}</div>
 
       {drawerOpen && (
@@ -50,7 +50,7 @@ export function AppShell({
           aria-label={ariaLabel}
           className="fixed inset-0 z-50 lg:hidden"
         >
-          <div aria-hidden className="absolute inset-0 bg-slate-900/40" onClick={closeDrawer} />
+          <div aria-hidden className="absolute inset-0 bg-navy/50" onClick={closeDrawer} />
           <div className="absolute inset-y-0 left-0 shadow-2xl">
             {renderSidebar({ onNavigate: closeDrawer, onClose: closeDrawer })}
           </div>
@@ -60,7 +60,7 @@ export function AppShell({
       {renderTopbar(() => setDrawerOpen(true))}
 
       <main
-        className={`mx-auto w-full max-w-350 px-4 pt-6 sm:px-6 lg:px-8 lg:pt-8 ${mainClassName}`}
+        className={`mx-auto w-full max-w-350 px-4 pt-4 sm:px-6 lg:px-8 lg:pt-2 ${mainClassName}`}
       >
         <Outlet />
       </main>

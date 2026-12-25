@@ -65,7 +65,7 @@ export const EXAM_TYPE_META: Record<ScoringScale, ExamTypeMeta> = {
     title: 'Đề Speaking / Writing',
     hint: 'Speaking 11 câu · Writing 8 câu',
     icon: Mic,
-    pill: 'bg-skill-speaking/12 text-violet-700',
+    pill: 'bg-skill-speaking/12 text-skill-speaking-ink',
     skills: ['SPEAKING', 'WRITING'],
     defaultMinutes: 60,
   },
@@ -74,7 +74,7 @@ export const EXAM_TYPE_META: Record<ScoringScale, ExamTypeMeta> = {
     title: 'Luyện tập theo Part',
     hint: 'Chọn Part tùy ý, chấm theo %',
     icon: Layers3,
-    pill: 'bg-slate-100 text-slate-600',
+    pill: 'bg-background text-muted-foreground',
     skills: ['LISTENING', 'READING', 'SPEAKING', 'WRITING'],
     defaultMinutes: 20,
   },
@@ -83,11 +83,11 @@ export const EXAM_TYPE_META: Record<ScoringScale, ExamTypeMeta> = {
 export const SCALES: readonly ScoringScale[] = ['TOEIC_990', 'TOEIC_SW', 'PERCENT'];
 
 export const EXAM_STATUS_META: Record<ExamStatus, { label: string; pill: string }> = {
-  DRAFT: { label: 'Nháp', pill: 'bg-slate-100 text-slate-600' },
-  PUBLISHED: { label: 'Đang xuất bản', pill: 'bg-emerald-50 text-emerald-700' },
+  DRAFT: { label: 'Nháp', pill: 'bg-background text-muted-foreground' },
+  PUBLISHED: { label: 'Đang xuất bản', pill: 'bg-success-soft text-success' },
   UNPUBLISHED: {
     label: 'Đã gỡ',
-    pill: 'bg-slate-100 text-slate-500 line-through decoration-slate-400/60',
+    pill: 'bg-background text-muted-foreground line-through decoration-subtle/60',
   },
 };
 

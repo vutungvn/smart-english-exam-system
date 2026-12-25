@@ -74,13 +74,13 @@ export function SubjectFormDialog({ subject, onClose, onDone }: SubjectFormDialo
           <Button
             type="button"
             variant="ghost"
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
             disabled={busy}
             onClick={onClose}
           >
             Hủy
           </Button>
-          <SubmitButton form="subject-form" loading={busy} className="h-10 w-auto px-5 text-sm">
+          <SubmitButton form="subject-form" loading={busy} className="h-11 w-auto px-5 text-sm">
             {!busy && <Save />}
             {editing ? 'Lưu thay đổi' : 'Thêm chương trình'}
           </SubmitButton>
@@ -134,7 +134,7 @@ function CreateSubjectForm({
   return (
     <form id="subject-form" noValidate onSubmit={handleSubmit(submit)} className="space-y-5">
       {errors.root?.server && <FormAlert message={errors.root.server.message ?? ''} />}
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <FormField id="subject-code" label="Mã" required error={errors.code?.message}>
           <input
             id="subject-code"

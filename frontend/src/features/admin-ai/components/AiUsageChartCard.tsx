@@ -27,15 +27,15 @@ export function AiUsageChartCard({
   fetching,
   className,
 }: AiUsageChartCardProps) {
-  const total = points.reduce((sum, point) => sum + point.explanation + point.swGrading, 0);
+  const total = points.reduce(
+    (sum, point) => sum + AI_FEATURES.reduce((acc, { key }) => acc + point[key], 0),
+    0,
+  );
 
   return (
     <section
       aria-labelledby="ai-chart-title"
-      className={cn(
-        'flex flex-col rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6',
-        className,
-      )}
+      className={cn('flex flex-col surface-card p-5 sm:p-6', className)}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -69,7 +69,8 @@ export function AiUsageChartCard({
           <BarChart3 className="size-8 text-subtle" />
           <p className="font-semibold text-foreground">Chưa có lượt gọi AI trong kỳ này</p>
           <p className="text-sm text-muted-foreground">
-            Học viên dùng giải thích đáp án hoặc nộp bài Speaking/Writing thì số liệu sẽ hiện ở đây.
+            Học viên dùng giải thích đáp án, phân tích năng lực hoặc nộp bài Speaking/Writing thì số
+            liệu sẽ hiện ở đây.
           </p>
         </div>
       ) : (
@@ -141,8 +142,9 @@ export function AiUsageChartCard({
                 {points.map((point) => (
                   <tr key={point.bucket}>
                     <td>{bucketLabel(point.bucket, by)}</td>
-                    <td>{point.explanation}</td>
-                    <td>{point.swGrading}</td>
+                    {AI_FEATURES.map(({ key }) => (
+                      <td key={key}>{point[key]}</td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
@@ -165,7 +167,7 @@ function UsageTooltip({
 }) {
   if (!active || !point) return null;
   return (
-    <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-slate-900/10">
+    <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-navy/10">
       <p className="text-muted-foreground">{bucketLabel(point.bucket, by)}</p>
       {AI_FEATURES.map(({ key, label, color }) => (
         <p key={key} className="mt-1 flex items-center gap-1.5">

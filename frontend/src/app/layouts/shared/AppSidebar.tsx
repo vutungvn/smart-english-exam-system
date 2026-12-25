@@ -50,12 +50,12 @@ interface AppSidebarProps extends SidebarSlotProps {
 }
 
 const BADGE_TONES = {
-  brand: 'bg-accent text-brand',
-  ai: 'bg-skill-listening/12 text-emerald-700',
-  muted: 'bg-slate-100 text-subtle',
+  brand: 'bg-primary text-white',
+  ai: 'bg-highlight text-navy',
+  muted: 'bg-navy-surface text-navy-muted',
 } as const;
 
-const itemClass = 'relative flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium';
+const itemClass = 'flex min-h-11 items-center gap-3 rounded-full px-4 py-2 text-sm font-semibold';
 
 // Sidebar dùng chung: học viên, giáo viên, admin chỉ khác danh sách mục, tiêu đề nhóm và phần chân
 export function AppSidebar({
@@ -76,29 +76,35 @@ export function AppSidebar({
   );
   const activePath = activeItemPath(visibleSections, pathname);
   return (
-    <aside className="flex h-full w-72 flex-col border-r border-border bg-white">
-      <div className="flex h-18 shrink-0 items-center justify-between gap-2 border-b border-border px-5">
-        <BrandLogo to={homePath} subtitle={subtitle} />
+    <aside className="flex h-full w-68 flex-col bg-navy text-white">
+      <div className="flex h-20 shrink-0 items-center justify-between gap-2 px-5">
+        <BrandLogo to={homePath} subtitle={subtitle} inverse />
         {onClose && (
           <button
             type="button"
             onClick={onClose}
             aria-label="Đóng menu"
-            className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-accent hover:text-brand"
+            className="flex size-11 items-center justify-center rounded-lg text-navy-muted hover:bg-navy-surface hover:text-white"
           >
             <X className="size-5" />
           </button>
         )}
       </div>
 
-      <nav aria-label={ariaLabel} className="flex-1 overflow-y-auto px-4 py-6">
+      <nav
+        aria-label={ariaLabel}
+        className="flex-1 overflow-y-auto px-4 py-3 [scrollbar-color:var(--navy-surface)_transparent]"
+      >
         {visibleSections.map((items, index) => {
           if (items.length === 0) return null;
           const title = sectionTitles?.[index];
           return (
-            <div key={index} className={cn(index > 0 && 'mt-4 border-t border-border pt-4')}>
+            <div
+              key={index}
+              className={cn(index > 0 && (title ? 'mt-5' : 'mt-4 border-t border-white/10 pt-4'))}
+            >
               {title && (
-                <p className="mb-2 px-4 text-[11px] font-bold tracking-wider text-subtle uppercase">
+                <p className="mb-2 px-4 text-xs font-semibold tracking-wider text-navy-muted uppercase">
                   {title}
                 </p>
               )}
@@ -118,7 +124,7 @@ export function AppSidebar({
         })}
       </nav>
 
-      {footer && <div className="shrink-0 border-t border-border p-4">{footer}</div>}
+      {footer && <div className="shrink-0 p-5 tiny:hidden">{footer}</div>}
     </aside>
   );
 }
@@ -136,7 +142,7 @@ function SidebarLink({
 
   if (item.comingSoon) {
     return (
-      <span aria-disabled className={cn(itemClass, 'cursor-not-allowed text-slate-400')}>
+      <span aria-disabled className={cn(itemClass, 'cursor-not-allowed text-navy-muted/60')}>
         <Icon className="size-5 shrink-0" />
         <span className="flex-1">{item.label}</span>
         <span
@@ -156,9 +162,7 @@ function SidebarLink({
       className={cn(
         itemClass,
         'transition-colors',
-        active
-          ? 'bg-accent font-semibold text-brand before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-primary'
-          : 'text-slate-600 hover:bg-slate-50 hover:text-foreground',
+        active ? 'bg-primary text-white' : 'text-navy-muted hover:bg-navy-surface hover:text-white',
       )}
     >
       <Icon className="size-5 shrink-0" />

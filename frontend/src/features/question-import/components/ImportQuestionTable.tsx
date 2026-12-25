@@ -22,7 +22,7 @@ export function ImportQuestionTable({ rows }: { rows: ImportQuestionRow[] }) {
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-xs font-semibold tracking-wider text-subtle uppercase">
+            <tr className="border-b border-border bg-surface-low text-left text-xs font-semibold text-muted-foreground">
               <th className="px-6 py-3 text-right font-semibold">Dòng</th>
               <th className="px-3 py-3 font-semibold">Mã câu</th>
               <th className="px-3 py-3 font-semibold">Part</th>
@@ -41,7 +41,7 @@ export function ImportQuestionTable({ rows }: { rows: ImportQuestionRow[] }) {
                 </td>
                 <td className="px-3 py-3 whitespace-nowrap">
                   <SkillPill skill={row.skill} className="mr-1.5" />
-                  <span className="font-semibold text-slate-700">P{row.part}</span>
+                  <span className="font-semibold text-foreground">P{row.part}</span>
                 </td>
                 <td className="px-3 py-3 whitespace-nowrap text-muted-foreground">{row.topic}</td>
                 <td className="px-3 py-3 whitespace-nowrap text-muted-foreground">
@@ -66,7 +66,7 @@ export function ImportQuestionTable({ rows }: { rows: ImportQuestionRow[] }) {
               <span className="text-subtle">Dòng {row.row}</span>
               <span className="font-mono font-semibold text-foreground">{row.code}</span>
               <SkillPill skill={row.skill} />
-              <span className="font-semibold text-slate-700">P{row.part}</span>
+              <span className="font-semibold text-foreground">P{row.part}</span>
               <MediaIcons row={row} />
             </div>
             <p className="line-clamp-2 text-sm text-foreground">{row.content}</p>
@@ -145,7 +145,7 @@ function PageButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'flex size-8 items-center justify-center rounded-lg border border-border bg-white text-slate-600 hover:bg-accent',
+        'flex size-8 items-center justify-center rounded-lg border border-border bg-white text-muted-foreground hover:bg-accent',
         'disabled:pointer-events-none disabled:opacity-40',
       )}
     >

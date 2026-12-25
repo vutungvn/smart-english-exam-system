@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import { DIFFICULTY_META, SKILL_META, STATUS_META } from '../toeic';
 
 const pillBase =
-  'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap';
+  'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap';
 
 export function SkillPill({ skill, className }: { skill: Skill; className?: string }) {
   return (

@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router';
 import { DropdownMenu } from 'radix-ui';
-import { Eye, Lock, LockOpen, MoreVertical, Pencil } from 'lucide-react';
+import { Eye, Lock, LockOpen, MoreHorizontal, Pencil } from 'lucide-react';
 import type { AdminUserListItem } from '@/api/generated';
 import { UserAvatar } from '@/components/UserAvatar';
 import { formatDate, formatDateTime } from '@/features/profile/format';
@@ -19,6 +19,12 @@ interface UserTableProps extends UserRowActions {
   /** Đang tải trang mới: làm mờ danh sách cũ thay vì nháy về khung xương */
   fetching: boolean;
 }
+
+/** Avatar chữ cái cùng tông màu với nhãn vai trò */
+const AVATAR_TONE = {
+  STUDENT: 'bg-accent text-brand-deep',
+  TEACHER: 'bg-skill-speaking-soft text-skill-speaking-ink',
+} as const;
 
 const menuItem =
   'flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm outline-none select-none data-highlighted:bg-accent';
@@ -40,8 +46,8 @@ export function UserTable({ users, fetching, ...actions }: UserTableProps) {
       <div className="relative hidden overflow-x-auto md:block">
         <table className="w-full min-w-200 text-left text-sm">
           <thead>
-            <tr className="border-b border-border text-xs font-semibold tracking-wider whitespace-nowrap text-subtle uppercase">
-              <th scope="col" className="py-3 pr-4 pl-5">
+            <tr className="border-y border-border bg-surface-low text-xs font-semibold whitespace-nowrap text-muted-foreground">
+              <th scope="col" className="py-3 pr-4 pl-6">
                 Người dùng
               </th>
               <th scope="col" className="px-4 py-3">
@@ -56,7 +62,7 @@ export function UserTable({ users, fetching, ...actions }: UserTableProps) {
               <th scope="col" className="px-4 py-3">
                 Ngày tạo
               </th>
-              <th scope="col" className="w-14 py-3 pr-5 pl-2">
+              <th scope="col" className="w-14 py-3 pr-6 pl-2">
                 <span className="sr-only">Thao tác</span>
               </th>
             </tr>
@@ -66,14 +72,14 @@ export function UserTable({ users, fetching, ...actions }: UserTableProps) {
               <tr
                 key={user.id}
                 onClick={() => void navigate(userPath(user.id))}
-                className="cursor-pointer transition-colors hover:bg-slate-50"
+                className="cursor-pointer transition-colors hover:bg-surface-low"
               >
-                <td className="max-w-xs py-3.5 pr-4 pl-5">
+                <td className="max-w-xs py-3.5 pr-4 pl-6">
                   <div className="flex items-center gap-3">
                     <UserAvatar
                       fullName={user.fullName}
                       avatarUrl={user.avatarUrl}
-                      className="size-10 text-sm"
+                      className={cn('size-9 text-xs', AVATAR_TONE[user.role])}
                     />
                     <div className="min-w-0">
                       {/* Link thật cho bàn phím và trình đọc màn hình; cả hàng bấm được cho chuột */}
@@ -94,14 +100,14 @@ export function UserTable({ users, fetching, ...actions }: UserTableProps) {
                 <td className="px-4 py-3.5">
                   <StatusBadge status={user.status} />
                 </td>
-                <td className="px-4 py-3.5 whitespace-nowrap text-slate-600">
+                <td className="px-4 py-3.5 whitespace-nowrap text-muted-foreground">
                   <LastLogin value={user.lastLoginAt} />
                 </td>
-                <td className="px-4 py-3.5 whitespace-nowrap text-slate-600 tabular-nums">
+                <td className="px-4 py-3.5 whitespace-nowrap text-muted-foreground tabular-nums">
                   {formatDate(user.createdAt)}
                 </td>
                 <td
-                  className="py-3 pr-5 pl-2 text-right"
+                  className="py-3 pr-6 pl-2 text-right"
                   onClick={(event) => event.stopPropagation()}
                 >
                   <RowMenu
@@ -122,7 +128,7 @@ export function UserTable({ users, fetching, ...actions }: UserTableProps) {
             <UserAvatar
               fullName={user.fullName}
               avatarUrl={user.avatarUrl}
-              className="size-11 text-sm"
+              className={cn('size-11 text-sm', AVATAR_TONE[user.role])}
             />
             <div className="min-w-0 flex-1">
               {/* after:absolute: cả thẻ bấm được, nút ⋯ nằm trên lớp này nên vẫn bấm riêng */}
@@ -137,7 +143,7 @@ export function UserTable({ users, fetching, ...actions }: UserTableProps) {
                 <RoleBadge role={user.role} />
                 <StatusBadge status={user.status} />
               </div>
-              <p className="mt-2 text-xs text-slate-600">
+              <p className="mt-2 text-xs text-muted-foreground">
                 Đăng nhập: <LastLogin value={user.lastLoginAt} />
               </p>
             </div>
@@ -163,16 +169,16 @@ function RowMenu({
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         aria-label={`Thao tác với ${user.fullName}`}
-        className="rounded-lg p-2 text-subtle transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent"
+        className="rounded-xl p-2.5 text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent"
       >
-        <MoreVertical className="size-4" />
+        <MoreHorizontal className="size-4" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           align="end"
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 w-48 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-slate-900/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-48 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           <DropdownMenu.Item onSelect={onView} className={cn(menuItem, 'text-foreground')}>
             <Eye className="size-4 text-subtle" />
@@ -214,14 +220,14 @@ export function UserTableSkeleton({ rows }: { rows: number }) {
     <div aria-hidden className="divide-y divide-border">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-4 px-5 py-4">
-          <div className="size-10 shrink-0 animate-pulse rounded-full bg-slate-100" />
+          <div className="size-10 shrink-0 animate-pulse rounded-full bg-border/60" />
           <div className="flex-1 space-y-2">
-            <div className="h-4 w-1/2 animate-pulse rounded bg-slate-100 md:w-1/3" />
-            <div className="h-3 w-2/3 animate-pulse rounded bg-slate-100 md:w-1/4" />
+            <div className="h-4 w-1/2 animate-pulse rounded bg-border/60 md:w-1/3" />
+            <div className="h-3 w-2/3 animate-pulse rounded bg-border/60 md:w-1/4" />
           </div>
-          <div className="hidden h-6 w-20 animate-pulse rounded-full bg-slate-100 md:block" />
-          <div className="hidden h-6 w-24 animate-pulse rounded-full bg-slate-100 md:block" />
-          <div className="hidden h-4 w-28 animate-pulse rounded bg-slate-100 lg:block" />
+          <div className="hidden h-6 w-20 animate-pulse rounded-full bg-border/60 md:block" />
+          <div className="hidden h-6 w-24 animate-pulse rounded-full bg-border/60 md:block" />
+          <div className="hidden h-4 w-28 animate-pulse rounded bg-border/60 lg:block" />
         </div>
       ))}
     </div>

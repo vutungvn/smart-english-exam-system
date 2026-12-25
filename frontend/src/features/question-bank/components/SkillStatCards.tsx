@@ -43,8 +43,8 @@ function SkillStatCard({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'flex items-center gap-3 rounded-2xl border bg-white p-4 text-left transition-all outline-none hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:ring-primary/30',
-        active ? 'border-primary bg-accent shadow-sm' : 'border-border shadow-2xs',
+        'flex items-center gap-3 rounded-3xl border p-4 shadow-card text-left transition-all outline-none hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:ring-3 focus-visible:ring-primary/30',
+        active ? 'border-primary bg-accent' : 'border-transparent bg-white',
       )}
     >
       <span
@@ -53,12 +53,10 @@ function SkillStatCard({
         <Icon className="size-5" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-semibold tracking-wider text-subtle uppercase">
-          {meta.label}
-        </span>
+        <span className="block text-sm font-semibold text-muted-foreground">{meta.label}</span>
         <span className="mt-0.5 flex items-baseline gap-1">
           {isLoading ? (
-            <span className="mt-1 block h-6 w-10 animate-pulse rounded bg-slate-100" />
+            <span className="mt-1 block h-6 w-10 animate-pulse rounded bg-border/60" />
           ) : (
             <>
               <span className="text-xl font-bold text-foreground">{total ?? 0}</span>

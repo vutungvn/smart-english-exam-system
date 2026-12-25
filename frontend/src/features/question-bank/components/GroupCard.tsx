@@ -44,8 +44,8 @@ export function GroupCard({ group, mine, onDelete, selected, onSelect }: GroupCa
     <article
       onClick={() => void navigate(detail)}
       className={cn(
-        'group flex cursor-pointer flex-col rounded-3xl border bg-white p-5 shadow-2xs transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md',
-        selected ? 'border-primary ring-2 ring-primary/20' : 'border-border',
+        'group flex cursor-pointer flex-col rounded-3xl border bg-white p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-card-hover',
+        selected ? 'border-primary ring-2 ring-primary/20' : 'border-transparent',
       )}
     >
       <div className="flex items-center gap-2">
@@ -68,7 +68,7 @@ export function GroupCard({ group, mine, onDelete, selected, onSelect }: GroupCa
           <Icon className="size-3.5" />
           {meta.label}
         </span>
-        <span className="text-sm font-semibold whitespace-nowrap text-slate-600">
+        <span className="text-sm font-semibold whitespace-nowrap text-muted-foreground">
           Part {group.part}
         </span>
         <span className="ml-auto">
@@ -90,17 +90,17 @@ export function GroupCard({ group, mine, onDelete, selected, onSelect }: GroupCa
         {mine ? (
           <span className="font-semibold text-primary">Bạn</span>
         ) : (
-          <span className="text-slate-600">{group.author.fullName}</span>
+          <span className="text-muted-foreground">{group.author.fullName}</span>
         )}{' '}
         · Cập nhật {formatDate(group.updatedAt)}
       </p>
 
       {/* line-clamp ở thẻ trong: đặt chung với padding thì lộ nửa dòng thứ 4 */}
-      <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2.5">
+      <div className="mt-3 rounded-xl bg-surface-low px-3 py-2.5">
         <p
           className={cn(
             'line-clamp-3 min-h-[4.5rem] text-sm leading-relaxed wrap-break-word',
-            text ? 'text-slate-600' : 'text-subtle italic',
+            text ? 'text-muted-foreground' : 'text-subtle italic',
           )}
         >
           {text || 'Chưa có nội dung'}
@@ -109,18 +109,18 @@ export function GroupCard({ group, mine, onDelete, selected, onSelect }: GroupCa
 
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-4 text-xs">
         {empty ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-1 font-semibold text-amber-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-1 font-semibold text-on-warning-soft">
             <CircleAlert className="size-3.5" />
             Chưa có câu hỏi
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
             <ListChecks className="size-4 text-subtle" />
             {group.questionCount} câu hỏi
           </span>
         )}
         {group.skill === 'LISTENING' && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 font-medium text-slate-600">
+          <span className="inline-flex items-center gap-1 rounded-full bg-background px-2 py-1 font-medium text-muted-foreground">
             <Headphones className="size-3.5" />
             {group.audioKey ? 'Có audio' : 'Chưa có audio'}
           </span>
@@ -146,7 +146,7 @@ function CardMenu({ group, mine, onDelete }: GroupCardProps) {
           align="end"
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 w-52 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-slate-900/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-52 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           <DropdownMenu.Item
             onSelect={() => void navigate(groupPath(group.id))}
@@ -208,16 +208,16 @@ function CardMenu({ group, mine, onDelete }: GroupCardProps) {
 
 export function GroupGridSkeleton({ count }: { count: number }) {
   return (
-    <div aria-hidden className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    <div aria-hidden className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="space-y-4 rounded-3xl border border-border bg-white p-5">
+        <div key={i} className="space-y-4 surface-card p-5">
           <div className="flex justify-between">
-            <div className="h-6 w-32 animate-pulse rounded-full bg-slate-100" />
-            <div className="h-6 w-20 animate-pulse rounded-full bg-slate-100" />
+            <div className="h-6 w-32 animate-pulse rounded-full bg-border/60" />
+            <div className="h-6 w-20 animate-pulse rounded-full bg-border/60" />
           </div>
-          <div className="h-4 w-2/3 animate-pulse rounded bg-slate-100" />
-          <div className="h-18 animate-pulse rounded-xl bg-slate-100" />
-          <div className="h-4 w-1/2 animate-pulse rounded bg-slate-100" />
+          <div className="h-4 w-2/3 animate-pulse rounded bg-border/60" />
+          <div className="h-18 animate-pulse rounded-xl bg-border/60" />
+          <div className="h-4 w-1/2 animate-pulse rounded bg-border/60" />
         </div>
       ))}
     </div>

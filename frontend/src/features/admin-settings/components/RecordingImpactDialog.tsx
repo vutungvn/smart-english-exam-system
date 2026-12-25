@@ -34,7 +34,7 @@ export function RecordingImpactDialog({
           <Button
             type="button"
             variant="ghost"
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
             disabled={busy}
             onClick={onClose}
           >
@@ -42,7 +42,7 @@ export function RecordingImpactDialog({
           </Button>
           <Button
             type="button"
-            className="h-10 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
+            className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
             disabled={busy}
             onClick={() => void onConfirm()}
           >

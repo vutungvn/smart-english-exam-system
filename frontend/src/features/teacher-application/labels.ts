@@ -21,8 +21,8 @@ export const APPLICATION_STATUS_META: Record<TeacherApplicationStatus, StatusMet
     description:
       'Quản trị viên đang xem xét hồ sơ của bạn. Bạn sẽ nhận được email khi có kết quả, hoặc quay lại trang này để theo dõi.',
     icon: Hourglass,
-    iconClass: 'bg-indigo-50 text-indigo-600 ring-indigo-50/60',
-    pill: 'bg-indigo-50 text-indigo-700',
+    iconClass: 'bg-accent text-brand ring-accent/60',
+    pill: 'bg-accent text-brand-deep',
   },
   REJECTED: {
     label: 'Bị từ chối',
@@ -38,7 +38,7 @@ export const APPLICATION_STATUS_META: Record<TeacherApplicationStatus, StatusMet
     title: 'Hồ sơ đã được duyệt',
     description: 'Chúc mừng! Bạn đã có thể soạn câu hỏi, đề thi và chấm bài trong khu giáo viên.',
     icon: CircleCheck,
-    iconClass: 'bg-emerald-50 text-emerald-600 ring-emerald-50/60',
-    pill: 'bg-emerald-50 text-emerald-700',
+    iconClass: 'bg-success-soft text-success ring-success-soft/60',
+    pill: 'bg-success-soft text-success',
   },
 };

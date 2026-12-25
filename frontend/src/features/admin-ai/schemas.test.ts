@@ -7,6 +7,7 @@ const RANGES: AiRanges = {
   explainDailyLimit: { min: 1, max: 1000 },
   swGradingReservedPercent: { min: 0, max: 90 },
   swGradingDailyLimit: { min: 1, max: 500 },
+  analysisDailyLimit: { min: 1, max: 50 },
 };
 
 const VALID: AiForm = {
@@ -14,6 +15,7 @@ const VALID: AiForm = {
   swGradingReservedPercent: '30',
   explainDailyLimit: '20',
   swGradingDailyLimit: '40',
+  analysisDailyLimit: '3',
 };
 
 /** Thông báo lỗi theo ô, để so khớp gọn */
@@ -75,6 +77,20 @@ describe('aiSchema', () => {
     ).toEqual({});
   });
 
+  it('lượt phân tích mỗi học viên ngoài khoảng hoặc vượt phần dùng chung với giải thích báo lỗi', () => {
+    expect(errorsOf({ ...VALID, analysisDailyLimit: '51' }).analysisDailyLimit).toBe('Từ 1 đến 50');
+    const errors = errorsOf({
+      ...VALID,
+      dailyBudget: '100',
+      swGradingReservedPercent: '90',
+      explainDailyLimit: '5',
+      analysisDailyLimit: '11',
+    });
+    expect(errors).toEqual({
+      analysisDailyLimit: 'Không được lớn hơn phần dành cho giải thích và phân tích (10 lượt)',
+    });
+  });
+
   it('số câu chấm mỗi học viên không vượt tổng lượt mỗi ngày', () => {
     const errors = errorsOf({ ...VALID, dailyBudget: '30', explainDailyLimit: '5' });
     expect(errors.swGradingDailyLimit).toBe('Không được lớn hơn tổng lượt AI mỗi ngày');
@@ -88,6 +104,7 @@ describe('toAiForm / toAiDto', () => {
       swGradingReservedPercent: 30,
       explainDailyLimit: 20,
       swGradingDailyLimit: 40,
+      analysisDailyLimit: 3,
     };
     expect(toAiForm(dto)).toEqual(VALID);
     expect(toAiDto(toAiForm(dto))).toEqual(dto);

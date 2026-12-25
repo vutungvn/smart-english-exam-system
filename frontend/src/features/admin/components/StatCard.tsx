@@ -16,7 +16,7 @@ interface StatCardProps {
 /** Thẻ chỉ số: tiêu đề, số lớn, dòng phụ và vùng chi tiết bên dưới */
 export function StatCard({ title, icon: Icon, tone, value, caption, children }: StatCardProps) {
   return (
-    <section className="flex flex-col rounded-3xl border border-border bg-white shadow-2xs">
+    <section className="flex flex-col surface-card">
       <div className="flex items-start justify-between gap-3 p-5">
         <div className="min-w-0">
           <h3 className="text-sm font-medium text-muted-foreground">{title}</h3>
@@ -28,7 +28,7 @@ export function StatCard({ title, icon: Icon, tone, value, caption, children }: 
         </span>
       </div>
       {children && (
-        <div className="mt-auto space-y-2 rounded-b-3xl border-t border-border bg-slate-50/70 px-5 py-4 text-sm">
+        <div className="mt-auto space-y-2 rounded-b-3xl border-t border-border bg-surface-low px-5 py-4 text-sm">
           {children}
         </div>
       )}
@@ -56,15 +56,12 @@ export function StatRow({
 
 export function StatCardSkeleton() {
   return (
-    <div
-      aria-hidden
-      className="h-52 animate-pulse rounded-3xl border border-border bg-white p-5 shadow-2xs"
-    >
-      <div className="h-4 w-28 rounded bg-slate-100" />
-      <div className="mt-3 h-8 w-20 rounded bg-slate-100" />
+    <div aria-hidden className="h-52 animate-pulse surface-card p-5">
+      <div className="h-4 w-28 rounded bg-background" />
+      <div className="mt-3 h-8 w-20 rounded bg-background" />
       <div className="mt-8 space-y-2">
-        <div className="h-3 rounded bg-slate-100" />
-        <div className="h-3 w-3/4 rounded bg-slate-100" />
+        <div className="h-3 rounded bg-background" />
+        <div className="h-3 w-3/4 rounded bg-background" />
       </div>
     </div>
   );

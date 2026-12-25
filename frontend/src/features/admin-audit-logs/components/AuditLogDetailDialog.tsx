@@ -69,7 +69,10 @@ function Value({ value, field }: { value: unknown; field?: string }) {
     return (
       <span className="flex flex-wrap gap-1.5">
         {Object.entries(value).map(([key, item]) => (
-          <span key={key} className="rounded-md bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700">
+          <span
+            key={key}
+            className="rounded-md bg-background px-1.5 py-0.5 text-xs text-foreground"
+          >
             {fieldLabel(key)}:{' '}
             <span className="font-semibold">{valueLabel(String(item), key)}</span>
           </span>
@@ -116,7 +119,7 @@ function ChangesTable({ log }: { log: AuditLogDetail }) {
     return (
       <>
         <SectionTitle>Dữ liệu trước và sau khi thay đổi</SectionTitle>
-        <p className="flex items-center gap-2 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-muted-foreground">
+        <p className="flex items-center gap-2 rounded-2xl bg-surface-low px-4 py-3 text-sm text-muted-foreground">
           <Info className="size-4 shrink-0" />
           Thao tác này không thay đổi dữ liệu.
         </p>
@@ -155,7 +158,7 @@ function ChangesTable({ log }: { log: AuditLogDetail }) {
 
       <div className="overflow-hidden rounded-2xl border border-border">
         {/* Tiêu đề cột chỉ hiện từ sm; màn hẹp mỗi trường xếp dọc "Trước → Sau" */}
-        <div className="hidden grid-cols-[9rem_1fr_1fr] gap-4 border-b border-border bg-slate-50 px-4 py-2.5 text-xs font-semibold tracking-wider text-subtle uppercase sm:grid">
+        <div className="hidden grid-cols-[9rem_1fr_1fr] gap-4 border-b border-border bg-surface-low px-4 py-2.5 text-xs font-semibold tracking-wider text-subtle uppercase sm:grid">
           <span>Trường</span>
           <span>Trước</span>
           <span>Sau</span>
@@ -165,18 +168,20 @@ function ChangesTable({ log }: { log: AuditLogDetail }) {
             <li
               key={row.key}
               className={cn(
-                'grid gap-1.5 px-4 py-3 text-sm sm:grid-cols-[9rem_1fr_1fr] sm:gap-4',
-                row.changed && 'bg-amber-50/70',
+                'grid grid-cols-1 gap-1.5 px-4 py-3 text-sm sm:grid-cols-[9rem_1fr_1fr] sm:gap-4',
+                row.changed && 'bg-warning-soft',
               )}
             >
-              <span className="flex items-center gap-2 font-semibold text-slate-700">
+              <span className="flex items-center gap-2 font-semibold text-foreground">
                 {row.changed && (
-                  <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-amber-500" />
+                  <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />
                 )}
                 {fieldLabel(row.key)}
                 {row.changed && <span className="sr-only">(đã thay đổi)</span>}
               </span>
-              <span className={cn('min-w-0 wrap-break-word', row.changed && 'text-slate-500')}>
+              <span
+                className={cn('min-w-0 wrap-break-word', row.changed && 'text-muted-foreground')}
+              >
                 <span className="mr-1.5 text-xs font-semibold text-subtle sm:hidden">Trước:</span>
                 <Value value={row.before} field={row.key} />
               </span>
@@ -190,7 +195,7 @@ function ChangesTable({ log }: { log: AuditLogDetail }) {
                 {row.changed && (
                   <ArrowRight
                     aria-hidden
-                    className="mt-0.5 hidden size-3.5 shrink-0 text-amber-600 sm:block"
+                    className="mt-0.5 hidden size-3.5 shrink-0 text-on-warning-soft sm:block"
                   />
                 )}
                 <span className="min-w-0">
@@ -221,7 +226,7 @@ export function AuditLogDetailDialog({ log, onClose }: AuditLogDetailDialogProps
             <ShieldCheck className="size-4 text-success" />
             Nhật ký chỉ được xem, không sửa hoặc xóa.
           </p>
-          <Button variant="outline" className="h-10 rounded-xl px-5" onClick={onClose}>
+          <Button variant="outline" className="h-11 rounded-xl px-5" onClick={onClose}>
             Đóng
           </Button>
         </>
@@ -240,14 +245,14 @@ function DetailBody({ log }: { log: AuditLogListItem }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface-low px-4 py-3">
         <ActionBadge action={log.action} />
         <time dateTime={log.createdAt} className="text-sm text-muted-foreground tabular-nums">
           {date} · <span className="font-semibold text-foreground">{time}</span>
         </time>
       </div>
 
-      <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
         <InfoItem label="Người thực hiện" wide>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <ActorCell actor={log.actor} />
@@ -289,7 +294,7 @@ function DetailBody({ log }: { log: AuditLogListItem }) {
           {detail ? (
             <Device userAgent={detail.userAgent} />
           ) : (
-            <span className="block h-5 w-32 animate-pulse rounded bg-slate-100" />
+            <span className="block h-5 w-32 animate-pulse rounded bg-border/60" />
           )}
         </InfoItem>
         <InfoItem label="Mã bản ghi">
@@ -299,8 +304,8 @@ function DetailBody({ log }: { log: AuditLogListItem }) {
 
       {isLoading ? (
         <div aria-hidden className="space-y-3">
-          <div className="h-4 w-48 animate-pulse rounded bg-slate-100" />
-          <div className="h-36 animate-pulse rounded-2xl bg-slate-100" />
+          <div className="h-4 w-48 animate-pulse rounded bg-border/60" />
+          <div className="h-36 animate-pulse rounded-2xl bg-border/60" />
         </div>
       ) : error && !detail ? (
         <div
@@ -345,8 +350,11 @@ function DetailSections({ detail }: { detail: AuditLogDetail }) {
           <SectionTitle>Thông tin thêm</SectionTitle>
           <dl className="space-y-2.5 rounded-2xl border border-border px-4 py-3">
             {meta.map(([key, value]) => (
-              <div key={key} className="grid gap-1 text-sm sm:grid-cols-[9rem_1fr] sm:gap-4">
-                <dt className="font-semibold text-slate-700">{fieldLabel(key)}</dt>
+              <div
+                key={key}
+                className="grid grid-cols-1 gap-1 text-sm sm:grid-cols-[9rem_1fr] sm:gap-4"
+              >
+                <dt className="font-semibold text-foreground">{fieldLabel(key)}</dt>
                 <dd
                   className={cn(
                     'min-w-0 wrap-break-word',

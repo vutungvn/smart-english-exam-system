@@ -40,10 +40,7 @@ export function QuestionFilters({ filters, hasFilters, onChange, onClear }: Ques
   const { topics, isLoading: topicsLoading } = useToeicTopics(filters.skill, filters.part);
 
   return (
-    <section
-      aria-label="Bộ lọc câu hỏi"
-      className="space-y-4 rounded-3xl border border-border bg-white p-4 shadow-2xs sm:p-5"
-    >
+    <section aria-label="Bộ lọc câu hỏi" className="space-y-4 surface-card p-4 sm:p-5">
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <SearchBox value={filters.q} onSearch={(q) => onChange({ q })} />
 
@@ -188,7 +185,7 @@ function SearchBox({
         onChange={(event) => setText(event.target.value)}
         placeholder="Tìm theo nội dung câu hỏi…"
         aria-label="Tìm theo nội dung câu hỏi"
-        className="h-10 w-full rounded-xl border border-border bg-slate-50 pr-9 pl-10 text-sm outline-none transition-colors placeholder:text-subtle hover:border-slate-300 focus-visible:border-primary focus-visible:bg-white focus-visible:ring-3 focus-visible:ring-primary/20 [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded-xl border border-transparent bg-surface-low pr-9 pl-10 text-sm outline-none transition-colors placeholder:text-subtle hover:border-primary/40 focus-visible:border-primary focus-visible:bg-white focus-visible:ring-3 focus-visible:ring-primary/20 [&::-webkit-search-cancel-button]:hidden"
       />
       {text && (
         <button
@@ -260,7 +257,7 @@ function ActiveChips({
       <button
         type="button"
         onClick={onClear}
-        className="ml-auto text-xs font-semibold text-slate-600 underline-offset-4 hover:text-destructive hover:underline"
+        className="ml-auto text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-destructive hover:underline"
       >
         Xóa bộ lọc
       </button>

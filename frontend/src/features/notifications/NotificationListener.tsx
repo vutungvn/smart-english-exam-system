@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { api, type NotificationItem } from '@/api/generated';
 import { useAppDispatch, useAppSelector } from '@/hooks/hooks';
 import { selectAccessToken, selectCurrentUser } from '@/store/slice/auth-slice';
+import { NotificationIcon } from './NotificationIcon';
 import { NOTIFICATION_EVENT, notificationLink } from './notification-meta';
 
 /** Chờ một chút sau khi bị ngắt vì hết hạn token rồi mới gọi API (để chắc chắn token đã hết hạn) */
@@ -68,8 +69,9 @@ export function NotificationListener() {
       const show = item.type === 'GRADING_FAILED' ? toast.warning : toast.success;
       show(item.title, {
         description: item.message,
+        icon: <NotificationIcon type={item.type} />,
         duration: 8000,
-        action: link ? { label: 'Xem', onClick: () => void navigate(link) } : undefined,
+        action: link ? { label: 'Xem chi tiết', onClick: () => void navigate(link) } : undefined,
       });
     });
 

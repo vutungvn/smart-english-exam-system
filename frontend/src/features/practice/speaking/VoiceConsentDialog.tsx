@@ -47,7 +47,7 @@ export function VoiceConsentDialog({ open, onClose, onAgreed }: VoiceConsentDial
             variant="outline"
             disabled={isLoading}
             onClick={onClose}
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
           >
             Để sau
           </Button>
@@ -55,7 +55,7 @@ export function VoiceConsentDialog({ open, onClose, onAgreed }: VoiceConsentDial
             type="button"
             disabled={isLoading}
             onClick={() => void agree()}
-            className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-5 font-semibold"
+            className="h-11 rounded-xl px-5 font-semibold"
           >
             {isLoading ? <Loader2 className="animate-spin" /> : <Mic />}
             Đồng ý và bắt đầu

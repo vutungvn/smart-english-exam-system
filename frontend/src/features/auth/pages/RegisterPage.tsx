@@ -91,7 +91,7 @@ export function RegisterPage() {
         )}
       </AuthCard>
 
-      <p className="mt-3 text-center text-sm text-slate-600 tall:mt-6">
+      <p className="mt-3 text-center text-sm text-muted-foreground tall:mt-6">
         Đã có tài khoản?{' '}
         <Link
           to="/login"

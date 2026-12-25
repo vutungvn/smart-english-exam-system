@@ -29,12 +29,12 @@ interface ReviewDialogProps {
   onStale: (message: string) => void;
 }
 
-const cancelButton = 'h-10 rounded-xl px-4';
+const cancelButton = 'h-11 rounded-xl px-4';
 
 function Applicant({ application }: { application: AdminTeacherApplicationDetail }) {
   const { teacher } = application;
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+    <div className="flex items-center gap-3 rounded-2xl bg-surface-low px-4 py-3">
       <UserAvatar
         fullName={teacher.fullName}
         avatarUrl={teacher.avatarUrl}
@@ -92,7 +92,7 @@ export function ApproveDialog({ application, onClose, onDone, onStale }: ReviewD
           </Button>
           <Button
             type="button"
-            className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-4 shadow-md shadow-primary/30"
+            className="h-11 rounded-xl px-4"
             disabled={isLoading}
             onClick={() => void confirm()}
           >
@@ -107,7 +107,7 @@ export function ApproveDialog({ application, onClose, onDone, onStale }: ReviewD
           {error && <FormAlert message={error} />}
           <Applicant application={application} />
           {locked && (
-            <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            <p className="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-on-warning-soft">
               Tài khoản này đang bị khóa. Hồ sơ vẫn được duyệt nhưng giáo viên chỉ đăng nhập được
               sau khi bạn mở khóa.
             </p>
@@ -196,7 +196,7 @@ export function RejectDialog({ application, onClose, onDone, onStale }: ReviewDi
           <Button
             type="submit"
             form="reject-application-form"
-            className="h-10 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
+            className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
             disabled={isLoading || !valid}
           >
             <CircleX />

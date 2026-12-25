@@ -25,7 +25,7 @@ function pageItems(page: number, total: number): (number | 'gap')[] {
 }
 
 const pageButton =
-  'flex size-9 items-center justify-center rounded-lg text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-40';
+  'flex size-10 items-center justify-center rounded-xl text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-40';
 
 export function Pagination({
   page,
@@ -44,10 +44,11 @@ export function Pagination({
 
       <div className="flex flex-wrap items-center gap-3">
         <NativeSelect
+          soft
           aria-label="Số dòng mỗi trang"
           value={limit}
           onChange={(event) => onLimitChange(Number(event.target.value))}
-          className="w-28"
+          className="w-34"
         >
           {pageSizes.map((size) => (
             <option key={size} value={size}>
@@ -56,13 +57,13 @@ export function Pagination({
           ))}
         </NativeSelect>
 
-        <nav aria-label="Phân trang" className="flex items-center gap-1">
+        <nav aria-label="Phân trang" className="flex items-center gap-1.5">
           <button
             type="button"
             aria-label="Trang trước"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
-            className={cn(pageButton, 'text-slate-600 hover:bg-accent')}
+            className={cn(pageButton, 'bg-surface-low text-foreground hover:bg-accent')}
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -80,8 +81,8 @@ export function Pagination({
                 className={cn(
                   pageButton,
                   item === page
-                    ? 'bg-primary text-white shadow-sm shadow-primary/30'
-                    : 'text-slate-600 hover:bg-accent',
+                    ? 'bg-primary text-white'
+                    : 'bg-surface-low text-foreground hover:bg-accent',
                 )}
               >
                 {item}
@@ -93,7 +94,7 @@ export function Pagination({
             aria-label="Trang sau"
             disabled={page >= totalPages}
             onClick={() => onPageChange(page + 1)}
-            className={cn(pageButton, 'text-slate-600 hover:bg-accent')}
+            className={cn(pageButton, 'bg-surface-low text-foreground hover:bg-accent')}
           >
             <ChevronRight className="size-4" />
           </button>

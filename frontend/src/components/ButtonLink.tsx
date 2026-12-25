@@ -14,7 +14,6 @@ export function ButtonLink({ variant = 'default', className, ...props }: ButtonL
       className={cn(
         buttonVariants({ variant, size: 'lg' }),
         'h-11 w-full rounded-xl font-semibold',
-        variant === 'default' && 'shadow-md',
         className,
       )}
       {...props}

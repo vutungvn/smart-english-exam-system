@@ -26,7 +26,7 @@ const formatScore = (value: number) => `${Number(value.toFixed(1))}`;
  */
 export function PartAccuracyCard({ skills, parts, openSkills, openParts }: PartAccuracyCardProps) {
   return (
-    <section className="rounded-3xl border border-border bg-white p-6 shadow-2xs">
+    <section className="surface-card p-6">
       <h2 className="text-lg font-bold text-foreground">Năng lực theo Part</h2>
       <p className="mt-0.5 text-sm text-muted-foreground">
         Listening, Reading: tỉ lệ câu đúng, bỏ trống tính là sai. Speaking, Writing: điểm chấm so
@@ -139,7 +139,7 @@ function PartBar({
   return (
     <li>
       <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="min-w-0 truncate text-slate-700">
+        <span className="min-w-0 truncate text-foreground">
           <span className="font-semibold text-foreground">Part {part}</span> · {name}
         </span>
         <span className="shrink-0 font-semibold text-foreground tabular-nums">
@@ -148,7 +148,7 @@ function PartBar({
         </span>
       </div>
       <div
-        className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100"
+        className="mt-1.5 h-2 overflow-hidden rounded-full bg-background"
         role="img"
         aria-label={`Part ${part}: ${value}`}
       >

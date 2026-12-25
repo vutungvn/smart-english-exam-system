@@ -32,14 +32,14 @@ export function SettingsCard({
   const { isDirty, busy, reloading, conflict, error, flash } = state;
 
   return (
-    <section className="rounded-3xl border border-border bg-white shadow-2xs">
+    <section className="surface-card">
       <header className="border-b border-border p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2.5">
           <h2 className="text-lg font-bold text-foreground">{title}</h2>
           <span
             className={cn(
               'rounded-full px-2.5 py-0.5 text-xs font-semibold',
-              info.isDefault ? 'bg-slate-100 text-slate-700' : 'bg-accent text-brand',
+              info.isDefault ? 'bg-background text-foreground' : 'bg-accent text-brand',
             )}
           >
             {info.isDefault ? 'Mặc định' : 'Đã tùy chỉnh'}
@@ -78,7 +78,7 @@ export function SettingsCard({
           <Button
             type="button"
             variant="ghost"
-            className="h-10 rounded-xl px-4 sm:mr-auto"
+            className="h-11 rounded-xl px-4 sm:mr-auto"
             disabled={busy || info.isDefault}
             onClick={() => setResetOpen(true)}
           >
@@ -88,7 +88,7 @@ export function SettingsCard({
           <Button
             type="button"
             variant="outline"
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
             disabled={busy || !isDirty}
             onClick={state.discard}
           >
@@ -98,7 +98,7 @@ export function SettingsCard({
           <SubmitButton
             loading={busy}
             disabled={!isDirty}
-            className="h-10 px-5 text-sm sm:w-auto sm:min-w-32"
+            className="h-11 px-5 text-sm sm:w-auto sm:min-w-32"
           >
             {!busy && <Save />}
             Lưu cấu hình

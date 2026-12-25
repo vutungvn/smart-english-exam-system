@@ -52,7 +52,7 @@ export function AdminReportsPage() {
                   '-mb-px flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-primary/30',
                   active
                     ? 'border-primary text-brand'
-                    : 'border-transparent text-slate-600 hover:text-foreground',
+                    : 'border-transparent text-muted-foreground hover:text-foreground',
                 )}
               >
                 <Icon className="size-4" />

@@ -81,13 +81,13 @@ function EditGroup({ id }: { id: string }) {
   if (!data) {
     const apiError = toApiError(error);
     return (
-      <div className="rounded-3xl border border-border bg-white">
+      <div className="surface-card">
         {apiError.code === 'QUESTION_GROUP_NOT_FOUND' || apiError.code === 'VALIDATION_ERROR' ? (
           <EmptyState
             title="Không tìm thấy nhóm câu"
             description="Nhóm không tồn tại hoặc đã bị xóa."
           >
-            <ButtonLink to={GROUP_LIST_PATH} className="h-10 w-auto px-5">
+            <ButtonLink to={GROUP_LIST_PATH} className="h-11 w-auto px-5">
               Về danh sách nhóm
             </ButtonLink>
           </EmptyState>
@@ -284,9 +284,9 @@ function GroupEditor({ defaultValues, group, reload, refresh }: GroupEditorProps
         {conflict && (
           <div
             role="alert"
-            className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+            className="flex flex-wrap items-center gap-3 rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-on-warning-soft"
           >
-            <TriangleAlert className="size-5 shrink-0 text-amber-600" />
+            <TriangleAlert className="size-5 shrink-0 text-on-warning-soft" />
             <p className="min-w-0 flex-1">
               Nhóm vừa được cập nhật ở nơi khác. Tải bản mới nhất rồi sửa lại; thay đổi chưa lưu ở
               đây sẽ mất.
@@ -304,7 +304,7 @@ function GroupEditor({ defaultValues, group, reload, refresh }: GroupEditorProps
           </div>
         )}
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <fieldset disabled={isSubmitting} className="min-w-0 space-y-6">
             <FormSection
               step={1}
@@ -357,9 +357,9 @@ function GroupEditor({ defaultValues, group, reload, refresh }: GroupEditorProps
 
         {formError && <FormAlert message={formError} onClose={() => clearErrors('root.server')} />}
 
-        <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-white/95 px-4 py-3 shadow-lg shadow-slate-900/10 backdrop-blur">
+        <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-3xl bg-white/95 px-4 py-3 shadow-lg shadow-navy/10 backdrop-blur">
           <div className="flex items-center gap-2">
-            <label htmlFor="status" className="text-sm font-medium text-slate-700">
+            <label htmlFor="status" className="text-sm font-medium text-foreground">
               Trạng thái
             </label>
             <NativeSelect
@@ -382,14 +382,14 @@ function GroupEditor({ defaultValues, group, reload, refresh }: GroupEditorProps
           <div className="flex w-full gap-3 sm:w-auto">
             <Link
               to={cancelPath}
-              className="hidden h-10 items-center rounded-xl px-4 text-sm font-semibold text-slate-600 hover:bg-accent sm:flex"
+              className="hidden h-11 items-center rounded-xl px-4 text-sm font-semibold text-muted-foreground hover:bg-accent sm:flex"
             >
               {isDirty ? 'Hủy' : 'Đóng'}
             </Link>
             <SubmitButton
               loading={isSubmitting}
               disabled={editing && !isDirty}
-              className="h-10 flex-1 px-5 text-sm sm:w-auto sm:flex-none"
+              className="h-11 flex-1 px-5 text-sm sm:w-auto sm:flex-none"
             >
               <Save />
               {editing ? 'Lưu thay đổi' : 'Tạo nhóm'}
@@ -428,17 +428,21 @@ function GroupClassification({ locked }: { locked: boolean }) {
   return (
     <div className="space-y-6">
       {locked && (
-        <p className="flex items-center gap-2 rounded-xl bg-slate-50 px-4 py-2.5 text-sm text-muted-foreground">
+        <p className="flex items-center gap-2 rounded-xl bg-surface-low px-4 py-2.5 text-sm text-muted-foreground">
           <Lock className="size-4 shrink-0" />
           Không đổi được kỹ năng và Part sau khi tạo nhóm (các câu trong nhóm phụ thuộc vào Part).
         </p>
       )}
 
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-slate-700">
-          Kỹ năng <span className="text-rose-500">*</span>
+        <p className="text-xs font-semibold text-foreground">
+          Kỹ năng <span className="text-destructive">*</span>
         </p>
-        <div role="radiogroup" aria-label="Kỹ năng" className="grid gap-3 sm:grid-cols-3">
+        <div
+          role="radiogroup"
+          aria-label="Kỹ năng"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+        >
           {GROUP_SKILLS.map((item) => {
             const meta = SKILL_META[item];
             const Icon = meta.icon;
@@ -462,7 +466,7 @@ function GroupClassification({ locked }: { locked: boolean }) {
                   'flex items-center gap-3 p-3',
                   active
                     ? 'border-primary bg-accent ring-1 ring-primary'
-                    : 'border-border hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50',
+                    : 'border-border hover:border-primary/40 hover:bg-surface-low disabled:opacity-50',
                 )}
               >
                 <span
@@ -490,11 +494,15 @@ function GroupClassification({ locked }: { locked: boolean }) {
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-slate-700">
-          Part <span className="text-rose-500">*</span>
+        <p className="text-xs font-semibold text-foreground">
+          Part <span className="text-destructive">*</span>
         </p>
         {skill ? (
-          <div role="radiogroup" aria-label="Part" className="grid gap-2.5 sm:grid-cols-2">
+          <div
+            role="radiogroup"
+            aria-label="Part"
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+          >
             {groupPartsOfSkill(skill).map((item) => {
               const active = rule?.part === item.part;
               const size = groupSize(item.skill, item.part);
@@ -511,7 +519,7 @@ function GroupClassification({ locked }: { locked: boolean }) {
                     'rounded-xl px-3.5 py-3',
                     active
                       ? 'border-primary bg-accent ring-1 ring-primary'
-                      : 'border-border hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50',
+                      : 'border-border hover:border-primary/40 hover:bg-surface-low disabled:opacity-50',
                   )}
                 >
                   <span className="flex items-center justify-between gap-2">
@@ -521,12 +529,12 @@ function GroupClassification({ locked }: { locked: boolean }) {
                       Part {item.part}
                     </span>
                     {size && (
-                      <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700">
+                      <span className="rounded-full bg-skill-speaking-soft px-2 py-0.5 text-[11px] font-semibold text-skill-speaking-ink">
                         {groupSizeLabel(size)}/nhóm
                       </span>
                     )}
                   </span>
-                  <span className="mt-1 block truncate text-sm text-slate-700">{item.name}</span>
+                  <span className="mt-1 block truncate text-sm text-foreground">{item.name}</span>
                   <span className="mt-0.5 block text-xs text-subtle">
                     {item.groupContent === 'transcript'
                       ? 'Dùng chung lời thoại + âm thanh'
@@ -595,7 +603,7 @@ function GroupContentField({ rule }: { rule?: PartRule }) {
   return (
     <div className="space-y-3">
       {transcript && (
-        <p className="flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs text-muted-foreground">
+        <p className="flex items-start gap-2 rounded-xl bg-surface-low px-3 py-2 text-xs text-muted-foreground">
           <EyeOff className="mt-0.5 size-3.5 shrink-0" />
           Học viên chỉ thấy lời thoại ở màn xem lại, không thấy khi đang làm bài.
         </p>
@@ -626,12 +634,12 @@ function GroupPreview({ rule }: { rule?: PartRule }) {
   const transcript = rule?.groupContent === 'transcript';
 
   return (
-    <section className="rounded-3xl border border-border bg-white p-5 shadow-2xs">
+    <section className="surface-card p-5">
       <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
         <Eye className="size-4 text-primary" />
         Xem trước
       </h2>
-      <div className="mt-4 max-h-96 overflow-y-auto rounded-2xl border border-border bg-slate-50 p-4">
+      <div className="mt-4 max-h-96 overflow-y-auto rounded-2xl border border-border bg-surface-low p-4">
         {!content ? (
           <p className="text-sm text-subtle italic">Nội dung sẽ hiện ở đây</p>
         ) : transcript ? (
@@ -672,12 +680,12 @@ function GroupGuide({ rule }: { rule?: PartRule }) {
             ];
 
   return (
-    <section className="rounded-3xl border border-border bg-white p-5 shadow-2xs">
+    <section className="surface-card p-5">
       <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
-        <Lightbulb className="size-4 text-amber-500" />
+        <Lightbulb className="size-4 text-warning" />
         Gợi ý Part {rule.part}
       </h2>
-      <ul className="mt-3 space-y-2 text-sm text-slate-600">
+      <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
         {size && (
           <li className="font-medium text-foreground">
             Mỗi nhóm có {groupSizeLabel(size)} hỏi theo định dạng TOEIC.
@@ -687,7 +695,7 @@ function GroupGuide({ rule }: { rule?: PartRule }) {
           .filter((tip): tip is string => !!tip)
           .map((tip) => (
             <li key={tip} className="flex gap-2">
-              <span className="mt-2 size-1.5 shrink-0 rounded-full bg-slate-300" />
+              <span className="mt-2 size-1.5 shrink-0 rounded-full bg-navy-muted" />
               {tip}
             </li>
           ))}

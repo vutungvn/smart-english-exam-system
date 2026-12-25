@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 const PAGE_SIZE = 10;
 
 const pageButton =
-  'inline-flex h-9 items-center gap-1 rounded-lg px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40';
+  'inline-flex h-9 items-center gap-1 rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40';
 
 export function LoginHistoryCard({ userId }: { userId: string }) {
   const [page, setPage] = useState(1);
@@ -38,7 +38,7 @@ export function LoginHistoryCard({ userId }: { userId: string }) {
       {isLoading ? (
         <div aria-hidden className="space-y-3">
           {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="h-12 animate-pulse rounded-xl bg-slate-100" />
+            <div key={i} className="h-12 animate-pulse rounded-xl bg-border/60" />
           ))}
         </div>
       ) : error && !data ? (
@@ -72,7 +72,7 @@ export function LoginHistoryCard({ userId }: { userId: string }) {
                   className={cn(
                     'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full',
                     item.success
-                      ? 'bg-emerald-50 text-emerald-600'
+                      ? 'bg-success-soft text-success'
                       : 'bg-danger-soft text-destructive',
                   )}
                 >
@@ -95,7 +95,7 @@ export function LoginHistoryCard({ userId }: { userId: string }) {
                   <p
                     className={cn(
                       'mt-0.5 text-xs font-medium',
-                      item.success ? 'text-emerald-700' : 'text-destructive',
+                      item.success ? 'text-success' : 'text-destructive',
                     )}
                   >
                     {item.success ? 'Thành công' : describeFailure(item.failureReason)}

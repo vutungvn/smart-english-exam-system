@@ -40,7 +40,7 @@ export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuesti
     <article
       id={`q-${question.examQuestionId}`}
       aria-label={`Câu ${question.number}: ${meta.label}`}
-      className="scroll-mt-28 rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6"
+      className="scroll-mt-28 surface-card p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center gap-2">
         <span
@@ -58,7 +58,7 @@ export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuesti
             ` · ${question.assessment.score}/${question.assessment.maxScore} điểm`}
         </span>
         {question.isFlagged && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2.5 py-1 text-xs font-semibold text-on-warning-soft">
             <BookmarkCheck className="size-3.5" />
             Đã đánh dấu
           </span>
@@ -111,7 +111,7 @@ export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuesti
         <Note
           icon={<Sparkles className="size-4" />}
           title="Bài mẫu"
-          tone="bg-accent/60 text-slate-800"
+          tone="bg-accent/60 text-foreground"
         >
           <p className="wrap-break-word whitespace-pre-line">{question.sampleAnswer}</p>
         </Note>
@@ -121,17 +121,17 @@ export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuesti
         // Câu sai hoặc bỏ trống: mở sẵn giải thích; câu đúng thì gọn lại
         <details
           open={question.outcome !== 'CORRECT'}
-          className="group mt-4 rounded-2xl border border-border bg-slate-50 px-4 py-3"
+          className="group mt-4 rounded-2xl border border-border bg-surface-low px-4 py-3"
         >
-          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-slate-800 select-none [&::-webkit-details-marker]:hidden">
-            <Lightbulb className="size-4 text-amber-500" />
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground select-none [&::-webkit-details-marker]:hidden">
+            <Lightbulb className="size-4 text-warning" />
             {choice ? 'Giải thích đáp án' : 'Gợi ý cách làm'}
             <span className="ml-auto text-xs font-medium text-primary group-open:hidden">Xem</span>
             <span className="ml-auto hidden text-xs font-medium text-primary group-open:inline">
               Thu gọn
             </span>
           </summary>
-          <p className="mt-2 text-sm leading-relaxed wrap-break-word whitespace-pre-line text-slate-700">
+          <p className="mt-2 text-sm leading-relaxed wrap-break-word whitespace-pre-line text-foreground">
             {question.explanation}
           </p>
         </details>
@@ -157,20 +157,20 @@ function ChoiceReview({ question }: { question: ReviewQuestion }) {
               className={cn(
                 'flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm',
                 option.isCorrect
-                  ? 'border-emerald-300 bg-emerald-50 text-foreground'
+                  ? 'border-skill-listening/50 bg-success-soft text-foreground'
                   : wrongChoice
                     ? 'border-destructive/30 bg-danger-soft text-foreground'
-                    : 'border-border bg-white text-slate-700',
+                    : 'border-border bg-white text-foreground',
               )}
             >
               <span
                 className={cn(
                   'flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
                   option.isCorrect
-                    ? 'bg-emerald-500 text-white'
+                    ? 'bg-skill-listening text-white'
                     : wrongChoice
                       ? 'bg-destructive text-white'
-                      : 'bg-slate-100 text-slate-600',
+                      : 'bg-background text-muted-foreground',
                 )}
               >
                 {option.label}
@@ -212,7 +212,7 @@ function WritingReview({ question }: { question: ReviewQuestion }) {
     <Note
       icon={<NotebookPen className="size-4" />}
       title="Bài làm của bạn"
-      tone="bg-white ring-1 ring-border text-slate-800"
+      tone="bg-white ring-1 ring-border text-foreground"
       aside={text ? `${countWords(text)} từ` : undefined}
     >
       {text ? (
@@ -233,7 +233,7 @@ function SpeakingReview({ question }: { question: ReviewQuestion }) {
   // Bài nói đã tự xóa khi hết thời hạn lưu (D19): vẫn là câu đã trả lời, điểm và transcript còn giữ
   if (question.recordingDeletedAt) {
     return (
-      <p className="mt-4 flex items-start gap-2.5 rounded-2xl bg-violet-50 px-4 py-3 text-sm text-violet-900">
+      <p className="mt-4 flex items-start gap-2.5 rounded-2xl bg-skill-speaking-soft px-4 py-3 text-sm text-foreground">
         <MicOff className="mt-0.5 size-4 shrink-0" />
         <span>
           Bản ghi âm đã tự xóa ngày{' '}
@@ -246,7 +246,7 @@ function SpeakingReview({ question }: { question: ReviewQuestion }) {
   }
   if (!question.recordingUrl) {
     return (
-      <p className="mt-4 flex items-start gap-2.5 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+      <p className="mt-4 flex items-start gap-2.5 rounded-2xl bg-surface-low px-4 py-3 text-sm text-muted-foreground">
         <Mic className="mt-0.5 size-4 shrink-0" />
         <span>
           Câu này chưa có bài nói nên được tính 0 điểm, không cần AI chấm.
@@ -257,7 +257,7 @@ function SpeakingReview({ question }: { question: ReviewQuestion }) {
     );
   }
   return (
-    <section className="mt-4 space-y-3 rounded-2xl bg-violet-50 px-4 py-3 text-sm text-violet-900">
+    <section className="mt-4 space-y-3 rounded-2xl bg-skill-speaking-soft px-4 py-3 text-sm text-foreground">
       <h3 className="flex items-center gap-2 font-semibold">
         <Mic className="size-4" />
         Bài nói của bạn
@@ -265,7 +265,7 @@ function SpeakingReview({ question }: { question: ReviewQuestion }) {
       <MediaAudio url={question.recordingUrl} />
       {/* Bài nộp trước khi có chấm Speaking (chưa có phiếu chấm) */}
       {question.outcome === 'PENDING' && !question.assessment && (
-        <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700">
+        <p className="rounded-xl bg-warning-soft px-3 py-2 text-xs font-semibold text-on-warning-soft">
           Bài nói đang chờ AI chấm theo tiêu chí; điểm sẽ hiện ở đây khi chấm xong.
         </p>
       )}

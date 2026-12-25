@@ -64,7 +64,7 @@ export function AiQuotaForm({ settings, onDirtyChange }: AiQuotaFormProps) {
         await state.submit(values);
       })}
     >
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <QuotaField
           id="ai-daily-budget"
           label="Tổng lượt AI mỗi ngày"
@@ -78,7 +78,10 @@ export function AiQuotaForm({ settings, onDirtyChange }: AiQuotaFormProps) {
             autoComplete="off"
             aria-invalid={!!errors.dailyBudget}
             className={inputClass}
-            {...form.register('dailyBudget', recheck('explainDailyLimit', 'swGradingDailyLimit'))}
+            {...form.register(
+              'dailyBudget',
+              recheck('explainDailyLimit', 'swGradingDailyLimit', 'analysisDailyLimit'),
+            )}
           />
         </QuotaField>
 
@@ -89,8 +92,8 @@ export function AiQuotaForm({ settings, onDirtyChange }: AiQuotaFormProps) {
           error={errors.swGradingReservedPercent?.message}
           note={
             cap === null
-              ? 'Giải thích đáp án chỉ được dùng phần còn lại.'
-              : `Giải thích đáp án dùng tối đa ${formatNumber(cap)} lượt/ngày, còn lại để chấm Speaking/Writing.`
+              ? 'Giải thích đáp án và phân tích năng lực chỉ được dùng phần còn lại.'
+              : `Giải thích đáp án và phân tích năng lực dùng chung tối đa ${formatNumber(cap)} lượt/ngày, còn lại để chấm Speaking/Writing.`
           }
         >
           <input
@@ -99,7 +102,10 @@ export function AiQuotaForm({ settings, onDirtyChange }: AiQuotaFormProps) {
             autoComplete="off"
             aria-invalid={!!errors.swGradingReservedPercent}
             className={inputClass}
-            {...form.register('swGradingReservedPercent', recheck('explainDailyLimit'))}
+            {...form.register(
+              'swGradingReservedPercent',
+              recheck('explainDailyLimit', 'analysisDailyLimit'),
+            )}
           />
         </QuotaField>
 
@@ -136,9 +142,26 @@ export function AiQuotaForm({ settings, onDirtyChange }: AiQuotaFormProps) {
             {...form.register('swGradingDailyLimit')}
           />
         </QuotaField>
+
+        <QuotaField
+          id="ai-analysis-limit"
+          label="Lượt phân tích năng lực / học viên / ngày"
+          range={rangeHint(ranges.analysisDailyLimit)}
+          error={errors.analysisDailyLimit?.message}
+          note="Chỉ trừ khi AI viết xong. Số liệu không đổi thì dùng lại kết quả cũ, không tính lượt."
+        >
+          <input
+            id="ai-analysis-limit"
+            inputMode="numeric"
+            autoComplete="off"
+            aria-invalid={!!errors.analysisDailyLimit}
+            className={inputClass}
+            {...form.register('analysisDailyLimit')}
+          />
+        </QuotaField>
       </div>
 
-      <p className="flex items-start gap-2 rounded-2xl bg-slate-50 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+      <p className="flex items-start gap-2 rounded-2xl bg-surface-low px-4 py-3 text-xs leading-relaxed text-muted-foreground">
         <Info className="mt-0.5 size-3.5 shrink-0" />
         Hạ hạn mức thấp hơn số đã dùng hôm nay thì chặn từ lượt kế tiếp. Tăng hạn mức không làm các
         câu đang chờ chấm chạy sớm hơn: các câu đó vẫn chờ tới giờ làm mới.

@@ -20,12 +20,7 @@ export function ReportCard({
   bodyClassName?: string;
 }) {
   return (
-    <section
-      className={cn(
-        'flex flex-col rounded-3xl border border-border bg-white shadow-2xs',
-        className,
-      )}
-    >
+    <section className={cn('flex flex-col surface-card', className)}>
       <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6">
         <div className="min-w-0">
           <h2 className="text-lg font-bold text-foreground">{title}</h2>
@@ -54,7 +49,7 @@ export function KpiTile({
   tone?: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-3 rounded-3xl border border-border bg-white p-5 shadow-2xs">
+    <div className="flex items-start justify-between gap-3 surface-card p-5">
       <div className="min-w-0">
         <p className="text-sm font-medium text-muted-foreground">{label}</p>
         <p className="mt-2 text-2xl font-bold text-foreground tabular-nums sm:text-3xl">{value}</p>
@@ -76,13 +71,9 @@ export function KpiSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div className={KPI_GRID}>
       {Array.from({ length: count }, (_, index) => (
-        <div
-          key={index}
-          aria-hidden
-          className="h-32 animate-pulse rounded-3xl border border-border bg-white p-5 shadow-2xs"
-        >
-          <div className="h-4 w-28 rounded bg-slate-100" />
-          <div className="mt-3 h-8 w-20 rounded bg-slate-100" />
+        <div key={index} aria-hidden className="h-32 animate-pulse surface-card p-5">
+          <div className="h-4 w-28 rounded bg-background" />
+          <div className="mt-3 h-8 w-20 rounded bg-background" />
         </div>
       ))}
     </div>
@@ -121,7 +112,7 @@ export function PercentBar({
 }) {
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <div className="h-2 w-16 shrink-0 overflow-hidden rounded-full bg-slate-100 sm:w-20">
+      <div className="h-2 w-16 shrink-0 overflow-hidden rounded-full bg-background sm:w-20">
         <div
           className={cn('h-full rounded-full', tone ?? scoreTone(value))}
           style={{ width: `${Math.min(100, Math.max(0, value ?? 0))}%` }}
@@ -168,14 +159,14 @@ export function DataTable<T>({
       <table className={cn('w-full text-left text-sm', minWidth)}>
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-border text-xs font-semibold tracking-wider whitespace-nowrap text-subtle uppercase">
+          <tr className="border-b border-border bg-surface-low text-xs font-semibold whitespace-nowrap text-muted-foreground">
             {columns.map((column, index) => (
               <th
                 key={column.key}
                 scope="col"
                 className={cn(
                   'px-4 py-3',
-                  index === 0 && 'sticky left-0 z-10 bg-white pl-5',
+                  index === 0 && 'sticky left-0 z-10 bg-surface-low pl-5',
                   index === columns.length - 1 && 'pr-5',
                   column.numeric && 'text-right',
                   column.className,
@@ -188,13 +179,13 @@ export function DataTable<T>({
         </thead>
         <tbody className="divide-y divide-border">
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="group transition-colors hover:bg-slate-50">
+            <tr key={rowKey(row)} className="group transition-colors hover:bg-surface-low">
               {columns.map((column, index) => (
                 <td
                   key={column.key}
                   className={cn(
-                    'px-4 py-3 text-slate-700',
-                    index === 0 && 'sticky left-0 z-10 bg-white pl-5 group-hover:bg-slate-50',
+                    'px-4 py-3 text-foreground',
+                    index === 0 && 'sticky left-0 z-10 bg-white pl-5 group-hover:bg-surface-low',
                     index === columns.length - 1 && 'pr-5',
                     column.numeric && 'text-right whitespace-nowrap tabular-nums',
                     column.className,
@@ -215,7 +206,7 @@ export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   return (
     <div aria-hidden className="space-y-3 px-5 py-4">
       {Array.from({ length: rows }, (_, index) => (
-        <div key={index} className="h-10 animate-pulse rounded-xl bg-slate-100" />
+        <div key={index} className="h-10 animate-pulse rounded-xl bg-border/60" />
       ))}
     </div>
   );

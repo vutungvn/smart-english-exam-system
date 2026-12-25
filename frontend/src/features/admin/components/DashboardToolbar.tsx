@@ -33,7 +33,7 @@ export function DashboardToolbar({ range, onRangeChange, generatedAt }: Dashboar
           disabled={isLoading}
           // Mutation có invalidatesTags 'Admin Dashboard': số liệu và biểu đồ tự tải lại
           onClick={() => void refresh()}
-          className="h-10 rounded-xl px-3.5 font-semibold"
+          className="h-11 rounded-xl px-3.5 font-semibold"
         >
           <RefreshCw className={cn(isLoading && 'animate-spin')} />
           Làm mới

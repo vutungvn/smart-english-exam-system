@@ -21,16 +21,13 @@ interface UserFiltersProps {
 
 export function UserFilters({ filters, hasFilters, onChange, onClear }: UserFiltersProps) {
   return (
-    <section
-      aria-label="Bộ lọc người dùng"
-      className="rounded-3xl border border-border bg-white p-4 shadow-2xs sm:p-5"
-    >
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+    <section aria-label="Bộ lọc người dùng" className="surface-card p-4 sm:p-5">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
         <SearchInput
           value={filters.q}
           onSearch={(q) => onChange({ q })}
           placeholder="Tìm theo họ tên hoặc email…"
-          className="lg:flex-1"
+          className="xl:flex-1"
         />
 
         <SegmentedControl
@@ -41,10 +38,10 @@ export function UserFilters({ filters, hasFilters, onChange, onClear }: UserFilt
             { label: 'Tất cả' },
             ...MANAGED_ROLES.map((role) => ({ value: role, label: ROLE_META[role].label })),
           ]}
-          className="flex lg:w-72"
+          className="flex xl:shrink-0"
         />
 
-        <div className="grid grid-cols-2 gap-3 lg:flex lg:w-md">
+        <div className="grid grid-cols-2 gap-3 xl:w-96 [&>div>label]:sr-only">
           <FilterSelect
             label="Trạng thái"
             value={filters.status ?? ''}
@@ -76,7 +73,7 @@ export function UserFilters({ filters, hasFilters, onChange, onClear }: UserFilt
           <button
             type="button"
             onClick={onClear}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold whitespace-nowrap text-primary transition-colors hover:bg-accent"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold whitespace-nowrap text-primary transition-colors hover:bg-accent"
           >
             <RotateCcw className="size-4" />
             Xóa bộ lọc

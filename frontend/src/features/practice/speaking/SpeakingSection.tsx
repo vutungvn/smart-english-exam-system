@@ -156,7 +156,7 @@ export function SpeakingSection({
     const total = run?.length ?? 0;
     return (
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-white px-5 py-4 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 surface-card px-5 py-4">
           <div>
             <p className="text-xs font-semibold tracking-wider text-subtle uppercase">
               Câu {question.number} · {index + 1}/{total}
@@ -190,7 +190,7 @@ export function SpeakingSection({
                   type="button"
                   variant="outline"
                   onClick={() => void beginRecording()}
-                  className="h-10 rounded-xl"
+                  className="h-11 rounded-xl"
                 >
                   <Mic />
                   Nói ngay
@@ -201,7 +201,7 @@ export function SpeakingSection({
                   type="button"
                   variant="outline"
                   onClick={() => void finishRecording()}
-                  className="h-10 rounded-xl"
+                  className="h-11 rounded-xl"
                 >
                   <SkipForward />
                   Trả lời xong
@@ -233,18 +233,18 @@ export function SpeakingSection({
           )}
         >
           {group && (
-            <section className="space-y-4 rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6">
+            <section className="space-y-4 surface-card p-5 sm:p-6">
               {group.imageUrl && (
                 <QuestionMedia kind="image" url={group.imageUrl} openable={false} />
               )}
               {group.passage && (
-                <div className="rounded-2xl bg-slate-50 p-4 sm:p-5">
+                <div className="rounded-2xl bg-surface-low p-4 sm:p-5">
                   <PassageView text={group.passage} />
                 </div>
               )}
             </section>
           )}
-          <article className="space-y-4 rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6">
+          <article className="space-y-4 surface-card p-5 sm:p-6">
             {question.imageUrl && (
               <QuestionMedia kind="image" url={question.imageUrl} openable={false} />
             )}
@@ -265,7 +265,7 @@ export function SpeakingSection({
       {!finished && !micReady ? (
         <MicCheck onReady={onMicReady} />
       ) : (
-        <section className="space-y-4 rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6">
+        <section className="space-y-4 surface-card p-5 sm:p-6">
           {finished ? (
             <p className="flex items-center gap-2 font-semibold text-success">
               <CircleCheck className="size-5" />
@@ -292,7 +292,7 @@ export function SpeakingSection({
               <Button
                 type="button"
                 onClick={() => void start()}
-                className="h-11 rounded-xl bg-linear-to-r from-primary to-brand px-6 font-semibold"
+                className="h-11 rounded-xl px-6 font-semibold"
               >
                 <Play />
                 {done > 0 ? 'Làm tiếp' : `Bắt đầu Part ${section.part}`}
@@ -302,13 +302,13 @@ export function SpeakingSection({
         </section>
       )}
 
-      <ol className="grid gap-2 sm:grid-cols-2">
+      <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {steps.map(({ question }) => {
           const ok = recorded.has(question.examQuestionId);
           return (
             <li
               key={question.examQuestionId}
-              className="flex items-center gap-3 rounded-2xl border border-border bg-white px-4 py-3 text-sm"
+              className="flex items-center gap-3 rounded-2xl bg-white shadow-card px-4 py-3 text-sm"
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent font-bold text-brand tabular-nums">
                 {question.number}

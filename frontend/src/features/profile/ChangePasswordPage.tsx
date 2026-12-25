@@ -65,9 +65,7 @@ export function ChangePasswordPage() {
 
   let content;
   if (isLoading) {
-    content = (
-      <div aria-hidden className="h-120 animate-pulse rounded-3xl border border-border bg-white" />
-    );
+    content = <div aria-hidden className="h-120 animate-pulse surface-card" />;
   } else if (noPassword) {
     content = <CreatePasswordCard email={email} />;
   } else if (done) {
@@ -102,7 +100,7 @@ export function ChangePasswordPage() {
       {forced && (
         <p
           role="alert"
-          className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+          className="flex items-start gap-3 rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-on-warning-soft"
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           <span>
@@ -194,7 +192,7 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
             {!forced && (
               <Link
                 to={`${areaPath}/profile`}
-                className="inline-flex h-10 items-center rounded-xl border border-border bg-white px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+                className="inline-flex h-11 items-center rounded-xl border border-border bg-white px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent"
               >
                 Hủy
               </Link>
@@ -202,7 +200,7 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
             <SubmitButton
               loading={isSubmitting}
               disabled={!isValid}
-              className="h-10 w-auto px-5 text-sm"
+              className="h-11 w-auto px-5 text-sm"
             >
               <ShieldCheck />
               Đổi mật khẩu
@@ -279,8 +277,8 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
             <PasswordMatchHint password={newPassword} confirm={confirmPassword} />
           </FormField>
 
-          <p className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
+          <p className="flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning-soft p-4 text-sm text-on-warning-soft">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-on-warning-soft" />
             Sau khi đổi mật khẩu, bạn sẽ được đăng xuất khỏi tất cả thiết bị khác. Trên thiết bị
             này, hệ thống tự đăng nhập lại bằng mật khẩu mới.
           </p>
@@ -297,7 +295,7 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
 function ChangePasswordDone() {
   const areaPath = useAreaPath();
   return (
-    <section className="flex flex-col items-center rounded-3xl border border-border bg-white px-6 py-12 text-center shadow-2xs">
+    <section className="flex flex-col items-center surface-card px-6 py-12 text-center">
       <span className="flex size-14 items-center justify-center rounded-full bg-success text-white shadow-md ring-8 ring-success-soft/50">
         <Check className="size-6" />
       </span>
@@ -343,14 +341,14 @@ function CreatePasswordCard({ email }: { email: string }) {
         <>
           <Link
             to={`${areaPath}/profile`}
-            className="inline-flex h-10 items-center rounded-xl border border-border bg-white px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="inline-flex h-11 items-center rounded-xl border border-border bg-white px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
             Quay lại
           </Link>
           <SubmitButton
             type="button"
             loading={isLoading}
-            className="h-10 w-auto px-5 text-sm"
+            className="h-11 w-auto px-5 text-sm"
             onClick={() => void forgotPassword({ email })}
           >
             <Send />
@@ -360,7 +358,7 @@ function CreatePasswordCard({ email }: { email: string }) {
       }
     >
       <div className="space-y-5">
-        <p className="flex items-start gap-3 rounded-xl border border-border bg-background p-4 text-sm leading-relaxed text-foreground">
+        <p className="flex items-start gap-3 rounded-xl bg-surface-low p-4 text-sm leading-relaxed text-foreground">
           <GoogleIcon className="mt-0.5 size-4 shrink-0" />
           <span>
             Bạn vẫn đăng nhập bằng Google như bình thường. Tạo thêm mật khẩu nếu muốn đăng nhập bằng
@@ -379,8 +377,8 @@ function CreatePasswordCard({ email }: { email: string }) {
           ))}
         </ol>
 
-        <p className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
+        <p className="flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning-soft p-4 text-sm text-on-warning-soft">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-on-warning-soft" />
           Đặt mật khẩu xong, bạn sẽ được đăng xuất khỏi tất cả thiết bị và cần đăng nhập lại.
         </p>
 
@@ -415,9 +413,9 @@ function CreatePasswordCard({ email }: { email: string }) {
 
 function PasswordTips() {
   return (
-    <aside className="rounded-3xl border border-[#c5d0fa] bg-accent p-6">
+    <aside className="rounded-3xl bg-white shadow-card p-6">
       <h2 className="flex items-center gap-3 font-bold text-foreground">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-white text-primary shadow-2xs">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-white text-primary">
           <Lightbulb className="size-5" />
         </span>
         Mẹo tạo mật khẩu an toàn

@@ -18,23 +18,23 @@ export const USER_STATUSES: UserStatus[] = [
 ];
 
 export const ROLE_META: Record<ManagedRole, { label: string; pill: string }> = {
-  STUDENT: { label: 'Học viên', pill: 'bg-accent text-brand' },
-  TEACHER: { label: 'Giáo viên', pill: 'bg-violet-50 text-violet-700' },
+  STUDENT: { label: 'Học viên', pill: 'bg-accent text-brand-deep' },
+  TEACHER: { label: 'Giáo viên', pill: 'bg-skill-speaking-soft text-skill-speaking-ink' },
 };
 
 export const STATUS_META: Record<UserStatus, { label: string; pill: string; dot: string }> = {
-  ACTIVE: { label: 'Hoạt động', pill: 'bg-emerald-50 text-emerald-700', dot: 'bg-emerald-500' },
+  ACTIVE: { label: 'Hoạt động', pill: 'bg-success-soft text-success', dot: 'bg-skill-listening' },
   PENDING_VERIFICATION: {
     label: 'Chờ xác minh email',
-    pill: 'bg-amber-50 text-amber-700',
-    dot: 'bg-amber-500',
+    pill: 'bg-warning-soft text-on-warning-soft',
+    dot: 'bg-warning',
   },
   PENDING_APPROVAL: {
     label: 'Chờ duyệt',
-    pill: 'bg-indigo-50 text-indigo-700',
-    dot: 'bg-indigo-500',
+    pill: 'bg-accent text-brand-deep',
+    dot: 'bg-primary',
   },
-  LOCKED: { label: 'Đã khóa', pill: 'bg-danger-soft text-destructive', dot: 'bg-destructive' },
+  LOCKED: { label: 'Đã khóa', pill: 'bg-danger-soft text-on-danger-soft', dot: 'bg-destructive' },
 };
 
 export const SORT_OPTIONS: { value: AdminUserSort; label: string }[] = [

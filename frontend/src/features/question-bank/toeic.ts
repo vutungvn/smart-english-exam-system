@@ -214,48 +214,48 @@ export const SKILL_META: Record<Skill, SkillMeta> = {
     label: 'Listening',
     subtitle: 'Nghe hiểu',
     icon: Headphones,
-    pill: 'bg-skill-listening/12 text-emerald-700',
+    pill: 'bg-skill-listening-soft text-skill-listening-ink',
     dot: 'bg-skill-listening',
-    tile: 'bg-skill-listening/12 text-emerald-700',
+    tile: 'bg-skill-listening-soft text-skill-listening-ink',
   },
   READING: {
     label: 'Reading',
     subtitle: 'Đọc hiểu',
     icon: BookOpen,
-    pill: 'bg-skill-reading/12 text-brand',
+    pill: 'bg-skill-reading-soft text-skill-reading-ink',
     dot: 'bg-skill-reading',
-    tile: 'bg-skill-reading/12 text-brand',
+    tile: 'bg-skill-reading-soft text-skill-reading-ink',
   },
   SPEAKING: {
     label: 'Speaking',
     subtitle: 'Nói',
     icon: Mic,
-    pill: 'bg-skill-speaking/12 text-violet-700',
+    pill: 'bg-skill-speaking-soft text-skill-speaking-ink',
     dot: 'bg-skill-speaking',
-    tile: 'bg-skill-speaking/12 text-violet-700',
+    tile: 'bg-skill-speaking-soft text-skill-speaking-ink',
   },
   WRITING: {
     label: 'Writing',
     subtitle: 'Viết',
     icon: PenLine,
-    pill: 'bg-skill-writing/15 text-amber-700',
+    pill: 'bg-skill-writing-soft text-skill-writing-ink',
     dot: 'bg-skill-writing',
-    tile: 'bg-skill-writing/15 text-amber-700',
+    tile: 'bg-skill-writing-soft text-skill-writing-ink',
   },
 };
 
 export const DIFFICULTY_META: Record<Difficulty, { label: string; pill: string }> = {
-  EASY: { label: 'Dễ', pill: 'bg-emerald-50 text-emerald-700' },
-  MEDIUM: { label: 'Trung bình', pill: 'bg-amber-50 text-amber-700' },
-  HARD: { label: 'Khó', pill: 'bg-rose-50 text-rose-700' },
+  EASY: { label: 'Dễ', pill: 'bg-success-soft text-success' },
+  MEDIUM: { label: 'Trung bình', pill: 'bg-warning-soft text-on-warning-soft' },
+  HARD: { label: 'Khó', pill: 'bg-danger-soft text-on-danger-soft' },
 };
 
 export const STATUS_META: Record<QuestionStatus, { label: string; pill: string }> = {
-  DRAFT: { label: 'Nháp', pill: 'bg-slate-100 text-slate-600' },
-  ACTIVE: { label: 'Đang dùng', pill: 'bg-emerald-50 text-emerald-700' },
+  DRAFT: { label: 'Nháp', pill: 'bg-background text-muted-foreground' },
+  ACTIVE: { label: 'Đang dùng', pill: 'bg-success-soft text-success' },
   INACTIVE: {
     label: 'Ngừng dùng',
-    pill: 'bg-slate-100 text-slate-500 line-through decoration-slate-400/60',
+    pill: 'bg-background text-muted-foreground line-through decoration-subtle/60',
   },
 };
 

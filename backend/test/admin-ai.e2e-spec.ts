@@ -144,9 +144,9 @@ describe('Thống kê AI /admin/ai (e2e)', () => {
       users: 2,
     });
     expect(stats.points).toEqual([
-      { bucket: '2026-01-10', explanation: 1, swGrading: 0 },
-      { bucket: '2026-01-11', explanation: 0, swGrading: 3 },
-      { bucket: '2026-01-12', explanation: 1, swGrading: 0 },
+      { bucket: '2026-01-10', explanation: 1, swGrading: 0, analysis: 0 },
+      { bucket: '2026-01-11', explanation: 0, swGrading: 3, analysis: 0 },
+      { bucket: '2026-01-12', explanation: 1, swGrading: 0, analysis: 0 },
     ]);
     expect(stats.models).toEqual([
       { model: 'fake', role: 'PRIMARY', calls: 4, success: 1 },
@@ -171,9 +171,9 @@ describe('Thống kê AI /admin/ai (e2e)', () => {
       expect(stats.simulated).toBe(false);
       expect(stats.summary).toMatchObject({ calls: 1, success: 1, successRate: 100, users: 1 });
       expect(stats.points).toEqual([
-        { bucket: '2026-01-10', explanation: 0, swGrading: 0 },
-        { bucket: '2026-01-11', explanation: 0, swGrading: 1 },
-        { bucket: '2026-01-12', explanation: 0, swGrading: 0 },
+        { bucket: '2026-01-10', explanation: 0, swGrading: 0, analysis: 0 },
+        { bucket: '2026-01-11', explanation: 0, swGrading: 1, analysis: 0 },
+        { bucket: '2026-01-12', explanation: 0, swGrading: 0, analysis: 0 },
       ]);
       expect(stats.models).toEqual([{ model: 'old-model', role: 'OTHER', calls: 1, success: 1 }]);
       expect(stats.errors.every((error) => error.count === 0)).toBe(true);
@@ -211,7 +211,7 @@ describe('Thống kê AI /admin/ai (e2e)', () => {
       swGradingReserved: 300,
       simulated: true,
     });
-    expect(before.used).toBe(before.explanationUsed + before.swGradingUsed);
+    expect(before.used).toBe(before.explanationUsed + before.swGradingUsed + before.analysisUsed);
     expect(new Date(before.resetAt).getTime()).toBeGreaterThan(Date.now());
 
     const { ai } = data<AdminSettings>(await admin.get('/admin/settings'));

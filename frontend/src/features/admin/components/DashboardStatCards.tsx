@@ -10,9 +10,9 @@ import { StatCard, StatCardSkeleton, StatRow } from './StatCard';
  * tương phản thấp với nền trắng nên luôn kèm nhãn và số ở chú thích bên dưới
  */
 const ROLE_SEGMENTS: { role: keyof DashboardUsersByRole; label: string; color: string }[] = [
-  { role: 'STUDENT', label: 'Học viên', color: '#4263eb' },
-  { role: 'ADMIN', label: 'Quản trị viên', color: '#f59e0b' },
-  { role: 'TEACHER', label: 'Giáo viên', color: '#a855f7' },
+  { role: 'STUDENT', label: 'Học viên', color: 'var(--primary)' },
+  { role: 'ADMIN', label: 'Quản trị viên', color: 'var(--warning)' },
+  { role: 'TEACHER', label: 'Giáo viên', color: 'var(--skill-speaking)' },
 ];
 
 /** Tỉ lệ lỗi AI vượt mức này thì đánh dấu cảnh báo */
@@ -23,7 +23,7 @@ export function DashboardStatCards({ overview }: { overview: DashboardOverview }
   const aiWarning = (ai.failureRate ?? 0) > AI_FAILURE_WARN;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard
         title="Người dùng"
         icon={Users}
@@ -42,7 +42,7 @@ export function DashboardStatCards({ overview }: { overview: DashboardOverview }
       <StatCard
         title="Lượt làm bài"
         icon={ClipboardCheck}
-        tone="bg-emerald-50 text-emerald-600"
+        tone="bg-success-soft text-success"
         value={formatNumber(attempts.started)}
         caption="lượt bắt đầu trong kỳ"
       >
@@ -59,7 +59,7 @@ export function DashboardStatCards({ overview }: { overview: DashboardOverview }
       <StatCard
         title="Đề thi & câu hỏi"
         icon={FileText}
-        tone="bg-violet-50 text-violet-600"
+        tone="bg-skill-speaking-soft text-skill-speaking"
         value={formatNumber(content.exams.published)}
         caption="đề thi đang xuất bản"
       >
@@ -74,7 +74,7 @@ export function DashboardStatCards({ overview }: { overview: DashboardOverview }
       <StatCard
         title="Lượt gọi AI"
         icon={Sparkles}
-        tone="bg-amber-50 text-amber-600"
+        tone="bg-warning-soft text-on-warning-soft"
         value={formatNumber(ai.calls)}
         caption="lượt trong kỳ"
       >
@@ -132,7 +132,7 @@ function RoleBar({ byRole, total }: { byRole: DashboardUsersByRole; total: numbe
 
 export function DashboardStatCardsSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {Array.from({ length: 4 }, (_, index) => (
         <StatCardSkeleton key={index} />
       ))}

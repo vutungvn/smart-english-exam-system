@@ -39,14 +39,16 @@ export function ReviewRequestBox({
 
   if (reviewRequest) {
     return (
-      <div className="mt-3 flex items-start gap-2.5 rounded-2xl bg-violet-50 px-4 py-3 text-sm text-violet-900">
+      <div className="mt-3 flex items-start gap-2.5 rounded-2xl bg-skill-speaking-soft px-4 py-3 text-sm text-foreground">
         <UserRoundSearch className="mt-0.5 size-4 shrink-0" />
         <div className="min-w-0">
           <p className="font-semibold">
             Đã gửi yêu cầu giáo viên chấm lại lúc {formatDateTime(reviewRequest.requestedAt)}
           </p>
-          <p className="mt-0.5 wrap-break-word text-violet-800">Lý do: {reviewRequest.note}</p>
-          <p className="mt-1 text-xs text-violet-700">
+          <p className="mt-0.5 wrap-break-word text-skill-speaking-ink">
+            Lý do: {reviewRequest.note}
+          </p>
+          <p className="mt-1 text-xs text-skill-speaking-ink">
             Giáo viên chấm xong bạn sẽ nhận thông báo, điểm bài làm tự tính lại.
           </p>
         </div>
@@ -64,7 +66,7 @@ export function ReviewRequestBox({
         variant="outline"
         size="sm"
         onClick={() => setOpen(true)}
-        className="h-9 rounded-xl border-violet-200 px-3 text-violet-700 hover:bg-violet-50"
+        className="h-9 rounded-xl border-skill-speaking/25 px-3 text-skill-speaking-ink hover:bg-skill-speaking-soft"
       >
         <MessageSquareWarning />
         Yêu cầu giáo viên chấm lại
@@ -121,7 +123,7 @@ function RequestDialog({
             variant="outline"
             onClick={onClose}
             disabled={isLoading}
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
           >
             Hủy
           </Button>
@@ -129,7 +131,7 @@ function RequestDialog({
             type="submit"
             form="review-request-form"
             disabled={isLoading}
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
           >
             {isLoading ? <Loader2 className="animate-spin" /> : <Send />}
             Gửi yêu cầu
@@ -139,8 +141,8 @@ function RequestDialog({
     >
       <form id="review-request-form" onSubmit={(event) => void submit(event)} className="space-y-3">
         {error && <FormAlert message={error} />}
-        <label htmlFor="review-note" className="text-xs font-semibold text-slate-700">
-          Lý do <span className="text-rose-500">*</span>
+        <label htmlFor="review-note" className="text-xs font-semibold text-foreground">
+          Lý do <span className="text-destructive">*</span>
         </label>
         <textarea
           id="review-note"

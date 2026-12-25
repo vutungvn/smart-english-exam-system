@@ -52,11 +52,11 @@ export function ReviewBlockView({
   const first = block.questions[0]?.number;
   const last = block.questions.at(-1)?.number;
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <section
         aria-label="Nội dung dùng chung"
         className={cn(
-          'space-y-4 rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6',
+          'space-y-4 surface-card p-5 sm:p-6',
           'lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto',
         )}
       >
@@ -67,13 +67,13 @@ export function ReviewBlockView({
         {group.audioUrl && <QuestionMedia kind="audio" url={group.audioUrl} label="Âm thanh" />}
         {group.imageUrl && <QuestionMedia kind="image" url={group.imageUrl} openable={false} />}
         {group.passage && (
-          <div className="rounded-2xl bg-slate-50 p-4 sm:p-5">
+          <div className="rounded-2xl bg-surface-low p-4 sm:p-5">
             <PassageView text={group.passage} blanks={blanks} />
           </div>
         )}
         {group.transcript && (
-          <details open className="group rounded-2xl bg-slate-50 p-4 sm:p-5">
-            <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-slate-800 select-none [&::-webkit-details-marker]:hidden">
+          <details open className="group rounded-2xl bg-surface-low p-4 sm:p-5">
+            <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground select-none [&::-webkit-details-marker]:hidden">
               <MessagesSquare className="size-4 text-primary" />
               Lời thoại (transcript)
               <span className="ml-auto text-xs font-medium text-primary group-open:hidden">

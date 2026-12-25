@@ -32,22 +32,22 @@ export function ExamPreviewPage() {
   if (isLoading) {
     return (
       <div aria-busy className="space-y-6">
-        <div className="h-8 w-72 animate-pulse rounded bg-slate-200/70" />
-        <div className="h-96 animate-pulse rounded-3xl border border-border bg-white" />
+        <div className="h-8 w-72 animate-pulse rounded bg-border/60" />
+        <div className="h-96 animate-pulse surface-card" />
       </div>
     );
   }
   if (!data) {
     const apiError = toApiError(error);
     return (
-      <div className="rounded-3xl border border-border bg-white">
+      <div className="surface-card">
         {apiError.code === 'EXAM_NOT_FOUND' ? (
           <EmptyState
             icon={FileQuestion}
             title="Không tìm thấy đề thi"
             description="Đề không tồn tại hoặc đã bị xóa."
           >
-            <ButtonLink to={EXAM_LIST_PATH} className="h-10 w-auto px-5">
+            <ButtonLink to={EXAM_LIST_PATH} className="h-11 w-auto px-5">
               Về danh sách đề
             </ButtonLink>
           </EmptyState>
@@ -70,7 +70,7 @@ export function ExamPreviewPage() {
         ]}
         title={paper.title}
         description={
-          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600">
+          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
             <ExamTypePill scale={paper.scoringScale} />
             <span className="inline-flex items-center gap-1">
               <Clock className="size-4 text-subtle" />
@@ -83,7 +83,7 @@ export function ExamPreviewPage() {
           <ButtonLink
             to={examPath(paper.id)}
             variant="secondary"
-            className="h-10 w-auto bg-white px-4 shadow-2xs ring-1 ring-border"
+            className="h-11 w-auto bg-white px-4 ring-1 ring-border"
           >
             <ArrowLeft />
             Về màn soạn đề
@@ -91,20 +91,20 @@ export function ExamPreviewPage() {
         }
       />
 
-      <p className="flex items-start gap-2.5 rounded-2xl border border-primary/20 bg-accent px-4 py-3 text-sm text-slate-700">
+      <p className="flex items-start gap-2.5 rounded-2xl border border-primary/20 bg-accent px-4 py-3 text-sm text-foreground">
         <EyeOff className="mt-0.5 size-4 shrink-0 text-primary" />
         Chế độ xem trước: đề hiện đúng như học viên nhận, không có đáp án, câu trả lời mẫu và lời
         thoại. Không tính giờ, không lưu bài làm.
       </p>
 
       {paper.sections.length === 0 || paper.totalQuestions === 0 ? (
-        <div className="rounded-3xl border border-border bg-white">
+        <div className="surface-card">
           <EmptyState
             icon={FileQuestion}
             title="Đề chưa có câu hỏi"
             description="Thêm Part và câu hỏi ở màn soạn đề rồi xem trước lại."
           >
-            <ButtonLink to={examPath(paper.id)} className="h-10 w-auto px-5">
+            <ButtonLink to={examPath(paper.id)} className="h-11 w-auto px-5">
               Về màn soạn đề
             </ButtonLink>
           </EmptyState>
@@ -118,7 +118,7 @@ export function ExamPreviewPage() {
                 <li key={section.id}>
                   <a
                     href={`#part-${section.id}`}
-                    className="flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-slate-700 transition-colors hover:border-primary hover:text-brand"
+                    className="flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-foreground transition-colors hover:border-primary hover:text-brand"
                   >
                     {section.skill.charAt(0)}
                     {section.part}
@@ -148,10 +148,7 @@ function range(section: PaperSection): string {
 
 function SectionPaper({ section }: { section: PaperSection }) {
   return (
-    <section
-      id={`part-${section.id}`}
-      className="scroll-mt-24 rounded-3xl border border-border bg-white p-4 shadow-2xs sm:p-6"
-    >
+    <section id={`part-${section.id}`} className="scroll-mt-24 surface-card p-4 sm:p-6">
       <header className="flex flex-wrap items-center gap-2 border-b border-border pb-4">
         <SkillPill skill={section.skill} />
         <h2 className="font-bold text-foreground">
@@ -198,7 +195,7 @@ function BlockPaper({ block, skill, part }: { block: PaperBlock; skill: Skill; p
   return (
     <div className="py-5">
       {group && (
-        <div className="mb-4 space-y-3 rounded-2xl bg-slate-50 p-4">
+        <div className="mb-4 space-y-3 rounded-2xl bg-surface-low p-4">
           <p className="text-xs font-semibold tracking-wider text-subtle uppercase">
             {first === last ? `Câu ${first}` : `Câu ${first}–${last}`} dùng chung nội dung sau
           </p>
@@ -249,7 +246,7 @@ function QuestionPaper({
       </span>
       <div className="min-w-0 flex-1 space-y-3">
         {(needAudio || needImage) && (
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {needImage && <MediaSlot kind="image" url={question.imageUrl} />}
             {needAudio && <MediaSlot kind="audio" url={question.audioUrl} />}
           </div>
@@ -265,7 +262,7 @@ function QuestionPaper({
                 key={option.id}
                 className="flex items-start gap-3 rounded-xl border border-border px-3 py-2.5 text-sm"
               >
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-slate-300 text-xs font-bold text-slate-600">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-navy-muted text-xs font-bold text-muted-foreground">
                   {option.label}
                 </span>
                 <span className={cn('min-w-0 pt-0.5', hideOptionText && 'text-subtle italic')}>
@@ -277,8 +274,8 @@ function QuestionPaper({
         )}
 
         {question.type === 'SPOKEN_RESPONSE' && (
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-slate-50 px-3 py-3 text-sm text-slate-600">
-            <span className="flex size-9 items-center justify-center rounded-full bg-skill-speaking/12 text-violet-700">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface-low px-3 py-3 text-sm text-muted-foreground">
+            <span className="flex size-9 items-center justify-center rounded-full bg-skill-speaking/12 text-skill-speaking-ink">
               <Mic className="size-4" />
             </span>
             <span>
@@ -290,7 +287,7 @@ function QuestionPaper({
         )}
 
         {question.type === 'WRITTEN_RESPONSE' && (
-          <div className="rounded-xl border border-border bg-slate-50 px-3 py-3">
+          <div className="rounded-xl border border-border bg-surface-low px-3 py-3">
             <div className="flex h-24 items-start gap-2 text-sm text-subtle">
               <PenLine className="mt-0.5 size-4" />
               Học viên viết câu trả lời ở đây

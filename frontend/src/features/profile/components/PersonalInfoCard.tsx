@@ -62,7 +62,7 @@ export function PersonalInfoCard({ profile }: { profile: MeProfile }) {
             <Button
               type="button"
               variant="outline"
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
               disabled={!isDirty || isSubmitting}
               onClick={() => reset()}
             >
@@ -71,7 +71,7 @@ export function PersonalInfoCard({ profile }: { profile: MeProfile }) {
             <SubmitButton
               loading={isSubmitting}
               disabled={!isDirty}
-              className="h-10 w-auto px-5 text-sm"
+              className="h-11 w-auto px-5 text-sm"
             >
               <Save />
               Lưu thông tin
@@ -101,7 +101,7 @@ export function PersonalInfoCard({ profile }: { profile: MeProfile }) {
               icon={<Lock />}
               value={profile.email}
               readOnly
-              className="cursor-not-allowed bg-slate-100 text-muted-foreground focus-visible:bg-slate-100"
+              className="cursor-not-allowed bg-background text-muted-foreground focus-visible:bg-accent"
             />
             <p className="flex items-center gap-1 px-1 text-xs text-subtle">
               <Info className="size-3.5" />
@@ -110,7 +110,7 @@ export function PersonalInfoCard({ profile }: { profile: MeProfile }) {
           </FormField>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold text-slate-700">Vai trò hệ thống</span>
+            <span className="text-xs font-semibold text-foreground">Vai trò hệ thống</span>
             <span className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-primary/20 bg-accent px-3 py-1.5 text-sm font-semibold text-brand">
               <GraduationCap className="size-4" />
               {ROLE_LABELS[profile.role]}

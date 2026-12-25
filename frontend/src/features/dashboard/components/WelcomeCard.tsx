@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Minus, Play, TrendingDown, TrendingUp } from 'lucide-react';
+import { Minus, PenLine, TrendingDown, TrendingUp } from 'lucide-react';
 import type { OpenSkillProgress, ProgressOverview, ScoreTrend } from '@/api/generated';
-import { BrandPattern } from '@/components/brand/BrandPattern';
+import { BannerPattern } from '@/components/brand/BannerPattern';
 import {
   formatPercent,
   openTotal,
@@ -50,55 +50,51 @@ export function WelcomeCard({ fullName, trend, overview, openSkills, failed }: W
   const target = trend?.targetScore ?? null;
 
   return (
-    <section className="@container relative overflow-hidden rounded-3xl bg-linear-to-br from-brand via-primary to-primary-light p-6 text-white shadow-xl shadow-primary/20 sm:p-8">
-      <BrandPattern />
+    <section className="@container relative flex overflow-hidden rounded-3xl bg-linear-to-br from-brand to-brand-deep p-5 text-white shadow-card sm:p-6">
+      <BannerPattern />
 
-      <div className="relative flex flex-col gap-8 @xl:flex-row @xl:items-center @xl:justify-between">
-        <div className="min-w-0">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-semibold">
-            <span className="size-1.5 rounded-full bg-highlight" />
-            Luyện thi TOEIC 4 kỹ năng
-          </span>
-          <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
+      {/* Màn hẹp: lời chào → điểm → nút; đủ rộng thì ô điểm sang cột phải */}
+      <div className="relative grid grid-cols-1 w-full content-center gap-4 @xl:grid-cols-[minmax(0,1fr)_15rem] @xl:gap-x-5">
+        <div className="min-w-0 @xl:self-end">
+          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
             {greeting}
-            {fullName ? `, ${getCallName(fullName)}` : ''} 👋
+            {fullName ? `, ${getCallName(fullName)}` : ''}
           </h1>
-          <p className="mt-2 max-w-md text-blue-100">
+          <p className="mt-2 text-sm text-pretty sm:text-base">
             {target ? (
               `Cùng tiến gần hơn tới mục tiêu ${target} điểm hôm nay nhé!`
             ) : (
               <>
                 Đặt điểm mục tiêu để theo dõi tiến độ.{' '}
-                <Link
-                  to={PROFILE_PATH}
-                  className="font-semibold text-white underline underline-offset-4"
-                >
+                <Link to={PROFILE_PATH} className="font-semibold underline underline-offset-4">
                   Đặt mục tiêu
                 </Link>
               </>
             )}
           </p>
-
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              to={PRACTICE_PATH}
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-brand shadow-lg shadow-black/10 transition hover:bg-blue-50"
-            >
-              <Play className="size-4 fill-current" />
-              Làm bài thi thử
-            </Link>
-            <Link
-              to={PROGRESS_PATH}
-              className="inline-flex h-11 items-center rounded-xl border border-white/40 bg-white/10 px-5 text-sm font-semibold transition hover:bg-white/20"
-            >
-              Xem tiến độ
-            </Link>
-          </div>
         </div>
 
         {!failed && (
-          <ScoreBox trend={trend} overview={overview} openSkills={openSkills} target={target} />
+          <div className="@xl:col-start-2 @xl:row-span-2 @xl:row-start-1 @xl:self-center">
+            <ScoreBox trend={trend} overview={overview} openSkills={openSkills} target={target} />
+          </div>
         )}
+
+        <div className="grid grid-cols-2 gap-2.5 @xl:flex @xl:flex-wrap @xl:gap-3 @xl:self-start">
+          <Link
+            to={PRACTICE_PATH}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold whitespace-nowrap text-brand transition-colors hover:bg-accent"
+          >
+            <PenLine className="size-4 max-sm:hidden" />
+            Làm bài thi thử
+          </Link>
+          <Link
+            to={PROGRESS_PATH}
+            className="inline-flex h-11 items-center justify-center rounded-xl border border-white/30 bg-navy/35 px-4 text-sm font-semibold whitespace-nowrap transition-colors hover:bg-navy/50"
+          >
+            Xem tiến độ
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -119,8 +115,7 @@ function ScoreBox({
   openSkills?: OpenSkillProgress[];
   target: number | null;
 }) {
-  const box =
-    'w-full shrink-0 rounded-2xl border border-white/22 bg-white/12 p-5 backdrop-blur-lg @xl:w-64';
+  const box = 'w-full rounded-2xl border border-white/25 bg-navy/45 p-4 backdrop-blur-md sm:p-5';
   if (!trend || !overview) {
     return <div aria-busy className={`${box} h-40 animate-pulse`} />;
   }
@@ -133,26 +128,24 @@ function ScoreBox({
     const DeltaIcon = delta === null || delta === 0 ? Minus : delta > 0 ? TrendingUp : TrendingDown;
     return (
       <div className={box}>
-        <p className="text-[11px] font-bold tracking-wider text-blue-100 uppercase">
-          Điểm TOEIC LR gần nhất
-        </p>
+        <p className="text-xs font-semibold">Điểm TOEIC LR gần nhất</p>
         <p className="mt-1">
-          <span className="text-4xl font-extrabold tracking-tight">{score}</span>
-          <span className="text-sm font-medium text-blue-100"> / 990</span>
+          <span className="text-4xl font-bold tracking-tight">{score}</span>
+          <span className="text-sm font-medium text-white/85"> / 990</span>
         </p>
         {progress !== null && (
           <>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/20">
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/20">
               <div className="h-full rounded-full bg-highlight" style={{ width: `${progress}%` }} />
             </div>
-            <div className="mt-2 flex justify-between text-xs text-blue-100">
+            <div className="mt-2 flex justify-between text-xs text-white/85">
               <span>Mục tiêu {target}</span>
               <span className="font-semibold text-white">{progress}%</span>
             </div>
           </>
         )}
-        <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-highlight">
-          <DeltaIcon className="size-4" />
+        <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold">
+          <DeltaIcon className="size-4 text-highlight" />
           {delta === null
             ? 'Lần đầu làm đề TOEIC LR'
             : `${delta > 0 ? '+' : ''}${delta} điểm so với lần trước`}
@@ -170,21 +163,19 @@ function ScoreBox({
     ];
     return (
       <div className={box}>
-        <p className="text-[11px] font-bold tracking-wider text-blue-100 uppercase">
-          Điểm TOEIC SW gần nhất
-        </p>
+        <p className="text-xs font-semibold">Điểm TOEIC SW gần nhất</p>
         <dl className="mt-2 grid grid-cols-2 gap-3">
           {items.map(({ label, value }) => (
             <div key={label}>
-              <dt className="text-xs text-blue-100">{label}</dt>
+              <dt className="text-xs text-white/85">{label}</dt>
               <dd className="mt-0.5">
-                <span className="text-3xl font-extrabold tracking-tight">{value ?? '—'}</span>
-                <span className="text-sm font-medium text-blue-100"> / 200</span>
+                <span className="text-3xl font-bold tracking-tight">{value ?? '—'}</span>
+                <span className="text-sm font-medium text-white/85"> / 200</span>
               </dd>
             </div>
           ))}
         </dl>
-        <p className="mt-3 text-xs text-blue-100">
+        <p className="mt-3 text-xs text-white/85">
           Làm một đề TOEIC LR đầy đủ để có điểm Listening, Reading.
         </p>
       </div>
@@ -196,9 +187,9 @@ function ScoreBox({
   const percent = percentOf(overview.choiceCorrect + open.earned, overview.choiceTotal + open.max);
   return (
     <div className={box}>
-      <p className="text-[11px] font-bold tracking-wider text-blue-100 uppercase">Tỉ lệ điểm đạt</p>
-      <p className="mt-1 text-4xl font-extrabold tracking-tight">{formatPercent(percent)}</p>
-      <p className="mt-2 text-xs text-blue-100">
+      <p className="text-xs font-semibold">Tỉ lệ điểm đạt</p>
+      <p className="mt-1 text-4xl font-bold tracking-tight">{formatPercent(percent)}</p>
+      <p className="mt-2 text-xs text-white/85">
         {overview.submittedCount === 0
           ? 'Nộp bài đầu tiên để bắt đầu theo dõi tiến độ.'
           : `Qua ${overview.submittedCount} bài đã nộp. Làm một đề TOEIC đầy đủ để có điểm quy đổi.`}

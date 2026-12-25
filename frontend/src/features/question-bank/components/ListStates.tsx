@@ -35,7 +35,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
       </span>
       <h2 className="mt-4 text-lg font-bold text-foreground">Không tải được dữ liệu</h2>
       <p className="mt-1 max-w-sm text-sm text-muted-foreground">{message}</p>
-      <Button variant="outline" className="mt-5 h-10 rounded-xl px-4" onClick={onRetry}>
+      <Button variant="outline" className="mt-5 h-11 rounded-xl px-4" onClick={onRetry}>
         <RotateCw />
         Thử lại
       </Button>

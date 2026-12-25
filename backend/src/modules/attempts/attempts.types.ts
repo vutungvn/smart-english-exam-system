@@ -123,6 +123,13 @@ export class AttemptExamRef {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
+  @ApiProperty({
+    enum: ExamKind,
+    enumName: 'ExamKind',
+    description: 'AI_PRACTICE: bộ luyện tập AI của học viên (không có trang đề trong danh sách đề)',
+  })
+  kind: ExamKind;
+
   @ApiProperty()
   title: string;
 

@@ -3,7 +3,7 @@ import { AppException } from '../../common/errors/app.exception.js';
 import { ErrorCode } from '../../common/errors/error-codes.js';
 import { fieldError } from '../../common/errors/field-error.js';
 import { Prisma } from '../../generated/prisma/client.js';
-import { SubjectCategory, type Skill } from '../../generated/prisma/enums.js';
+import { ExamKind, SubjectCategory, type Skill } from '../../generated/prisma/enums.js';
 import { AuditContext, type AuditSnapshot } from '../../infra/audit/audit-context.js';
 import { PrismaService } from '../../infra/prisma/prisma.service.js';
 import type { AdminSubjectItem, AdminTopicItem } from './admin-subjects.types.js';
@@ -326,7 +326,7 @@ export class AdminSubjectsService {
       }),
       this.prisma.exam.groupBy({
         by: ['subjectId'],
-        where: { subjectId: { in: ids }, ...NOT_DELETED },
+        where: { subjectId: { in: ids }, kind: ExamKind.STANDARD, ...NOT_DELETED },
         _count: { _all: true },
       }),
       this.prisma.$queryRaw<{ subject_id: string; count: number }[]>`

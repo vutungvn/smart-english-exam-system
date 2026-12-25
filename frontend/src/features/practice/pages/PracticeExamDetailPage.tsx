@@ -50,13 +50,13 @@ export function PracticeExamDetailPage() {
   if (error && !data) {
     const apiError = toApiError(error);
     return (
-      <div className="rounded-3xl border border-border bg-white">
+      <div className="surface-card">
         {apiError.code === 'EXAM_NOT_FOUND' ? (
           <EmptyState
             title="Không tìm thấy đề"
             description="Đề không tồn tại hoặc đã ngừng mở cho học viên."
           >
-            <ButtonLink to={PRACTICE_PATH} className="h-10 w-auto px-5">
+            <ButtonLink to={PRACTICE_PATH} className="h-11 w-auto px-5">
               Về danh sách đề
             </ButtonLink>
           </EmptyState>
@@ -146,9 +146,9 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
 
       {error && <FormAlert message={error} onClose={() => setError(undefined)} />}
 
-      <div className="grid items-start gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         {/* Cấu trúc đề */}
-        <section className="overflow-hidden rounded-3xl border border-border bg-white shadow-2xs lg:col-span-2">
+        <section className="overflow-hidden surface-card lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
             <h2 className="flex items-center gap-2.5 font-bold text-foreground">
               <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary">
@@ -156,7 +156,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
               </span>
               Cấu trúc đề
             </h2>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+            <span className="rounded-full bg-background px-3 py-1 text-xs font-semibold text-muted-foreground">
               {exam.skills.length} kỹ năng · {exam.sectionCount} Part
             </span>
           </div>
@@ -216,7 +216,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
             })}
           </ul>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-slate-50/70 px-5 py-3 text-sm sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-low px-5 py-3 text-sm sm:px-6">
             <p className="flex items-center gap-2 font-bold text-foreground">
               <CircleCheck className="size-4 text-success" />
               {exam.sectionCount} Part · Tổng {exam.questionCount} câu
@@ -243,7 +243,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
           {inProgress && (
             <section
               role="status"
-              className="rounded-3xl border border-amber-300/60 bg-amber-50 p-5 text-amber-900"
+              className="rounded-3xl border border-warning/40 bg-warning-soft p-5 text-on-warning-soft"
             >
               <p className="flex items-start gap-2 font-bold">
                 <TriangleAlert className="mt-0.5 size-5 shrink-0" />
@@ -275,7 +275,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
             </section>
           )}
 
-          <section className="rounded-3xl border border-border bg-white p-5 shadow-2xs">
+          <section className="surface-card p-5">
             <h2 className="flex items-center gap-2.5 font-bold text-foreground">
               <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary">
                 <Clock className="size-4" />
@@ -293,18 +293,18 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
               nộp bài.
             </p>
 
-            <div className="mt-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm">
+            <div className="mt-4 rounded-2xl bg-surface-low px-4 py-3 text-sm">
               {exam.maxAttempts === null ? (
-                <p className="text-slate-700">Không giới hạn số lượt làm cả đề</p>
+                <p className="text-foreground">Không giới hạn số lượt làm cả đề</p>
               ) : (
                 <>
-                  <p className="flex justify-between gap-2 text-slate-700">
+                  <p className="flex justify-between gap-2 text-foreground">
                     <span>
                       Đã làm {exam.attemptsUsed}/{exam.maxAttempts} lượt
                     </span>
                     <span className="font-semibold text-brand">Còn {exam.attemptsLeft} lượt</span>
                   </p>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
                     <div
                       className="h-full rounded-full bg-primary"
                       style={{ width: `${(exam.attemptsUsed / exam.maxAttempts) * 100}%` }}
@@ -324,7 +324,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
                 type="button"
                 disabled={!canStartFull || starting || !canStart}
                 onClick={() => void start({ mode: 'FULL' })}
-                className="mt-4 h-11 w-full rounded-xl bg-linear-to-r from-primary to-brand font-semibold shadow-md shadow-primary/30"
+                className="mt-4 h-11 w-full rounded-xl bg-primary font-semibold"
               >
                 {busyFor({ mode: 'FULL' }) ? <Loader2 className="animate-spin" /> : <Rocket />}
                 {!canStart
@@ -343,7 +343,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
             </Link>
           </section>
 
-          <section className="rounded-3xl border border-border bg-white p-5 shadow-2xs">
+          <section className="surface-card p-5">
             <h2 className="flex items-center gap-2.5 font-bold text-foreground">
               <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary">
                 <ShieldCheck className="size-4" />
@@ -375,7 +375,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
               variant="outline"
               disabled={cancelling}
               onClick={() => setConfirmCancel(false)}
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
             >
               Giữ lại
             </Button>
@@ -383,7 +383,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
               type="button"
               disabled={cancelling}
               onClick={() => void cancel()}
-              className="h-10 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
+              className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
             >
               <Trash2 />
               {cancelling ? 'Đang hủy…' : 'Hủy bài'}

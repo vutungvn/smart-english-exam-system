@@ -180,7 +180,7 @@ export function ResubmitForm({ rejected, onCancel, onDone, onStale }: ResubmitFo
                     'flex items-center gap-2.5 rounded-lg border px-3 py-2',
                     kept
                       ? 'border-primary/15 bg-accent/50'
-                      : 'border-dashed border-slate-300 bg-white',
+                      : 'border-dashed border-navy-muted bg-white',
                   )}
                 >
                   <Icon className={cn('size-4 shrink-0', kept ? 'text-primary' : 'text-subtle')} />

@@ -74,7 +74,7 @@ export function AvatarEditor({ fullName, avatarUrl }: AvatarEditorProps) {
               className="size-24 border-4 border-white text-3xl shadow-md"
             />
             {/* Lớp phủ khi rê chuột (máy tính); nút máy ảnh nhỏ luôn hiện cho màn cảm ứng */}
-            <span className="absolute inset-1 flex items-center justify-center rounded-full bg-slate-900/45 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[state=open]:opacity-100">
+            <span className="absolute inset-1 flex items-center justify-center rounded-full bg-navy/50 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[state=open]:opacity-100">
               <Camera className="size-6" />
             </span>
             <span className="absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full border-2 border-white bg-primary text-white shadow-md transition-colors group-hover:bg-brand">
@@ -88,7 +88,7 @@ export function AvatarEditor({ fullName, avatarUrl }: AvatarEditorProps) {
             align="center"
             sideOffset={8}
             collisionPadding={16}
-            className="z-50 w-56 rounded-2xl border border-border bg-white p-1.5 shadow-xl shadow-slate-900/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+            className="z-50 w-56 rounded-2xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
           >
             <DropdownMenu.Item
               onSelect={pickFile}
@@ -194,7 +194,7 @@ function UploadDialog({ image, fullName, onPickAnother, onClose, onSaved }: Uplo
           <Button
             type="button"
             variant="ghost"
-            className="mr-auto h-10 rounded-xl px-3 text-primary"
+            className="mr-auto h-11 rounded-xl px-3 text-primary"
             disabled={isLoading}
             onClick={onPickAnother}
           >
@@ -204,7 +204,7 @@ function UploadDialog({ image, fullName, onPickAnother, onClose, onSaved }: Uplo
           <Button
             type="button"
             variant="outline"
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
             disabled={isLoading}
             onClick={onClose}
           >
@@ -214,7 +214,7 @@ function UploadDialog({ image, fullName, onPickAnother, onClose, onSaved }: Uplo
             <SubmitButton
               type="button"
               loading={isLoading}
-              className="h-10 w-auto px-5 text-sm"
+              className="h-11 w-auto px-5 text-sm"
               onClick={() => void save()}
             >
               Lưu ảnh
@@ -303,7 +303,7 @@ function RemoveDialog({ open, onOpenChange, onRemoved }: RemoveDialogProps) {
           <Button
             type="button"
             variant="outline"
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
             disabled={isLoading}
             onClick={() => onOpenChange(false)}
           >
@@ -312,7 +312,7 @@ function RemoveDialog({ open, onOpenChange, onRemoved }: RemoveDialogProps) {
           <SubmitButton
             type="button"
             loading={isLoading}
-            className="h-10 w-auto bg-none bg-destructive px-5 text-sm shadow-destructive/30 hover:bg-destructive/90"
+            className="h-11 w-auto bg-none bg-destructive px-5 text-sm shadow-destructive/30 hover:bg-destructive/90"
             onClick={() => void remove()}
           >
             <Trash2 />

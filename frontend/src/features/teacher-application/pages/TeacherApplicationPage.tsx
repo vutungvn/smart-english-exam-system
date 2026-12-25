@@ -59,7 +59,7 @@ export function TeacherApplicationPage() {
         <ApplicationContent />
       </AuthCard>
 
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-sm text-slate-600 tall:mt-6">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground tall:mt-6">
         <span className="max-w-full truncate">Đang đăng nhập: {user.email}</span>
         <Button
           variant="link"
@@ -154,7 +154,7 @@ function ApplicationContent() {
             'flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm',
             notice.tone === 'success'
               ? 'bg-success-soft text-success'
-              : 'bg-amber-50 text-amber-800',
+              : 'bg-warning-soft text-on-warning-soft',
           )}
         >
           {notice.tone === 'success' ? (
@@ -188,7 +188,7 @@ function ApplicationContent() {
         size="lg"
         disabled={isFetching}
         onClick={() => void refetch()}
-        className="h-10 rounded-xl"
+        className="h-11 rounded-xl"
       >
         <RefreshCw className={cn(isFetching && 'animate-spin')} />
         Tải lại

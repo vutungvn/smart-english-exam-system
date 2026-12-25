@@ -41,18 +41,11 @@ export function UserMenu() {
         <button
           type="button"
           aria-label={`Tài khoản ${fullName}`}
-          className="group flex items-center gap-3 rounded-xl p-1 text-left transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent sm:pr-2.5"
+          className="group flex h-11 items-center gap-2.5 rounded-xl px-1.5 text-left lg:bg-white lg:shadow-card transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent sm:pr-2.5"
         >
-          <UserAvatar
-            fullName={fullName}
-            avatarUrl={user?.avatarUrl}
-            className="size-10 border-2 border-primary text-sm"
-          />
-          <span className="hidden leading-tight sm:block">
-            <span className="block max-w-40 truncate text-sm font-semibold text-foreground">
-              {fullName}
-            </span>
-            {user && <span className="block text-xs text-subtle">{ROLE_LABELS[user.role]}</span>}
+          <UserAvatar fullName={fullName} avatarUrl={user?.avatarUrl} className="size-8 text-xs" />
+          <span className="hidden max-w-40 truncate text-sm font-semibold text-foreground sm:block">
+            {fullName}
           </span>
           <ChevronDown className="hidden size-4 text-subtle transition-transform duration-200 group-data-[state=open]:rotate-180 sm:block" />
         </button>
@@ -63,7 +56,7 @@ export function UserMenu() {
           align="end"
           sideOffset={8}
           collisionPadding={16}
-          className="z-50 w-72 rounded-2xl border border-border bg-white p-2 shadow-xl shadow-slate-900/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-72 rounded-2xl border border-border bg-white p-2 shadow-xl shadow-navy/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           <DropdownMenu.Label className="flex items-center gap-3 rounded-xl bg-accent/70 p-3">
             <UserAvatar
@@ -96,7 +89,7 @@ export function UserMenu() {
               )}
             >
               <Link to={areaPath + path}>
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background text-slate-600">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background text-muted-foreground">
                   <Icon className="size-4" />
                 </span>
                 <span className="min-w-0">

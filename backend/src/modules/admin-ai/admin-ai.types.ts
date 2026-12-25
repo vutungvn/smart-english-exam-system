@@ -63,6 +63,9 @@ export class AiUsagePoint {
 
   @ApiProperty({ description: 'Lượt gọi cho chấm Speaking/Writing' })
   swGrading: number;
+
+  @ApiProperty({ description: 'Lượt gọi cho phân tích năng lực' })
+  analysis: number;
 }
 
 export class AiModelUsage {
@@ -136,10 +139,13 @@ export class AiTodayStats {
   explanationUsed: number;
 
   @ApiProperty({
-    description: 'Giải thích đáp án dừng khi tổng lượt đã dùng chạm mức này',
+    description: 'Giải thích đáp án và phân tích năng lực dừng khi tổng lượt đã dùng chạm mức này',
     example: 700,
   })
   explanationCap: number;
+
+  @ApiProperty({ description: 'Lượt dùng cho phân tích năng lực', example: 15 })
+  analysisUsed: number;
 
   @ApiProperty({ example: 120 })
   swGradingUsed: number;

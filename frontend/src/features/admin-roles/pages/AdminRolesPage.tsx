@@ -32,18 +32,22 @@ export function AdminRolesPage() {
       />
 
       {isLoading ? (
-        <div aria-hidden className="grid gap-4 sm:grid-cols-3">
+        <div aria-hidden className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-36 animate-pulse rounded-3xl bg-slate-100" />
+            <div key={i} className="h-36 animate-pulse rounded-3xl bg-border/60" />
           ))}
         </div>
       ) : error && !data ? (
-        <section className="rounded-3xl border border-border bg-white shadow-2xs">
+        <section className="surface-card">
           <ErrorState message={toApiError(error).message} onRetry={() => void refetch()} />
         </section>
       ) : (
         <>
-          <div role="tablist" aria-label="Vai trò" className="grid gap-4 sm:grid-cols-3">
+          <div
+            role="tablist"
+            aria-label="Vai trò"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+          >
             {roles.map((role) => (
               <RoleCard
                 key={role.id}
@@ -77,8 +81,8 @@ function RoleCard({
       aria-selected={active}
       onClick={onSelect}
       className={cn(
-        'flex flex-col rounded-3xl border bg-white p-5 text-left shadow-2xs transition-all outline-none hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-primary/30',
-        active ? 'border-primary ring-2 ring-primary/20' : 'border-border',
+        'flex flex-col rounded-3xl border bg-white p-5 shadow-card text-left transition-all outline-none hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-primary/30',
+        active ? 'border-primary ring-2 ring-primary/20' : 'border-transparent',
       )}
     >
       <div className="flex items-center gap-2">
@@ -92,7 +96,7 @@ function RoleCard({
         </span>
         <span className="font-bold text-foreground">{role.name}</span>
         {role.fixed && (
-          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-background px-2 py-0.5 text-[11px] font-semibold text-foreground">
             <Lock className="size-3" />
             Cố định
           </span>
@@ -114,7 +118,7 @@ function RoleCard({
             quyền
           </span>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-background">
           <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
         </div>
       </div>

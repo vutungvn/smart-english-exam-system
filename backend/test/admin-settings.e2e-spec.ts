@@ -106,28 +106,36 @@ describe('Cấu hình hệ thống /admin/settings (e2e)', () => {
         ...SETTING_DEFAULTS.ai,
         explainDailyLimit: 3,
         swGradingDailyLimit: 25,
+        analysisDailyLimit: 5,
         updatedAt: ai.updatedAt,
       });
       expect(res.status).toBe(200);
       expect(data<AdminSettings>(res).ai).toMatchObject({
-        values: { ...SETTING_DEFAULTS.ai, explainDailyLimit: 3, swGradingDailyLimit: 25 },
+        values: {
+          ...SETTING_DEFAULTS.ai,
+          explainDailyLimit: 3,
+          swGradingDailyLimit: 25,
+          analysisDailyLimit: 5,
+        },
         defaults: SETTING_DEFAULTS.ai,
         isDefault: false,
         updatedBy: { id: adminId },
         ranges: {
           swGradingReservedPercent: { min: 0, max: 90 },
           swGradingDailyLimit: { min: 1, max: 500 },
+          analysisDailyLimit: { min: 1, max: 50 },
         },
       });
 
       const quotas = data<AiQuotas>(await student.get('/me/ai-quotas'));
       expect(quotas.explanation.limit).toBe(3);
       expect(quotas.swGrading).toMatchObject({ limit: 25, used: 0, remaining: 25 });
+      expect(quotas.analysis).toMatchObject({ limit: 5, used: 0, remaining: 5 });
 
       expect(await lastLog()).toMatchObject({
         action: 'setting.update',
-        before: { explainDailyLimit: 20, swGradingDailyLimit: 40 },
-        after: { explainDailyLimit: 3, swGradingDailyLimit: 25 },
+        before: { explainDailyLimit: 20, swGradingDailyLimit: 40, analysisDailyLimit: 3 },
+        after: { explainDailyLimit: 3, swGradingDailyLimit: 25, analysisDailyLimit: 5 },
         meta: { group: 'ai' },
       });
     });
@@ -164,6 +172,8 @@ describe('Cấu hình hệ thống /admin/settings (e2e)', () => {
         ['ai', aiBody({ dailyBudget: 1.5 }), 'dailyBudget'],
         ['ai', aiBody({ swGradingReservedPercent: 95 }), 'swGradingReservedPercent'],
         ['ai', aiBody({ dailyBudget: 30, explainDailyLimit: 5 }), 'swGradingDailyLimit'],
+        // 50 lượt, giữ 30% → giải thích và phân tích tối đa 35
+        ['ai', aiBody({ dailyBudget: 50, analysisDailyLimit: 36 }), 'analysisDailyLimit'],
         ['recording', { retentionDays: 31, updatedAt: recording.updatedAt }, 'retentionDays'],
         [
           'scoring',
