@@ -73,7 +73,7 @@ function Hint({ action, quota }: AnalyzeBarProps) {
   if (!quota) return null;
   if (quota.remaining <= 0) {
     return (
-      <p className="text-xs text-amber-700 sm:text-right">
+      <p className="text-xs text-on-warning-soft sm:text-right">
         Hết lượt hôm nay · lượt mới lúc {formatResetTime(quota.resetAt)}
       </p>
     );

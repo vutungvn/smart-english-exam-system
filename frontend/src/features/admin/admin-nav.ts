@@ -7,7 +7,6 @@ import {
   Shield,
   Sparkles,
   UserCheck,
-  UserRound,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -49,7 +48,6 @@ export const ADMIN_NAV: AdminNavSection[] = [
       { path: 'audit-logs', label: 'Nhật ký kiểm toán', icon: ScrollText },
     ],
   },
-  { items: [{ path: 'profile', label: 'Hồ sơ cá nhân', icon: UserRound }] },
 ];
 
 export function adminPath(path: string): string {

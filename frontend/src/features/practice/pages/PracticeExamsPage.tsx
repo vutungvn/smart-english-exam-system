@@ -64,7 +64,7 @@ export function PracticeExamsPage() {
 
       <section
         aria-label="Bộ lọc đề"
-        className="flex flex-col gap-3 rounded-3xl border border-border bg-white p-4 shadow-2xs sm:p-5 xl:flex-row xl:items-center"
+        className="flex flex-col gap-3 surface-card p-4 sm:p-5 xl:flex-row xl:items-center"
       >
         <SegmentedControl<Skill>
           label="Kỹ năng"
@@ -76,7 +76,7 @@ export function PracticeExamsPage() {
           ]}
           className="grid grid-cols-3 sm:flex xl:shrink-0"
         />
-        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_240px] xl:flex-1">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_240px] xl:flex-1">
           <SearchInput
             value={q}
             onSearch={(value) => filter(() => setQ(value))}
@@ -98,24 +98,24 @@ export function PracticeExamsPage() {
           </div>
         </div>
         {meta && (
-          <p className="text-sm whitespace-nowrap text-muted-foreground xl:ml-2">
-            <span className="font-semibold text-foreground">{meta.total}</span> đề
+          <p className="self-start rounded-full bg-accent px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-brand-deep tabular-nums xl:self-center">
+            {meta.total} đề
           </p>
         )}
       </section>
 
       {isLoading ? (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-hidden>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6" aria-hidden>
           {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="h-72 animate-pulse rounded-3xl bg-white" />
+            <div key={i} className="h-96 animate-pulse surface-card" />
           ))}
         </div>
       ) : error && !data ? (
-        <div className="rounded-3xl border border-border bg-white">
+        <div className="surface-card">
           <ErrorState message={toApiError(error).message} onRetry={() => void refetch()} />
         </div>
       ) : exams.length === 0 ? (
-        <div className="rounded-3xl border border-border bg-white">
+        <div className="surface-card">
           <EmptyState
             icon={FileSearch}
             title={filtered ? 'Không có đề phù hợp' : 'Chưa có đề nào'}
@@ -130,7 +130,7 @@ export function PracticeExamsPage() {
         <div
           aria-busy={isFetching}
           className={cn(
-            'grid gap-5 transition-opacity sm:grid-cols-2 xl:grid-cols-3',
+            'grid grid-cols-1 gap-4 transition-opacity sm:grid-cols-2 xl:grid-cols-3 xl:gap-6',
             isFetching && 'opacity-60',
           )}
         >
@@ -141,7 +141,7 @@ export function PracticeExamsPage() {
       )}
 
       {meta && meta.total > limit && (
-        <div className="rounded-3xl border border-border bg-white px-5 py-4 shadow-2xs">
+        <div className="surface-card px-5 py-4">
           <Pagination
             page={page}
             totalPages={meta.totalPages}

@@ -51,10 +51,7 @@ export function TrendChartCard({ arg, by, onByChange, className }: TrendChartCar
   return (
     <section
       aria-labelledby="trend-title"
-      className={cn(
-        'flex flex-col rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6',
-        className,
-      )}
+      className={cn('flex flex-col surface-card p-5 sm:p-6', className)}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -84,9 +81,9 @@ export function TrendChartCard({ arg, by, onByChange, className }: TrendChartCar
       />
 
       {isLoading ? (
-        <div className="mt-4 h-64 animate-pulse rounded-2xl bg-slate-100 sm:h-72" />
+        <div className="mt-4 h-64 animate-pulse rounded-2xl bg-border/60 sm:h-72" />
       ) : error && !data ? (
-        <div className="mt-4 flex h-64 flex-col items-center justify-center gap-3 rounded-2xl bg-slate-50 px-6 text-center text-sm text-muted-foreground sm:h-72">
+        <div className="mt-4 flex h-64 flex-col items-center justify-center gap-3 rounded-2xl bg-surface-low px-6 text-center text-sm text-muted-foreground sm:h-72">
           {toApiError(error).message}
           <button
             type="button"
@@ -222,7 +219,7 @@ function TrendTooltip({
   if (!active || !point) return null;
   const meta = TREND_METRICS.find((item) => item.value === metric) ?? TREND_METRICS[0];
   return (
-    <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-slate-900/10">
+    <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-navy/10">
       <p className="text-muted-foreground">{bucketLabel(point.bucket, by)}</p>
       <p className="mt-0.5 text-sm font-bold text-foreground tabular-nums">
         {formatNumber(point[metric])} {meta.unit}

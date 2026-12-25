@@ -75,7 +75,7 @@ export function AgreementPage() {
               variant="outline"
               disabled={!stats || stats.overall.count === 0}
               onClick={() => stats && exportCsv(stats, sample)}
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
             >
               <Download />
               Xuất CSV
@@ -84,7 +84,7 @@ export function AgreementPage() {
               type="button"
               onClick={() => void next.start({ scope })}
               disabled={next.loading}
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
             >
               {next.loading ? <Loader2 className="animate-spin" /> : <EyeOff />}
               Chấm đối chiếu
@@ -97,7 +97,7 @@ export function AgreementPage() {
 
       <section
         aria-label="Bộ lọc"
-        className="flex flex-col gap-3 rounded-3xl border border-border bg-white p-4 shadow-2xs sm:flex-row sm:flex-wrap sm:p-5"
+        className="flex flex-col gap-3 surface-card p-4 sm:flex-row sm:flex-wrap sm:p-5"
       >
         <SegmentedControl<Sample>
           label="Mẫu tính"
@@ -107,7 +107,7 @@ export function AgreementPage() {
             { value: 'BLIND', label: 'Chấm đối chiếu' },
             { value: 'ALL', label: 'Mọi câu giáo viên đã chấm' },
           ]}
-          className="grid grid-cols-2 sm:flex"
+          className="grid grid-cols-1 sm:flex"
         />
         <SegmentedControl<GradingScope>
           label="Phạm vi đề"
@@ -128,17 +128,17 @@ export function AgreementPage() {
       )}
 
       {isLoading ? (
-        <div aria-hidden className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div aria-hidden className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
           {[0, 1, 2, 3, 4].map((key) => (
             <div key={key} className="h-28 animate-pulse rounded-3xl bg-white" />
           ))}
         </div>
       ) : error && !data ? (
-        <div className="rounded-3xl border border-border bg-white">
+        <div className="surface-card">
           <ErrorState message={toApiError(error).message} onRetry={() => void refetch()} />
         </div>
       ) : !stats || stats.overall.count === 0 ? (
-        <div className="rounded-3xl border border-border bg-white">
+        <div className="surface-card">
           <EmptyState
             icon={Scale}
             title="Chưa có câu nào để so"
@@ -178,9 +178,9 @@ function Overview({ row }: { row: AgreementRow }) {
     { label: 'Lệch ≤ 1 điểm', value: percent(row.withinOneRate), hint: 'chấp nhận được' },
   ];
   return (
-    <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+    <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
       {tiles.map((tile) => (
-        <div key={tile.label} className="rounded-3xl border border-border bg-white p-5 shadow-2xs">
+        <div key={tile.label} className="surface-card p-5">
           <dt className="text-sm text-muted-foreground">{tile.label}</dt>
           <dd className="mt-1 text-3xl font-bold text-foreground tabular-nums">{tile.value}</dd>
           <dd className="mt-1 text-xs text-subtle">{tile.hint}</dd>
@@ -200,10 +200,7 @@ function PartChart({ rows }: { rows: AgreementRow[] }) {
     teacher: row.teacherMeanPercent,
   }));
   return (
-    <section
-      aria-label="Điểm trung bình theo Part"
-      className="rounded-3xl border border-border bg-white p-5 shadow-2xs"
-    >
+    <section aria-label="Điểm trung bình theo Part" className="surface-card p-5">
       <h2 className="font-bold text-foreground">Điểm trung bình theo Part (% thang)</h2>
       <p className="text-sm text-muted-foreground">
         Hai cột càng sát nhau thì AI chấm càng gần giáo viên. Số liệu chi tiết ở bảng bên dưới.
@@ -232,7 +229,7 @@ function PartChart({ rows }: { rows: AgreementRow[] }) {
                 const row = payload?.[0]?.payload as (typeof chartRows)[number] | undefined;
                 if (!active || !row) return null;
                 return (
-                  <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-slate-900/10">
+                  <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-navy/10">
                     <p className="font-semibold text-foreground">
                       {row.label} · {row.count} câu
                     </p>
@@ -279,16 +276,13 @@ function AgreementTable({ stats }: { stats: AgreementStats }) {
   );
   const cell = 'px-4 py-2.5 text-right tabular-nums';
   return (
-    <section
-      aria-label="Bảng độ lệch theo Part"
-      className="overflow-hidden rounded-3xl border border-border bg-white shadow-2xs"
-    >
+    <section aria-label="Bảng độ lệch theo Part" className="overflow-hidden surface-card">
       <h2 className="border-b border-border px-5 py-4 font-bold text-foreground">
         Độ lệch theo kỹ năng và Part
       </h2>
       <div className="overflow-x-auto">
         <table className="w-full min-w-160 text-sm">
-          <thead className="bg-slate-50 text-xs text-muted-foreground">
+          <thead className="bg-surface-low text-xs text-muted-foreground">
             <tr>
               <th className="px-4 py-2.5 text-left font-semibold">Nhóm</th>
               <th className={cn(cell, 'font-semibold')}>Số câu</th>
@@ -303,7 +297,7 @@ function AgreementTable({ stats }: { stats: AgreementStats }) {
             {[...rows, stats.overall].map((row) => (
               <tr
                 key={`${row.skill}-${row.part}`}
-                className={cn(row.part === null && 'bg-slate-50/60 font-semibold')}
+                className={cn(row.part === null && 'bg-surface-low font-semibold')}
               >
                 <td className="px-4 py-2.5 text-foreground">{rowLabel(row)}</td>
                 <td className={cell}>{row.count}</td>
@@ -326,10 +320,7 @@ function AgreementTable({ stats }: { stats: AgreementStats }) {
 
 function PairList({ pairs, total }: { pairs: AgreementPair[]; total: number }) {
   return (
-    <section
-      aria-label="Câu lệch nhiều nhất"
-      className="overflow-hidden rounded-3xl border border-border bg-white shadow-2xs"
-    >
+    <section aria-label="Câu lệch nhiều nhất" className="overflow-hidden surface-card">
       <div className="border-b border-border px-5 py-4">
         <h2 className="font-bold text-foreground">Câu lệch nhiều nhất</h2>
         <p className="text-sm text-muted-foreground">
@@ -366,7 +357,7 @@ function PairList({ pairs, total }: { pairs: AgreementPair[]; total: number }) {
                     'ml-2 rounded-full px-2 py-0.5 text-xs font-semibold',
                     pair.diff === 0
                       ? 'bg-success-soft text-success'
-                      : 'bg-slate-100 text-slate-700',
+                      : 'bg-background text-foreground',
                   )}
                 >
                   {pair.diff === 0 ? 'khớp' : `${pair.diff > 0 ? '+' : ''}${pair.diff}`}

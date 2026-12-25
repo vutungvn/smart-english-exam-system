@@ -4,16 +4,7 @@ import { cn } from '@/lib/utils';
 
 /** Thẻ trắng bo góc dùng chung cho các khối của trang nhập */
 export function ImportCard({ className, children }: { className?: string; children: ReactNode }) {
-  return (
-    <section
-      className={cn(
-        'overflow-hidden rounded-3xl border border-border bg-white shadow-2xs',
-        className,
-      )}
-    >
-      {children}
-    </section>
-  );
+  return <section className={cn('overflow-hidden surface-card', className)}>{children}</section>;
 }
 
 export function CardTitle({

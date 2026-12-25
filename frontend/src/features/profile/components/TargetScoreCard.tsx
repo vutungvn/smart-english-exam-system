@@ -81,7 +81,7 @@ export function TargetScoreCard({ targetScore }: { targetScore: number | null })
             <Button
               type="button"
               variant="outline"
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
               disabled={!isDirty || isSubmitting}
               onClick={() => reset()}
             >
@@ -90,7 +90,7 @@ export function TargetScoreCard({ targetScore }: { targetScore: number | null })
             <SubmitButton
               loading={isSubmitting}
               disabled={!canSave}
-              className="h-10 w-auto px-5 text-sm"
+              className="h-11 w-auto px-5 text-sm"
             >
               <Save />
               Lưu mục tiêu
@@ -98,7 +98,7 @@ export function TargetScoreCard({ targetScore }: { targetScore: number | null })
           </>
         }
       >
-        <div className="flex flex-col gap-4 rounded-2xl border border-border bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 rounded-2xl bg-surface-low p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <label htmlFor="targetScore" className="text-sm font-semibold text-foreground">
               Điểm mục tiêu đang đặt

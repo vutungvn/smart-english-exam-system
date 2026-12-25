@@ -185,7 +185,7 @@ export function StudentActivityTab({ arg, by, onByChange }: StudentActivityTabPr
       {report.isLoading ? (
         <KpiSkeleton />
       ) : !summary ? (
-        <section className="rounded-3xl border border-border bg-white shadow-2xs">
+        <section className="surface-card">
           <ErrorState
             message={report.error ? toApiError(report.error).message : 'Không tải được số liệu'}
             onRetry={() => void report.refetch()}
@@ -207,35 +207,35 @@ export function StudentActivityTab({ arg, by, onByChange }: StudentActivityTabPr
             value={formatNumber(summary.loggedInStudents)}
             hint="Đăng nhập ít nhất một lần trong kỳ"
             icon={LogIn}
-            tone="bg-emerald-50 text-emerald-700"
+            tone="bg-success-soft text-success"
           />
           <KpiTile
             label="Học viên mới"
             value={formatNumber(summary.newStudents)}
             hint="Đăng ký trong kỳ"
             icon={UserPlus}
-            tone="bg-violet-50 text-violet-700"
+            tone="bg-skill-speaking-soft text-skill-speaking-ink"
           />
           <KpiTile
             label="Lượt nộp bài"
             value={formatNumber(summary.submittedAttempts)}
             hint={`TB ${formatValue(summary.attemptsPerActiveStudent)} lượt mỗi học viên`}
             icon={Send}
-            tone="bg-sky-50 text-sky-700"
+            tone="bg-accent text-brand-deep"
           />
           <KpiTile
             label="Tổng thời gian làm bài"
             value={formatMinutes(summary.studyMinutes)}
             hint="Các lượt đã nộp"
             icon={Clock}
-            tone="bg-amber-50 text-amber-700"
+            tone="bg-warning-soft text-on-warning-soft"
           />
           <KpiTile
             label="Điểm TB TOEIC LR"
             value={formatValue(summary.lrAverage)}
             hint="Thang 990, lượt làm cả đề"
             icon={Target}
-            tone="bg-rose-50 text-rose-700"
+            tone="bg-danger-soft text-on-danger-soft"
           />
         </div>
       )}
@@ -254,7 +254,7 @@ export function StudentActivityTab({ arg, by, onByChange }: StudentActivityTabPr
         }
       >
         {report.isLoading ? (
-          <div aria-hidden className="h-64 animate-pulse rounded-2xl bg-slate-100 sm:h-72" />
+          <div aria-hidden className="h-64 animate-pulse rounded-2xl bg-border/60 sm:h-72" />
         ) : !stats ? (
           <ChartEmpty
             icon={BarChart3}
@@ -346,7 +346,7 @@ export function StudentActivityTab({ arg, by, onByChange }: StudentActivityTabPr
               <button
                 type="button"
                 onClick={() => setFilters(INITIAL)}
-                className="h-10 rounded-xl border border-border px-4 text-sm font-semibold text-slate-700 hover:bg-accent"
+                className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
                 Xóa bộ lọc
               </button>

@@ -32,7 +32,7 @@ export function ResetSettingsDialog({
           <Button
             type="button"
             variant="ghost"
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
             disabled={busy}
             onClick={onClose}
           >
@@ -40,7 +40,7 @@ export function ResetSettingsDialog({
           </Button>
           <Button
             type="button"
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
             disabled={busy}
             onClick={() => void onConfirm()}
           >

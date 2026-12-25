@@ -16,10 +16,7 @@ export function ValidationPanel({ validation, published, onGoToSection }: Valida
   const warnings = validation.issues.filter((issue) => issue.level === 'WARNING');
 
   return (
-    <section
-      aria-label="Kiểm tra trước khi xuất bản"
-      className="rounded-3xl border border-border bg-white p-5 shadow-2xs"
-    >
+    <section aria-label="Kiểm tra trước khi xuất bản" className="surface-card p-5">
       <h2 className="font-bold text-foreground">Kiểm tra trước khi xuất bản</h2>
 
       <div
@@ -99,7 +96,7 @@ function IssueList({
       <h3
         className={cn(
           'flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase',
-          tone === 'error' ? 'text-destructive' : 'text-amber-600',
+          tone === 'error' ? 'text-destructive' : 'text-on-warning-soft',
         )}
       >
         <Icon className="size-4" />
@@ -112,10 +109,10 @@ function IssueList({
             key={`${issue.code}-${issue.sectionId}-${issue.questionId}-${index}`}
             className={cn(
               'rounded-xl px-3 py-2.5 text-sm',
-              tone === 'error' ? 'bg-slate-50' : 'bg-amber-50/70',
+              tone === 'error' ? 'bg-surface-low' : 'bg-warning-soft',
             )}
           >
-            <p className="wrap-break-word text-slate-700">{issue.message}</p>
+            <p className="wrap-break-word text-foreground">{issue.message}</p>
             {issue.questionId ? (
               <Link
                 to={questionPath(issue.questionId)}

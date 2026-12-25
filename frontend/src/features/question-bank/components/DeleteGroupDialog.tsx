@@ -58,7 +58,7 @@ export function DeleteGroupDialog({ group, onClose, onDeleted }: DeleteGroupDial
           <Button
             type="button"
             variant="outline"
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
             disabled={isLoading}
             onClick={close}
           >
@@ -66,7 +66,7 @@ export function DeleteGroupDialog({ group, onClose, onDeleted }: DeleteGroupDial
           </Button>
           <Button
             type="button"
-            className="h-10 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
+            className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
             disabled={isLoading}
             onClick={() => void confirm()}
           >
@@ -78,7 +78,7 @@ export function DeleteGroupDialog({ group, onClose, onDeleted }: DeleteGroupDial
     >
       <div className="space-y-3">
         {group && (
-          <p className="rounded-xl border-l-4 border-destructive/50 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
+          <p className="rounded-xl border-l-4 border-destructive/50 bg-surface-low px-4 py-3 text-sm font-medium text-foreground">
             {group.title}
           </p>
         )}

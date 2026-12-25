@@ -92,7 +92,7 @@ export function GroupMediaFields({
 
   return (
     <div className="space-y-3">
-      <div className="grid items-start gap-3 sm:grid-cols-2">{kinds.map(slot)}</div>
+      <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">{kinds.map(slot)}</div>
 
       {listening && (
         <p className="flex items-start gap-2 text-xs text-subtle">

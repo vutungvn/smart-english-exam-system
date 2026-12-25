@@ -47,7 +47,7 @@ export function ConversionChart({
           </span>
           {changed && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-0 w-5 border-t-2 border-dashed border-slate-400" />
+              <span className="h-0 w-5 border-t-2 border-dashed border-subtle" />
               Mặc định
             </span>
           )}
@@ -90,7 +90,7 @@ export function ConversionChart({
                   ConversionPointDto | undefined;
                 if (!active || !point) return null;
                 return (
-                  <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-slate-900/10">
+                  <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-navy/10">
                     <p className="text-muted-foreground">
                       {rawLabel}: {point.raw}
                     </p>
@@ -107,7 +107,7 @@ export function ConversionChart({
                 data={defaults}
                 dataKey="score"
                 type="linear"
-                stroke="#94a3b8"
+                stroke="var(--subtle)"
                 strokeDasharray="5 5"
                 strokeWidth={1.5}
                 dot={false}

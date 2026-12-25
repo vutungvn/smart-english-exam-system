@@ -7,9 +7,9 @@ export const OUTCOME_META: Record<
 > = {
   CORRECT: {
     label: 'Đúng',
-    badge: 'bg-emerald-50 text-success',
-    cell: 'border-emerald-500 bg-emerald-500 text-white',
-    number: 'bg-emerald-500 text-white',
+    badge: 'bg-success-soft text-success',
+    cell: 'border-skill-listening bg-skill-listening text-white',
+    number: 'bg-skill-listening text-white',
   },
   WRONG: {
     label: 'Sai',
@@ -19,35 +19,35 @@ export const OUTCOME_META: Record<
   },
   SKIPPED: {
     label: 'Bỏ trống',
-    badge: 'bg-slate-100 text-slate-600',
-    cell: 'border-border bg-white text-slate-600',
-    number: 'bg-slate-200 text-slate-700',
+    badge: 'bg-background text-muted-foreground',
+    cell: 'border-border bg-white text-muted-foreground',
+    number: 'bg-border text-foreground',
   },
   PENDING: {
     label: 'Chờ AI chấm',
-    badge: 'bg-amber-50 text-amber-700',
-    cell: 'border-amber-400 bg-amber-100 text-amber-800',
-    number: 'bg-amber-400 text-white',
+    badge: 'bg-warning-soft text-on-warning-soft',
+    cell: 'border-warning bg-warning/20 text-on-warning-soft',
+    number: 'bg-warning text-navy',
   },
   SCORED: {
     label: 'Đã chấm',
-    badge: 'bg-sky-50 text-sky-700',
-    cell: 'border-sky-500 bg-sky-500 text-white',
-    number: 'bg-sky-500 text-white',
+    badge: 'bg-accent text-brand-deep',
+    cell: 'border-primary bg-primary text-white',
+    number: 'bg-primary text-white',
   },
   FAILED: {
     label: 'Chấm lỗi',
-    badge: 'bg-rose-50 text-rose-700',
-    cell: 'border-rose-400 bg-rose-50 text-rose-700',
-    number: 'bg-rose-500 text-white',
+    badge: 'bg-danger-soft text-on-danger-soft',
+    cell: 'border-destructive/60 bg-danger-soft text-on-danger-soft',
+    number: 'bg-destructive text-white',
   },
 };
 
 /** Câu đã có điểm AI: tô màu theo tỉ lệ điểm (cao xanh lá, trung bình xanh dương, thấp đỏ nhạt) */
 const SCORE_CELL = {
-  high: 'border-emerald-500 bg-emerald-500 text-white',
-  mid: 'border-sky-500 bg-sky-500 text-white',
-  low: 'border-rose-300 bg-rose-100 text-rose-800',
+  high: 'border-skill-listening bg-skill-listening text-white',
+  mid: 'border-primary bg-primary text-white',
+  low: 'border-destructive/40 bg-danger-soft text-on-danger-soft',
 } as const;
 
 export function scoreLevel(score: number, max: number): keyof typeof SCORE_CELL {

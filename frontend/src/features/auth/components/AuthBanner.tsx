@@ -8,9 +8,9 @@ import { cn } from '@/lib/utils';
 // Listening/Reading 5–495 (cộng lại thành tổng 990), Speaking/Writing 0–200
 const SKILLS = [
   { icon: Volume2, label: 'Listening', score: 420, max: 495, bar: 'bg-highlight' },
-  { icon: BookOpen, label: 'Reading', score: 365, max: 495, bar: 'bg-blue-300' },
-  { icon: Mic, label: 'Speaking', score: 150, max: 200, bar: 'bg-emerald-400' },
-  { icon: Pencil, label: 'Writing', score: 140, max: 200, bar: 'bg-amber-400' },
+  { icon: BookOpen, label: 'Reading', score: 365, max: 495, bar: 'bg-white/80' },
+  { icon: Mic, label: 'Speaking', score: 150, max: 200, bar: 'bg-highlight' },
+  { icon: Pencil, label: 'Writing', score: 140, max: 200, bar: 'bg-warning' },
 ];
 
 // Tổng L&R tính từ dữ liệu mẫu để luôn khớp với 2 thanh Listening, Reading
@@ -41,7 +41,7 @@ const FEATURES = [
  */
 export function AuthBanner() {
   return (
-    <aside className="relative z-10 hidden overflow-hidden bg-linear-to-br from-brand via-primary to-primary-light px-10 py-8 text-white shadow-2xl gap-5 lg:flex lg:h-dvh lg:flex-col lg:justify-between xl:px-12 tall:gap-6 tall:py-10">
+    <aside className="relative z-10 hidden overflow-hidden bg-linear-to-br from-brand to-brand-deep px-10 py-8 text-white shadow-2xl gap-5 lg:flex lg:h-dvh lg:flex-col lg:justify-between xl:px-12 tall:gap-6 tall:py-10">
       {/* Họa tiết nền: lưới chấm và quầng sáng */}
       <div
         aria-hidden
@@ -64,14 +64,14 @@ export function AuthBanner() {
           </div>
           <div>
             <p className="text-xl font-bold tracking-tight">Smart English Exam</p>
-            <p className="text-xs font-medium tracking-wide text-blue-100">
+            <p className="text-xs font-medium tracking-wide text-white/85">
               Luyện thi TOEIC thông minh cùng AI
             </p>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-blue-50 shadow-sm backdrop-blur-sm">
-          <span className="size-2 shrink-0 animate-pulse rounded-full bg-emerald-400" />✨ Nền tảng
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-sm">
+          <span className="size-2 shrink-0 animate-pulse rounded-full bg-highlight" />✨ Nền tảng
           luyện thi TOEIC ứng dụng AI • Theo cấu trúc đề hiện hành
         </span>
 
@@ -81,7 +81,7 @@ export function AuthBanner() {
             <span className="font-black text-highlight drop-shadow-sm">đủ 4 kỹ năng</span> cùng trợ
             lý AI
           </h2>
-          <p className="max-w-xl text-sm leading-relaxed text-blue-100 tall:text-base">
+          <p className="max-w-xl text-sm leading-relaxed text-white/85 tall:text-base">
             Luyện Listening, Reading, Speaking, Writing theo cấu trúc đề TOEIC. AI chấm bài, nhận
             xét chi tiết, phân tích năng lực và gợi ý lộ trình riêng cho bạn.
           </p>
@@ -91,23 +91,23 @@ export function AuthBanner() {
       {/* Ảnh minh họa và thẻ báo cáo năng lực: chiếm phần cao còn lại, tối đa 340px */}
       <div className="relative grid max-h-85 min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] gap-5 tiny:hidden xl:grid-cols-12">
         <div className="flex min-h-0 flex-col gap-3.5 xl:col-span-7">
-          <div className="group relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-white/25 bg-blue-900/30 shadow-2xl">
+          <div className="group relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-white/25 bg-navy/30 shadow-2xl">
             <img
               src={heroImage}
               alt="Học viên luyện thi TOEIC cùng giao diện AI"
               className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105"
             />
-            <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-blue-950/70 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-navy/70 via-transparent to-transparent" />
             <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[11px] font-bold shadow-md backdrop-blur-sm">
               <span className="size-2 animate-pulse rounded-full bg-highlight" />
               TOEIC 900+ Target
             </span>
-            <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between gap-2 rounded-xl border border-white/20 bg-slate-900/60 px-3 py-2 text-xs backdrop-blur-md">
-              <span className="flex items-center gap-1.5 font-semibold text-emerald-300">
-                <span className="size-2 animate-ping rounded-full bg-emerald-400" />
+            <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between gap-2 rounded-xl border border-white/20 bg-navy/60 px-3 py-2 text-xs backdrop-blur-md">
+              <span className="flex items-center gap-1.5 font-semibold text-highlight">
+                <span className="size-2 animate-ping rounded-full bg-highlight" />
                 Mô phỏng phòng thi 4 kỹ năng
               </span>
-              <span className="font-medium text-blue-200">Giáo viên có thể chấm lại</span>
+              <span className="font-medium text-white/75">Giáo viên có thể chấm lại</span>
             </div>
           </div>
 
@@ -122,17 +122,17 @@ export function AuthBanner() {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-xs font-bold">Hệ thống luyện 4 kỹ năng AI</span>
-                <span className="rounded border border-emerald-400/30 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                <span className="rounded border border-highlight/30 bg-highlight/20 px-1.5 py-0.5 text-[10px] font-semibold text-highlight">
                   Speaking &amp; Writing
                 </span>
               </div>
-              <p className="mt-0.5 truncate text-[11px] text-blue-100/90">
+              <p className="mt-0.5 truncate text-[11px] text-white/85">
                 Nhận xét phát âm, ngữ điệu, từ vựng theo từng tiêu chí
               </p>
             </div>
             <div className="shrink-0 pr-1 text-right">
               <span className="block text-xs font-extrabold text-highlight">6</span>
-              <span className="text-[10px] text-blue-200">tiêu chí</span>
+              <span className="text-[10px] text-white/75">tiêu chí</span>
             </div>
           </div>
         </div>
@@ -140,10 +140,10 @@ export function AuthBanner() {
         {/* Từ xl mới đủ ngang cho thẻ báo cáo nằm cạnh ảnh */}
         <div className="hidden min-h-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/25 bg-white/12 p-4 shadow-xl backdrop-blur-lg xl:col-span-5 xl:flex tall:p-5">
           <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-2.5">
-            <span className="text-[11px] font-bold tracking-wider text-blue-200 uppercase">
+            <span className="text-[11px] font-bold tracking-wider text-white/75 uppercase">
               Báo cáo mẫu
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-highlight/30 bg-highlight/20 px-2 py-0.5 text-[11px] font-semibold text-highlight">
               <Check className="size-3" strokeWidth={2.5} />
               AI vừa chấm Speaking
             </span>
@@ -152,12 +152,12 @@ export function AuthBanner() {
           <div className="my-2 flex items-baseline justify-between gap-2 tall:my-3">
             <div>
               <span className="text-3xl font-extrabold tracking-tight">{LR_TOTAL}</span>
-              <span className="text-xs font-medium text-blue-200">
+              <span className="text-xs font-medium text-white/75">
                 {' '}
                 / 990 Listening &amp; Reading
               </span>
             </div>
-            <span className="flex items-center gap-0.5 rounded-md border border-white/20 bg-white/10 px-2 py-1 text-xs font-bold text-emerald-300 shadow-sm">
+            <span className="flex items-center gap-0.5 rounded-md border border-white/20 bg-white/10 px-2 py-1 text-xs font-bold text-highlight shadow-sm">
               <TrendingUp className="size-3.5" strokeWidth={2.5} />
               +45
             </span>
@@ -166,14 +166,14 @@ export function AuthBanner() {
           <div className="space-y-2 text-xs">
             {SKILLS.map(({ icon: Icon, label, score, max, bar }) => (
               <div key={label}>
-                <div className="mb-1 flex justify-between font-medium text-blue-100">
+                <div className="mb-1 flex justify-between font-medium text-white/85">
                   <span className="flex items-center gap-1.5">
-                    <Icon className="size-3.5 text-blue-200" />
+                    <Icon className="size-3.5 text-white/75" />
                     {label}
                   </span>
                   <span>
                     <span className="font-bold text-white">{score}</span>
-                    <span className="text-blue-200">/{max}</span>
+                    <span className="text-white/75">/{max}</span>
                   </span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
@@ -186,7 +186,7 @@ export function AuthBanner() {
             ))}
           </div>
 
-          <p className="mt-2 text-[10px] text-blue-200/80">
+          <p className="mt-2 text-[10px] text-white/75">
             Số liệu minh họa · Điểm Speaking/Writing là điểm ước lượng do AI chấm
           </p>
         </div>
@@ -204,7 +204,7 @@ export function AuthBanner() {
             </span>
             <div>
               <h3 className="text-xs font-bold">{title}</h3>
-              <p className="mt-0.5 hidden text-[11px] text-blue-100/80 tall:block">{description}</p>
+              <p className="mt-0.5 hidden text-[11px] text-white/80 tall:block">{description}</p>
             </div>
           </li>
         ))}

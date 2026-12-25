@@ -133,7 +133,7 @@ export function ExamsPage() {
               type="button"
               onClick={openCreate}
               disabled={!toeicId}
-              className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-4 font-semibold shadow-md shadow-primary/30 hover:brightness-95"
+              className="h-11 rounded-xl px-4 font-semibold"
             >
               <Plus />
               Tạo đề thi
@@ -147,7 +147,7 @@ export function ExamsPage() {
 
       <section
         aria-label="Bộ lọc đề thi"
-        className="flex flex-col gap-3 rounded-3xl border border-border bg-white p-4 shadow-2xs sm:p-5 xl:flex-row xl:items-center"
+        className="flex flex-col gap-3 surface-card p-4 sm:p-5 xl:flex-row xl:items-center"
       >
         <SegmentedControl<ExamStatus>
           label="Trạng thái"
@@ -159,7 +159,7 @@ export function ExamsPage() {
           ]}
           className="grid grid-cols-2 sm:flex xl:shrink-0"
         />
-        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px] xl:flex-1">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_220px] xl:flex-1">
           <SearchInput
             value={filters.q}
             onSearch={(q) => update({ q })}
@@ -184,10 +184,7 @@ export function ExamsPage() {
         </div>
       </section>
 
-      <section
-        aria-label="Danh sách đề"
-        className="overflow-hidden rounded-3xl border border-border bg-white shadow-2xs"
-      >
+      <section aria-label="Danh sách đề" className="overflow-hidden surface-card">
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-foreground">
             <PencilRuler className="size-5 text-primary" />
@@ -207,7 +204,7 @@ export function ExamsPage() {
         ) : exams.length === 0 ? (
           hasFilters ? (
             <EmptyState title="Không có đề phù hợp" description="Thử bỏ bớt điều kiện lọc.">
-              <Button variant="outline" className="h-10 rounded-xl px-4" onClick={clear}>
+              <Button variant="outline" className="h-11 rounded-xl px-4" onClick={clear}>
                 Xóa bộ lọc
               </Button>
             </EmptyState>
@@ -218,7 +215,7 @@ export function ExamsPage() {
               description="Tạo đề, thêm các Part rồi chọn câu từ ngân hàng câu hỏi."
             >
               {canCreate && (
-                <Button className="h-10 rounded-xl px-5" onClick={openCreate} disabled={!toeicId}>
+                <Button className="h-11 rounded-xl px-5" onClick={openCreate} disabled={!toeicId}>
                   <Plus />
                   Tạo đề thi
                 </Button>
@@ -323,14 +320,14 @@ export function ExamsPage() {
           <>
             <Button
               variant="outline"
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
               disabled={deleting}
               onClick={() => setPendingDelete(null)}
             >
               Hủy
             </Button>
             <Button
-              className="h-10 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
+              className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
               disabled={deleting}
               onClick={() => void confirmDelete()}
             >
@@ -341,7 +338,7 @@ export function ExamsPage() {
         }
       >
         <div className="space-y-3">
-          <p className="rounded-xl border-l-4 border-destructive/50 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
+          <p className="rounded-xl border-l-4 border-destructive/50 bg-surface-low px-4 py-3 text-sm font-medium text-foreground">
             {pendingDelete?.title}
           </p>
           {deleteError && (
@@ -365,14 +362,14 @@ function Structure({ exam }: { exam: ExamSummary }) {
     <div className="min-w-0">
       <p className="text-sm font-semibold whitespace-nowrap text-foreground">
         {exam.sectionCount} Part ·{' '}
-        <span className={cn(expected && !done && 'text-amber-600')}>
+        <span className={cn(expected && !done && 'text-on-warning-soft')}>
           {expected ? `${exam.questionCount}/${expected}` : exam.questionCount} câu
         </span>
       </p>
       {expected ? (
-        <div className="mt-1.5 h-1.5 w-28 overflow-hidden rounded-full bg-slate-100">
+        <div className="mt-1.5 h-1.5 w-28 overflow-hidden rounded-full bg-background">
           <div
-            className={cn('h-full rounded-full', done ? 'bg-success' : 'bg-amber-400')}
+            className={cn('h-full rounded-full', done ? 'bg-success' : 'bg-warning')}
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -393,7 +390,7 @@ function SelectPageRow({ exams, selection }: { exams: ExamSummary[]; selection: 
   const ids = deletableIds(exams);
   if (ids.length === 0) return null;
   return (
-    <div className="flex items-center gap-1 border-b border-border px-3 py-1.5 text-sm text-slate-600">
+    <div className="flex items-center gap-1 border-b border-border px-3 py-1.5 text-sm text-muted-foreground">
       <SelectCheckbox
         checked={ids.every((id) => selection.has(id))}
         indeterminate={selection.count > 0}
@@ -421,7 +418,7 @@ function ExamTable({
     <div className="relative hidden overflow-x-auto md:block">
       <table className="w-full min-w-200 text-left text-sm">
         <thead>
-          <tr className="border-b border-border text-xs font-semibold tracking-wider whitespace-nowrap text-subtle uppercase">
+          <tr className="border-b border-border bg-surface-low text-xs font-semibold whitespace-nowrap text-muted-foreground">
             {selection && (
               <th scope="col" className="w-10 py-1.5 pl-3">
                 <SelectCheckbox
@@ -463,7 +460,7 @@ function ExamTable({
               key={exam.id}
               onClick={() => void navigate(examPath(exam.id))}
               className={cn(
-                'cursor-pointer align-middle transition-colors hover:bg-slate-50',
+                'cursor-pointer align-middle transition-colors hover:bg-surface-low',
                 selection?.has(exam.id) && 'bg-accent/60 hover:bg-accent',
               )}
             >
@@ -496,13 +493,13 @@ function ExamTable({
               <td className="px-4 py-4">
                 <Structure exam={exam} />
               </td>
-              <td className="px-4 py-4 whitespace-nowrap text-slate-600">
+              <td className="px-4 py-4 whitespace-nowrap text-muted-foreground">
                 {exam.durationMinutes} phút
               </td>
               <td className="px-4 py-4">
                 <ExamStatusPill status={exam.status} />
               </td>
-              <td className="px-4 py-4 whitespace-nowrap text-slate-600 tabular-nums">
+              <td className="px-4 py-4 whitespace-nowrap text-muted-foreground tabular-nums">
                 {formatDate(exam.updatedAt)}
               </td>
               <td
@@ -584,7 +581,7 @@ function RowMenu({ exam, onDelete }: { exam: ExamSummary; onDelete?: () => void 
           align="end"
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 w-52 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-slate-900/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-52 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           <DropdownMenu.Item onSelect={() => void navigate(examPath(exam.id))} className={menuItem}>
             <PencilRuler className="size-4 text-subtle" />

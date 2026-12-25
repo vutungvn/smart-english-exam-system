@@ -45,9 +45,9 @@ const KIND_TEXT: Record<AssessmentKind, { rubric: string; improved: string; answ
 };
 
 const LEVEL_TONE = {
-  high: 'bg-emerald-50 text-success',
-  mid: 'bg-sky-50 text-sky-700',
-  low: 'bg-rose-50 text-rose-700',
+  high: 'bg-success-soft text-success',
+  mid: 'bg-accent text-brand-deep',
+  low: 'bg-danger-soft text-on-danger-soft',
 } as const;
 
 /**
@@ -78,7 +78,9 @@ export function AssessmentPanel({
       aria-label={byTeacher ? 'Kết quả giáo viên chấm' : 'Kết quả AI chấm'}
       className={cn(
         'mt-4 space-y-4 rounded-2xl border p-4',
-        byTeacher ? 'border-violet-200 bg-violet-50/40' : 'border-sky-200 bg-sky-50/40',
+        byTeacher
+          ? 'border-skill-speaking/25 bg-skill-speaking-soft/60'
+          : 'border-primary/20 bg-accent/50',
       )}
     >
       <div className="flex flex-wrap items-center gap-3">
@@ -94,8 +96,8 @@ export function AssessmentPanel({
         <div className="min-w-0 flex-1">
           {byTeacher ? (
             <>
-              <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-                <UserCheck className="size-4 text-violet-600" />
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                <UserCheck className="size-4 text-skill-speaking" />
                 {assessment.reviewerName
                   ? `Giáo viên ${assessment.reviewerName} đã chấm lại`
                   : 'Giáo viên đã chấm lại'}
@@ -104,8 +106,8 @@ export function AssessmentPanel({
             </>
           ) : (
             <>
-              <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-                <Bot className="size-4 text-sky-600" />
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                <Bot className="size-4 text-brand" />
                 Điểm ước lượng do AI chấm
               </p>
               <p className="text-xs text-subtle">{text.rubric}</p>
@@ -119,7 +121,7 @@ export function AssessmentPanel({
           {assessment.subScores.map((item) => (
             <li
               key={item.key}
-              className="rounded-xl bg-white px-3 py-1.5 font-semibold text-slate-700 ring-1 ring-border"
+              className="rounded-xl bg-white px-3 py-1.5 font-semibold text-foreground ring-1 ring-border"
             >
               {item.label}:{' '}
               <span className="text-foreground tabular-nums">
@@ -133,19 +135,19 @@ export function AssessmentPanel({
       {assessment.criteria.length > 0 && (
         <dl
           className={cn(
-            'grid gap-2 sm:grid-cols-2',
+            'grid grid-cols-1 gap-2 sm:grid-cols-2',
             assessment.criteria.length > 4 && 'lg:grid-cols-3',
           )}
         >
           {assessment.criteria.map((criterion) => (
             <div key={criterion.key} className="rounded-xl bg-white px-3 py-2 ring-1 ring-border">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <dt className="font-semibold text-slate-700">{criterion.label}</dt>
+                <dt className="font-semibold text-foreground">{criterion.label}</dt>
                 <dd className="font-bold text-foreground tabular-nums">{criterion.score}/5</dd>
               </div>
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-background">
                 <div
-                  className="h-full rounded-full bg-linear-to-r from-sky-400 to-primary"
+                  className="h-full rounded-full bg-primary"
                   style={{ width: `${(criterion.score / 5) * 100}%` }}
                 />
               </div>
@@ -156,20 +158,20 @@ export function AssessmentPanel({
 
       {kind === 'speaking' && assessment.transcript && (
         <div className="text-sm">
-          <h4 className="mb-1 flex items-center gap-2 font-semibold text-slate-800">
-            <AudioLines className="size-4 text-sky-600" />
+          <h4 className="mb-1 flex items-center gap-2 font-semibold text-foreground">
+            <AudioLines className="size-4 text-brand" />
             AI nghe được bạn nói
           </h4>
-          <p className="rounded-xl bg-white px-3 py-2 leading-relaxed wrap-break-word whitespace-pre-line text-slate-700 italic ring-1 ring-border">
+          <p className="rounded-xl bg-white px-3 py-2 leading-relaxed wrap-break-word whitespace-pre-line text-foreground italic ring-1 ring-border">
             {assessment.transcript}
           </p>
         </div>
       )}
 
       {assessment.feedback && (
-        <div className="text-sm leading-relaxed text-slate-800">
+        <div className="text-sm leading-relaxed text-foreground">
           <h4 className="mb-1 flex items-center gap-2 font-semibold">
-            <MessageSquareText className="size-4 text-sky-600" />
+            <MessageSquareText className="size-4 text-brand" />
             Nhận xét
           </h4>
           <p className="wrap-break-word whitespace-pre-line">{assessment.feedback}</p>
@@ -178,8 +180,8 @@ export function AssessmentPanel({
 
       {assessment.corrections.length > 0 && (
         <div className="text-sm">
-          <h4 className="mb-2 flex items-center gap-2 font-semibold text-slate-800">
-            <SpellCheck2 className="size-4 text-sky-600" />
+          <h4 className="mb-2 flex items-center gap-2 font-semibold text-foreground">
+            <SpellCheck2 className="size-4 text-brand" />
             Câu cần sửa ({assessment.corrections.length})
           </h4>
           <ul className="space-y-2">
@@ -194,7 +196,7 @@ export function AssessmentPanel({
                     {item.corrected}
                   </span>
                 </p>
-                <p className="mt-1 text-xs text-slate-600">{item.explanation}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.explanation}</p>
               </li>
             ))}
           </ul>
@@ -203,7 +205,7 @@ export function AssessmentPanel({
 
       {assessment.improvedAnswer && (
         <details className="group rounded-xl bg-white px-3 py-2 text-sm ring-1 ring-border">
-          <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-slate-800 select-none [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-foreground select-none [&::-webkit-details-marker]:hidden">
             <WandSparkles className="size-4 text-primary" />
             {text.improved}
             <span className="ml-auto text-xs font-medium text-primary group-open:hidden">Xem</span>
@@ -211,7 +213,7 @@ export function AssessmentPanel({
               Thu gọn
             </span>
           </summary>
-          <p className="mt-2 leading-relaxed wrap-break-word whitespace-pre-line text-slate-700">
+          <p className="mt-2 leading-relaxed wrap-break-word whitespace-pre-line text-foreground">
             {assessment.improvedAnswer}
           </p>
         </details>
@@ -219,8 +221,8 @@ export function AssessmentPanel({
 
       {byTeacher && aiAssessment && (
         <details className="group rounded-xl bg-white px-3 py-2 text-sm ring-1 ring-border">
-          <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-slate-800 select-none [&::-webkit-details-marker]:hidden">
-            <Bot className="size-4 text-sky-600" />
+          <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-foreground select-none [&::-webkit-details-marker]:hidden">
+            <Bot className="size-4 text-brand" />
             Bản AI chấm (để đối chiếu)
             {aiAssessment.score !== null && (
               <span className="text-xs font-medium text-subtle tabular-nums">
@@ -235,7 +237,7 @@ export function AssessmentPanel({
           {aiAssessment.status === 'DONE' ? (
             <AssessmentPanel attemptId={attemptId} assessment={aiAssessment} kind={kind} />
           ) : (
-            <p className="mt-2 text-slate-600">
+            <p className="mt-2 text-muted-foreground">
               {aiAssessment.status === 'FAILED'
                 ? `AI chưa chấm được câu này: ${aiAssessment.errorMessage ?? 'kết quả không hợp lệ'}.`
                 : 'AI chưa chấm xong câu này.'}
@@ -249,7 +251,7 @@ export function AssessmentPanel({
 
 function PendingNote({ assessment, answer }: { assessment: QuestionAssessment; answer: string }) {
   return (
-    <p className="mt-4 flex items-start gap-2 rounded-2xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+    <p className="mt-4 flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm font-semibold text-on-warning-soft">
       {assessment.nextRunAt ? (
         <Hourglass className="mt-0.5 size-4 shrink-0" />
       ) : (
@@ -278,7 +280,7 @@ function FailedNote({ attemptId, assessment }: AssessmentPanelProps) {
   };
 
   return (
-    <div className="mt-4 space-y-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+    <div className="mt-4 space-y-3 rounded-2xl border border-destructive/20 bg-danger-soft px-4 py-3 text-sm text-on-danger-soft">
       <p className="flex items-start gap-2 font-semibold">
         <TriangleAlert className="mt-0.5 size-4 shrink-0" />
         Chưa chấm được câu này: {assessment.errorMessage ?? 'AI không trả kết quả hợp lệ.'}
@@ -289,7 +291,7 @@ function FailedNote({ attemptId, assessment }: AssessmentPanelProps) {
           size="sm"
           disabled={!canRegrade || isLoading}
           onClick={() => void run()}
-          className="h-9 rounded-xl bg-rose-600 px-4 text-white hover:bg-rose-700"
+          className="h-9 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
         >
           {isLoading ? <Loader2 className="animate-spin" /> : <RotateCcw />}
           Chấm lại

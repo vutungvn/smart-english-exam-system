@@ -61,8 +61,8 @@ const GRADING_COLUMNS: Column<AiGradingPart>[] = [
     numeric: true,
     cell: (row) => (
       <>
-        <span className="text-emerald-700">{row.done}</span> /{' '}
-        <span className="text-amber-700">{row.pending}</span> /{' '}
+        <span className="text-success">{row.done}</span> /{' '}
+        <span className="text-on-warning-soft">{row.pending}</span> /{' '}
         <span className={cn(row.failed > 0 && 'font-semibold text-destructive')}>{row.failed}</span>
       </>
     ),
@@ -160,13 +160,13 @@ export function AiContentTab({ arg }: AiContentTabProps) {
     return (
       <div className="space-y-6">
         <KpiSkeleton />
-        <div aria-hidden className="h-80 animate-pulse rounded-3xl bg-slate-100" />
+        <div aria-hidden className="h-80 animate-pulse rounded-3xl bg-border/60" />
       </div>
     );
   }
   if (!stats) {
     return (
-      <section className="rounded-3xl border border-border bg-white shadow-2xs">
+      <section className="surface-card">
         <ErrorState
           message={report.error ? toApiError(report.error).message : 'Không tải được số liệu'}
           onRetry={() => void report.refetch()}
@@ -186,7 +186,7 @@ export function AiContentTab({ arg }: AiContentTabProps) {
       {feedback.flash && <SuccessBanner message={feedback.flash} onClose={feedback.dismissFlash} />}
       {feedback.error && <FormAlert message={feedback.error} onClose={feedback.dismissError} />}
 
-      <p className="flex items-start gap-2 rounded-2xl border border-border bg-slate-50 px-4 py-3 text-sm text-slate-700">
+      <p className="flex items-start gap-2 rounded-2xl border border-border bg-surface-low px-4 py-3 text-sm text-foreground">
         <Info className="mt-0.5 size-4 shrink-0 text-primary" />
         <span>
           Báo cáo đo chất lượng nội dung AI tạo ra. Lượt gọi, token và hạn mức xem ở trang{' '}
@@ -209,28 +209,28 @@ export function AiContentTab({ arg }: AiContentTabProps) {
           value={formatNumber(grading.assessed)}
           hint={`${formatNumber(grading.done)} xong · ${formatNumber(grading.pending)} đang chờ`}
           icon={Sparkles}
-          tone="bg-violet-50 text-violet-700"
+          tone="bg-skill-speaking-soft text-skill-speaking-ink"
         />
         <KpiTile
           label="Tỉ lệ AI chấm lỗi"
           value={formatPct(grading.failureRate)}
           hint={`${formatNumber(grading.failed)} câu lỗi sau khi đã thử lại`}
           icon={CircleAlert}
-          tone="bg-rose-50 text-rose-700"
+          tone="bg-danger-soft text-on-danger-soft"
         />
         <KpiTile
           label="Chấm lại / phúc khảo"
           value={`${formatNumber(grading.regrades)} / ${formatNumber(grading.reviewRequests)}`}
           hint="Học viên bấm chấm lại / gửi giáo viên phúc khảo"
           icon={RefreshCcw}
-          tone="bg-amber-50 text-amber-700"
+          tone="bg-warning-soft text-on-warning-soft"
         />
         <KpiTile
           label="Giáo viên chấm đè"
           value={formatNumber(grading.teacherGraded)}
           hint={`${formatNumber(grading.blindPairs)} câu chấm đối chiếu (chưa thấy điểm AI)`}
           icon={UserCheck}
-          tone="bg-emerald-50 text-emerald-700"
+          tone="bg-success-soft text-success"
         />
         <KpiTile
           label="Độ lệch AI so với giáo viên"
@@ -241,11 +241,11 @@ export function AiContentTab({ arg }: AiContentTabProps) {
               : 'Chưa có câu chấm đối chiếu trong kỳ'
           }
           icon={Scale}
-          tone="bg-sky-50 text-sky-700"
+          tone="bg-accent text-brand-deep"
         />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <ReportCard
           title="Kết quả AI chấm theo Part"
           description="Số câu Speaking/Writing AI nhận chấm trong kỳ"
@@ -303,7 +303,7 @@ export function AiContentTab({ arg }: AiContentTabProps) {
               { value: 'grading', label: 'Chấm Speaking/Writing' },
               { value: 'explanations', label: 'Giải thích đáp án' },
             ]}
-            className="flex sm:w-md"
+            className="grid grid-cols-1 sm:flex sm:w-md"
           />
         </div>
         {table === 'grading' ? (

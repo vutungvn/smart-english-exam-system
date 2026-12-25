@@ -62,10 +62,10 @@ export function AbilityCard({ student }: { student: StudentProfile }) {
         {rows.map(({ icon: Icon, label, value }) => (
           <li
             key={label}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-background px-4 py-3 text-sm"
+            className="flex items-center justify-between gap-3 rounded-2xl bg-surface-low px-4 py-3 text-sm"
           >
             <span className="flex items-center gap-3 text-muted-foreground">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-white text-primary shadow-2xs">
+              <span className="flex size-8 items-center justify-center rounded-lg bg-white text-primary">
                 <Icon className="size-4" />
               </span>
               {label}

@@ -15,7 +15,7 @@ export function OpenDetailsCard({ stats }: { stats: AbilityStats }) {
   const criteria = stats.criteria.filter((criterion) => criterion.samples > 0);
 
   return (
-    <details className="group rounded-3xl border border-border bg-white shadow-2xs">
+    <details className="group surface-card">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 sm:p-6">
         <span>
           <span className="block text-lg font-bold text-foreground">Số liệu chi tiết</span>
@@ -28,7 +28,7 @@ export function OpenDetailsCard({ stats }: { stats: AbilityStats }) {
 
       <div className="space-y-6 px-5 pb-5 sm:px-6 sm:pb-6">
         {parts.length === 0 && criteria.length === 0 ? (
-          <p className="rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm text-muted-foreground">
+          <p className="rounded-2xl bg-surface-low px-4 py-6 text-center text-sm text-muted-foreground">
             Chưa có câu Speaking/Writing nào được chấm trong khoảng này.
           </p>
         ) : (

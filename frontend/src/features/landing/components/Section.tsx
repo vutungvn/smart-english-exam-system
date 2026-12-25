@@ -55,7 +55,7 @@ export function SectionHeading({
         <p
           className={cn(
             'mt-3 text-base leading-relaxed text-balance sm:text-lg',
-            inverse ? 'text-blue-100' : 'text-muted-foreground',
+            inverse ? 'text-white/85' : 'text-muted-foreground',
           )}
         >
           {description}

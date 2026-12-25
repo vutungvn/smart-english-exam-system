@@ -95,7 +95,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
 
   const tabs: { id: Tab; label: string; count: number; dot?: string }[] = [
     { id: 'errors', label: 'Lỗi', count: errorCount, dot: 'bg-destructive' },
-    { id: 'warnings', label: 'Cảnh báo', count: preview.warningCount, dot: 'bg-amber-500' },
+    { id: 'warnings', label: 'Cảnh báo', count: preview.warningCount, dot: 'bg-warning' },
     { id: 'questions', label: 'Câu sẽ nhập', count: preview.questionCount },
   ];
 
@@ -114,7 +114,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
                 variant="outline"
                 disabled={download.pending === 'issues'}
                 onClick={() => void download.downloadIssues(preview.token)}
-                className="h-10 rounded-xl bg-white px-4 font-semibold"
+                className="h-11 rounded-xl bg-white px-4 font-semibold"
               >
                 {download.pending === 'issues' ? (
                   <Loader2 className="animate-spin" />
@@ -128,7 +128,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
               type="button"
               variant="outline"
               onClick={() => onBack()}
-              className="h-10 rounded-xl bg-white px-4 font-semibold"
+              className="h-11 rounded-xl bg-white px-4 font-semibold"
             >
               <RefreshCw />
               Chọn tệp khác
@@ -166,7 +166,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
         </Stat>
       </dl>
 
-      <div className="grid items-start gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <ImportCard className="lg:col-span-2 lg:order-2">
           <div
             role="tablist"
@@ -183,14 +183,14 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
                   '-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold transition-colors',
                   tab === item.id
                     ? 'border-primary text-brand'
-                    : 'border-transparent text-slate-500 hover:text-foreground',
+                    : 'border-transparent text-muted-foreground hover:text-foreground',
                 )}
               >
                 {item.dot && item.count > 0 && (
                   <span className={cn('size-2 rounded-full', item.dot)} />
                 )}
                 {item.label}
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600 tabular-nums">
+                <span className="rounded-full bg-background px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
                   {item.count}
                 </span>
               </button>
@@ -211,7 +211,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
       </div>
 
       {/* Thanh hành động bám đáy màn hình khi cuộn bảng dài */}
-      <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-2xl border border-border bg-white/95 p-4 shadow-lg shadow-slate-900/10 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+      <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-3xl bg-white/95 p-4 shadow-lg shadow-navy/10 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
         {canConfirm ? (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
             <span className="text-sm font-semibold text-foreground">Trạng thái sau khi nhập</span>
@@ -245,7 +245,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
             type="button"
             disabled={!canConfirm}
             onClick={openConfirm}
-            className="h-11 flex-1 rounded-xl bg-linear-to-r from-primary to-brand px-5 font-semibold shadow-md shadow-primary/30 sm:flex-none"
+            className="h-11 flex-1 rounded-xl px-5 font-semibold sm:flex-none"
           >
             {canConfirm ? <Upload /> : <Lock />}
             {canConfirm ? `Xác nhận nhập ${preview.questionCount} câu` : 'Xác nhận nhập'}
@@ -266,7 +266,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
               variant="outline"
               disabled={isLoading}
               onClick={() => setDialogOpen(false)}
-              className="h-10 rounded-xl px-4 font-semibold"
+              className="h-11 rounded-xl px-4 font-semibold"
             >
               Quay lại kiểm tra
             </Button>
@@ -274,7 +274,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
               type="button"
               disabled={isLoading}
               onClick={() => void submit()}
-              className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-5 font-semibold shadow-md shadow-primary/30"
+              className="h-11 rounded-xl px-5 font-semibold"
             >
               {isLoading ? <Loader2 className="animate-spin" /> : <Upload />}
               {isLoading ? 'Đang nhập…' : 'Nhập ngay'}
@@ -378,7 +378,7 @@ function Stat({
   return (
     <div
       className={cn(
-        'min-w-0 rounded-2xl border border-border bg-white px-4 py-3 shadow-2xs',
+        'min-w-0 rounded-2xl bg-white shadow-card px-4 py-3',
         wide && 'col-span-2 sm:col-span-3 xl:col-span-1',
       )}
     >
@@ -388,7 +388,7 @@ function Stat({
           'mt-1 text-2xl font-bold text-foreground tabular-nums',
           wide && 'text-base',
           tone === 'error' && 'text-destructive',
-          tone === 'warning' && 'text-amber-600',
+          tone === 'warning' && 'text-on-warning-soft',
         )}
       >
         {children}

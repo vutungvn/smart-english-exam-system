@@ -18,7 +18,7 @@ const NAV_ITEMS = [
 ];
 
 const primaryButton =
-  'inline-flex items-center justify-center gap-1.5 rounded-xl bg-linear-to-r from-primary to-brand font-semibold whitespace-nowrap text-white shadow-md shadow-primary/30 transition hover:brightness-95';
+  'inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary font-semibold whitespace-nowrap text-white shadow-md shadow-primary/30 transition hover:bg-brand';
 
 // Từ xl (≥ 1280px) menu nằm giữa header; nhỏ hơn thì gom vào nút ☰ mở bảng menu bên dưới header.
 // Khu vực bên phải đổi theo phiên: khách thấy Đăng nhập/Đăng ký, đã đăng nhập thấy avatar + nút vào học
@@ -49,7 +49,7 @@ export function LandingHeader() {
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className="block rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-slate-600 transition-colors hover:bg-accent hover:text-brand"
+                  className="block rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-brand"
                 >
                   {item.label}
                 </a>
@@ -61,17 +61,14 @@ export function LandingHeader() {
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {/* Đang khôi phục phiên: giữ chỗ để nút không chớp từ "Đăng nhập" sang "Vào học" */}
           {session.state === 'loading' && (
-            <span
-              aria-hidden
-              className="h-10 w-24 animate-pulse rounded-xl bg-slate-200/70 sm:w-52"
-            />
+            <span aria-hidden className="h-10 w-24 animate-pulse rounded-xl bg-border/60 sm:w-52" />
           )}
 
           {session.state === 'guest' && (
             <>
               <Link
                 to="/login"
-                className="hidden rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap text-slate-700 transition-colors hover:text-brand min-[400px]:block"
+                className="hidden rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap text-foreground transition-colors hover:text-brand min-[400px]:block"
               >
                 Đăng nhập
               </Link>
@@ -109,7 +106,7 @@ export function LandingHeader() {
             aria-expanded={menuOpen}
             aria-controls="landing-mobile-menu"
             aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
-            className="flex size-10 items-center justify-center rounded-xl border border-border bg-white text-slate-700 transition-colors hover:bg-accent hover:text-brand xl:hidden"
+            className="flex size-10 items-center justify-center rounded-xl border border-border bg-white text-foreground transition-colors hover:bg-accent hover:text-brand xl:hidden"
           >
             {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -121,17 +118,17 @@ export function LandingHeader() {
         id="landing-mobile-menu"
         aria-label="Điều hướng trang chủ"
         className={cn(
-          'absolute inset-x-0 top-full border-b border-border bg-white shadow-xl shadow-slate-900/5 xl:hidden',
+          'absolute inset-x-0 top-full border-b border-border bg-white shadow-xl shadow-navy/5 xl:hidden',
           !menuOpen && 'hidden',
         )}
       >
-        <ul className="mx-auto grid w-full max-w-300 gap-1 px-4 py-4 sm:grid-cols-2 sm:px-6 md:grid-cols-3">
+        <ul className="mx-auto grid grid-cols-1 w-full max-w-300 gap-1 px-4 py-4 sm:grid-cols-2 sm:px-6 md:grid-cols-3">
           {NAV_ITEMS.map((item) => (
             <li key={item.href}>
               <a
                 href={item.href}
                 onClick={closeMenu}
-                className="block rounded-xl px-4 py-3 font-medium text-slate-700 transition-colors hover:bg-accent hover:text-brand"
+                className="block rounded-xl px-4 py-3 font-medium text-foreground transition-colors hover:bg-accent hover:text-brand"
               >
                 {item.label}
               </a>
@@ -144,7 +141,7 @@ export function LandingHeader() {
             <Link
               to="/login"
               onClick={closeMenu}
-              className="flex h-11 flex-1 items-center justify-center rounded-xl border border-border font-semibold text-slate-700 transition-colors hover:bg-accent"
+              className="flex h-11 flex-1 items-center justify-center rounded-xl border border-border font-semibold text-foreground transition-colors hover:bg-accent"
             >
               Đăng nhập
             </Link>
@@ -174,7 +171,7 @@ export function LandingHeader() {
                 type="button"
                 onClick={() => void logout()}
                 disabled={isLoggingOut}
-                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-border font-semibold text-slate-700 transition-colors hover:bg-danger-soft hover:text-destructive disabled:opacity-60"
+                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-border font-semibold text-foreground transition-colors hover:bg-danger-soft hover:text-destructive disabled:opacity-60"
               >
                 <LogOut className="size-4" />
                 Đăng xuất

@@ -54,7 +54,7 @@ export function ProgressPage() {
           <div
             role="radiogroup"
             aria-label="Khoảng thời gian"
-            className="flex rounded-2xl border border-border bg-white p-1 shadow-2xs"
+            className="flex rounded-2xl bg-white shadow-card p-1"
           >
             {RANGES.map((value) => (
               <button
@@ -65,7 +65,9 @@ export function ProgressPage() {
                 onClick={() => setRange(value)}
                 className={cn(
                   'rounded-xl px-3 py-2 text-sm font-semibold transition-colors',
-                  range === value ? 'bg-primary text-white' : 'text-slate-600 hover:bg-accent',
+                  range === value
+                    ? 'bg-primary text-white'
+                    : 'text-muted-foreground hover:bg-accent',
                 )}
               >
                 {RANGE_LABEL[value]}
@@ -78,11 +80,11 @@ export function ProgressPage() {
       {isLoading ? (
         <ProgressSkeleton />
       ) : error && !stats ? (
-        <div className="rounded-3xl border border-border bg-white">
+        <div className="surface-card">
           <ErrorState message={toApiError(error).message} onRetry={() => void refetch()} />
         </div>
       ) : stats && stats.overview.submittedCount === 0 ? (
-        <div className="rounded-3xl border border-border bg-white">
+        <div className="surface-card">
           <EmptyState
             icon={ChartNoAxesColumn}
             title={
@@ -92,7 +94,7 @@ export function ProgressPage() {
             }
             description="Làm và nộp bài (cả đề hoặc luyện từng Part), tiến độ sẽ hiện ở đây."
           >
-            <ButtonLink to={PRACTICE_PATH} className="h-10 w-auto px-5">
+            <ButtonLink to={PRACTICE_PATH} className="h-11 w-auto px-5">
               Luyện đề ngay
             </ButtonLink>
             {range !== 'all' && (
@@ -119,7 +121,7 @@ export function ProgressPage() {
               description="Mỗi điểm là một bài đã nộp; rê chuột (hoặc chạm) để xem chi tiết."
               range={range}
             />
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
               {stats.skills.length > 0 || stats.openSkills.length > 0 ? (
                 <PartAccuracyCard
                   skills={stats.skills}
@@ -128,7 +130,7 @@ export function ProgressPage() {
                   openParts={stats.openParts}
                 />
               ) : (
-                <section className="rounded-3xl border border-border bg-white p-6 text-sm text-muted-foreground shadow-2xs">
+                <section className="surface-card p-6 text-sm text-muted-foreground">
                   Các bài đã nộp chưa có câu nào để thống kê.
                 </section>
               )}
@@ -225,13 +227,7 @@ function OverviewTiles({
   return (
     <ul className="grid grid-cols-2 gap-3 lg:gap-6 xl:grid-cols-5">
       {tiles.map(({ icon: Icon, label, value, note, className }) => (
-        <li
-          key={label}
-          className={cn(
-            'rounded-[20px] border border-border bg-white p-4 shadow-2xs sm:p-5',
-            className,
-          )}
-        >
+        <li key={label} className={cn('surface-card p-4 sm:p-5', className)}>
           <span className="flex size-10 items-center justify-center rounded-xl bg-accent text-primary">
             <Icon className="size-5" />
           </span>
@@ -253,17 +249,14 @@ function ProgressSkeleton() {
         {[0, 1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className={cn(
-              'h-36 animate-pulse rounded-[20px] border border-border bg-white',
-              i === 4 && 'col-span-2 xl:col-span-1',
-            )}
+            className={cn('h-36 animate-pulse surface-card', i === 4 && 'col-span-2 xl:col-span-1')}
           />
         ))}
       </div>
-      <div className="h-96 animate-pulse rounded-3xl border border-border bg-white" />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="h-72 animate-pulse rounded-3xl border border-border bg-white" />
-        <div className="h-72 animate-pulse rounded-3xl border border-border bg-white" />
+      <div className="h-96 animate-pulse surface-card" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="h-72 animate-pulse surface-card" />
+        <div className="h-72 animate-pulse surface-card" />
       </div>
     </div>
   );

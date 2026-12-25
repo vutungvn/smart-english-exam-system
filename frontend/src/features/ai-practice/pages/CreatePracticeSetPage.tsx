@@ -40,7 +40,7 @@ import {
 } from '../practice-set-meta';
 import { usePracticeSetActions } from '../use-practice-set-actions';
 
-const CARD = 'rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6';
+const CARD = 'surface-card p-5 sm:p-6';
 const SKILL_GROUPS: { skill: Skill; label: string }[] = [
   { skill: 'LISTENING', label: 'Listening' },
   { skill: 'READING', label: 'Reading' },
@@ -62,13 +62,13 @@ export function CreatePracticeSetPage() {
   if (isLoading) {
     body = (
       <div aria-busy className="space-y-6">
-        <div className="h-64 animate-pulse rounded-3xl border border-border bg-white" />
-        <div className="h-48 animate-pulse rounded-3xl border border-border bg-white" />
+        <div className="h-64 animate-pulse surface-card" />
+        <div className="h-48 animate-pulse surface-card" />
       </div>
     );
   } else if (!rec) {
     body = (
-      <div className="rounded-3xl border border-border bg-white">
+      <div className="surface-card">
         <ErrorState
           message={error ? toApiError(error).message : 'Không tải được dữ liệu'}
           onRetry={() => void refetch()}
@@ -189,7 +189,7 @@ function CreateForm({
               Chưa có chủ đề nào cần ưu tiên. Hãy tự chọn chủ đề muốn luyện ở bên dưới.
             </p>
           ) : (
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {rec.suggestions.map((item, index) => (
                 <li key={item.topicId}>
                   <SuggestionOption
@@ -219,7 +219,7 @@ function CreateForm({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Tìm chủ đề, ví dụ: Từ loại"
-              className="h-10 rounded-xl pl-9"
+              className="h-11 rounded-xl pl-9"
             />
           </label>
           <div className="mt-4 space-y-5">
@@ -231,7 +231,7 @@ function CreateForm({
                   <p className="text-xs font-semibold tracking-wide text-subtle uppercase">
                     {label}
                   </p>
-                  <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+                  <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {topics.map((topic) => (
                       <li key={topic.topicId}>
                         <TopicOption
@@ -267,7 +267,7 @@ function CreateForm({
                 const topic = byId.get(id);
                 return (
                   <li key={id} className="flex items-start gap-2 text-sm">
-                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold text-white">
+                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-navy text-[11px] font-bold text-white">
                       {index + 1}
                     </span>
                     <span className="min-w-0 flex-1 wrap-break-word text-foreground">
@@ -304,10 +304,10 @@ function CreateForm({
                 aria-checked={count === value}
                 onClick={() => setCount(value)}
                 className={cn(
-                  'h-10 rounded-xl border text-sm font-semibold tabular-nums transition-colors',
+                  'h-11 rounded-xl border text-sm font-semibold tabular-nums transition-colors',
                   count === value
                     ? 'border-primary bg-accent text-brand'
-                    : 'border-border bg-white text-slate-700 hover:border-primary/40',
+                    : 'border-border bg-white text-foreground hover:border-primary/40',
                 )}
               >
                 {value} câu
@@ -320,15 +320,15 @@ function CreateForm({
         </fieldset>
 
         {advice.length > 0 && (
-          <div className="space-y-3 rounded-2xl bg-amber-50/70 p-4 text-sm">
-            <p className="flex items-center gap-2 font-semibold text-amber-800">
+          <div className="space-y-3 rounded-2xl bg-warning-soft p-4 text-sm">
+            <p className="flex items-center gap-2 font-semibold text-on-warning-soft">
               <Lightbulb className="size-4" />
               Lời khuyên từ lần phân tích gần nhất
             </p>
             {advice.map((item) => (
               <div key={item.topicId} className="space-y-1">
                 <p className="font-medium text-foreground">{byId.get(item.topicId)?.name}</p>
-                <ul className="list-disc space-y-1 pl-5 text-slate-700">
+                <ul className="list-disc space-y-1 pl-5 text-foreground">
                   {item.actions.map((action) => (
                     <li key={action} className="wrap-break-word">
                       {action}
@@ -367,7 +367,7 @@ function BlockNotice({ block }: { block: NonNullable<ReturnType<typeof createBlo
     return (
       <p
         role="status"
-        className="flex items-start gap-2 rounded-2xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+        className="flex items-start gap-2 rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-on-warning-soft"
       >
         <CircleAlert className="mt-0.5 size-4 shrink-0" />
         Bạn đã tạo đủ {block.limit} bộ luyện tập hôm nay. Từ 0h ngày mai bạn tạo được bộ mới; vẫn
@@ -394,7 +394,7 @@ function BlockNotice({ block }: { block: NonNullable<ReturnType<typeof createBlo
         <Button
           type="button"
           variant="ghost"
-          className="h-9 rounded-xl px-3 text-slate-600"
+          className="h-9 rounded-xl px-3 text-muted-foreground"
           disabled={actions.discarding}
           onClick={() => void actions.discard(set.id)}
         >
@@ -448,7 +448,7 @@ function OptionBox({
       <span
         className={cn(
           'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border',
-          checked ? 'border-primary bg-primary text-white' : 'border-slate-300 bg-white',
+          checked ? 'border-primary bg-primary text-white' : 'border-navy-muted bg-white',
         )}
       >
         {checked && <Check className="size-3.5" />}
@@ -481,7 +481,7 @@ function SuggestionOption({
             Yếu nặng
           </span>
         ) : (
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
+          <span className="rounded-full bg-background px-2 py-0.5 text-xs font-semibold text-foreground">
             {REASON_LABEL[item.reason]}
           </span>
         )}

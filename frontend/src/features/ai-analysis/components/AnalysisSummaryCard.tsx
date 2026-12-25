@@ -16,10 +16,7 @@ export function AnalysisSummaryCard({ analysis, emptyHint, className }: Analysis
   return (
     <section
       aria-labelledby="analysis-summary-title"
-      className={cn(
-        'rounded-3xl border border-primary/20 bg-accent/40 p-5 shadow-2xs sm:p-6',
-        className,
-      )}
+      className={cn('rounded-3xl border border-primary/20 bg-accent/40 p-5 sm:p-6', className)}
     >
       <h2
         id="analysis-summary-title"
@@ -56,13 +53,15 @@ function SummaryBody({ analysis }: { analysis: AiAnalysisView }) {
         <span
           className={cn(
             'rounded-full px-2 py-0.5 font-semibold',
-            analysis.source === 'AI' ? 'bg-white text-brand' : 'bg-amber-50 text-amber-700',
+            analysis.source === 'AI'
+              ? 'bg-white text-brand'
+              : 'bg-warning-soft text-on-warning-soft',
           )}
         >
           {sourceLabel(analysis)}
         </span>
         {isSampleAnalysis(analysis) && (
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-700">
+          <span className="rounded-full bg-warning/20 px-2 py-0.5 font-semibold text-on-warning-soft">
             Dữ liệu mẫu
           </span>
         )}
@@ -70,7 +69,7 @@ function SummaryBody({ analysis }: { analysis: AiAnalysisView }) {
           <span className="text-subtle">{formatDateTime(analysis.completedAt)}</span>
         )}
       </p>
-      <p className="mt-3 leading-relaxed wrap-break-word whitespace-pre-line text-slate-800">
+      <p className="mt-3 leading-relaxed wrap-break-word whitespace-pre-line text-foreground">
         {analysis.content.summary}
       </p>
     </div>

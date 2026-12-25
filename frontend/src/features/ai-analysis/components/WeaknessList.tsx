@@ -18,12 +18,9 @@ interface WeaknessListProps {
 /** Điểm yếu ưu tiên: con số lấy từ số liệu, lời giải thích và việc nên làm lấy từ nhận xét */
 export function WeaknessList({ items, notes }: WeaknessListProps) {
   return (
-    <section
-      aria-labelledby="weakness-title"
-      className="rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6"
-    >
+    <section aria-labelledby="weakness-title" className="surface-card p-5 sm:p-6">
       <h2 id="weakness-title" className="flex items-center gap-3 text-lg font-bold text-foreground">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-on-warning-soft">
           <Target className="size-5" />
         </span>
         Điểm yếu cần ưu tiên
@@ -70,9 +67,9 @@ function WeaknessItem({
   const canCreateSet = useHasPermission(PERMISSION.AI_PRACTICE_CREATE);
 
   return (
-    <li className="rounded-2xl border border-border bg-background p-4">
+    <li className="rounded-2xl bg-surface-low p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="flex size-6 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">
+        <span className="flex size-6 items-center justify-center rounded-full bg-navy text-xs font-bold text-white">
           {rank}
         </span>
         <SkillPill skill={item.skill} />
@@ -108,10 +105,10 @@ function WeaknessItem({
 
       {note && (
         <div className="mt-3 space-y-2 text-sm leading-relaxed">
-          <p className="wrap-break-word text-slate-700">{note.explanation}</p>
+          <p className="wrap-break-word text-foreground">{note.explanation}</p>
           <div>
             <p className="font-semibold text-foreground">Nên làm</p>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-700">
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-foreground">
               {note.actions.map((action) => (
                 <li key={action} className="wrap-break-word">
                   {action}

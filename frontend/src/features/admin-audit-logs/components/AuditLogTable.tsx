@@ -26,7 +26,7 @@ function EntityCell({ log }: { log: AuditLogListItem }) {
   const { entityLabel } = useAuditLabels();
   return (
     <div className="min-w-0">
-      <p className="truncate text-slate-700">{entityLabel(log.entity)}</p>
+      <p className="truncate text-foreground">{entityLabel(log.entity)}</p>
       {log.entityId && (
         <p className="font-mono text-xs text-subtle" title={log.entityId}>
           #{shortId(log.entityId)}
@@ -47,7 +47,7 @@ export function AuditLogTable({ logs, fetching, onOpen }: AuditLogTableProps) {
       <div className="relative hidden overflow-x-auto lg:block">
         <table className="w-full min-w-240 text-left text-sm">
           <thead>
-            <tr className="border-b border-border text-xs font-semibold tracking-wider whitespace-nowrap text-subtle uppercase">
+            <tr className="border-b border-border bg-surface-low text-xs font-semibold whitespace-nowrap text-muted-foreground">
               <th scope="col" className="py-3 pr-4 pl-5">
                 Thời điểm
               </th>
@@ -76,7 +76,7 @@ export function AuditLogTable({ logs, fetching, onOpen }: AuditLogTableProps) {
               <tr
                 key={log.id}
                 onClick={() => onOpen(log)}
-                className="group cursor-pointer transition-colors hover:bg-slate-50"
+                className="group cursor-pointer transition-colors hover:bg-surface-low"
               >
                 <td className="py-3.5 pr-4 pl-5 whitespace-nowrap">
                   <Time iso={log.createdAt} />
@@ -97,7 +97,7 @@ export function AuditLogTable({ logs, fetching, onOpen }: AuditLogTableProps) {
                 <td className="max-w-48 px-4 py-3.5">
                   <EntityCell log={log} />
                 </td>
-                <td className="px-4 py-3.5 font-mono text-xs whitespace-nowrap text-slate-600">
+                <td className="px-4 py-3.5 font-mono text-xs whitespace-nowrap text-muted-foreground">
                   {log.ipAddress ?? '—'}
                 </td>
                 <td className="py-3 pr-5 pl-2 text-right">
@@ -128,7 +128,7 @@ export function AuditLogTable({ logs, fetching, onOpen }: AuditLogTableProps) {
               <button
                 type="button"
                 onClick={() => onOpen(log)}
-                className="flex w-full items-start gap-3 px-4 py-4 text-left transition-colors outline-none hover:bg-slate-50 focus-visible:bg-accent"
+                className="flex w-full items-start gap-3 px-4 py-4 text-left transition-colors outline-none hover:bg-surface-low focus-visible:bg-accent"
               >
                 <div className="min-w-0 flex-1 space-y-2.5">
                   <div className="flex items-center justify-between gap-3">
@@ -173,17 +173,17 @@ export function AuditLogTableSkeleton({ rows }: { rows: number }) {
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-4 px-5 py-4">
           <div className="hidden w-20 space-y-1.5 lg:block">
-            <div className="h-4 w-16 animate-pulse rounded bg-slate-100" />
-            <div className="h-3 w-20 animate-pulse rounded bg-slate-100" />
+            <div className="h-4 w-16 animate-pulse rounded bg-border/60" />
+            <div className="h-3 w-20 animate-pulse rounded bg-border/60" />
           </div>
-          <div className="size-9 shrink-0 animate-pulse rounded-full bg-slate-100" />
+          <div className="size-9 shrink-0 animate-pulse rounded-full bg-border/60" />
           <div className="flex-1 space-y-2">
-            <div className="h-4 w-1/2 animate-pulse rounded bg-slate-100 lg:w-1/3" />
-            <div className="h-3 w-2/3 animate-pulse rounded bg-slate-100 lg:w-1/4" />
+            <div className="h-4 w-1/2 animate-pulse rounded bg-border/60 lg:w-1/3" />
+            <div className="h-3 w-2/3 animate-pulse rounded bg-border/60 lg:w-1/4" />
           </div>
-          <div className="hidden h-6 w-24 animate-pulse rounded-full bg-slate-100 lg:block" />
-          <div className="hidden h-6 w-40 animate-pulse rounded-lg bg-slate-100 md:block" />
-          <div className="hidden h-4 w-24 animate-pulse rounded bg-slate-100 lg:block" />
+          <div className="hidden h-6 w-24 animate-pulse rounded-full bg-border/60 lg:block" />
+          <div className="hidden h-6 w-40 animate-pulse rounded-lg bg-border/60 md:block" />
+          <div className="hidden h-4 w-24 animate-pulse rounded bg-border/60 lg:block" />
         </div>
       ))}
     </div>

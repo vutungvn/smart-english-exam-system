@@ -16,7 +16,7 @@ import { NotesCard, StrengthsCard } from '../components/StrengthsNotes';
 import { WeaknessList } from '../components/WeaknessList';
 import { useLatestAnalysis } from '../use-latest-analysis';
 
-const CARD = 'rounded-3xl border border-border bg-white';
+const CARD = 'surface-card';
 
 /**
  * `/app/ai-analysis`: radar 4 kỹ năng, nhận xét AI, điểm yếu kèm "Luyện ngay", điểm mạnh, lưu ý,
@@ -70,7 +70,7 @@ export function AiAnalysisPage() {
           title="Chưa có dữ liệu để phân tích"
           description="Làm và nộp bài (cả đề hoặc luyện từng Part), hệ thống sẽ tính năng lực của bạn ở đây."
         >
-          <ButtonLink to={PRACTICE_PATH} className="h-10 w-auto px-5">
+          <ButtonLink to={PRACTICE_PATH} className="h-11 w-auto px-5">
             Luyện đề ngay
           </ButtonLink>
         </EmptyState>
@@ -128,7 +128,7 @@ function NotEnoughData({ stats }: { stats: AbilityStats }) {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-start gap-3 rounded-2xl border border-border bg-white px-4 py-3 text-sm text-muted-foreground"
+      className="flex flex-wrap items-start gap-3 rounded-2xl bg-white shadow-card px-4 py-3 text-sm text-muted-foreground"
     >
       <Info className="mt-0.5 size-4 shrink-0 text-primary" />
       <p className="min-w-0 flex-1">
@@ -151,10 +151,10 @@ function PageSkeleton() {
   return (
     <div aria-busy className="space-y-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="h-64 animate-pulse rounded-3xl border border-border bg-white" />
-        <div className="h-64 animate-pulse rounded-3xl border border-border bg-white" />
+        <div className="h-64 animate-pulse surface-card" />
+        <div className="h-64 animate-pulse surface-card" />
       </div>
-      <div className="h-80 animate-pulse rounded-3xl border border-border bg-white" />
+      <div className="h-80 animate-pulse surface-card" />
     </div>
   );
 }

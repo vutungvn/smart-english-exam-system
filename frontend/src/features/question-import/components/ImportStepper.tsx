@@ -13,7 +13,7 @@ export function ImportStepper({ current }: { current: number }) {
   return (
     <ol
       aria-label="Các bước nhập câu hỏi"
-      className="flex items-center gap-2 rounded-3xl border border-border bg-white px-4 py-4 shadow-2xs sm:gap-4 sm:px-6"
+      className="flex items-center gap-2 surface-card px-4 py-4 sm:gap-4 sm:px-6"
     >
       {STEPS.map((step, index) => {
         const done = index < current;

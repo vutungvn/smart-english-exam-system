@@ -15,9 +15,9 @@ export function FormField({ id, label, required, hint, error, children }: FormFi
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <Label htmlFor={id} className="gap-1 text-xs font-semibold text-slate-700">
+        <Label htmlFor={id} className="gap-1 text-sm font-semibold text-foreground">
           {label}
-          {required && <span className="text-rose-500">*</span>}
+          {required && <span className="text-destructive">*</span>}
         </Label>
         {hint}
       </div>

@@ -45,22 +45,22 @@ export function BlockView({ block, skill, part, answers, activeId, onChange }: B
   const first = block.questions[0]?.number;
   const last = block.questions.at(-1)?.number;
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <section
         aria-label="Nội dung dùng chung"
         className={cn(
-          'space-y-4 rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6',
+          'space-y-4 surface-card p-5 sm:p-6',
           'lg:sticky lg:top-36 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto',
         )}
       >
-        <p className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-brand">
+        <p className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-brand-deep">
           <FileText className="size-4" />
           {first === last ? `Câu ${first}` : `Câu ${first}–${last}`} dùng chung nội dung sau
         </p>
         {group.audioUrl && <QuestionMedia kind="audio" url={group.audioUrl} label="Âm thanh" />}
         {group.imageUrl && <QuestionMedia kind="image" url={group.imageUrl} openable={false} />}
         {group.passage && (
-          <div className="rounded-2xl bg-slate-50 p-4 sm:p-5">
+          <div className="rounded-2xl bg-surface-low p-4 sm:p-5">
             <PassageView text={group.passage} blanks={blanks} />
           </div>
         )}

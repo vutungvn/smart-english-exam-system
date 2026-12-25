@@ -1,53 +1,19 @@
 import { Link } from 'react-router';
-import { ArrowRight, BookOpen, FileText, Headphones, Mic, PenLine } from 'lucide-react';
+import { ArrowRight, ChevronRight, FileText } from 'lucide-react';
 import { toApiError } from '@/api/errors';
-import { useListPublishedExamsQuery, type ExamCatalogItem, type Skill } from '@/api/generated';
+import { useListPublishedExamsQuery, type ExamCatalogItem } from '@/api/generated';
 import { attemptPath, practiceExamPath, PRACTICE_PATH } from '@/features/practice/practice-meta';
+import { ButtonLink } from '@/components/ButtonLink';
+import { examCover } from '@/features/practice/exam-cover';
 import { cn } from '@/lib/utils';
 
 const NEW_EXAM_LIMIT = 3;
-
-interface CoverStyle {
-  icon: typeof BookOpen;
-  cover: string;
-  button: string;
-}
-
-// Bìa thẻ theo kỹ năng đầu tiên của đề (đề TOEIC LR, SW có màu riêng theo thang điểm)
-const SKILL_STYLES: Record<Skill, CoverStyle> = {
-  LISTENING: {
-    icon: Headphones,
-    cover: 'from-emerald-600 to-highlight',
-    button: 'bg-skill-listening/12 text-emerald-700 hover:bg-skill-listening/20',
-  },
-  READING: {
-    icon: BookOpen,
-    cover: 'from-brand to-primary-light',
-    button: 'bg-accent text-brand hover:bg-primary/15',
-  },
-  SPEAKING: {
-    icon: Mic,
-    cover: 'from-violet-700 to-violet-400',
-    button: 'bg-skill-speaking/12 text-violet-700 hover:bg-skill-speaking/20',
-  },
-  WRITING: {
-    icon: PenLine,
-    cover: 'from-amber-500 to-amber-300',
-    button: 'bg-skill-writing/15 text-amber-700 hover:bg-skill-writing/25',
-  },
-};
 
 const SCALE_TAGS: Record<ExamCatalogItem['scoringScale'], string> = {
   TOEIC_990: 'TOEIC LR',
   TOEIC_SW: 'TOEIC SW',
   PERCENT: 'Luyện tập',
 };
-
-function coverStyle(exam: ExamCatalogItem): CoverStyle {
-  if (exam.scoringScale === 'TOEIC_990') return { ...SKILL_STYLES.READING, icon: Headphones };
-  if (exam.scoringScale === 'TOEIC_SW') return SKILL_STYLES.SPEAKING;
-  return SKILL_STYLES[exam.skills[0] ?? 'READING'];
-}
 
 const dateFormat = new Intl.DateTimeFormat('vi-VN', {
   day: '2-digit',
@@ -68,11 +34,11 @@ export function NewExamsCard() {
   const exams = data?.data ?? [];
 
   return (
-    <section className="@container rounded-3xl border border-border bg-white p-6 shadow-2xs">
+    <section>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-foreground">Đề thi mới</h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">
+          <h2 className="text-xl font-bold text-foreground">Đề thi mới</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground max-sm:hidden">
             Đề vừa được giáo viên xuất bản, luyện ngay khi còn mới
           </p>
         </div>
@@ -86,13 +52,13 @@ export function NewExamsCard() {
       </div>
 
       {isLoading ? (
-        <ul aria-hidden className="mt-5 grid grid-cols-1 gap-4 @xl:grid-cols-3">
+        <ul aria-hidden className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4 xl:gap-6">
           {Array.from({ length: NEW_EXAM_LIMIT }, (_, index) => (
-            <li key={index} className="h-64 animate-pulse rounded-2xl bg-slate-100" />
+            <li key={index} className="h-24 animate-pulse surface-card md:h-64" />
           ))}
         </ul>
       ) : error && !data ? (
-        <div className="mt-5 flex flex-col items-center gap-3 rounded-2xl bg-slate-50 px-6 py-10 text-center text-sm text-muted-foreground">
+        <div className="surface-card mt-4 flex flex-col items-center gap-3 px-6 py-10 text-center text-sm text-muted-foreground">
           {toApiError(error).message}
           <button
             type="button"
@@ -103,7 +69,7 @@ export function NewExamsCard() {
           </button>
         </div>
       ) : exams.length === 0 ? (
-        <div className="mt-5 flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-10 text-center">
+        <div className="surface-card mt-4 flex flex-col items-center gap-2 px-6 py-10 text-center">
           <FileText className="size-8 text-subtle" />
           <p className="font-semibold text-foreground">Chưa có đề thi nào được xuất bản</p>
           <p className="text-sm text-muted-foreground">
@@ -111,7 +77,7 @@ export function NewExamsCard() {
           </p>
         </div>
       ) : (
-        <ul className="mt-5 grid grid-cols-1 gap-4 @xl:grid-cols-3">
+        <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4 xl:gap-6">
           {exams.map((exam) => (
             <NewExamTile key={exam.id} exam={exam} />
           ))}
@@ -121,47 +87,54 @@ export function NewExamsCard() {
   );
 }
 
+/** Màn hẹp: hàng ngang gọn, bấm cả thẻ để mở đề; từ md: thẻ dọc có bìa màu và nút */
 function NewExamTile({ exam }: { exam: ExamCatalogItem }) {
-  const style = coverStyle(exam);
-  const Icon = style.icon;
+  const cover = examCover(exam);
+  const Icon = cover.icon;
 
   return (
-    <li className="flex flex-col rounded-2xl border border-border p-3">
-      <div className={cn('relative h-24 overflow-hidden rounded-xl bg-linear-to-br', style.cover)}>
-        <span className="absolute top-3 left-3 rounded-md bg-white/25 px-2 py-0.5 text-[11px] font-bold tracking-wider text-white uppercase backdrop-blur-sm">
+    <li className="surface-card relative flex items-center gap-3.5 overflow-hidden p-4 transition-shadow hover:shadow-card-hover md:flex-col md:items-stretch md:gap-0 md:p-0">
+      <div
+        className={cn(
+          'relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl md:h-28 md:w-full md:items-start md:justify-start md:rounded-none md:p-5',
+          cover.className,
+        )}
+      >
+        <span className="hidden rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-foreground md:block">
           {SCALE_TAGS[exam.scoringScale]}
         </span>
-        <Icon aria-hidden className="absolute -right-2 -bottom-3 size-20 text-white/25" />
+        <Icon
+          aria-hidden
+          className="size-7 md:absolute md:-right-3 md:-bottom-4 md:size-24 md:opacity-25"
+        />
       </div>
 
-      <div className="flex flex-1 flex-col px-1 pt-3">
+      <div className="flex min-w-0 flex-1 flex-col md:p-5">
         <Link
           to={practiceExamPath(exam.id)}
-          className="line-clamp-2 font-semibold text-foreground hover:text-brand"
+          className="line-clamp-2 font-semibold text-foreground after:absolute after:inset-0 hover:text-brand md:text-lg md:after:hidden"
         >
           {exam.title}
         </Link>
-        <p className="mt-1 text-sm text-subtle">
-          {exam.sectionCount} Part · {exam.questionCount} câu · {exam.durationMinutes} phút
+        <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+          {exam.questionCount} câu · {exam.durationMinutes} phút
         </p>
         {exam.publishedAt && (
-          <p className="mt-0.5 text-xs text-subtle">
+          <p className="mt-0.5 text-xs text-subtle max-md:hidden">
             Xuất bản {dateFormat.format(new Date(exam.publishedAt))}
           </p>
         )}
 
-        <div className="mt-auto pt-4">
-          <Link
+        <div className="mt-auto pt-4 max-md:hidden">
+          <ButtonLink
             to={exam.inProgress ? attemptPath(exam.inProgress.id) : practiceExamPath(exam.id)}
-            className={cn(
-              'flex h-10 items-center justify-center rounded-xl text-sm font-semibold transition-colors',
-              style.button,
-            )}
+            variant="secondary"
           >
             {exam.inProgress ? 'Làm tiếp' : 'Vào luyện đề'}
-          </Link>
+          </ButtonLink>
         </div>
       </div>
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-subtle md:hidden" />
     </li>
   );
 }

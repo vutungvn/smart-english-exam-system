@@ -7,8 +7,8 @@ const SIZE = 64; // khớp size-16
 const MARGIN = 24; // khoảng cách tới mép vùng nội dung
 const DRAG_THRESHOLD = 6; // di chuyển dưới ngưỡng này vẫn tính là bấm
 const STORAGE_KEY = 'smart-english-exam:ai-fab-position';
-const SIDEBAR_WIDTH = 288; // w-72, sidebar cố định từ lg
-const TOPBAR_HEIGHT = 72; // h-18
+const SIDEBAR_WIDTH = 272; // w-68, sidebar cố định từ lg
+const TOPBAR_HEIGHT = 80; // h-20
 
 interface Position {
   x: number;

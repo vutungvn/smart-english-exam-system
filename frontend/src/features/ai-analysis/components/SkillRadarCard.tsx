@@ -29,7 +29,7 @@ export function SkillRadarCard({
   return (
     <section
       aria-labelledby="skill-radar-title"
-      className={cn('rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6', className)}
+      className={cn('surface-card p-5 sm:p-6', className)}
     >
       <h2 id="skill-radar-title" className="text-lg font-bold text-foreground">
         Năng lực 4 kỹ năng
@@ -57,7 +57,7 @@ export function SkillRadarCard({
         </ResponsiveContainer>
       </div>
 
-      <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+      <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {skills.map((skill) => {
           const point = points.find((item) => item.skill === skill.skill);
           const trend = trendText(skill.trend);
@@ -71,7 +71,7 @@ export function SkillRadarCard({
               <p className="mt-0.5 text-sm text-muted-foreground tabular-nums">
                 {skill.dataStatus === 'NONE' ? 'Chưa làm' : rateText(skill.skill, skill.rate)}
                 {point?.note === 'Ít dữ liệu' && (
-                  <span className="ml-1.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-xs text-subtle">
+                  <span className="ml-1.5 rounded-full bg-background px-1.5 py-0.5 text-xs text-subtle">
                     Ít dữ liệu
                   </span>
                 )}

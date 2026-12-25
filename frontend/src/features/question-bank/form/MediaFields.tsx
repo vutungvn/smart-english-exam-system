@@ -104,14 +104,14 @@ export function MediaFields({
   return (
     <div className="space-y-3">
       {partChanged && !readOnly && kinds.length > 0 && (
-        <p className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <p className="flex items-start gap-2 rounded-xl bg-warning-soft px-3 py-2 text-sm text-on-warning-soft">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           Bạn vừa đổi kỹ năng/Part. Lưu thay đổi trước rồi mới tải tệp cho Part mới.
         </p>
       )}
 
       {kinds.length > 0 && (
-        <div className="grid items-start gap-3 sm:grid-cols-2">{kinds.map(slot)}</div>
+        <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">{kinds.map(slot)}</div>
       )}
 
       {groupKinds.length > 0 && (

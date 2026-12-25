@@ -20,10 +20,7 @@ export function RecentAuditCard({ className }: { className?: string }) {
   return (
     <section
       aria-labelledby="recent-audit-title"
-      className={cn(
-        'flex flex-col rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6',
-        className,
-      )}
+      className={cn('flex flex-col surface-card p-5 sm:p-6', className)}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -44,11 +41,11 @@ export function RecentAuditCard({ className }: { className?: string }) {
       {isLoading ? (
         <ul aria-hidden className="mt-4 space-y-3">
           {Array.from({ length: RECENT_LIMIT }, (_, index) => (
-            <li key={index} className="h-14 animate-pulse rounded-2xl bg-slate-100" />
+            <li key={index} className="h-14 animate-pulse rounded-2xl bg-border/60" />
           ))}
         </ul>
       ) : error && !data ? (
-        <div className="mt-4 flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl bg-slate-50 px-6 py-10 text-center text-sm text-muted-foreground">
+        <div className="mt-4 flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl bg-surface-low px-6 py-10 text-center text-sm text-muted-foreground">
           {toApiError(error).message}
           <button
             type="button"

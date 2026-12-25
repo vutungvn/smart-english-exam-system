@@ -19,9 +19,7 @@ export function AiAnalysisCard({ canResult }: { canResult: boolean }) {
   const statsQuery = useGetAbilityStatsQuery(undefined, { skip: !canResult });
 
   if (isLoading) {
-    return (
-      <div aria-busy className="h-32 animate-pulse rounded-3xl border border-border bg-white" />
-    );
+    return <div aria-busy className="h-32 animate-pulse surface-card" />;
   }
   if (!latest) return null;
 
@@ -32,9 +30,9 @@ export function AiAnalysisCard({ canResult }: { canResult: boolean }) {
   return (
     <section
       aria-labelledby="dashboard-analysis-title"
-      className="flex flex-col gap-4 rounded-3xl border border-primary/20 bg-accent/40 p-5 shadow-2xs sm:flex-row sm:items-center sm:p-6"
+      className="flex flex-col gap-4 surface-card p-5 sm:flex-row sm:items-center sm:p-6"
     >
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white text-brand">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-skill-speaking-soft text-skill-speaking">
         <BrainCircuit className="size-6" />
       </span>
       <div className="min-w-0 flex-1">
@@ -44,7 +42,7 @@ export function AiAnalysisCard({ canResult }: { canResult: boolean }) {
         >
           Phân tích năng lực bằng AI
           {kind === 'ANALYZED' && latest.statsChanged && (
-            <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-brand">
+            <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-brand">
               Số liệu đã thay đổi
             </span>
           )}
@@ -86,11 +84,11 @@ export function AiAnalysisCard({ canResult }: { canResult: boolean }) {
         )}
       </div>
       {kind === 'LOCKED' ? (
-        <ButtonLink to={PRACTICE_PATH} variant="secondary" className="h-10 sm:w-auto sm:px-5">
+        <ButtonLink to={PRACTICE_PATH} variant="secondary" className="h-11 sm:w-auto sm:px-5">
           Luyện đề
         </ButtonLink>
       ) : (
-        <ButtonLink to={ANALYSIS_PATH} className="h-10 sm:w-auto sm:px-5">
+        <ButtonLink to={ANALYSIS_PATH} className="h-11 sm:w-auto sm:px-5">
           {kind === 'INVITE' ? 'Phân tích ngay' : 'Xem phân tích'}
           <ArrowRight />
         </ButtonLink>

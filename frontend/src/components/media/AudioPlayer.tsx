@@ -71,7 +71,7 @@ export function AudioPlayer({ src, className }: AudioPlayerProps) {
       aria-label="Trình phát âm thanh"
       onContextMenu={(event) => event.preventDefault()}
       className={cn(
-        'flex h-13.5 w-full items-center gap-3 rounded-full bg-slate-100 px-2 select-none',
+        'flex h-13.5 w-full items-center gap-3 rounded-full bg-background px-2 select-none',
         className,
       )}
     >
@@ -112,13 +112,13 @@ export function AudioPlayer({ src, className }: AudioPlayerProps) {
         aria-label="Vị trí phát"
         aria-valuetext={`${formatTime(current)} trên ${formatTime(duration)}`}
         style={{
-          // Phần đã phát tô màu chính, phần còn lại xám (slate-300)
-          background: `linear-gradient(to right, var(--primary) ${progress}%, #cbd5e1 ${progress}%)`,
+          // Phần đã phát tô màu chính, phần còn lại xám
+          background: `linear-gradient(to right, var(--primary) ${progress}%, var(--navy-muted) ${progress}%)`,
         }}
         className="h-1.5 min-w-0 flex-1 cursor-pointer appearance-none rounded-full accent-primary outline-none focus-visible:ring-3 focus-visible:ring-primary/30 disabled:cursor-default [&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary"
       />
 
-      <span className="shrink-0 text-xs text-slate-600 tabular-nums">
+      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
         {formatTime(current)} / {formatTime(duration)}
       </span>
 
@@ -126,7 +126,7 @@ export function AudioPlayer({ src, className }: AudioPlayerProps) {
         type="button"
         onClick={toggleMute}
         aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
-        className="mr-1 flex size-9 shrink-0 items-center justify-center rounded-full text-slate-600 transition-colors outline-none hover:bg-white focus-visible:ring-3 focus-visible:ring-primary/30"
+        className="mr-1 flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-white focus-visible:ring-3 focus-visible:ring-primary/30"
       >
         {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
       </button>

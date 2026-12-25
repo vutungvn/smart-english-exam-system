@@ -57,7 +57,7 @@ import { AutoFillDialog } from '../auto-fill/AutoFillDialog';
 import { EXAM_LIST_PATH, examPreviewPath } from '../paths';
 import type { ExamsLocationState } from './ExamsPage';
 
-const outlineButton = 'h-10 rounded-xl bg-white px-4 font-semibold';
+const outlineButton = 'h-11 rounded-xl bg-white px-4 font-semibold';
 
 function toFormValues(exam: ExamDetail): ExamFormValues {
   return {
@@ -80,14 +80,14 @@ export function ExamBuilderPage() {
   if (!data) {
     const apiError = toApiError(error);
     return (
-      <div className="rounded-3xl border border-border bg-white">
+      <div className="surface-card">
         {apiError.code === 'EXAM_NOT_FOUND' ? (
           <EmptyState
             icon={FileQuestion}
             title="Không tìm thấy đề thi"
             description="Đề không tồn tại, đã bị xóa, hoặc là đề của giáo viên khác."
           >
-            <ButtonLink to={EXAM_LIST_PATH} className="h-10 w-auto px-5">
+            <ButtonLink to={EXAM_LIST_PATH} className="h-11 w-auto px-5">
               Về danh sách đề
             </ButtonLink>
           </EmptyState>
@@ -287,7 +287,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
           <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
             <ExamTypePill scale={exam.scoringScale} />
             <ExamStatusPill status={exam.status} />
-            <span className="text-slate-600">
+            <span className="text-muted-foreground">
               {exam.durationMinutes} phút ·{' '}
               <span className="font-semibold">
                 {expected ? `${exam.questionCount}/${expected}` : exam.questionCount} câu
@@ -350,7 +350,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
                   type="button"
                   disabled={!validation?.publishable}
                   onClick={() => setConfirm('publish')}
-                  className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-4 font-semibold shadow-md shadow-primary/30 hover:brightness-95"
+                  className="h-11 rounded-xl px-4 font-semibold"
                 >
                   <Send />
                   Xuất bản
@@ -366,7 +366,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
       {actionError && <FormAlert message={actionError} onClose={() => setActionError(undefined)} />}
 
       {published && (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-primary/20 bg-accent px-4 py-3 text-sm text-slate-700">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-primary/20 bg-accent px-4 py-3 text-sm text-foreground">
           <Info className="size-5 shrink-0 text-primary" />
           <p className="min-w-0 flex-1">
             Đề đang xuất bản nên không sửa được nội dung (Part, câu hỏi). Gỡ xuất bản để chỉnh sửa;
@@ -388,7 +388,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
         (Part · nội dung · kiểm tra). lg–1359px: 2 cột, khung kiểm tra nằm dưới danh sách Part.
         Màn hẹp: một cột, Part thành tab cuộn ngang ở trên.
       */}
-      <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)] min-[85rem]:grid-cols-[240px_minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)] min-[85rem]:grid-cols-[240px_minmax(0,1fr)_300px]">
         <div className="min-w-0 lg:sticky lg:top-24 lg:col-start-1 lg:row-start-1">
           <PartNav
             sections={exam.sections}
@@ -424,7 +424,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
               onRemoveSection={() => setConfirm({ removeSection: selected.id })}
             />
           ) : (
-            <div className="rounded-3xl border border-border bg-white">
+            <div className="surface-card">
               <EmptyState
                 icon={ListPlus}
                 title="Đề chưa có Part nào"
@@ -435,7 +435,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
                 }
               >
                 {!published && exam.scoringScale !== 'PERCENT' && (
-                  <Button className="h-10 rounded-xl px-5" disabled={busy} onClick={addAllParts}>
+                  <Button className="h-11 rounded-xl px-5" disabled={busy} onClick={addAllParts}>
                     <ListPlus />
                     Thêm đủ {missingParts.length} Part
                   </Button>
@@ -453,17 +453,14 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
               onGoToSection={goToSection}
             />
           ) : validationQuery.error ? (
-            <div className="rounded-3xl border border-border bg-white">
+            <div className="surface-card">
               <ErrorState
                 message={toApiError(validationQuery.error).message}
                 onRetry={() => void validationQuery.refetch()}
               />
             </div>
           ) : (
-            <div
-              aria-hidden
-              className="h-72 animate-pulse rounded-3xl border border-border bg-white"
-            />
+            <div aria-hidden className="h-72 animate-pulse surface-card" />
           )}
         </div>
       </div>
@@ -541,7 +538,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
           <>
             <Button
               variant="outline"
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
               disabled={confirming}
               onClick={() => setConfirm(null)}
             >
@@ -550,10 +547,10 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
             <Button
               disabled={confirming}
               className={cn(
-                'h-10 rounded-xl px-4 font-semibold',
+                'h-11 rounded-xl px-4 font-semibold',
                 confirmDialog?.danger
                   ? 'bg-destructive text-white hover:bg-destructive/90'
-                  : 'bg-linear-to-r from-primary to-brand shadow-md shadow-primary/30 hover:brightness-95',
+                  : 'bg-primary',
               )}
               onClick={() => {
                 if (!confirmDialog) return;
@@ -569,7 +566,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
           </>
         }
       >
-        <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
+        <p className="rounded-xl bg-surface-low px-4 py-3 text-sm font-medium text-foreground">
           {exam.title}
         </p>
       </AppDialog>
@@ -594,7 +591,7 @@ function MoreMenu({ published, onDelete }: { published: boolean; onDelete: () =>
           align="end"
           sideOffset={6}
           collisionPadding={16}
-          className="z-50 w-56 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-slate-900/10"
+          className="z-50 w-56 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10"
         >
           <DropdownMenu.Item
             disabled={published}
@@ -619,14 +616,14 @@ function BuilderSkeleton() {
   return (
     <div aria-busy className="space-y-6">
       <div className="space-y-3">
-        <div className="h-4 w-48 animate-pulse rounded bg-slate-200/70" />
-        <div className="h-8 w-72 animate-pulse rounded bg-slate-200/70" />
-        <div className="h-6 w-96 max-w-full animate-pulse rounded bg-slate-200/70" />
+        <div className="h-4 w-48 animate-pulse rounded bg-border/60" />
+        <div className="h-8 w-72 animate-pulse rounded bg-border/60" />
+        <div className="h-6 w-96 max-w-full animate-pulse rounded bg-border/60" />
       </div>
-      <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] min-[85rem]:grid-cols-[240px_minmax(0,1fr)_300px]">
-        <div className="hidden h-80 animate-pulse rounded-3xl border border-border bg-white lg:block" />
-        <div className="h-96 animate-pulse rounded-3xl border border-border bg-white" />
-        <div className="hidden h-72 animate-pulse rounded-3xl border border-border bg-white min-[85rem]:block" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] min-[85rem]:grid-cols-[240px_minmax(0,1fr)_300px]">
+        <div className="hidden h-80 animate-pulse surface-card lg:block" />
+        <div className="h-96 animate-pulse surface-card" />
+        <div className="hidden h-72 animate-pulse surface-card min-[85rem]:block" />
       </div>
     </div>
   );

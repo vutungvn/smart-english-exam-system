@@ -174,7 +174,7 @@ export function ExamFormDialog({
           <Button
             type="button"
             variant="ghost"
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
             disabled={isSubmitting}
             onClick={() => onOpenChange(false)}
           >
@@ -183,7 +183,7 @@ export function ExamFormDialog({
           <SubmitButton
             form="exam-form"
             loading={isSubmitting}
-            className="h-10 w-auto px-5 text-sm"
+            className="h-11 w-auto px-5 text-sm"
           >
             {editing ? 'Lưu thông tin' : 'Tạo và soạn đề'}
           </SubmitButton>
@@ -216,10 +216,14 @@ export function ExamFormDialog({
         </FormField>
 
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-slate-700">
-            Loại đề <span className="text-rose-500">*</span>
+          <p className="text-xs font-semibold text-foreground">
+            Loại đề <span className="text-destructive">*</span>
           </p>
-          <div role="radiogroup" aria-label="Loại đề" className="grid gap-3 sm:grid-cols-3">
+          <div
+            role="radiogroup"
+            aria-label="Loại đề"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+          >
             {SCALES.map((item) => {
               const meta = EXAM_TYPE_META[item];
               const Icon = meta.icon;
@@ -236,13 +240,13 @@ export function ExamFormDialog({
                     'flex items-start gap-3 rounded-2xl border p-3 text-left transition-all outline-none focus-visible:ring-3 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-col sm:gap-2',
                     active
                       ? 'border-primary bg-accent ring-1 ring-primary'
-                      : 'border-border hover:border-slate-300 hover:bg-slate-50',
+                      : 'border-border hover:border-primary/40 hover:bg-surface-low',
                   )}
                 >
                   <span
                     className={cn(
                       'flex size-9 shrink-0 items-center justify-center rounded-xl',
-                      active ? 'bg-primary text-white' : 'bg-slate-100 text-slate-600',
+                      active ? 'bg-primary text-white' : 'bg-background text-muted-foreground',
                     )}
                   >
                     <Icon className="size-4.5" />
@@ -265,7 +269,7 @@ export function ExamFormDialog({
           )}
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <FormField
             id="exam-duration"
             label="Thời gian làm bài (phút)"

@@ -30,7 +30,7 @@ export function PracticeSetList({ items }: { items: PracticeSetItem[] }) {
           <FormAlert message={actions.error} onClose={actions.clearError} />
         </div>
       )}
-      <ul className="divide-y divide-border rounded-2xl border border-border">
+      <ul className="divide-y divide-border rounded-2xl bg-surface-low">
         {items.map((item) => (
           <PracticeSetRow
             key={item.id}
@@ -58,7 +58,7 @@ export function PracticeSetList({ items }: { items: PracticeSetItem[] }) {
             <Button
               type="button"
               variant="ghost"
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
               disabled={actions.discarding}
               onClick={closeDialog}
             >
@@ -67,7 +67,7 @@ export function PracticeSetList({ items }: { items: PracticeSetItem[] }) {
             <Button
               type="button"
               disabled={actions.discarding}
-              className="h-10 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
+              className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
               onClick={() => {
                 if (!discarding) return;
                 void actions.discard(discarding.id).then((ok) => ok && setDiscarding(null));
@@ -139,7 +139,7 @@ function PracticeSetRow({
           <Button
             type="button"
             variant="ghost"
-            className="h-9 rounded-xl px-3 text-slate-600"
+            className="h-9 rounded-xl px-3 text-muted-foreground"
             onClick={onDiscard}
           >
             <Trash2 />

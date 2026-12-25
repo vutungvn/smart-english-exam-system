@@ -20,9 +20,9 @@ export function ContentLockNotice({ lock, target, transcript = false }: ContentL
   return (
     <div
       role="status"
-      className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+      className="flex items-start gap-3 rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-on-warning-soft"
     >
-      <Lock className="mt-0.5 size-4 shrink-0 text-amber-600" />
+      <Lock className="mt-0.5 size-4 shrink-0 text-on-warning-soft" />
       <div className="min-w-0 space-y-1">
         <p className="font-semibold">
           {lock.reason === 'PUBLISHED_EXAM'
@@ -33,7 +33,7 @@ export function ContentLockNotice({ lock, target, transcript = false }: ContentL
           Để bài làm của học viên không bị đổi giữa chừng, chỉ sửa được {editable}; các ô mờ bị
           khóa.
         </p>
-        <p className="text-amber-800">
+        <p className="text-on-warning-soft">
           {lock.reason === 'PUBLISHED_EXAM'
             ? 'Muốn sửa nội dung: gỡ xuất bản đề, chờ các bài đang làm nộp xong rồi sửa.'
             : 'Các bài này tự nộp khi hết giờ; sau đó sửa được bình thường.'}

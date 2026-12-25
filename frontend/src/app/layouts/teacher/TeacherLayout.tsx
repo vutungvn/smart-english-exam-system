@@ -7,7 +7,6 @@ import {
   FileUp,
   Layers,
   ListChecks,
-  UserRound,
 } from 'lucide-react';
 import { PERMISSION, useHasPermission } from '@/features/auth/permissions';
 import { useMyBankCounts } from '@/features/question-bank/hooks/use-question-counts';
@@ -49,7 +48,6 @@ const SECTIONS: SidebarSection[] = [
       permission: PERMISSION.GRADING_VIEW,
     },
   ],
-  [{ to: '/teacher/profile', label: 'Hồ sơ cá nhân', icon: UserRound }],
 ];
 
 // Khung khu vực giáo viên `/teacher/*`
@@ -89,16 +87,16 @@ function MyBankCard({ onNavigate }: { onNavigate?: () => void }) {
   const canCreate = useHasPermission(PERMISSION.QUESTION_CREATE);
 
   return (
-    <div className="rounded-2xl border border-primary/20 bg-accent p-4">
-      <p className="text-xs font-bold tracking-wider text-brand uppercase">Ngân hàng của bạn</p>
+    <div className="rounded-3xl bg-navy-surface p-4">
+      <p className="text-sm font-semibold text-white">Ngân hàng của bạn</p>
       <dl className="mt-3 grid grid-cols-2 gap-2">
         {[
           { label: 'Câu hỏi', value: questions },
           { label: 'Nhóm câu', value: groups },
         ].map(({ label, value }) => (
-          <div key={label} className="rounded-xl bg-white px-3 py-2">
-            <dt className="text-[11px] text-subtle">{label}</dt>
-            <dd className="text-lg font-bold text-foreground">{value ?? '–'}</dd>
+          <div key={label} className="rounded-xl bg-navy px-3 py-2">
+            <dt className="text-xs text-navy-muted">{label}</dt>
+            <dd className="text-lg font-bold text-white tabular-nums">{value ?? '–'}</dd>
           </div>
         ))}
       </dl>
@@ -106,7 +104,7 @@ function MyBankCard({ onNavigate }: { onNavigate?: () => void }) {
         <Link
           to="/teacher/questions/new"
           onClick={onNavigate}
-          className="mt-3 flex items-center justify-between text-xs font-semibold text-brand hover:underline"
+          className="mt-3 flex items-center justify-between text-xs font-semibold text-highlight hover:underline"
         >
           Tạo câu hỏi mới
           <ChevronRight className="size-4" />

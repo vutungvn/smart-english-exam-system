@@ -22,7 +22,7 @@ import { RoleBadge, StatusBadge } from '../components/UserBadges';
 import { EditUserDialog, LockUserDialog, UnlockUserDialog } from '../components/UserDialogs';
 
 const LIST_PATH = adminPath('users');
-const outlineButton = 'h-10 rounded-xl bg-white px-4 shadow-2xs';
+const outlineButton = 'h-11 rounded-xl bg-white px-4';
 
 // Trang chi tiết người dùng `/admin/users/:id`: thông tin, hồ sơ theo vai trò, lịch sử đăng nhập
 export function AdminUserDetailPage() {
@@ -51,7 +51,7 @@ export function AdminUserDetailPage() {
           title="Chi tiết người dùng"
           description="Thông tin tài khoản và lịch sử đăng nhập"
         />
-        <section className="rounded-3xl border border-border bg-white shadow-2xs">
+        <section className="surface-card">
           {notFound ? (
             <EmptyState
               icon={apiError.code === 'ADMIN_ACCOUNT_PROTECTED' ? ShieldAlert : UserX}
@@ -66,7 +66,7 @@ export function AdminUserDetailPage() {
                   : 'Tài khoản không tồn tại hoặc đường dẫn không đúng.'
               }
             >
-              <ButtonLink to={LIST_PATH} className="h-10 w-auto px-5">
+              <ButtonLink to={LIST_PATH} className="h-11 w-auto px-5">
                 Về danh sách người dùng
               </ButtonLink>
             </EmptyState>
@@ -108,7 +108,7 @@ export function AdminUserDetailPage() {
 
       {flash && <SuccessBanner message={flash} onClose={() => setFlash(undefined)} />}
 
-      <section className="rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6">
+      <section className="surface-card p-5 sm:p-6">
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             <UserAvatar
@@ -137,10 +137,7 @@ export function AdminUserDetailPage() {
               Sửa thông tin
             </Button>
             {locked ? (
-              <Button
-                className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-4 shadow-md shadow-primary/30"
-                onClick={() => setDialog('unlock')}
-              >
+              <Button className="h-11 rounded-xl px-4" onClick={() => setDialog('unlock')}>
                 <LockOpen />
                 Mở khóa
               </Button>
@@ -171,7 +168,7 @@ export function AdminUserDetailPage() {
         )}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-5">
           <AccountInfoCard user={user} />
           <RoleProfileCard user={user} />
@@ -203,11 +200,11 @@ export function AdminUserDetailPage() {
 function DetailSkeleton() {
   return (
     <div aria-hidden className="space-y-6">
-      <div className="h-16 w-1/3 animate-pulse rounded-xl bg-slate-100" />
-      <div className="h-32 animate-pulse rounded-3xl bg-slate-100" />
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="h-80 animate-pulse rounded-3xl bg-slate-100 lg:col-span-5" />
-        <div className="h-80 animate-pulse rounded-3xl bg-slate-100 lg:col-span-7" />
+      <div className="h-16 w-1/3 animate-pulse rounded-xl bg-border/60" />
+      <div className="h-32 animate-pulse rounded-3xl bg-border/60" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="h-80 animate-pulse rounded-3xl bg-border/60 lg:col-span-5" />
+        <div className="h-80 animate-pulse rounded-3xl bg-border/60 lg:col-span-7" />
       </div>
     </div>
   );

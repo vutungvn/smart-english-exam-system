@@ -16,12 +16,12 @@ export function ActiveBadge({ active }: { active: boolean }) {
     <span
       className={cn(
         pillBase,
-        active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600',
+        active ? 'bg-success-soft text-success' : 'bg-background text-muted-foreground',
       )}
     >
       <span
         aria-hidden
-        className={cn('size-1.5 rounded-full', active ? 'bg-emerald-500' : 'bg-slate-400')}
+        className={cn('size-1.5 rounded-full', active ? 'bg-skill-listening' : 'bg-subtle')}
       />
       {active ? 'Đang dùng' : 'Đang ẩn'}
     </span>
@@ -32,7 +32,7 @@ export function ProtectedBadge() {
   return (
     <span
       title="Chương trình hệ thống: không ẩn, không xóa được"
-      className={cn(pillBase, 'bg-amber-50 text-amber-700')}
+      className={cn(pillBase, 'bg-warning-soft text-on-warning-soft')}
     >
       <ShieldCheck className="size-3.5" />
       Hệ thống

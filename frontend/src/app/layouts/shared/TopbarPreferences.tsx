@@ -26,7 +26,7 @@ const THEMES: PreferenceOption[] = [
 ];
 
 const triggerClass =
-  'flex h-10 items-center justify-center gap-1.5 rounded-xl text-slate-600 outline-none hover:bg-accent hover:text-brand focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent data-[state=open]:text-brand';
+  'flex h-11 items-center justify-center gap-1.5 rounded-xl text-foreground lg:bg-white lg:shadow-card outline-none hover:bg-accent hover:text-brand focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent data-[state=open]:text-brand';
 
 export function LanguageMenu() {
   return (
@@ -38,7 +38,7 @@ export function LanguageMenu() {
         <button
           type="button"
           aria-label="Ngôn ngữ: Tiếng Việt"
-          className={cn(triggerClass, 'w-10 sm:w-auto sm:px-2.5')}
+          className={cn(triggerClass, 'w-11 sm:w-auto sm:px-3')}
         >
           <Languages className="size-5" />
           <span className="hidden text-xs font-bold sm:inline">VI</span>
@@ -55,7 +55,7 @@ export function ThemeMenu() {
       options={THEMES}
       value="light"
       trigger={
-        <button type="button" aria-label="Giao diện: Sáng" className={cn(triggerClass, 'w-10')}>
+        <button type="button" aria-label="Giao diện: Sáng" className={cn(triggerClass, 'w-11')}>
           <Sun className="size-5" />
         </button>
       }
@@ -80,7 +80,7 @@ function PreferenceMenu({ label, options, value, trigger }: PreferenceMenuProps)
           align="end"
           sideOffset={8}
           collisionPadding={16}
-          className="z-50 w-56 rounded-2xl border border-border bg-white p-1.5 shadow-xl shadow-slate-900/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-56 rounded-2xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           <DropdownMenu.Label className="px-3 pt-1.5 pb-1 text-[11px] font-bold tracking-wider text-subtle uppercase">
             {label}

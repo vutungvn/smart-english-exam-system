@@ -15,10 +15,10 @@ export const IMPORT_LIMITS = {
 export type IssueSheet = ImportIssue['sheet'];
 
 export const SHEET_META: Record<IssueSheet, { label: string; pill: string }> = {
-  file: { label: 'Tệp', pill: 'bg-slate-100 text-slate-700' },
-  groups: { label: 'groups', pill: 'bg-violet-50 text-violet-700' },
+  file: { label: 'Tệp', pill: 'bg-background text-foreground' },
+  groups: { label: 'groups', pill: 'bg-skill-speaking-soft text-skill-speaking-ink' },
   questions: { label: 'questions', pill: 'bg-accent text-brand' },
-  media: { label: 'media/', pill: 'bg-amber-50 text-amber-700' },
+  media: { label: 'media/', pill: 'bg-warning-soft text-on-warning-soft' },
 };
 
 export const SHEET_ORDER: readonly IssueSheet[] = ['file', 'groups', 'questions', 'media'];

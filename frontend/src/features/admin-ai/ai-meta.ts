@@ -28,8 +28,8 @@ export const AI_ERROR_LABELS: Record<AiErrorType, { label: string; hint: string 
 
 export const AI_MODEL_ROLE_LABELS: Record<AiModelRole, { label: string; tone: string }> = {
   PRIMARY: { label: 'Model chính', tone: 'bg-accent text-brand' },
-  FALLBACK: { label: 'Dự phòng', tone: 'bg-amber-50 text-amber-700' },
-  OTHER: { label: 'Không còn dùng', tone: 'bg-slate-100 text-slate-600' },
+  FALLBACK: { label: 'Dự phòng', tone: 'bg-warning-soft text-on-warning-soft' },
+  OTHER: { label: 'Không còn dùng', tone: 'bg-background text-muted-foreground' },
 };
 
 /** Ngưỡng cảnh báo khối "Hôm nay": đã dùng từ 80% tổng lượt */

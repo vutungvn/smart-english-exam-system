@@ -7,7 +7,7 @@ import { formatLatency, formatTokens } from '../ai-meta';
 /** Bốn thẻ chỉ số của kỳ: lượt gọi, tỉ lệ thành công, token, độ trễ */
 export function AiUsageStatCards({ summary }: { summary: AiUsageSummary }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard
         title="Lượt gọi AI"
         icon={Activity}
@@ -21,7 +21,7 @@ export function AiUsageStatCards({ summary }: { summary: AiUsageSummary }) {
       <StatCard
         title="Tỉ lệ thành công"
         icon={CircleCheck}
-        tone="bg-emerald-50 text-emerald-600"
+        tone="bg-success-soft text-success"
         value={formatPercent(summary.successRate)}
         caption={`${formatNumber(summary.success)} lượt thành công`}
       >
@@ -32,7 +32,7 @@ export function AiUsageStatCards({ summary }: { summary: AiUsageSummary }) {
       <StatCard
         title="Token"
         icon={Coins}
-        tone="bg-amber-50 text-amber-600"
+        tone="bg-warning-soft text-on-warning-soft"
         value={formatTokens(summary.inputTokens + summary.outputTokens)}
         caption="Gói miễn phí, không quy ra tiền"
       >
@@ -43,7 +43,7 @@ export function AiUsageStatCards({ summary }: { summary: AiUsageSummary }) {
       <StatCard
         title="Độ trễ trung bình"
         icon={Timer}
-        tone="bg-violet-50 text-violet-600"
+        tone="bg-skill-speaking-soft text-skill-speaking"
         value={formatLatency(summary.avgLatencyMs)}
         caption="Chỉ tính lượt thành công"
       >
@@ -55,7 +55,7 @@ export function AiUsageStatCards({ summary }: { summary: AiUsageSummary }) {
 
 export function AiUsageStatCardsSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {Array.from({ length: 4 }, (_, index) => (
         <StatCardSkeleton key={index} />
       ))}

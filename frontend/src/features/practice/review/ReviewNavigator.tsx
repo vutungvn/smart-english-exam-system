@@ -42,7 +42,7 @@ export function ReviewNavigator({ sections, onJump }: ReviewNavigatorProps) {
                   >
                     {question.number}
                     {question.isFlagged && (
-                      <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-amber-500 ring-2 ring-white" />
+                      <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-warning ring-2 ring-white" />
                     )}
                   </button>
                 );
@@ -52,7 +52,7 @@ export function ReviewNavigator({ sections, onJump }: ReviewNavigatorProps) {
         </div>
       ))}
 
-      <ul className="grid grid-cols-2 gap-1.5 border-t border-border pt-3 text-xs text-slate-600">
+      <ul className="grid grid-cols-2 gap-1.5 border-t border-border pt-3 text-xs text-muted-foreground">
         {legend.map((outcome) => (
           <li key={outcome} className="flex items-center gap-2">
             <span className={cn('size-3 rounded border', OUTCOME_META[outcome].cell)} />
@@ -60,7 +60,7 @@ export function ReviewNavigator({ sections, onJump }: ReviewNavigatorProps) {
           </li>
         ))}
         <li className="col-span-2 flex items-center gap-2">
-          <span className="size-2.5 rounded-full bg-amber-500" /> Đã đánh dấu
+          <span className="size-2.5 rounded-full bg-warning" /> Đã đánh dấu
         </li>
       </ul>
     </div>

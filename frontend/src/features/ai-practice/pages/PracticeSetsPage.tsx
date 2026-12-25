@@ -29,7 +29,7 @@ export function PracticeSetsPage() {
     body = (
       <div aria-busy className="space-y-2 p-4">
         {[0, 1, 2].map((key) => (
-          <div key={key} className="h-20 animate-pulse rounded-2xl bg-slate-100" />
+          <div key={key} className="h-20 animate-pulse rounded-2xl bg-border/60" />
         ))}
       </div>
     );
@@ -43,7 +43,7 @@ export function PracticeSetsPage() {
         description="Bộ luyện tập gồm câu Listening/Reading theo chủ đề bạn đang yếu, tạo từ trang Phân tích năng lực."
       >
         {canCreate && (
-          <ButtonLink to={newPracticeSetPath()} className="h-10 w-auto px-5">
+          <ButtonLink to={newPracticeSetPath()} className="h-11 w-auto px-5">
             Tạo bộ luyện tập
           </ButtonLink>
         )}
@@ -69,26 +69,28 @@ export function PracticeSetsPage() {
         description="Các bộ bạn đã tạo, mới nhất trước. Làm lại bao nhiêu lần cũng được, mỗi lần là một bài làm mới."
         actions={
           canCreate && (
-            <ButtonLink to={newPracticeSetPath()} className="h-10 w-auto px-4">
+            <ButtonLink to={newPracticeSetPath()} className="h-11 w-auto px-4">
               <Plus />
               Tạo bộ mới
             </ButtonLink>
           )
         }
       />
-      <div className="rounded-3xl border border-border bg-white shadow-2xs">{body}</div>
+      <div className="surface-card">{body}</div>
       {meta && meta.totalPages > 1 && (
-        <Pagination
-          page={meta.page}
-          totalPages={meta.totalPages}
-          limit={limit}
-          pageSizes={PRACTICE_SETS_PAGE_SIZES}
-          onPageChange={setPage}
-          onLimitChange={(value) => {
-            setLimit(value);
-            setPage(1);
-          }}
-        />
+        <div className="surface-card px-5 py-4 sm:px-6">
+          <Pagination
+            page={meta.page}
+            totalPages={meta.totalPages}
+            limit={limit}
+            pageSizes={PRACTICE_SETS_PAGE_SIZES}
+            onPageChange={setPage}
+            onLimitChange={(value) => {
+              setLimit(value);
+              setPage(1);
+            }}
+          />
+        </div>
       )}
     </div>
   );

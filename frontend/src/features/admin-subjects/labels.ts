@@ -6,7 +6,7 @@ export const subjectPath = (id: string) => `${SUBJECTS_PATH}/${id}`;
 
 export const CATEGORY_META: Record<SubjectCategory, { label: string; pill: string }> = {
   TOEIC: { label: 'TOEIC', pill: 'bg-accent text-brand' },
-  IELTS: { label: 'IELTS', pill: 'bg-rose-50 text-rose-700' },
+  IELTS: { label: 'IELTS', pill: 'bg-danger-soft text-on-danger-soft' },
 };
 
 export const CATEGORIES = Object.keys(CATEGORY_META) as SubjectCategory[];

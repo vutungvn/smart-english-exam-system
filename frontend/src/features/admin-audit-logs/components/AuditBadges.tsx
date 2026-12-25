@@ -35,7 +35,7 @@ export function ActorCell({ actor }: { actor: AuditLogActor | null }) {
   if (!actor) {
     return (
       <div className="flex items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-subtle">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-background text-subtle">
           <UserX className="size-4" />
         </span>
         <span className="text-sm text-subtle italic">Tài khoản đã bị xóa</span>

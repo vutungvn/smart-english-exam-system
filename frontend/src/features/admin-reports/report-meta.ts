@@ -77,15 +77,15 @@ export const SCALE_META: Record<ScoringScale, { label: string; short: string; pi
   TOEIC_SW: {
     label: 'TOEIC Speaking & Writing',
     short: 'SW',
-    pill: 'bg-violet-50 text-violet-700',
+    pill: 'bg-skill-speaking-soft text-skill-speaking-ink',
   },
-  PERCENT: { label: 'Thang %', short: 'Thang %', pill: 'bg-slate-100 text-slate-600' },
+  PERCENT: { label: 'Thang %', short: 'Thang %', pill: 'bg-background text-muted-foreground' },
 };
 
 export const EXAM_STATUS_META: Record<ExamStatus, { label: string; pill: string }> = {
-  PUBLISHED: { label: 'Đang xuất bản', pill: 'bg-emerald-50 text-emerald-700' },
-  UNPUBLISHED: { label: 'Đã gỡ', pill: 'bg-slate-100 text-slate-600' },
-  DRAFT: { label: 'Nháp', pill: 'bg-amber-50 text-amber-700' },
+  PUBLISHED: { label: 'Đang xuất bản', pill: 'bg-success-soft text-success' },
+  UNPUBLISHED: { label: 'Đã gỡ', pill: 'bg-background text-muted-foreground' },
+  DRAFT: { label: 'Nháp', pill: 'bg-warning-soft text-on-warning-soft' },
 };
 
 export const ACTIVITY_OPTIONS: { value: StudentActivity; label: string }[] = [
@@ -121,8 +121,8 @@ export const QUESTION_SORT_OPTIONS: { value: QuestionUsageSort; label: string }[
 
 /** Màu thanh tỉ lệ đúng: < 50% đỏ, < 70% vàng, còn lại xanh */
 export function scoreTone(value: number | null): string {
-  if (value === null) return 'bg-slate-200';
-  if (value < 50) return 'bg-rose-500';
-  if (value < 70) return 'bg-amber-400';
-  return 'bg-emerald-500';
+  if (value === null) return 'bg-border';
+  if (value < 50) return 'bg-destructive';
+  if (value < 70) return 'bg-warning';
+  return 'bg-skill-listening';
 }

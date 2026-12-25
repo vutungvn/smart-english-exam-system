@@ -43,7 +43,7 @@ export function QuestionTable({
     >
       <table className="w-full min-w-215 text-left text-sm">
         <thead>
-          <tr className="border-b border-border text-xs font-semibold tracking-wider whitespace-nowrap text-subtle uppercase">
+          <tr className="border-b border-border bg-surface-low text-xs font-semibold whitespace-nowrap text-muted-foreground">
             {selection && (
               <th scope="col" className="w-10 py-1.5 pl-3">
                 <SelectCheckbox
@@ -88,7 +88,7 @@ export function QuestionTable({
                 key={question.id}
                 onClick={() => void navigate(detailPath)}
                 className={cn(
-                  'cursor-pointer align-top transition-colors hover:bg-slate-50',
+                  'cursor-pointer align-top transition-colors hover:bg-surface-low',
                   selection?.has(question.id) && 'bg-accent/60 hover:bg-accent',
                 )}
               >
@@ -103,7 +103,7 @@ export function QuestionTable({
                     />
                   </td>
                 )}
-                <td className={cn('max-w-md py-4 pr-4', selection ? 'pl-2' : 'pl-5')}>
+                <td className={cn('max-w-md min-w-56 py-4 pr-4', selection ? 'pl-2' : 'pl-5')}>
                   {/* Link thật cho bàn phím và trình đọc màn hình; cả hàng bấm được cho chuột */}
                   <Link
                     to={detailPath}
@@ -115,7 +115,7 @@ export function QuestionTable({
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle">
                     <span>{question.topic.name}</span>
                     {question.groupId && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 font-medium text-slate-600">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-background px-1.5 py-0.5 font-medium text-muted-foreground">
                         <Layers className="size-3" />
                         Nhóm · câu {question.orderInGroup}
                       </span>
@@ -125,7 +125,7 @@ export function QuestionTable({
                 <td className="px-4 py-4">
                   <div className="flex items-center gap-2 whitespace-nowrap">
                     <SkillPill skill={question.skill} />
-                    <span className="font-medium text-slate-600">Part {question.part}</span>
+                    <span className="font-medium text-muted-foreground">Part {question.part}</span>
                   </div>
                 </td>
                 <td className="px-4 py-4">
@@ -138,10 +138,10 @@ export function QuestionTable({
                   {mine ? (
                     <span className="font-semibold text-primary">Bạn</span>
                   ) : (
-                    <span className="text-slate-700">{question.author.fullName}</span>
+                    <span className="text-foreground">{question.author.fullName}</span>
                   )}
                 </td>
-                <td className="px-4 py-4 whitespace-nowrap text-slate-600 tabular-nums">
+                <td className="px-4 py-4 whitespace-nowrap text-muted-foreground tabular-nums">
                   {formatDate(question.updatedAt)}
                 </td>
                 <td
@@ -185,7 +185,7 @@ function RowMenu({
           align="end"
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 w-44 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-slate-900/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-44 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           {/* Câu của người khác: chỉ xem, quyền sửa/xóa backend cũng chặn */}
           <DropdownMenu.Item onSelect={onView} className={cn(menuItem, 'text-foreground')}>
@@ -220,13 +220,13 @@ export function QuestionTableSkeleton({ rows }: { rows: number }) {
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-6 px-5 py-5">
           <div className="flex-1 space-y-2">
-            <div className="h-4 w-4/5 animate-pulse rounded bg-slate-100" />
-            <div className="h-3 w-1/3 animate-pulse rounded bg-slate-100" />
+            <div className="h-4 w-4/5 animate-pulse rounded bg-border/60" />
+            <div className="h-3 w-1/3 animate-pulse rounded bg-border/60" />
           </div>
-          <div className="hidden h-6 w-28 animate-pulse rounded-full bg-slate-100 sm:block" />
-          <div className="hidden h-6 w-20 animate-pulse rounded-full bg-slate-100 md:block" />
-          <div className="hidden h-6 w-20 animate-pulse rounded-full bg-slate-100 lg:block" />
-          <div className="h-4 w-20 animate-pulse rounded bg-slate-100" />
+          <div className="hidden h-6 w-28 animate-pulse rounded-full bg-border/60 sm:block" />
+          <div className="hidden h-6 w-20 animate-pulse rounded-full bg-border/60 md:block" />
+          <div className="hidden h-6 w-20 animate-pulse rounded-full bg-border/60 lg:block" />
+          <div className="h-4 w-20 animate-pulse rounded bg-border/60" />
         </div>
       ))}
     </div>

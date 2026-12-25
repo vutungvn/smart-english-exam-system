@@ -33,7 +33,7 @@ interface ActionDialogProps {
   onDone: (message: string) => void;
 }
 
-const cancelButton = 'h-10 rounded-xl px-4';
+const cancelButton = 'h-11 rounded-xl px-4';
 
 // ---------------------------------------------------------------------------------------------
 // Sửa thông tin
@@ -115,7 +115,7 @@ export function EditUserDialog({ user, onClose, onDone }: ActionDialogProps) {
             form="edit-user-form"
             loading={busy}
             disabled={!detail}
-            className="h-10 w-auto px-5 text-sm"
+            className="h-11 w-auto px-5 text-sm"
           >
             <Save />
             Lưu thay đổi
@@ -136,8 +136,8 @@ export function EditUserDialog({ user, onClose, onDone }: ActionDialogProps) {
         <FormAlert message={toApiError(error).message} />
       ) : (
         <div aria-hidden className="space-y-4">
-          <div className="h-10 animate-pulse rounded-xl bg-slate-100" />
-          <div className="h-10 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-10 animate-pulse rounded-xl bg-border/60" />
+          <div className="h-10 animate-pulse rounded-xl bg-border/60" />
         </div>
       )}
     </AppDialog>
@@ -274,7 +274,7 @@ function EditUserForm({
       )}
 
       {user.role === 'TEACHER' && (
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <FormField
             id="edit-organization"
             label="Đơn vị công tác"
@@ -373,7 +373,7 @@ export function LockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
           </Button>
           <Button
             type="button"
-            className="h-10 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
+            className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
             disabled={busy}
             onClick={() => void confirm()}
           >
@@ -465,7 +465,7 @@ export function UnlockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
           <SubmitButton
             type="button"
             loading={busy}
-            className="h-10 w-auto px-5 text-sm"
+            className="h-11 w-auto px-5 text-sm"
             onClick={() => void confirm()}
           >
             {!busy && <LockOpen />}
@@ -479,7 +479,7 @@ export function UnlockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
           {error && <FormAlert message={error} />}
           <TargetUser user={user} />
           {next && (
-            <p className="rounded-2xl bg-accent px-4 py-3 text-sm text-slate-700">
+            <p className="rounded-2xl bg-accent px-4 py-3 text-sm text-foreground">
               Sau khi mở khóa, tài khoản trở về trạng thái{' '}
               <strong className="font-semibold text-foreground">{STATUS_META[next].label}</strong>
               {next === 'PENDING_VERIFICATION' &&

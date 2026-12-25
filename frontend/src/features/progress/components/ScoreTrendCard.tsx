@@ -76,12 +76,7 @@ export function ScoreTrendCard({
   const metric: TrendMetric = available.includes(picked) ? picked : (available[0] ?? 'percent');
 
   return (
-    <section
-      className={cn(
-        'flex flex-col rounded-3xl border border-border bg-white p-6 shadow-2xs',
-        className,
-      )}
-    >
+    <section className={cn('flex flex-col surface-card p-5 sm:p-6', className)}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h2 className="text-lg font-bold text-foreground">{title}</h2>
@@ -89,6 +84,7 @@ export function ScoreTrendCard({
         </div>
         {ranges && onRangeChange && (
           <Toggle
+            className="max-sm:w-full"
             label="Khoảng thời gian"
             options={ranges.map((value) => ({ value, label: RANGE_LABEL[value] }))}
             value={range}
@@ -108,9 +104,9 @@ export function ScoreTrendCard({
       )}
 
       {isLoading ? (
-        <div className="mt-4 h-64 animate-pulse rounded-2xl bg-slate-100 sm:h-72" />
+        <div className="mt-4 h-64 animate-pulse rounded-2xl bg-surface-low sm:h-72" />
       ) : error && !data ? (
-        <div className="mt-4 flex h-64 flex-col items-center justify-center gap-3 rounded-2xl bg-slate-50 text-center text-sm text-muted-foreground sm:h-72">
+        <div className="mt-4 flex h-64 flex-col items-center justify-center gap-3 rounded-2xl bg-surface-low text-center text-sm text-muted-foreground sm:h-72">
           {toApiError(error).message}
           <button
             type="button"
@@ -249,7 +245,7 @@ function TrendPlot({
               type="monotone"
               dataKey="value"
               stroke="var(--primary)"
-              strokeWidth={2}
+              strokeWidth={3}
               fill={`url(#${gradientId})`}
               dot={{ r: 4, fill: '#fff', stroke: 'var(--primary)', strokeWidth: 2 }}
               activeDot={{ r: 6, stroke: '#fff', strokeWidth: 2 }}
@@ -300,7 +296,7 @@ function TrendTooltip({
   if (!active || !row) return null;
   const { point } = row;
   return (
-    <div className="max-w-64 rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-slate-900/10">
+    <div className="max-w-64 rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-navy/10">
       <p className="font-semibold text-foreground">{point.exam.title}</p>
       <p className="text-muted-foreground">
         {modeLabel(point)} · {formatDateTime(point.submittedAt)}
@@ -335,7 +331,7 @@ function Toggle<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn('flex rounded-xl bg-background p-1', className)}
+      className={cn('flex rounded-xl bg-surface-low p-1', className)}
     >
       {options.map((option) => (
         <button
@@ -345,9 +341,9 @@ function Toggle<T extends string>({
           aria-checked={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+            'min-h-9 flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors',
             value === option.value
-              ? 'bg-white text-brand shadow-xs'
+              ? 'bg-primary text-white'
               : 'text-muted-foreground hover:text-foreground',
           )}
         >

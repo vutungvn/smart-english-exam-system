@@ -23,12 +23,7 @@ export function SectionCard({
   children,
 }: SectionCardProps) {
   return (
-    <section
-      className={cn(
-        'flex flex-col rounded-3xl border border-border bg-white p-6 shadow-2xs',
-        className,
-      )}
-    >
+    <section className={cn('flex flex-col surface-card p-6', className)}>
       <div className="flex items-start justify-between gap-4 border-b border-border pb-5">
         <div className="flex min-w-0 items-start gap-3.5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-accent text-primary">

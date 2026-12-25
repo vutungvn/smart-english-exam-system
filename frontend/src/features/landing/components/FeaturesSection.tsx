@@ -51,11 +51,11 @@ export function FeaturesSection() {
         description="Công nghệ hỗ trợ trọn vẹn từng bước trên hành trình chạm tới mục tiêu điểm số."
       />
 
-      <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {FEATURES.map(({ icon: Icon, title, description, tone }) => (
           <li
             key={title}
-            className="rounded-[20px] border border-border bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-[#c5d0fa] hover:shadow-xl hover:shadow-primary/10"
+            className="surface-card p-7 transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
           >
             <span className={cn('flex size-12 items-center justify-center rounded-[14px]', tone)}>
               <Icon className="size-6" />

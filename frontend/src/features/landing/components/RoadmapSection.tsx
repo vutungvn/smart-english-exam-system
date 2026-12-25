@@ -33,7 +33,7 @@ export function RoadmapSection() {
   return (
     <Section
       id="lo-trinh"
-      className="relative overflow-hidden bg-linear-to-br from-brand via-primary to-primary-light"
+      className="relative overflow-hidden bg-linear-to-br from-brand to-brand-deep"
     >
       <BrandPattern />
 
@@ -45,7 +45,7 @@ export function RoadmapSection() {
           description="Bắt đầu dễ dàng, tiến bộ rõ ràng mỗi ngày cùng sự đồng hành của AI."
         />
 
-        <ol className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(({ title, description, meta, icon: Icon }, index) => (
             <li
               key={title}
@@ -62,8 +62,8 @@ export function RoadmapSection() {
                 {String(index + 1).padStart(2, '0')}
               </span>
               <h3 className="mt-5 text-lg font-bold">{title}</h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-blue-100">{description}</p>
-              <p className="mt-6 flex items-center gap-2 border-t border-white/15 pt-4 text-xs font-medium text-blue-50">
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-white/85">{description}</p>
+              <p className="mt-6 flex items-center gap-2 border-t border-white/15 pt-4 text-xs font-medium text-white">
                 <Icon className="size-4 text-highlight" />
                 {meta}
               </p>

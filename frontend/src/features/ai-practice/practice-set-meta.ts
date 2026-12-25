@@ -31,8 +31,8 @@ export function practiceNowPath(
 }
 
 export const STATUS_META: Record<PracticeSetStatus, { label: string; pill: string }> = {
-  IN_PROGRESS: { label: 'Đang làm', pill: 'bg-amber-50 text-amber-700' },
-  NOT_SUBMITTED: { label: 'Chưa nộp', pill: 'bg-slate-100 text-slate-700' },
+  IN_PROGRESS: { label: 'Đang làm', pill: 'bg-warning-soft text-on-warning-soft' },
+  NOT_SUBMITTED: { label: 'Chưa nộp', pill: 'bg-background text-foreground' },
   SUBMITTED: { label: 'Đã nộp', pill: 'bg-success-soft text-success' },
 };
 

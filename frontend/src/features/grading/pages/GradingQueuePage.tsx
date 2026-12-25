@@ -84,7 +84,7 @@ export function GradingQueuePage() {
             <ButtonLink
               to={GRADING_AGREEMENT_PATH}
               variant="secondary"
-              className="h-10 w-auto rounded-xl px-4"
+              className="h-11 w-auto rounded-xl px-4"
             >
               <ChartColumn className="size-4" />
               Độ lệch AI chấm
@@ -94,7 +94,7 @@ export function GradingQueuePage() {
               onClick={() => void next.start({ scope: filters.scope, skill: filters.skill })}
               disabled={next.loading}
               title="Chấm ngẫu nhiên một câu AI đã chấm mà chưa thấy điểm AI, để đo độ lệch"
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
             >
               {next.loading ? <Loader2 className="animate-spin" /> : <EyeOff />}
               Chấm đối chiếu
@@ -107,7 +107,7 @@ export function GradingQueuePage() {
 
       <section
         aria-label="Bộ lọc"
-        className="flex flex-col gap-3 rounded-3xl border border-border bg-white p-4 shadow-2xs sm:p-5 lg:flex-row lg:items-end"
+        className="flex flex-col gap-3 surface-card p-4 sm:p-5 lg:flex-row lg:items-end"
       >
         <SegmentedControl<GradingTab>
           label="Trạng thái"
@@ -148,7 +148,7 @@ export function GradingQueuePage() {
       <section
         aria-label="Danh sách câu"
         aria-busy={isFetching}
-        className="overflow-hidden rounded-3xl border border-border bg-white shadow-2xs"
+        className="overflow-hidden surface-card"
       >
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-foreground">
@@ -192,14 +192,16 @@ export function GradingQueuePage() {
       </section>
 
       {meta && meta.total > 0 && (
-        <Pagination
-          page={filters.page}
-          totalPages={meta.totalPages}
-          limit={filters.limit}
-          pageSizes={GRADING_PAGE_SIZES}
-          onPageChange={(page) => update({ page })}
-          onLimitChange={(limit) => update({ limit })}
-        />
+        <div className="surface-card px-5 py-4 sm:px-6">
+          <Pagination
+            page={filters.page}
+            totalPages={meta.totalPages}
+            limit={filters.limit}
+            pageSizes={GRADING_PAGE_SIZES}
+            onPageChange={(page) => update({ page })}
+            onLimitChange={(limit) => update({ limit })}
+          />
+        </div>
       )}
     </div>
   );
@@ -238,7 +240,9 @@ function QueueRow({ item }: { item: TeacherReviewItem }) {
             {formatDateTime(item.submittedAt)}
           </p>
           {item.requestNote && (
-            <p className="mt-1 line-clamp-2 text-sm text-violet-800 italic">“{item.requestNote}”</p>
+            <p className="mt-1 line-clamp-2 text-sm text-skill-speaking-ink italic">
+              “{item.requestNote}”
+            </p>
           )}
         </div>
         <div className="flex items-center gap-4 sm:shrink-0">
@@ -250,7 +254,7 @@ function QueueRow({ item }: { item: TeacherReviewItem }) {
               </span>
             </p>
             {reviewed && (
-              <p className="flex items-center justify-end gap-1 text-violet-700">
+              <p className="flex items-center justify-end gap-1 text-skill-speaking-ink">
                 <UserCheck className="size-3.5" />
                 <span className="font-semibold">
                   {item.teacherScore}/{item.maxScore}

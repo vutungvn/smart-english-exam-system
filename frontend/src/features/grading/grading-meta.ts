@@ -12,7 +12,10 @@ export type OpenSkill = Extract<Skill, 'SPEAKING' | 'WRITING'>;
 
 export const REASON_META: Record<ReviewReason, { label: string; className: string }> = {
   AI_FAILED: { label: 'AI chấm lỗi', className: 'bg-danger-soft text-destructive' },
-  STUDENT_REQUEST: { label: 'Học viên yêu cầu', className: 'bg-violet-50 text-violet-700' },
+  STUDENT_REQUEST: {
+    label: 'Học viên yêu cầu',
+    className: 'bg-skill-speaking-soft text-skill-speaking-ink',
+  },
 };
 
 export const SKILL_LABELS: Record<OpenSkill, string> = {

@@ -5,7 +5,8 @@ interface SkillMeta {
   label: string;
   icon: typeof Headphones;
   bar: string; // màu thanh tiến độ
-  soft: string; // nền nhạt cho ô icon
+  soft: string; // nền nhạt của thẻ
+  ink: string; // chữ đậm trên nền nhạt
   iconColor: string;
   aiScored: boolean; // Speaking/Writing do AI chấm, là điểm ước lượng (D19)
 }
@@ -16,7 +17,8 @@ export const SKILL_META: Record<Skill, SkillMeta> = {
     label: 'Listening',
     icon: Headphones,
     bar: 'bg-skill-listening',
-    soft: 'bg-skill-listening/12',
+    soft: 'bg-skill-listening-soft',
+    ink: 'text-skill-listening-ink',
     iconColor: 'text-skill-listening',
     aiScored: false,
   },
@@ -24,7 +26,8 @@ export const SKILL_META: Record<Skill, SkillMeta> = {
     label: 'Reading',
     icon: BookOpen,
     bar: 'bg-skill-reading',
-    soft: 'bg-skill-reading/12',
+    soft: 'bg-skill-reading-soft',
+    ink: 'text-skill-reading-ink',
     iconColor: 'text-skill-reading',
     aiScored: false,
   },
@@ -32,7 +35,8 @@ export const SKILL_META: Record<Skill, SkillMeta> = {
     label: 'Speaking',
     icon: Mic,
     bar: 'bg-skill-speaking',
-    soft: 'bg-skill-speaking/12',
+    soft: 'bg-skill-speaking-soft',
+    ink: 'text-skill-speaking-ink',
     iconColor: 'text-skill-speaking',
     aiScored: true,
   },
@@ -40,8 +44,9 @@ export const SKILL_META: Record<Skill, SkillMeta> = {
     label: 'Writing',
     icon: PenLine,
     bar: 'bg-skill-writing',
-    soft: 'bg-skill-writing/15',
-    iconColor: 'text-amber-500',
+    soft: 'bg-skill-writing-soft',
+    ink: 'text-skill-writing-ink',
+    iconColor: 'text-skill-writing-ink',
     aiScored: true,
   },
 };

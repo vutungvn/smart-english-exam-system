@@ -1,4 +1,4 @@
-import { ArrowRight, CirclePlay, Timer } from 'lucide-react';
+import { Clock3, Play, Timer } from 'lucide-react';
 import type { InProgressAttempt } from '@/api/generated';
 import { ButtonLink } from '@/components/ButtonLink';
 import {
@@ -19,25 +19,24 @@ export function ContinueBanner({ attempt }: { attempt: InProgressAttempt }) {
   return (
     <section
       aria-label="Bài đang làm dở"
-      className="flex flex-col gap-4 rounded-3xl border border-primary/20 bg-accent p-4 sm:flex-row sm:items-center sm:p-5"
+      className="flex flex-col gap-4 rounded-3xl bg-warning-soft p-4 text-on-warning-soft shadow-card sm:flex-row sm:items-center sm:p-5"
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-primary to-brand text-white shadow-md shadow-primary/30">
-          <CirclePlay className="size-6" />
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white">
+          <Clock3 className="size-6" />
         </span>
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 font-bold text-foreground">
-            <span className="truncate">Bạn đang làm dở {attempt.exam.title}</span>
+          <p className="flex flex-wrap items-center gap-2 text-lg font-semibold text-foreground">
+            <span className="min-w-0 wrap-break-word">Bạn đang làm dở {attempt.exam.title}</span>
             {attempt.remainingSeconds !== null && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-brand">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-on-warning-soft tabular-nums">
                 <Timer className="size-3.5" />
                 còn {formatClock(attempt.remainingSeconds)}
               </span>
             )}
           </p>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {scope} · Đã làm {attempt.answeredCount}/{attempt.totalQuestions} câu ·{' '}
-            <span className="font-semibold text-brand">{percent}%</span>
+          <p className="mt-0.5 text-sm tabular-nums">
+            {scope} · Đã làm {attempt.answeredCount}/{attempt.totalQuestions} câu · {percent}%
           </p>
         </div>
       </div>
@@ -45,13 +44,13 @@ export function ContinueBanner({ attempt }: { attempt: InProgressAttempt }) {
         <ButtonLink
           to={examHomePath(attempt.exam)}
           variant="ghost"
-          className="h-10 w-auto px-3 text-slate-600"
+          className="flex-1 bg-white px-4 text-foreground sm:w-auto"
         >
           {isPracticeSet(attempt.exam) ? 'Bộ luyện tập' : 'Xem đề'}
         </ButtonLink>
-        <ButtonLink to={attemptPath(attempt.id)} className="h-10 w-auto px-4">
+        <ButtonLink to={attemptPath(attempt.id)} className="flex-1 px-5 sm:w-auto">
+          <Play />
           Làm tiếp
-          <ArrowRight />
         </ButtonLink>
       </div>
     </section>

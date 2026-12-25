@@ -17,10 +17,7 @@ export function SubmitButton({
       type="submit"
       size="lg"
       aria-busy={loading}
-      className={cn(
-        'h-11 w-full rounded-xl bg-linear-to-r from-primary to-brand font-semibold shadow-md shadow-primary/30 hover:brightness-95 active:scale-[0.99]',
-        className,
-      )}
+      className={cn('h-11 w-full rounded-xl font-semibold', className)}
       {...props}
       disabled={loading || disabled}
     >

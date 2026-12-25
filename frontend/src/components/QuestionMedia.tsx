@@ -37,7 +37,7 @@ export function QuestionMedia({
     return (
       <div
         className={cn(
-          'flex items-center gap-3 rounded-2xl border border-dashed border-border bg-slate-50 px-4 py-3',
+          'flex items-center gap-3 rounded-2xl border border-dashed border-border bg-surface-low px-4 py-3',
           className,
         )}
       >
@@ -45,7 +45,7 @@ export function QuestionMedia({
           <Icon className="size-4" />
         </span>
         <span className="min-w-0">
-          <span className="block text-sm font-semibold text-slate-700">{title}</span>
+          <span className="block text-sm font-semibold text-foreground">{title}</span>
           <span className="block text-xs text-subtle">{emptyHint ?? 'Chưa có tệp'}</span>
         </span>
       </div>
@@ -54,7 +54,7 @@ export function QuestionMedia({
 
   return (
     <figure className={cn('rounded-2xl border border-border bg-white p-3', className)}>
-      <figcaption className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
+      <figcaption className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
         <Icon className="size-4 text-primary" />
         {title}
       </figcaption>
@@ -79,7 +79,7 @@ function QuestionImage({ url, alt, draggable }: { url: string; alt: string; drag
       alt={alt}
       loading="lazy"
       draggable={draggable}
-      className="max-h-72 w-full rounded-xl bg-slate-50 object-contain"
+      className="max-h-72 w-full rounded-xl bg-surface-low object-contain"
     />
   );
 }

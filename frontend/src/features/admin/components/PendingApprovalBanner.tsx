@@ -8,9 +8,9 @@ export function PendingApprovalBanner({ count }: { count: number }) {
   return (
     <section
       aria-label="Việc cần xử lý"
-      className="flex flex-col gap-4 rounded-3xl border border-amber-200 bg-amber-50/70 p-5 sm:flex-row sm:items-center"
+      className="flex flex-col gap-4 rounded-3xl border border-warning/40 bg-warning-soft p-5 sm:flex-row sm:items-center"
     >
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-warning/20 text-on-warning-soft">
         <UserCheck className="size-6" />
       </span>
       <div className="min-w-0 flex-1">

@@ -116,14 +116,14 @@ function EditQuestion({ id }: { id: string }) {
   if (!data) {
     const apiError = toApiError(error);
     return (
-      <div className="rounded-3xl border border-border bg-white">
+      <div className="surface-card">
         {apiError.code === 'QUESTION_NOT_FOUND' || apiError.code === 'VALIDATION_ERROR' ? (
           <EmptyState
             icon={FileQuestion}
             title="Không tìm thấy câu hỏi"
             description="Câu hỏi không tồn tại hoặc đã bị xóa."
           >
-            <ButtonLink to={QUESTION_LIST_PATH} className="h-10 w-auto px-5">
+            <ButtonLink to={QUESTION_LIST_PATH} className="h-11 w-auto px-5">
               Về ngân hàng câu hỏi
             </ButtonLink>
           </EmptyState>
@@ -361,7 +361,7 @@ function QuestionEditor({
               <Button
                 type="button"
                 variant="destructive"
-                className="h-10 rounded-xl px-4"
+                className="h-11 rounded-xl px-4"
                 onClick={() => setDeleting(true)}
               >
                 <Trash2 />
@@ -372,7 +372,7 @@ function QuestionEditor({
         />
 
         {readOnly && (
-          <p className="flex items-start gap-2.5 rounded-2xl border border-primary/20 bg-accent px-4 py-3 text-sm text-slate-700">
+          <p className="flex items-start gap-2.5 rounded-2xl border border-primary/20 bg-accent px-4 py-3 text-sm text-foreground">
             <Eye className="mt-0.5 size-4 shrink-0 text-primary" />
             Câu hỏi của {question.author.fullName}. Bạn xem và dùng được khi tạo đề, nhưng chỉ tác
             giả mới sửa hoặc xóa được.
@@ -386,9 +386,9 @@ function QuestionEditor({
         {conflict && (
           <div
             role="alert"
-            className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+            className="flex flex-wrap items-center gap-3 rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-on-warning-soft"
           >
-            <TriangleAlert className="size-5 shrink-0 text-amber-600" />
+            <TriangleAlert className="size-5 shrink-0 text-on-warning-soft" />
             <p className="min-w-0 flex-1">
               Câu hỏi vừa được cập nhật ở nơi khác (tab hoặc thiết bị khác). Tải bản mới nhất rồi
               sửa lại; thay đổi chưa lưu ở đây sẽ mất.
@@ -406,7 +406,7 @@ function QuestionEditor({
           </div>
         )}
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <fieldset disabled={readOnly || isSubmitting} className="min-w-0 space-y-6">
             <FormSection
               step={1}
@@ -463,18 +463,18 @@ function QuestionEditor({
         {formError && <FormAlert message={formError} onClose={() => clearErrors('root.server')} />}
 
         {/* Thanh lưu dính đáy màn hình: form dài vẫn thấy nút Lưu */}
-        <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-white/95 px-4 py-3 shadow-lg shadow-slate-900/10 backdrop-blur">
+        <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-3xl bg-white/95 px-4 py-3 shadow-lg shadow-navy/10 backdrop-blur">
           {readOnly ? (
             <>
               <p className="mr-auto text-sm text-muted-foreground">Chế độ chỉ xem</p>
-              <ButtonLink to={returnPath} variant="secondary" className="h-10 w-auto px-4">
+              <ButtonLink to={returnPath} variant="secondary" className="h-11 w-auto px-4">
                 Về danh sách
               </ButtonLink>
             </>
           ) : (
             <>
               <div className="flex items-center gap-2">
-                <label htmlFor="status" className="text-sm font-medium text-slate-700">
+                <label htmlFor="status" className="text-sm font-medium text-foreground">
                   Trạng thái
                 </label>
                 <NativeSelect
@@ -498,7 +498,7 @@ function QuestionEditor({
               <div className="flex w-full gap-3 sm:w-auto">
                 <Link
                   to={returnPath}
-                  className="hidden h-10 items-center rounded-xl px-4 text-sm font-semibold text-slate-600 hover:bg-accent sm:flex"
+                  className="hidden h-11 items-center rounded-xl px-4 text-sm font-semibold text-muted-foreground hover:bg-accent sm:flex"
                 >
                   {isDirty ? 'Hủy' : 'Đóng'}
                 </Link>
@@ -506,7 +506,7 @@ function QuestionEditor({
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-10 flex-1 rounded-xl px-4 sm:flex-none"
+                    className="h-11 flex-1 rounded-xl px-4 sm:flex-none"
                     disabled={isSubmitting}
                     onClick={() => void handleSubmit((values) => save(values, true))()}
                   >
@@ -516,7 +516,7 @@ function QuestionEditor({
                 <SubmitButton
                   loading={isSubmitting}
                   disabled={editing && !isDirty}
-                  className="h-10 flex-1 px-5 text-sm sm:w-auto sm:flex-none"
+                  className="h-11 flex-1 px-5 text-sm sm:w-auto sm:flex-none"
                 >
                   <Save />
                   {editing ? 'Lưu thay đổi' : 'Lưu câu hỏi'}
@@ -545,16 +545,16 @@ function EditorSkeleton() {
   return (
     <div aria-busy className="space-y-6">
       <div className="space-y-3">
-        <div className="h-4 w-48 animate-pulse rounded bg-slate-200/70" />
-        <div className="h-8 w-64 animate-pulse rounded bg-slate-200/70" />
+        <div className="h-4 w-48 animate-pulse rounded bg-border/60" />
+        <div className="h-8 w-64 animate-pulse rounded bg-border/60" />
       </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           {[0, 1].map((i) => (
-            <div key={i} className="h-72 animate-pulse rounded-3xl border border-border bg-white" />
+            <div key={i} className="h-72 animate-pulse surface-card" />
           ))}
         </div>
-        <div className="h-96 animate-pulse rounded-3xl border border-border bg-white" />
+        <div className="h-96 animate-pulse surface-card" />
       </div>
     </div>
   );

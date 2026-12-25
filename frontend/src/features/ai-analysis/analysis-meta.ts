@@ -192,8 +192,8 @@ export function itemScope(item: Pick<AbilityItemView, 'kind' | 'skill' | 'part' 
 export const ASSESSMENT_LABEL: Record<AbilityAssessment, { label: string; tone: string }> = {
   WEAK: { label: 'Yếu', tone: 'bg-danger-soft text-destructive' },
   STRONG: { label: 'Mạnh', tone: 'bg-success-soft text-success' },
-  OK: { label: 'Ổn', tone: 'bg-slate-100 text-slate-600' },
-  INSUFFICIENT_DATA: { label: 'Chưa đủ mẫu', tone: 'bg-slate-100 text-subtle' },
+  OK: { label: 'Ổn', tone: 'bg-background text-muted-foreground' },
+  INSUFFICIENT_DATA: { label: 'Chưa đủ mẫu', tone: 'bg-background text-subtle' },
 };
 
 // ---------------------------------------------------------------

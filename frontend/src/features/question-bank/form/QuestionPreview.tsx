@@ -23,17 +23,17 @@ function StudentPreview({ values, rule }: { values: QuestionFormValues; rule?: P
   const count = rule?.optionCount ?? 0;
 
   return (
-    <section className="rounded-3xl border border-border bg-white p-5 shadow-2xs">
-      <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
+    <section className="surface-card p-5">
+      <h2 className="flex items-center gap-2 font-semibold text-foreground">
         <Eye className="size-4 text-primary" />
         Học viên sẽ thấy
       </h2>
 
-      <div className="mt-4 rounded-2xl border border-border bg-slate-50 p-4">
+      <div className="mt-4 border-t border-border pt-4">
         {rule ? (
           <div className="flex flex-wrap items-center gap-2">
             <SkillPill skill={rule.skill} />
-            <span className="text-xs font-medium text-slate-600">{partLabel(rule)}</span>
+            <span className="text-xs font-medium text-muted-foreground">{partLabel(rule)}</span>
           </div>
         ) : (
           <p className="text-xs text-subtle">Chưa chọn kỹ năng và Part</p>
@@ -42,12 +42,12 @@ function StudentPreview({ values, rule }: { values: QuestionFormValues; rule?: P
         {rule && rule.media !== 'none' && (
           <div className="mt-3 flex gap-2">
             {rule.media.includes('image') && (
-              <span className="flex h-16 flex-1 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white text-subtle">
+              <span className="flex h-16 flex-1 items-center justify-center rounded-xl border border-dashed border-navy-muted bg-white text-subtle">
                 <ImageIcon className="size-5" />
               </span>
             )}
             {rule.media.includes('audio') && (
-              <span className="flex h-16 flex-1 items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white text-xs text-subtle">
+              <span className="flex h-16 flex-1 items-center justify-center gap-2 rounded-xl border border-dashed border-navy-muted bg-white text-xs text-subtle">
                 <Headphones className="size-4" />
                 Âm thanh
               </span>
@@ -70,9 +70,9 @@ function StudentPreview({ values, rule }: { values: QuestionFormValues; rule?: P
             {OPTION_LABELS.slice(0, count).map((label, index) => (
               <li
                 key={label}
-                className="flex items-start gap-2.5 rounded-xl border border-border bg-white px-3 py-2 text-sm"
+                className="flex items-center gap-2.5 rounded-xl border border-border bg-surface-low px-3 py-2.5 text-sm"
               >
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-slate-300 text-[11px] font-bold text-slate-500">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-white text-xs font-semibold text-foreground">
                   {label}
                 </span>
                 <span
@@ -89,8 +89,8 @@ function StudentPreview({ values, rule }: { values: QuestionFormValues; rule?: P
         )}
 
         {rule?.type === 'SPOKEN_RESPONSE' && (
-          <div className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-white px-3 py-2.5 text-xs text-slate-600">
-            <span className="flex size-8 items-center justify-center rounded-full bg-skill-speaking/12 text-violet-700">
+          <div className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-white px-3 py-2.5 text-xs text-muted-foreground">
+            <span className="flex size-8 items-center justify-center rounded-full bg-skill-speaking/12 text-skill-speaking-ink">
               <Mic className="size-4" />
             </span>
             <span>
@@ -156,16 +156,18 @@ function RulesChecklist({ values, rule }: { values: QuestionFormValues; rule?: P
   const done = items.filter((item) => item.done).length;
 
   return (
-    <section className="rounded-3xl border border-border bg-white p-5 shadow-2xs">
+    <section className="surface-card p-5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
+        <h2 className="flex items-center gap-2 font-semibold text-foreground">
           <ListChecks className="size-4 text-primary" />
           Kiểm tra trước khi lưu
         </h2>
         <span
           className={cn(
             'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
-            done === items.length ? 'bg-success-soft text-success' : 'bg-slate-100 text-slate-600',
+            done === items.length
+              ? 'bg-success-soft text-success'
+              : 'bg-surface-low text-muted-foreground',
           )}
         >
           {done}/{items.length}
@@ -179,9 +181,9 @@ function RulesChecklist({ values, rule }: { values: QuestionFormValues; rule?: P
                 <Check className="size-3" strokeWidth={3} />
               </span>
             ) : (
-              <Circle className="size-5 text-slate-300" />
+              <Circle className="size-5 text-subtle" />
             )}
-            <span className={item.done ? 'text-slate-500' : 'font-medium text-foreground'}>
+            <span className={item.done ? 'text-muted-foreground' : 'font-medium text-foreground'}>
               {item.label}
             </span>
           </li>

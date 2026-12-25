@@ -1,17 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Popover } from 'radix-ui';
-import {
-  Bell,
-  BellOff,
-  CheckCheck,
-  CircleCheck,
-  Clock,
-  RotateCw,
-  TriangleAlert,
-  UserCheck,
-  UserPlus,
-} from 'lucide-react';
+import { Bell, BellOff, CheckCheck, RotateCw } from 'lucide-react';
 import { toApiError } from '@/api/errors';
 import {
   useGetUnreadNotificationCountQuery,
@@ -19,20 +9,12 @@ import {
   useMarkAllNotificationsReadMutation,
   useMarkNotificationReadMutation,
   type NotificationItem,
-  type NotificationType,
 } from '@/api/generated';
 import { useAppSelector } from '@/hooks/hooks';
 import { cn } from '@/lib/utils';
 import { selectCurrentUser } from '@/store/slice/auth-slice';
+import { NotificationIcon } from './NotificationIcon';
 import { BELL_PAGE_SIZE, notificationLink, timeAgo } from './notification-meta';
-
-const TYPE_ICONS: Record<NotificationType, { icon: typeof Bell; className: string }> = {
-  ATTEMPT_GRADED: { icon: CircleCheck, className: 'bg-success-soft text-success' },
-  ATTEMPT_AUTO_SUBMITTED: { icon: Clock, className: 'bg-accent text-primary' },
-  GRADING_FAILED: { icon: TriangleAlert, className: 'bg-danger-soft text-destructive' },
-  TEACHER_REVIEWED: { icon: UserCheck, className: 'bg-violet-50 text-violet-700' },
-  TEACHER_APPLICATION_SUBMITTED: { icon: UserPlus, className: 'bg-indigo-50 text-indigo-600' },
-};
 
 /** Chuông ở thanh trên: chấm đỏ số chưa đọc, bấm mở danh sách thông báo mới nhất */
 export function NotificationBell() {
@@ -46,11 +28,11 @@ export function NotificationBell() {
         <button
           type="button"
           aria-label={count > 0 ? `Thông báo (${count} chưa đọc)` : 'Thông báo'}
-          className="relative flex size-10 items-center justify-center rounded-xl text-slate-600 outline-none hover:bg-accent hover:text-brand focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent data-[state=open]:text-brand"
+          className="relative flex size-11 items-center justify-center rounded-xl text-foreground lg:bg-white lg:shadow-card outline-none hover:bg-accent hover:text-brand focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent data-[state=open]:text-brand"
         >
           <Bell className="size-5" />
           {count > 0 && (
-            <span className="absolute top-1 right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-bold text-white ring-2 ring-white">
+            <span className="absolute top-0.5 right-0.5 flex lg:-top-1 lg:-right-1 h-4.5 min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-bold text-white ring-2 ring-white">
               {count > 9 ? '9+' : count}
             </span>
           )}
@@ -62,7 +44,7 @@ export function NotificationBell() {
           align="end"
           sideOffset={8}
           collisionPadding={16}
-          className="z-50 flex max-h-[min(32rem,calc(100dvh-6rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-xl shadow-slate-900/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 flex max-h-[min(32rem,calc(100dvh-6rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-xl shadow-navy/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           {/* Chỉ tải danh sách khi mở chuông */}
           <NotificationPanel unreadCount={count} onNavigate={() => setOpen(false)} />
@@ -153,7 +135,6 @@ function NotificationPanel({
         ) : (
           <ul className="divide-y divide-border">
             {items.map((item) => {
-              const { icon: Icon, className } = TYPE_ICONS[item.type];
               return (
                 <li key={item.id}>
                   <button
@@ -164,14 +145,7 @@ function NotificationPanel({
                       !item.readAt && 'bg-primary/5',
                     )}
                   >
-                    <span
-                      className={cn(
-                        'flex size-9 shrink-0 items-center justify-center rounded-xl',
-                        className,
-                      )}
-                    >
-                      <Icon className="size-4.5" />
-                    </span>
+                    <NotificationIcon type={item.type} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-start justify-between gap-2">
                         <span

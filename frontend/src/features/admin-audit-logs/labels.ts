@@ -21,8 +21,8 @@ export type AuditExportFormat = NonNullable<ExportAuditLogsDto['format']>;
 const TIME_ZONE = 'Asia/Ho_Chi_Minh';
 
 export const ROLE_META: Record<RoleCode, { label: string; pill: string }> = {
-  ADMIN: { label: 'Quản trị viên', pill: 'bg-amber-50 text-amber-700' },
-  TEACHER: { label: 'Giáo viên', pill: 'bg-violet-50 text-violet-700' },
+  ADMIN: { label: 'Quản trị viên', pill: 'bg-warning-soft text-on-warning-soft' },
+  TEACHER: { label: 'Giáo viên', pill: 'bg-skill-speaking-soft text-skill-speaking-ink' },
   STUDENT: { label: 'Học viên', pill: 'bg-accent text-brand' },
 };
 
@@ -35,17 +35,17 @@ interface ActionMeta {
 /** Biểu tượng, màu theo phần sau dấu chấm của action (user.lock → lock) */
 const ACTION_TONES: Record<string, ActionMeta> = {
   lock: { icon: Lock, tone: 'bg-danger-soft text-destructive' },
-  unlock: { icon: LockOpen, tone: 'bg-emerald-50 text-emerald-700' },
-  create: { icon: Plus, tone: 'bg-emerald-50 text-emerald-700' },
+  unlock: { icon: LockOpen, tone: 'bg-success-soft text-success' },
+  create: { icon: Plus, tone: 'bg-success-soft text-success' },
   delete: { icon: Trash2, tone: 'bg-danger-soft text-destructive' },
   update: { icon: Pencil, tone: 'bg-accent text-brand' },
-  override: { icon: ClipboardCheck, tone: 'bg-violet-50 text-violet-700' },
-  reset: { icon: RotateCcw, tone: 'bg-amber-50 text-amber-700' },
-  export: { icon: Download, tone: 'bg-slate-100 text-slate-700' },
-  approve: { icon: CircleCheck, tone: 'bg-emerald-50 text-emerald-700' },
+  override: { icon: ClipboardCheck, tone: 'bg-skill-speaking-soft text-skill-speaking-ink' },
+  reset: { icon: RotateCcw, tone: 'bg-warning-soft text-on-warning-soft' },
+  export: { icon: Download, tone: 'bg-background text-foreground' },
+  approve: { icon: CircleCheck, tone: 'bg-success-soft text-success' },
   reject: { icon: CircleX, tone: 'bg-danger-soft text-destructive' },
 };
-const DEFAULT_ACTION: ActionMeta = { icon: History, tone: 'bg-slate-100 text-slate-700' };
+const DEFAULT_ACTION: ActionMeta = { icon: History, tone: 'bg-background text-foreground' };
 
 export function actionMeta(action: string): ActionMeta {
   return ACTION_TONES[action.split('.')[1] ?? ''] ?? DEFAULT_ACTION;

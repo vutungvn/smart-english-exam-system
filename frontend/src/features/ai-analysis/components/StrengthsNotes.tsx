@@ -9,7 +9,7 @@ export function NotesCard({ notes }: { notes: string[] }) {
   return (
     <section
       aria-label="Lưu ý"
-      className="rounded-3xl border border-amber-200 bg-amber-50 p-5 text-amber-900 sm:p-6"
+      className="rounded-3xl border border-warning/40 bg-warning-soft p-5 text-on-warning-soft sm:p-6"
     >
       <h2 className="flex items-center gap-2 font-bold">
         <Lightbulb className="size-5" />
@@ -30,10 +30,7 @@ export function NotesCard({ notes }: { notes: string[] }) {
 export function StrengthsCard({ items, text }: { items: AbilityItemView[]; text: string }) {
   if (items.length === 0 && !text) return null;
   return (
-    <section
-      aria-labelledby="strengths-title"
-      className="rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6"
-    >
+    <section aria-labelledby="strengths-title" className="surface-card p-5 sm:p-6">
       <h2
         id="strengths-title"
         className="flex items-center gap-3 text-lg font-bold text-foreground"
@@ -44,14 +41,14 @@ export function StrengthsCard({ items, text }: { items: AbilityItemView[]; text:
         Điểm mạnh
       </h2>
       {text && (
-        <p className="mt-3 text-sm leading-relaxed wrap-break-word text-slate-700">{text}</p>
+        <p className="mt-3 text-sm leading-relaxed wrap-break-word text-foreground">{text}</p>
       )}
       {items.length > 0 && (
         <ul className="mt-4 flex flex-wrap gap-2">
           {items.map((item) => (
             <li
               key={`${item.kind}-${item.skill}-${item.topicId ?? item.criterion ?? item.part}`}
-              className="flex items-center gap-2 rounded-2xl border border-border bg-background px-3 py-2 text-sm"
+              className="flex items-center gap-2 rounded-2xl bg-surface-low px-3 py-2 text-sm"
             >
               <SkillPill skill={item.skill} />
               <span className="font-medium text-foreground">{item.name}</span>

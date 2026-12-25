@@ -54,7 +54,7 @@ export function ExportMenu({
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild disabled={disabled || exporting}>
-        <Button className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-4 shadow-md shadow-primary/30">
+        <Button className="h-11 rounded-xl bg-white px-4 font-semibold text-foreground shadow-card hover:bg-accent">
           {exporting ? <Loader2 className="animate-spin" /> : <Download />}
           {exporting ? 'Đang xuất…' : label}
           <ChevronDown className="-mr-1 opacity-80" />
@@ -65,7 +65,7 @@ export function ExportMenu({
           align="end"
           sideOffset={6}
           collisionPadding={16}
-          className="z-50 w-72 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-slate-900/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-72 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           <DropdownMenu.Label className="px-3 pt-1.5 pb-2 text-xs text-muted-foreground">
             {note}

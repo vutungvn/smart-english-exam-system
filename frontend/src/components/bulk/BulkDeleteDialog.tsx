@@ -41,7 +41,7 @@ export function BulkDeleteDialog({
           <Button
             type="button"
             variant="outline"
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
             disabled={busy}
             onClick={onClose}
           >
@@ -49,7 +49,7 @@ export function BulkDeleteDialog({
           </Button>
           <Button
             type="button"
-            className="h-10 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
+            className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
             disabled={busy}
             onClick={onConfirm}
           >

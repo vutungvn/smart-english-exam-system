@@ -84,13 +84,13 @@ export function TopicFormDialog({
           <Button
             type="button"
             variant="ghost"
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
             disabled={busy}
             onClick={onClose}
           >
             Hủy
           </Button>
-          <SubmitButton form="topic-form" loading={busy} className="h-10 w-auto px-5 text-sm">
+          <SubmitButton form="topic-form" loading={busy} className="h-11 w-auto px-5 text-sm">
             {!busy && <Save />}
             {topic ? 'Lưu thay đổi' : 'Thêm chủ đề'}
           </SubmitButton>
@@ -188,7 +188,7 @@ function TopicForm({
       )}
       {errors.root?.server && <FormAlert message={errors.root.server.message ?? ''} />}
       {topic && inUse > 0 && (
-        <p className="rounded-2xl bg-accent px-4 py-3 text-sm text-slate-700">
+        <p className="rounded-2xl bg-accent px-4 py-3 text-sm text-foreground">
           Chủ đề đang có <strong>{formatCount(topic.questionCount)}</strong> câu hỏi,{' '}
           <strong>{formatCount(topic.groupCount)}</strong> nhóm câu: không đổi được kỹ năng, không
           bỏ được Part còn câu hỏi dùng.
@@ -206,15 +206,15 @@ function TopicForm({
         />
       </FormField>
       {renamed && (
-        <p className="-mt-3 flex items-start gap-2 text-xs text-amber-700">
+        <p className="-mt-3 flex items-start gap-2 text-xs text-on-warning-soft">
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
           Tệp nhập câu hỏi ghi chủ đề bằng tên: các tệp đã soạn theo tên cũ sẽ báo lỗi khi nhập.
         </p>
       )}
 
       <div className="space-y-1.5">
-        <span className="text-xs font-semibold text-slate-700">
-          Kỹ năng <span className="text-rose-500">*</span>
+        <span className="text-xs font-semibold text-foreground">
+          Kỹ năng <span className="text-destructive">*</span>
         </span>
         <div
           role="radiogroup"
@@ -239,10 +239,10 @@ function TopicForm({
                   setValue('parts', [], { shouldValidate: Boolean(errors.parts) });
                 }}
                 className={cn(
-                  'flex h-10 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+                  'flex h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40',
                   skill === value
                     ? 'border-primary bg-accent text-brand'
-                    : 'border-border bg-white text-slate-600 hover:border-slate-300',
+                    : 'border-border bg-white text-muted-foreground hover:border-primary/40',
                 )}
               >
                 <Icon className="size-4" />
@@ -258,10 +258,10 @@ function TopicForm({
         name="parts"
         render={({ field }) => (
           <fieldset className="space-y-1.5">
-            <legend className="text-xs font-semibold text-slate-700">
-              Part dùng được <span className="text-rose-500">*</span>
+            <legend className="text-xs font-semibold text-foreground">
+              Part dùng được <span className="text-destructive">*</span>
             </legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {partRules.map((rule) => {
                 const checked = field.value.includes(rule.part);
                 return (
@@ -271,7 +271,7 @@ function TopicForm({
                       'flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm transition-colors',
                       checked
                         ? 'border-primary bg-accent text-foreground'
-                        : 'border-border hover:border-slate-300',
+                        : 'border-border hover:border-primary/40',
                     )}
                   >
                     <input

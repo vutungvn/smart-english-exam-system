@@ -29,7 +29,7 @@ export function ProfilePage() {
       {isLoading && <ProfileSkeleton />}
 
       {error && !profile && (
-        <div className="flex flex-col items-center rounded-3xl border border-border bg-white px-6 py-14 text-center">
+        <div className="flex flex-col items-center surface-card px-6 py-14 text-center">
           <CircleAlert className="size-10 text-destructive" />
           <p className="mt-3 font-semibold text-foreground">Không tải được hồ sơ</p>
           <p className="mt-1 text-sm text-muted-foreground">{toApiError(error).message}</p>
@@ -69,7 +69,7 @@ export function ProfilePage() {
 }
 
 function ProfileSkeleton() {
-  const block = 'animate-pulse rounded-3xl border border-border bg-white';
+  const block = 'animate-pulse surface-card';
   return (
     <div aria-hidden className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
       <div className="flex flex-col gap-6">

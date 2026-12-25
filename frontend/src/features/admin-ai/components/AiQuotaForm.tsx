@@ -64,7 +64,7 @@ export function AiQuotaForm({ settings, onDirtyChange }: AiQuotaFormProps) {
         await state.submit(values);
       })}
     >
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <QuotaField
           id="ai-daily-budget"
           label="Tổng lượt AI mỗi ngày"
@@ -161,7 +161,7 @@ export function AiQuotaForm({ settings, onDirtyChange }: AiQuotaFormProps) {
         </QuotaField>
       </div>
 
-      <p className="flex items-start gap-2 rounded-2xl bg-slate-50 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+      <p className="flex items-start gap-2 rounded-2xl bg-surface-low px-4 py-3 text-xs leading-relaxed text-muted-foreground">
         <Info className="mt-0.5 size-3.5 shrink-0" />
         Hạ hạn mức thấp hơn số đã dùng hôm nay thì chặn từ lượt kế tiếp. Tăng hạn mức không làm các
         câu đang chờ chấm chạy sớm hơn: các câu đó vẫn chờ tới giờ làm mới.

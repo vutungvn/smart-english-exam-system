@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ArrowRight, CircleCheckBig, Target } from 'lucide-react';
+import { ChevronRight, CircleCheckBig } from 'lucide-react';
 import type { ProgressSkills } from '@/api/generated';
 import { SkillPill } from '@/features/question-bank/components/Pills';
 import { practiceNowPath } from '@/features/ai-practice/practice-set-meta';
@@ -29,19 +29,9 @@ export function WeakTopicsCard({
   const canCreateSet = useHasPermission(PERMISSION.AI_PRACTICE_CREATE);
 
   return (
-    <section
-      className={cn(
-        'flex flex-col rounded-3xl border border-border bg-white p-6 shadow-2xs',
-        className,
-      )}
-    >
-      <h2 className="flex items-center gap-3 text-lg font-bold text-foreground">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-          <Target className="size-5" />
-        </span>
-        {title}
-      </h2>
-      <p className="mt-2 text-sm text-muted-foreground">
+    <section className={cn('flex flex-col surface-card p-5 sm:p-6', className)}>
+      <h2 className="text-lg font-bold text-foreground">{title}</h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">
         Chủ đề đã làm từ {data.minTopicQuestions} câu trở lên và đúng dưới {data.weakAccuracy}%.
       </p>
 
@@ -56,26 +46,30 @@ export function WeakTopicsCard({
       ) : (
         <ul className="mt-5 flex flex-1 flex-col gap-3">
           {topics.map((topic) => (
-            <li key={topic.topicId} className="rounded-2xl border border-border bg-background p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <SkillPill skill={topic.skill} />
-                <span className="text-xs text-subtle">Part {topic.parts.join(', ')}</span>
+            <li
+              key={topic.topicId}
+              className="flex items-center justify-between gap-3 rounded-2xl bg-surface-low p-4"
+            >
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <SkillPill skill={topic.skill} />
+                  <span className="text-xs font-semibold text-muted-foreground">
+                    Part {topic.parts.join(', ')}
+                  </span>
+                </div>
+                <h3 className="mt-1.5 font-semibold text-foreground">{topic.name}</h3>
+                <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+                  Đúng {formatPercent(topic.accuracy)} · {topic.correct}/{topic.total} câu
+                  {topic.skipped > 0 && ` · bỏ trống ${topic.skipped}`}
+                </p>
               </div>
-              <h3 className="mt-2 font-semibold text-foreground">{topic.name}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Đúng{' '}
-                <span className="font-bold text-destructive tabular-nums">
-                  {formatPercent(topic.accuracy)}
-                </span>{' '}
-                · {topic.correct}/{topic.total} câu
-                {topic.skipped > 0 && ` · bỏ trống ${topic.skipped}`}
-              </p>
               <Link
                 to={practiceNowPath(topic, canCreateSet)}
-                className="mt-2 flex items-center justify-end gap-1 text-sm font-semibold text-primary hover:text-brand"
+                aria-label={`Luyện ngay: ${topic.name}`}
+                className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-brand hover:text-brand-deep"
               >
                 Luyện ngay
-                <ArrowRight className="size-4" />
+                <ChevronRight className="size-4" />
               </Link>
             </li>
           ))}

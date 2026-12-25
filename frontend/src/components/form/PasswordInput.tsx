@@ -20,7 +20,7 @@ export function PasswordInput({ icon = <Lock />, ...props }: PasswordInputProps)
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
           aria-pressed={visible}
-          className="flex size-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:text-slate-600"
+          className="flex size-8 items-center justify-center rounded-lg text-subtle transition-colors hover:text-foreground"
         >
           {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         </button>

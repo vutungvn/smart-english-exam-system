@@ -20,17 +20,14 @@ export function MyPracticeSetsCard() {
   const total = data?.meta.total ?? 0;
 
   return (
-    <section
-      aria-labelledby="practice-sets-title"
-      className="rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6"
-    >
+    <section aria-labelledby="practice-sets-title" className="surface-card p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2
             id="practice-sets-title"
             className="flex items-center gap-3 text-lg font-bold text-foreground"
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-skill-speaking-soft text-skill-speaking-ink">
               <Layers className="size-5" />
             </span>
             Bộ luyện tập của tôi
@@ -44,7 +41,7 @@ export function MyPracticeSetsCard() {
           <ButtonLink
             to={newPracticeSetPath()}
             variant="secondary"
-            className="h-10 w-auto bg-white px-4 ring-1 ring-border"
+            className="h-11 w-auto bg-white px-4 ring-1 ring-border"
           >
             <Plus />
             Tạo bộ mới
@@ -56,7 +53,7 @@ export function MyPracticeSetsCard() {
         {isLoading ? (
           <div aria-busy className="space-y-2">
             {[0, 1].map((key) => (
-              <div key={key} className="h-20 animate-pulse rounded-2xl bg-slate-100" />
+              <div key={key} className="h-20 animate-pulse rounded-2xl bg-border/60" />
             ))}
           </div>
         ) : error && !data ? (

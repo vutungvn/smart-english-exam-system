@@ -9,8 +9,8 @@ import { AvatarEditor } from './AvatarEditor';
 // Thẻ danh tính: dải gradient thương hiệu, avatar (bấm để đổi ảnh) đè lên mép dưới dải
 export function IdentityCard({ profile }: { profile: MeProfile }) {
   return (
-    <section className="overflow-hidden rounded-3xl border border-border bg-white shadow-2xs">
-      <div className="relative h-24 overflow-hidden bg-linear-to-br from-brand via-primary to-primary-light">
+    <section className="overflow-hidden surface-card">
+      <div className="relative h-24 overflow-hidden bg-linear-to-br from-brand to-brand-deep">
         <BrandPattern />
       </div>
 
@@ -20,7 +20,7 @@ export function IdentityCard({ profile }: { profile: MeProfile }) {
         <p className="mt-1 flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
           <span className="break-all">{profile.email}</span>
           {profile.emailVerifiedAt && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-skill-listening/12 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+            <span className="inline-flex items-center gap-1 rounded-full bg-skill-listening/12 px-2 py-0.5 text-xs font-semibold text-success">
               <Check className="size-3" />
               Đã xác minh
             </span>
@@ -31,7 +31,7 @@ export function IdentityCard({ profile }: { profile: MeProfile }) {
             {ROLE_LABELS[profile.role]}
           </span>
           {profile.googleLinked && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1 text-xs font-semibold text-slate-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1 text-xs font-semibold text-foreground">
               <GoogleIcon className="size-3.5" />
               Đã liên kết Google
             </span>

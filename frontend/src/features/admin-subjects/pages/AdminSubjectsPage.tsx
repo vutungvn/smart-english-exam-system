@@ -52,10 +52,7 @@ export function AdminSubjectsPage() {
         title="Chương trình thi & chủ đề"
         description="Chương trình thi (TOEIC, IELTS…) và chủ đề dùng để phân loại câu hỏi, thống kê điểm yếu."
         actions={
-          <Button
-            className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-4 font-semibold shadow-md shadow-primary/30"
-            onClick={() => setEditing(null)}
-          >
+          <Button className="h-11 rounded-xl px-4 font-semibold" onClick={() => setEditing(null)}>
             <Plus />
             Thêm chương trình
           </Button>
@@ -64,7 +61,7 @@ export function AdminSubjectsPage() {
 
       {flash && <SuccessBanner message={flash} onClose={() => setFlash(undefined)} />}
 
-      <section className="rounded-3xl border border-border bg-white shadow-2xs">
+      <section className="surface-card">
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-foreground">
             <BookOpen className="size-5 text-primary" />
@@ -81,8 +78,8 @@ export function AdminSubjectsPage() {
           <div aria-hidden className="divide-y divide-border">
             {[0, 1, 2].map((i) => (
               <div key={i} className="flex items-center gap-4 px-5 py-5">
-                <div className="h-5 w-1/3 animate-pulse rounded bg-slate-100" />
-                <div className="ml-auto h-5 w-40 animate-pulse rounded bg-slate-100" />
+                <div className="h-5 w-1/3 animate-pulse rounded bg-border/60" />
+                <div className="ml-auto h-5 w-40 animate-pulse rounded bg-border/60" />
               </div>
             ))}
           </div>
@@ -102,7 +99,7 @@ export function AdminSubjectsPage() {
             {subjects.map((subject) => (
               <li
                 key={subject.id}
-                className="relative flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-slate-50 sm:flex-row sm:items-center"
+                className="relative flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-surface-low sm:flex-row sm:items-center"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -199,7 +196,7 @@ export function SubjectMenu({
           align="end"
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 w-52 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-slate-900/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-52 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           {onView && (
             <DropdownMenu.Item onSelect={onView} className={cn(menuItem, 'text-foreground')}>

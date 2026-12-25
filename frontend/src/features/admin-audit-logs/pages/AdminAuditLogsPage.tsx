@@ -81,7 +81,7 @@ export function AdminAuditLogsPage() {
         }
       />
 
-      <p className="flex items-start gap-2.5 rounded-2xl border border-success/20 bg-success-soft px-4 py-3 text-sm text-slate-700">
+      <p className="flex items-start gap-2.5 rounded-2xl border border-success/20 bg-success-soft px-4 py-3 text-sm text-foreground">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
         <span>
           Nhật ký được ghi tự động sau mỗi thao tác quản trị thành công, lưu tối thiểu 6 tháng và{' '}
@@ -104,10 +104,7 @@ export function AdminAuditLogsPage() {
         onClear={clear}
       />
 
-      <section
-        aria-label="Danh sách nhật ký"
-        className="overflow-hidden rounded-3xl border border-border bg-white shadow-2xs"
-      >
+      <section aria-label="Danh sách nhật ký" className="overflow-hidden surface-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-foreground">
             <ScrollText className="size-5 text-primary" />
@@ -124,7 +121,7 @@ export function AdminAuditLogsPage() {
         {filters.entityId && (
           <div className="flex flex-wrap items-center gap-2 border-b border-border bg-accent/50 px-5 py-2.5 text-sm">
             <Filter className="size-4 text-primary" />
-            <span className="text-slate-700">
+            <span className="text-foreground">
               Đang xem nhật ký của{' '}
               <span className="font-semibold text-foreground">
                 {filters.entity ? labels.entityLabel(filters.entity) : 'đối tượng'}
@@ -157,7 +154,7 @@ export function AdminAuditLogsPage() {
               <button
                 type="button"
                 onClick={clear}
-                className="h-10 rounded-xl border border-border px-4 text-sm font-semibold text-slate-700 hover:bg-accent"
+                className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
                 Xóa bộ lọc
               </button>

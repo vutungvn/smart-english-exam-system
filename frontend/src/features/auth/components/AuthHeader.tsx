@@ -21,7 +21,7 @@ export function AuthHeader({ badge, title, description, compact, children }: Aut
     >
       <div
         className={cn(
-          'mb-2 flex size-12 items-center justify-center rounded-2xl border border-blue-100 bg-accent p-1.5 shadow-sm',
+          'mb-2 flex size-12 items-center justify-center rounded-2xl border border-border bg-accent p-1.5 shadow-sm',
           compact && 'tiny:hidden',
         )}
       >

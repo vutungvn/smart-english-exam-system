@@ -71,7 +71,7 @@ export function MatrixEditor({ parts, configs, scale, scope, onChange }: MatrixE
                   </p>
                 )}
                 {lacking && (
-                  <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-amber-700">
+                  <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-on-warning-soft">
                     <TriangleAlert className="size-3.5" />
                     Ngân hàng chỉ có {part.available}/{needed} {unit}, Part này sẽ thiếu
                   </p>
@@ -79,7 +79,7 @@ export function MatrixEditor({ parts, configs, scale, scope, onChange }: MatrixE
               </div>
 
               {scale === 'PERCENT' && (
-                <label className="text-xs font-semibold text-slate-700">
+                <label className="text-xs font-semibold text-foreground">
                   Số {unit}
                   <input
                     type="number"
@@ -96,7 +96,7 @@ export function MatrixEditor({ parts, configs, scale, scope, onChange }: MatrixE
               <fieldset disabled={!config.enabled || kept} className="flex gap-2">
                 <legend className="sr-only">Tỉ lệ độ khó (%)</legend>
                 {(['easy', 'medium', 'hard'] as const).map((level) => (
-                  <label key={level} className="text-xs font-semibold text-slate-700">
+                  <label key={level} className="text-xs font-semibold text-foreground">
                     {{ easy: 'Dễ %', medium: 'Vừa %', hard: 'Khó %' }[level]}
                     <input
                       type="number"
@@ -173,7 +173,7 @@ function TopicRows({
     onChange(rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
 
   return (
-    <div className="mt-2 space-y-2 rounded-xl bg-slate-50 p-3">
+    <div className="mt-2 space-y-2 rounded-xl bg-surface-low p-3">
       {rows.length === 0 && (
         <p className="text-xs text-subtle">
           Chưa đặt chủ đề: hệ thống chọn tự do theo tỉ lệ độ khó.
@@ -194,7 +194,7 @@ function TopicRows({
               </option>
             ))}
           </select>
-          <label className="flex items-center gap-1.5 text-xs text-slate-700">
+          <label className="flex items-center gap-1.5 text-xs text-foreground">
             ít nhất
             <input
               type="number"

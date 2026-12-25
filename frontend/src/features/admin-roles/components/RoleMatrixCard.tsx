@@ -50,7 +50,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
   if (isLoading) return <MatrixSkeleton />;
   if (!matrix) {
     return (
-      <section className="rounded-3xl border border-border bg-white shadow-2xs">
+      <section className="surface-card">
         <ErrorState
           message={error ? toApiError(error).message : 'Không tải được ma trận quyền'}
           onRetry={() => void refetch()}
@@ -118,7 +118,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
   };
 
   return (
-    <section className="rounded-3xl border border-border bg-white shadow-2xs">
+    <section className="surface-card">
       <header className="flex flex-col gap-1 border-b border-border p-5 sm:p-6">
         <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
           <ShieldCheck className="size-5 text-primary" />
@@ -133,7 +133,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
 
       <div className="space-y-4 p-5 sm:p-6">
         {role.fixed && (
-          <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3 text-xs font-medium text-slate-700">
+          <div className="flex items-start gap-2.5 rounded-xl bg-surface-low p-3 text-xs font-medium text-foreground">
             <Lock className="mt-0.5 size-4 shrink-0" />
             <p>
               Hệ thống chỉ có một quản trị viên. Khóa quyền của vai trò này để không ai tự khóa mình
@@ -160,7 +160,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
 
         <div className="overflow-x-auto rounded-2xl border border-border">
           <table className="w-full min-w-140 text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold text-subtle">
+            <thead className="bg-surface-low text-xs font-semibold text-subtle">
               <tr>
                 <th scope="col" className="px-4 py-3 text-left">
                   Phân hệ
@@ -179,7 +179,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
                     <span className="flex flex-wrap items-center gap-2 font-semibold text-foreground">
                       {row.label}
                       {row.core && (
-                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+                        <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-semibold text-on-warning-soft">
                           Cốt lõi
                         </span>
                       )}
@@ -194,7 +194,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
                       return (
                         <td
                           key={cell.action}
-                          className="px-2 py-3 text-center text-slate-300"
+                          className="px-2 py-3 text-center text-subtle"
                           title="Không áp dụng cho phân hệ này"
                         >
                           –
@@ -208,7 +208,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
                         key={cell.action}
                         className={cn(
                           'px-2 py-3 text-center transition-colors',
-                          changed && 'bg-amber-50',
+                          changed && 'bg-warning-soft',
                         )}
                       >
                         <input
@@ -235,7 +235,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
             {dirty ? (
               <>
                 Chưa lưu: bật{' '}
-                <span className="font-semibold text-emerald-700">{diff.granted.length}</span>, tắt{' '}
+                <span className="font-semibold text-success">{diff.granted.length}</span>, tắt{' '}
                 <span className="font-semibold text-destructive">{diff.revoked.length}</span> quyền
               </>
             ) : (
@@ -245,7 +245,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
           <Button
             type="button"
             variant="outline"
-            className="h-10 rounded-xl px-4"
+            className="h-11 rounded-xl px-4"
             disabled={!dirty || saving}
             onClick={discard}
           >
@@ -254,7 +254,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
           </Button>
           <Button
             type="button"
-            className="h-10 rounded-xl bg-linear-to-r from-primary to-brand px-5 font-semibold shadow-md shadow-primary/30"
+            className="h-11 rounded-xl px-5 font-semibold"
             disabled={!dirty || saving || conflict}
             onClick={() => setConfirmOpen(true)}
           >
@@ -275,7 +275,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
             <Button
               type="button"
               variant="ghost"
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
               disabled={saving}
               onClick={() => setConfirmOpen(false)}
             >
@@ -283,7 +283,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
             </Button>
             <Button
               type="button"
-              className="h-10 rounded-xl px-4"
+              className="h-11 rounded-xl px-4"
               disabled={saving}
               onClick={() => void save()}
             >
@@ -303,12 +303,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
               </p>
             </div>
           )}
-          <ChangeList
-            title="Bật"
-            tone="text-emerald-700"
-            codes={diff.granted}
-            rows={matrix.modules}
-          />
+          <ChangeList title="Bật" tone="text-success" codes={diff.granted} rows={matrix.modules} />
           <ChangeList
             title="Tắt"
             tone="text-destructive"
@@ -354,13 +349,10 @@ function ChangeList({
 
 function MatrixSkeleton() {
   return (
-    <section
-      aria-hidden
-      className="space-y-3 rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6"
-    >
-      <div className="h-6 w-1/3 animate-pulse rounded bg-slate-100" />
+    <section aria-hidden className="space-y-3 surface-card p-5 sm:p-6">
+      <div className="h-6 w-1/3 animate-pulse rounded bg-border/60" />
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="h-12 animate-pulse rounded-xl bg-slate-100" />
+        <div key={i} className="h-12 animate-pulse rounded-xl bg-border/60" />
       ))}
     </section>
   );

@@ -40,10 +40,7 @@ export function AdminTeacherApplicationsPage() {
         description="Xem hồ sơ giáo viên tự đăng ký, duyệt để mở khu giáo viên hoặc từ chối kèm lý do."
       />
 
-      <section
-        aria-label="Bộ lọc hồ sơ"
-        className="rounded-3xl border border-border bg-white p-4 shadow-2xs sm:p-5"
-      >
+      <section aria-label="Bộ lọc hồ sơ" className="surface-card p-4 sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
           <SegmentedControl
             label="Danh sách"
@@ -74,10 +71,7 @@ export function AdminTeacherApplicationsPage() {
         </div>
       </section>
 
-      <section
-        aria-label="Danh sách hồ sơ"
-        className="overflow-hidden rounded-3xl border border-border bg-white shadow-2xs"
-      >
+      <section aria-label="Danh sách hồ sơ" className="overflow-hidden surface-card">
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-foreground">
             {pending ? (
@@ -95,7 +89,7 @@ export function AdminTeacherApplicationsPage() {
         </div>
 
         {pending && (
-          <p className="border-b border-border bg-slate-50/60 px-5 py-2.5 text-xs text-muted-foreground">
+          <p className="border-b border-border bg-surface-low px-5 py-2.5 text-xs text-muted-foreground">
             Hồ sơ gửi sớm nhất ở trên cùng. Giáo viên chưa xác minh email chưa hiện ở đây.
           </p>
         )}
@@ -113,7 +107,7 @@ export function AdminTeacherApplicationsPage() {
               <button
                 type="button"
                 onClick={() => update({ q: undefined })}
-                className="h-10 rounded-xl border border-border px-4 text-sm font-semibold text-slate-700 hover:bg-accent"
+                className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
                 Xóa từ khóa
               </button>

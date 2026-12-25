@@ -52,7 +52,7 @@ export function AttemptHistoryPage() {
         <div
           role="radiogroup"
           aria-label="Kiểu làm bài"
-          className="flex gap-1 rounded-2xl border border-border bg-white p-1 shadow-2xs"
+          className="flex gap-1 rounded-2xl bg-white shadow-card p-1"
         >
           {MODE_OPTIONS.map((option) => {
             const active = filters.mode === option.value;
@@ -65,7 +65,7 @@ export function AttemptHistoryPage() {
                 onClick={() => update({ mode: option.value })}
                 className={cn(
                   'rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors',
-                  active ? 'bg-primary text-white' : 'text-slate-600 hover:bg-accent',
+                  active ? 'bg-primary text-white' : 'text-muted-foreground hover:bg-accent',
                 )}
               >
                 {option.label}
@@ -88,7 +88,7 @@ export function AttemptHistoryPage() {
           </span>
         )}
 
-        <label className="ml-auto flex items-center gap-2 text-sm text-slate-600">
+        <label className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
           Sắp xếp
           <NativeSelect
             aria-label="Sắp xếp"
@@ -105,7 +105,7 @@ export function AttemptHistoryPage() {
       <section
         aria-busy={isFetching}
         className={cn(
-          'rounded-3xl border border-border bg-white shadow-2xs transition-opacity',
+          'overflow-hidden surface-card transition-opacity',
           isFetching && !isLoading && 'opacity-60',
         )}
       >
@@ -133,7 +133,7 @@ export function AttemptHistoryPage() {
               title="Bạn chưa nộp bài nào"
               description="Làm một đề hoặc luyện một Part, nộp bài xong kết quả sẽ hiện ở đây."
             >
-              <ButtonLink to={PRACTICE_PATH} className="h-10 w-auto px-5">
+              <ButtonLink to={PRACTICE_PATH} className="h-11 w-auto px-5">
                 Luyện đề ngay
               </ButtonLink>
             </EmptyState>
@@ -151,14 +151,16 @@ export function AttemptHistoryPage() {
       </section>
 
       {meta && meta.total > 0 && (
-        <Pagination
-          page={filters.page}
-          totalPages={meta.totalPages}
-          limit={filters.limit}
-          pageSizes={HISTORY_PAGE_SIZES}
-          onPageChange={(page) => update({ page })}
-          onLimitChange={(limit) => update({ limit })}
-        />
+        <div className="surface-card px-5 py-4 sm:px-6">
+          <Pagination
+            page={filters.page}
+            totalPages={meta.totalPages}
+            limit={filters.limit}
+            pageSizes={HISTORY_PAGE_SIZES}
+            onPageChange={(page) => update({ page })}
+            onLimitChange={(limit) => update({ limit })}
+          />
+        </div>
       )}
     </div>
   );
@@ -167,7 +169,7 @@ export function AttemptHistoryPage() {
 function HistoryTable({ items }: { items: AttemptHistoryItem[] }) {
   return (
     <table className="hidden w-full text-left text-sm md:table">
-      <thead className="border-b border-border text-xs font-semibold tracking-wide text-subtle uppercase">
+      <thead className="border-b border-border bg-surface-low text-xs font-semibold text-muted-foreground">
         <tr>
           <th className="px-5 py-3">Đề thi</th>
           <th className="px-3 py-3">Ngày nộp</th>
@@ -180,7 +182,7 @@ function HistoryTable({ items }: { items: AttemptHistoryItem[] }) {
       </thead>
       <tbody className="divide-y divide-border">
         {items.map((item) => (
-          <tr key={item.id} className="align-top hover:bg-slate-50/60">
+          <tr key={item.id} className="align-top hover:bg-surface-low">
             <td className="max-w-80 px-5 py-4">
               <Link
                 to={examHomePath(item.exam)}
@@ -190,10 +192,10 @@ function HistoryTable({ items }: { items: AttemptHistoryItem[] }) {
               </Link>
               <ModeLabel item={item} />
             </td>
-            <td className="px-3 py-4 whitespace-nowrap text-slate-700">
+            <td className="px-3 py-4 whitespace-nowrap text-foreground">
               {formatDateTime(item.submittedAt)}
             </td>
-            <td className="px-3 py-4 whitespace-nowrap text-slate-700 tabular-nums">
+            <td className="px-3 py-4 whitespace-nowrap text-foreground tabular-nums">
               {formatClock(item.durationSeconds)}
             </td>
             <td className="px-3 py-4">
@@ -232,14 +234,14 @@ function HistoryCard({ item }: { item: AttemptHistoryItem }) {
 
 function ModeLabel({ item }: { item: AttemptHistoryItem }) {
   return (
-    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
+    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
       {item.section ? (
         <>
           <SkillPill skill={item.section.skill} />
           Luyện Part {item.section.part} · {item.section.name}
         </>
       ) : isPracticeSet(item.exam) ? (
-        <span className="rounded-full bg-violet-50 px-2 py-0.5 font-semibold text-violet-700">
+        <span className="rounded-full bg-skill-speaking-soft px-2 py-0.5 font-semibold text-skill-speaking-ink">
           Luyện tập AI
         </span>
       ) : (
@@ -254,18 +256,18 @@ function ResultSummary({ item }: { item: AttemptHistoryItem }) {
   return (
     <div className="space-y-1.5">
       <p className="font-bold text-foreground tabular-nums">
-        {score ?? <span className="text-amber-700">Chờ AI chấm</span>}
+        {score ?? <span className="text-on-warning-soft">Chờ AI chấm</span>}
       </p>
-      <p className="text-xs text-slate-600">{choiceSummary(item.result)}</p>
+      <p className="text-xs text-muted-foreground">{choiceSummary(item.result)}</p>
       <div className="flex flex-wrap gap-1.5">
         {item.result.pendingOpenCount > 0 && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-semibold text-on-warning-soft">
             <Hourglass className="size-3" />
             Speaking/Writing chờ chấm
           </span>
         )}
         {item.autoSubmitted && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+          <span className="inline-flex items-center gap-1 rounded-full bg-background px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
             <Timer className="size-3" />
             Tự nộp khi hết giờ
           </span>
@@ -277,7 +279,7 @@ function ResultSummary({ item }: { item: AttemptHistoryItem }) {
 
 function Actions({ item }: { item: AttemptHistoryItem }) {
   return (
-    <div className="flex gap-2 md:justify-end">
+    <div className="flex gap-2 md:flex-col xl:flex-row xl:justify-end">
       <ButtonLink
         to={attemptReviewPath(item.id)}
         className="h-9 flex-1 px-3 text-sm md:w-auto md:flex-none"
@@ -302,9 +304,9 @@ function HistorySkeleton() {
     <div aria-hidden className="divide-y divide-border">
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="flex items-center gap-4 px-5 py-4">
-          <div className="h-10 flex-1 animate-pulse rounded-lg bg-slate-200/70" />
-          <div className="hidden h-6 w-28 animate-pulse rounded bg-slate-200/70 md:block" />
-          <div className="h-9 w-40 animate-pulse rounded-xl bg-slate-200/70" />
+          <div className="h-10 flex-1 animate-pulse rounded-lg bg-border/60" />
+          <div className="hidden h-6 w-28 animate-pulse rounded bg-border/60 md:block" />
+          <div className="h-9 w-40 animate-pulse rounded-xl bg-border/60" />
         </div>
       ))}
     </div>

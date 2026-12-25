@@ -111,7 +111,7 @@ export function MediaUploadSlot({
     >
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <Icon className="size-4 shrink-0 text-primary" />
-        <span className="text-sm font-semibold text-slate-700">{title}</span>
+        <span className="text-sm font-semibold text-foreground">{title}</span>
         {optional && <span className="text-xs text-subtle">(không bắt buộc)</span>}
         {url && !confirmingRemove && (
           <span className="ml-auto flex gap-1">
@@ -174,7 +174,7 @@ export function MediaUploadSlot({
             <img
               src={url}
               alt={title}
-              className="max-h-64 w-full rounded-xl bg-slate-50 object-contain"
+              className="max-h-64 w-full rounded-xl bg-surface-low object-contain"
             />
           </a>
         )
@@ -185,17 +185,19 @@ export function MediaUploadSlot({
           onClick={() => inputRef.current?.click()}
           className={cn(
             'flex w-full flex-col items-center gap-1.5 rounded-xl border border-dashed px-4 py-6 text-center transition-colors',
-            'border-slate-300 bg-slate-50 hover:border-primary hover:bg-accent disabled:pointer-events-none disabled:opacity-60',
+            'border-navy-muted bg-surface-low hover:border-primary hover:bg-accent disabled:pointer-events-none disabled:opacity-60',
           )}
         >
           <Upload className="size-5 text-primary" />
-          <span className="text-sm font-semibold text-slate-700">Kéo thả hoặc bấm để chọn tệp</span>
+          <span className="text-sm font-semibold text-foreground">
+            Kéo thả hoặc bấm để chọn tệp
+          </span>
           <span className="text-xs text-subtle">{MEDIA_FORMAT_HINT[kind]}</span>
         </button>
       )}
 
       {pendingName && (
-        <p className="mt-2 flex items-start gap-1.5 text-xs text-amber-700">
+        <p className="mt-2 flex items-start gap-1.5 text-xs text-on-warning-soft">
           <Clock className="mt-0.5 size-3.5 shrink-0" />
           <span className="min-w-0 break-all">
             {pendingName} · tải lên khi lưu {owner}
@@ -211,7 +213,7 @@ export function MediaUploadSlot({
       )}
 
       {busy && (
-        <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-2xl bg-white/80 text-sm font-medium text-slate-700">
+        <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-2xl bg-white/80 text-sm font-medium text-foreground">
           <LoaderCircle className="size-4 animate-spin text-primary" />
           {busy === 'upload' ? 'Đang tải lên…' : 'Đang gỡ…'}
         </div>

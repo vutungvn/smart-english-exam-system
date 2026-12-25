@@ -99,7 +99,7 @@ export function QuestionBankPage() {
             <ButtonLink
               to="/teacher/question-groups"
               variant="secondary"
-              className="h-10 w-auto bg-white px-4 shadow-2xs ring-1 ring-border"
+              className="h-11 w-auto bg-white px-4 ring-1 ring-border"
             >
               <Layers />
               Nhóm câu hỏi
@@ -109,15 +109,12 @@ export function QuestionBankPage() {
                 <ButtonLink
                   to={IMPORT_PATH}
                   variant="secondary"
-                  className="h-10 w-auto bg-white px-4 shadow-2xs ring-1 ring-border"
+                  className="h-11 w-auto bg-white px-4 ring-1 ring-border"
                 >
                   <FileUp />
                   Nhập từ tệp
                 </ButtonLink>
-                <ButtonLink
-                  to={createPath}
-                  className="h-10 w-auto bg-linear-to-r from-primary to-brand px-4 shadow-primary/30"
-                >
+                <ButtonLink to={createPath} className="h-11 w-auto px-4">
                   <Plus />
                   Tạo câu hỏi
                 </ButtonLink>
@@ -139,10 +136,7 @@ export function QuestionBankPage() {
         onClear={clear}
       />
 
-      <section
-        aria-label="Danh sách câu hỏi"
-        className="overflow-hidden rounded-3xl border border-border bg-white shadow-2xs"
-      >
+      <section aria-label="Danh sách câu hỏi" className="overflow-hidden surface-card">
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-foreground">
             <ListChecks className="size-5 text-primary" />
@@ -168,7 +162,7 @@ export function QuestionBankPage() {
               <button
                 type="button"
                 onClick={clear}
-                className="h-10 rounded-xl border border-border px-4 text-sm font-semibold text-slate-700 hover:bg-accent"
+                className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
                 Xóa bộ lọc
               </button>
@@ -180,7 +174,7 @@ export function QuestionBankPage() {
               description="Tạo câu hỏi đầu tiên để bắt đầu xây dựng đề thi TOEIC."
             >
               {canCreate && (
-                <ButtonLink to={createPath} className="h-10 w-auto px-5">
+                <ButtonLink to={createPath} className="h-11 w-auto px-5">
                   <Plus />
                   Tạo câu hỏi
                 </ButtonLink>

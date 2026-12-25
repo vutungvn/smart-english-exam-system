@@ -7,7 +7,7 @@ const SPEAKER_LINE = /^\s*([MW])(\d?)\s*:\s*(.*)$/;
 
 const SPEAKER_STYLE = {
   M: { label: 'Nam', badge: 'bg-primary/10 text-brand' },
-  W: { label: 'Nữ', badge: 'bg-rose-50 text-rose-600' },
+  W: { label: 'Nữ', badge: 'bg-danger-soft text-on-danger-soft' },
 } as const;
 
 /**
@@ -18,7 +18,7 @@ export function TranscriptView({ text, className }: { text: string; className?: 
   const lines = text.split(/\r?\n/).filter((line) => line.trim());
 
   return (
-    <div className={cn('space-y-3 text-sm leading-relaxed text-slate-700', className)}>
+    <div className={cn('space-y-3 text-sm leading-relaxed text-foreground', className)}>
       {lines.map((line, index) => {
         const match = SPEAKER_LINE.exec(line);
         if (!match) {
@@ -66,7 +66,7 @@ export function PassageView({
   return (
     <p
       className={cn(
-        'text-sm leading-relaxed wrap-break-word whitespace-pre-wrap text-slate-700',
+        'text-sm leading-relaxed wrap-break-word whitespace-pre-wrap text-foreground',
         className,
       )}
     >

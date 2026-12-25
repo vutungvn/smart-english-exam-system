@@ -38,7 +38,7 @@ export function ConversionTable({ form, skill, rule, count }: ConversionTablePro
 
   return (
     <div>
-      <div className={cn(COLUMNS, 'px-1 pb-2 text-xs font-semibold text-slate-700')}>
+      <div className={cn(COLUMNS, 'px-1 pb-2 text-xs font-semibold text-foreground')}>
         <span>{skill.rawLabel}</span>
         <span>Điểm quy đổi</span>
         <span className="text-right">Thao tác</span>
@@ -59,7 +59,7 @@ export function ConversionTable({ form, skill, rule, count }: ConversionTablePro
                     readOnly={fixed}
                     aria-label={`${column === 'raw' ? skill.rawLabel : 'Điểm quy đổi'}, ${position}`}
                     aria-invalid={!!rowErrors?.[column]}
-                    className={cn(inputClass, 'tabular-nums read-only:bg-slate-50')}
+                    className={cn(inputClass, 'tabular-nums read-only:bg-surface-low')}
                     {...form.register(`${name}.${index}.${column}`, { onChange: recheck })}
                   />
                   <FieldError message={rowErrors?.[column]?.message} />

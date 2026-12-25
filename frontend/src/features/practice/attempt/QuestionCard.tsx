@@ -33,12 +33,17 @@ export function QuestionCard({
       id={`q-${question.examQuestionId}`}
       aria-label={`Câu ${question.number}`}
       className={cn(
-        'scroll-mt-40 rounded-3xl border bg-white p-5 shadow-2xs transition-shadow sm:p-6',
-        active ? 'border-primary/40 ring-2 ring-primary/15' : 'border-border',
+        'surface-card scroll-mt-40 p-4 transition-shadow sm:p-6',
+        active && 'ring-2 ring-primary/35',
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white tabular-nums">
+        <span
+          className={cn(
+            'flex h-9 min-w-9 shrink-0 items-center justify-center rounded-xl px-1.5 font-semibold tabular-nums',
+            active ? 'bg-primary text-white' : 'bg-accent text-foreground',
+          )}
+        >
           {question.number}
         </span>
         <button
@@ -46,10 +51,10 @@ export function QuestionCard({
           aria-pressed={flagged}
           onClick={() => onChange({ isFlagged: !flagged })}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors',
+            'inline-flex h-11 items-center gap-1.5 rounded-xl sm:h-9 px-3 text-xs font-semibold transition-colors',
             flagged
-              ? 'bg-amber-50 text-amber-700 hover:bg-amber-100'
-              : 'text-slate-500 hover:bg-accent hover:text-foreground',
+              ? 'bg-warning-soft text-on-warning-soft'
+              : 'bg-surface-low text-muted-foreground hover:bg-warning-soft hover:text-on-warning-soft',
           )}
         >
           {flagged ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
@@ -72,7 +77,7 @@ export function QuestionCard({
         </div>
       )}
 
-      <p className="mt-4 text-base leading-relaxed font-semibold wrap-break-word whitespace-pre-line text-foreground">
+      <p className="mt-4 text-base leading-relaxed wrap-break-word whitespace-pre-line text-foreground">
         {question.content}
       </p>
 
@@ -82,7 +87,7 @@ export function QuestionCard({
           onChange={(text) => onChange({ textAnswer: text }, true)}
         />
       ) : question.type === 'SPOKEN_RESPONSE' ? (
-        <p className="mt-4 flex items-start gap-2.5 rounded-2xl bg-violet-50 px-4 py-3 text-sm text-violet-800">
+        <p className="mt-4 flex items-start gap-2.5 rounded-2xl bg-skill-speaking-soft px-4 py-3 text-sm text-skill-speaking-ink">
           <Mic className="mt-0.5 size-4 shrink-0" />
           Câu Speaking làm ở phần ghi âm của Part Speaking.
         </p>
@@ -90,7 +95,7 @@ export function QuestionCard({
         <div
           role="radiogroup"
           aria-label={`Phương án câu ${question.number}`}
-          className={cn('mt-4 gap-2', hideOptionText ? 'flex flex-wrap' : 'grid')}
+          className={cn('mt-4 gap-2.5 sm:gap-3', hideOptionText ? 'flex flex-wrap' : 'grid')}
         >
           {question.options.map((option) => {
             const selected = answer?.selectedOptionId === option.id;
@@ -104,17 +109,17 @@ export function QuestionCard({
                 // Bấm lại phương án đang chọn thì bỏ chọn
                 onClick={() => onChange({ selectedOptionId: selected ? null : option.id })}
                 className={cn(
-                  'flex items-center gap-3 rounded-2xl border text-left text-sm transition-colors',
-                  hideOptionText ? 'size-14 justify-center p-0' : 'px-4 py-3',
+                  'flex items-center gap-3.5 rounded-xl text-left text-base transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                  hideOptionText ? 'size-14 justify-center p-0' : 'min-h-13 px-4 py-2.5',
                   selected
-                    ? 'border-primary bg-accent text-brand'
-                    : 'border-border bg-white text-foreground hover:border-primary/40 hover:bg-slate-50',
+                    ? 'bg-accent font-medium text-brand-deep ring-2 ring-primary'
+                    : 'bg-surface-low text-foreground hover:bg-accent',
                 )}
               >
                 <span
                   className={cn(
-                    'flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
-                    selected ? 'bg-primary text-white' : 'bg-slate-100 text-slate-600',
+                    'flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
+                    selected ? 'bg-primary text-white' : 'bg-white text-foreground',
                   )}
                 >
                   {option.label}
@@ -154,7 +159,7 @@ function WritingAnswer({ value, onChange }: { value: string; onChange: (text: st
       />
       <p className="mt-1.5 flex justify-between text-xs text-subtle">
         <span>Tự lưu khi ngừng gõ · không có kiểm tra chính tả như thi thật</span>
-        <span className="font-semibold text-slate-600 tabular-nums">{words} từ</span>
+        <span className="font-semibold text-muted-foreground tabular-nums">{words} từ</span>
       </p>
     </div>
   );

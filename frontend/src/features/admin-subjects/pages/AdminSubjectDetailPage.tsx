@@ -68,8 +68,8 @@ export function AdminSubjectDetailPage() {
   if (subjectQuery.isLoading) {
     return (
       <div aria-hidden className="space-y-6">
-        <div className="h-20 animate-pulse rounded-2xl bg-slate-100" />
-        <div className="h-96 animate-pulse rounded-3xl bg-slate-100" />
+        <div className="h-20 animate-pulse rounded-2xl bg-border/60" />
+        <div className="h-96 animate-pulse rounded-3xl bg-border/60" />
       </div>
     );
   }
@@ -79,14 +79,14 @@ export function AdminSubjectDetailPage() {
     return (
       <div className="space-y-6">
         <PageHeader breadcrumbs={breadcrumbs} title="Chương trình thi" description="" />
-        <section className="rounded-3xl border border-border bg-white shadow-2xs">
+        <section className="surface-card">
           {apiError?.code === 'SUBJECT_NOT_FOUND' ? (
             <EmptyState
               icon={FolderX}
               title="Không tìm thấy chương trình thi"
               description="Chương trình đã bị xóa hoặc đường dẫn không đúng."
             >
-              <ButtonLink to={SUBJECTS_PATH} className="h-10 w-auto px-5">
+              <ButtonLink to={SUBJECTS_PATH} className="h-11 w-auto px-5">
                 Về danh sách
               </ButtonLink>
             </EmptyState>
@@ -122,7 +122,7 @@ export function AdminSubjectDetailPage() {
           <>
             <Button
               variant="outline"
-              className="h-10 rounded-xl bg-white px-4 shadow-2xs"
+              className="h-11 rounded-xl bg-white px-4"
               onClick={() => setSubjectAction('edit')}
             >
               <Pencil />
@@ -148,7 +148,7 @@ export function AdminSubjectDetailPage() {
             ['Câu hỏi', subject.questionCount],
           ] as const
         ).map(([label, value]) => (
-          <div key={label} className="rounded-2xl border border-border bg-white p-4 shadow-2xs">
+          <div key={label} className="rounded-2xl bg-white shadow-card p-4">
             <dt className="text-xs font-semibold text-subtle">{label}</dt>
             <dd className="mt-1 text-2xl font-bold text-foreground tabular-nums">
               {formatCount(value)}
@@ -157,7 +157,7 @@ export function AdminSubjectDetailPage() {
         ))}
       </dl>
 
-      <section className="rounded-3xl border border-border bg-white shadow-2xs">
+      <section className="surface-card">
         <div className="flex flex-col gap-4 border-b border-border px-5 py-4 lg:flex-row lg:items-center">
           <h2 className="flex items-center gap-2 font-bold text-foreground lg:mr-auto">
             <Tags className="size-5 text-primary" />
@@ -175,7 +175,7 @@ export function AdminSubjectDetailPage() {
                 ]}
                 className="grid grid-cols-3 sm:flex"
               />
-              <Button className="h-10 rounded-xl px-4" onClick={() => setEditingTopic(null)}>
+              <Button className="h-11 rounded-xl px-4" onClick={() => setEditingTopic(null)}>
                 <Plus />
                 Thêm chủ đề
               </Button>
@@ -192,7 +192,7 @@ export function AdminSubjectDetailPage() {
         ) : topicsQuery.isLoading ? (
           <div aria-hidden className="space-y-2 p-5">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-12 animate-pulse rounded-xl bg-slate-100" />
+              <div key={i} className="h-12 animate-pulse rounded-xl bg-border/60" />
             ))}
           </div>
         ) : topicsQuery.error && !topicsQuery.data ? (
@@ -282,7 +282,7 @@ function TopicList({
                   <span aria-hidden className={cn('size-1.5 rounded-full', meta.dot)} />
                   {meta.label}
                 </span>
-                <span className="text-xs font-semibold text-slate-600">
+                <span className="text-xs font-semibold text-muted-foreground">
                   Part {topic.parts.join(', ')}
                 </span>
               </div>

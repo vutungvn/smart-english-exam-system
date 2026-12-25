@@ -82,7 +82,7 @@ export function CredentialFilesInput({
             'disabled:cursor-not-allowed disabled:opacity-50',
             dragging
               ? 'border-primary bg-accent'
-              : 'border-slate-300 bg-slate-50/70 hover:border-primary/60 hover:bg-accent/50',
+              : 'border-navy-muted bg-surface-low hover:border-primary/60 hover:bg-accent/50',
             invalid && 'border-destructive',
           )}
         >
@@ -90,7 +90,7 @@ export function CredentialFilesInput({
             <Paperclip className="size-4" />
           </span>
           <span className="min-w-0">
-            <span className="block text-sm font-semibold text-slate-700">
+            <span className="block text-sm font-semibold text-foreground">
               Chọn hoặc kéo thả tệp vào đây
             </span>
             <span className="block text-[11px] text-muted-foreground">{CREDENTIAL_HINT}</span>

@@ -23,10 +23,11 @@ export function FilterSelect({
   const id = useId();
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-semibold text-slate-700">
+      <label htmlFor={id} className="text-xs font-semibold text-foreground">
         {label}
       </label>
       <NativeSelect
+        soft
         id={id}
         value={value}
         disabled={disabled}
@@ -56,8 +57,8 @@ export function ToggleSwitch({
   return (
     <label
       className={cn(
-        'flex h-10 cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-white px-3 text-sm font-medium whitespace-nowrap text-slate-700 transition-colors hover:border-slate-300',
-        disabled && 'cursor-not-allowed opacity-60 hover:border-border',
+        'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl border border-transparent bg-surface-low px-3 text-sm leading-tight font-medium text-foreground transition-colors hover:border-primary/40 sm:whitespace-nowrap',
+        disabled && 'cursor-not-allowed opacity-60 hover:border-transparent',
         className,
       )}
     >
@@ -72,7 +73,7 @@ export function ToggleSwitch({
       />
       <span
         aria-hidden
-        className="relative h-5 w-9 shrink-0 rounded-full bg-slate-200 transition-colors peer-checked:bg-primary peer-focus-visible:ring-3 peer-focus-visible:ring-primary/30 after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4"
+        className="relative h-5 w-9 shrink-0 rounded-full bg-border transition-colors peer-checked:bg-primary peer-focus-visible:ring-3 peer-focus-visible:ring-primary/30 after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4"
       />
     </label>
   );
@@ -99,7 +100,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn('gap-1 rounded-xl bg-slate-100 p-1', className)}
+      className={cn('gap-1 rounded-xl bg-surface-low p-1', className)}
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -113,7 +114,9 @@ export function SegmentedControl<T extends string>({
             className={cn(
               segmentBase,
               'flex-1',
-              active ? 'bg-white text-brand shadow-sm' : 'text-slate-600 hover:text-foreground',
+              active
+                ? 'bg-primary font-semibold text-white'
+                : 'text-muted-foreground hover:text-foreground',
             )}
           >
             {option.label}

@@ -42,7 +42,7 @@ import { GRADING_PATH, questionLabel, REASON_META } from '../grading-meta';
 import { useNextCalibration } from '../use-next-calibration';
 
 const FEEDBACK_MAX = 2000;
-const card = 'rounded-3xl border border-border bg-white p-5 shadow-2xs';
+const card = 'surface-card p-5';
 
 /**
  * Màn chấm một câu Speaking/Writing của giáo viên (SPRINT-91): đề, bài làm, bản AI, form chấm.
@@ -62,7 +62,7 @@ export function GradingDetailPage() {
   if (isLoading) return <div className="h-96 animate-pulse rounded-3xl bg-white" aria-hidden />;
   if (error && !data) {
     return (
-      <div className="rounded-3xl border border-border bg-white">
+      <div className="surface-card">
         <ErrorState message={toApiError(error).message} onRetry={() => void refetch()} />
       </div>
     );
@@ -88,7 +88,7 @@ export function GradingDetailPage() {
       )}
 
       {detail.blind && (
-        <p className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <p className="flex items-start gap-2.5 rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-on-warning-soft">
           <EyeOff className="mt-0.5 size-4 shrink-0" />
           <span>
             <span className="font-semibold">Chấm đối chiếu:</span> điểm, nhận xét và lời nói AI nghe
@@ -107,7 +107,7 @@ export function GradingDetailPage() {
         />
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="min-w-0 space-y-6">
           <section aria-label="Đề bài" className={card}>
             <h2 className="flex items-center gap-2 font-bold text-foreground">
@@ -115,7 +115,7 @@ export function GradingDetailPage() {
               Đề bài
             </h2>
             {(detail.question.imageUrl || detail.question.groupImageUrl) && (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {detail.question.groupImageUrl && (
                   <QuestionMedia kind="image" url={detail.question.groupImageUrl} />
                 )}
@@ -125,7 +125,7 @@ export function GradingDetailPage() {
               </div>
             )}
             {detail.question.passage && (
-              <p className="mt-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm leading-relaxed wrap-break-word whitespace-pre-line text-slate-700">
+              <p className="mt-4 rounded-2xl bg-surface-low px-4 py-3 text-sm leading-relaxed wrap-break-word whitespace-pre-line text-foreground">
                 {detail.question.passage}
               </p>
             )}
@@ -134,7 +134,7 @@ export function GradingDetailPage() {
             </p>
             {detail.question.sampleAnswer && (
               <details className="group mt-4 rounded-2xl bg-accent/60 px-4 py-3 text-sm">
-                <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-slate-800 select-none [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-foreground select-none [&::-webkit-details-marker]:hidden">
                   <Sparkles className="size-4 text-primary" />
                   Bài mẫu
                   <span className="ml-auto text-xs font-medium text-primary group-open:hidden">
@@ -163,7 +163,7 @@ export function GradingDetailPage() {
           {detail.reviewRequest && (
             <section
               aria-label="Yêu cầu của học viên"
-              className="flex items-start gap-3 rounded-3xl border border-violet-200 bg-violet-50 p-5 text-sm text-violet-900"
+              className="flex items-start gap-3 rounded-3xl border border-skill-speaking/25 bg-skill-speaking-soft p-5 text-sm text-foreground"
             >
               <UserRoundSearch className="mt-0.5 size-5 shrink-0" />
               <div className="min-w-0">
@@ -178,7 +178,7 @@ export function GradingDetailPage() {
           {!detail.blind && (
             <section aria-label="Bản AI chấm" className={card}>
               <h2 className="flex items-center gap-2 font-bold text-foreground">
-                <Bot className="size-5 text-sky-600" />
+                <Bot className="size-5 text-brand" />
                 Bản AI chấm
               </h2>
               <AiCopy assessment={detail.aiAssessment} speaking={speaking} />
@@ -243,10 +243,10 @@ function CalibrationResult({
   return (
     <section
       aria-label="Kết quả chấm đối chiếu"
-      className="rounded-3xl border border-violet-200 bg-violet-50/60 p-5"
+      className="rounded-3xl border border-skill-speaking/25 bg-skill-speaking-soft p-5"
     >
       <h2 className="flex items-center gap-2 font-bold text-foreground">
-        <Scale className="size-5 text-violet-600" />
+        <Scale className="size-5 text-skill-speaking" />
         Kết quả chấm đối chiếu
       </h2>
       <dl className="mt-3 grid grid-cols-3 gap-3 text-center">
@@ -265,7 +265,7 @@ function CalibrationResult({
         ))}
       </dl>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Button type="button" onClick={onNext} disabled={loading} className="h-10 rounded-xl px-4">
+        <Button type="button" onClick={onNext} disabled={loading} className="h-11 rounded-xl px-4">
           {loading ? <Loader2 className="animate-spin" /> : <ArrowRight />}
           Chấm câu tiếp theo
         </Button>
@@ -281,7 +281,7 @@ function StudentAnswer({ detail }: { detail: TeacherReviewDetail }) {
     return (
       <>
         <p className="mt-1 text-xs text-subtle">{countWords(answer.textAnswer)} từ</p>
-        <p className="mt-3 rounded-2xl bg-slate-50 px-4 py-3 leading-relaxed wrap-break-word whitespace-pre-line text-slate-800">
+        <p className="mt-3 rounded-2xl bg-surface-low px-4 py-3 leading-relaxed wrap-break-word whitespace-pre-line text-foreground">
           {answer.textAnswer}
         </p>
       </>
@@ -293,7 +293,7 @@ function StudentAnswer({ detail }: { detail: TeacherReviewDetail }) {
       {answer.recordingUrl ? (
         <MediaAudio url={answer.recordingUrl} />
       ) : (
-        <p className="flex items-start gap-2 rounded-2xl bg-slate-50 px-4 py-3 text-slate-600">
+        <p className="flex items-start gap-2 rounded-2xl bg-surface-low px-4 py-3 text-muted-foreground">
           <MicOff className="mt-0.5 size-4 shrink-0" />
           {answer.recordingDeletedAt
             ? `Bản ghi âm đã tự xóa ngày ${new Date(answer.recordingDeletedAt).toLocaleDateString('vi-VN')} do hết thời hạn lưu; chấm theo lời nói AI nghe được bên dưới.`
@@ -307,8 +307,8 @@ function StudentAnswer({ detail }: { detail: TeacherReviewDetail }) {
       )}
       {transcript && (
         <div>
-          <h3 className="mb-1 font-semibold text-slate-800">AI nghe được</h3>
-          <p className="rounded-2xl bg-slate-50 px-4 py-3 leading-relaxed wrap-break-word whitespace-pre-line text-slate-700 italic">
+          <h3 className="mb-1 font-semibold text-foreground">AI nghe được</h3>
+          <p className="rounded-2xl bg-surface-low px-4 py-3 leading-relaxed wrap-break-word whitespace-pre-line text-foreground italic">
             {transcript}
           </p>
         </div>
@@ -469,8 +469,8 @@ function GradeForm({
             const name = option.key as 'pronunciation' | 'intonation';
             return (
               <div key={option.key} className="flex flex-col gap-1.5">
-                <label htmlFor={`sub-${name}`} className="text-xs font-semibold text-slate-700">
-                  {option.label} (0–{option.max}) <span className="text-rose-500">*</span>
+                <label htmlFor={`sub-${name}`} className="text-xs font-semibold text-foreground">
+                  {option.label} (0–{option.max}) <span className="text-destructive">*</span>
                 </label>
                 <NativeSelect id={`sub-${name}`} {...register(name)}>
                   <option value="">Chọn</option>
@@ -490,8 +490,8 @@ function GradeForm({
         </div>
       ) : (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="grade-score" className="text-xs font-semibold text-slate-700">
-            Điểm câu (0–{detail.maxScore}) <span className="text-rose-500">*</span>
+          <label htmlFor="grade-score" className="text-xs font-semibold text-foreground">
+            Điểm câu (0–{detail.maxScore}) <span className="text-destructive">*</span>
           </label>
           <NativeSelect id="grade-score" {...register('score')}>
             <option value="">Chọn điểm</option>
@@ -506,12 +506,12 @@ function GradeForm({
       )}
 
       <fieldset>
-        <legend className="text-xs font-semibold text-slate-700">
+        <legend className="text-xs font-semibold text-foreground">
           Tiêu chí (0–5, không bắt buộc)
         </legend>
         <div className="mt-1.5 grid grid-cols-2 gap-2">
           {detail.criteriaOptions.map((option) => (
-            <label key={option.key} className="flex flex-col gap-1 text-xs text-slate-600">
+            <label key={option.key} className="flex flex-col gap-1 text-xs text-muted-foreground">
               {option.label}
               <NativeSelect {...register(`criteria.${option.key}`)}>
                 <option value="">—</option>
@@ -527,8 +527,8 @@ function GradeForm({
       </fieldset>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="grade-feedback" className="text-xs font-semibold text-slate-700">
-          Nhận xét cho học viên <span className="text-rose-500">*</span>
+        <label htmlFor="grade-feedback" className="text-xs font-semibold text-foreground">
+          Nhận xét cho học viên <span className="text-destructive">*</span>
         </label>
         <textarea
           id="grade-feedback"
@@ -544,7 +544,7 @@ function GradeForm({
       <Button
         type="submit"
         disabled={isLoading || !canGrade}
-        className="h-10 w-full rounded-xl font-semibold"
+        className="h-11 w-full rounded-xl font-semibold"
       >
         {isLoading ? <Loader2 className="animate-spin" /> : <Save />}
         {!canGrade

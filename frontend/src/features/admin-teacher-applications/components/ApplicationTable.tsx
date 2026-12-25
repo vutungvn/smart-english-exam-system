@@ -17,7 +17,7 @@ interface ApplicationTableProps {
 
 function Files({ count }: { count: number }) {
   return count > 0 ? (
-    <span className="inline-flex items-center gap-1 text-slate-600">
+    <span className="inline-flex items-center gap-1 text-muted-foreground">
       <Paperclip className="size-3.5" />
       {count} tệp
     </span>
@@ -36,7 +36,7 @@ export function ApplicationTable({ applications, queue, fetching }: ApplicationT
       <div className="relative hidden overflow-x-auto md:block">
         <table className="w-full min-w-200 text-left text-sm">
           <thead>
-            <tr className="border-b border-border text-xs font-semibold tracking-wider whitespace-nowrap text-subtle uppercase">
+            <tr className="border-b border-border bg-surface-low text-xs font-semibold whitespace-nowrap text-muted-foreground">
               <th scope="col" className="py-3 pr-4 pl-5">
                 Giáo viên
               </th>
@@ -62,7 +62,7 @@ export function ApplicationTable({ applications, queue, fetching }: ApplicationT
               <tr
                 key={application.id}
                 onClick={() => void navigate(applicationPath(application.id))}
-                className="cursor-pointer transition-colors hover:bg-slate-50"
+                className="cursor-pointer transition-colors hover:bg-surface-low"
               >
                 <td className="max-w-xs py-3.5 pr-4 pl-5">
                   <div className="flex items-center gap-3">
@@ -102,7 +102,7 @@ export function ApplicationTable({ applications, queue, fetching }: ApplicationT
                     <StatusBadge status={application.teacher.status} />
                   )}
                 </td>
-                <td className="px-4 py-3.5 whitespace-nowrap text-slate-600 tabular-nums">
+                <td className="px-4 py-3.5 whitespace-nowrap text-muted-foreground tabular-nums">
                   {formatDateTime(
                     reviewed && application.reviewedAt
                       ? application.reviewedAt
@@ -135,7 +135,7 @@ export function ApplicationTable({ applications, queue, fetching }: ApplicationT
                 {application.teacher.fullName}
               </Link>
               <p className="truncate text-xs text-muted-foreground">{application.teacher.email}</p>
-              <p className="mt-1.5 truncate text-sm text-slate-700">
+              <p className="mt-1.5 truncate text-sm text-foreground">
                 {application.organization} · {application.specialization}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -148,7 +148,7 @@ export function ApplicationTable({ applications, queue, fetching }: ApplicationT
                   <Files count={application.fileCount} />
                 </span>
               </div>
-              <p className="mt-2 text-xs text-slate-600 tabular-nums">
+              <p className="mt-2 text-xs text-muted-foreground tabular-nums">
                 {reviewed && application.reviewedAt
                   ? `Xét lúc ${formatDateTime(application.reviewedAt)}`
                   : `Gửi lúc ${formatDateTime(application.submittedAt)}`}
@@ -167,10 +167,10 @@ export function ApplicationTableSkeleton({ rows }: { rows: number }) {
     <div aria-hidden className="divide-y divide-border">
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="flex items-center gap-3 px-5 py-4">
-          <div className="size-10 shrink-0 animate-pulse rounded-full bg-slate-100" />
+          <div className="size-10 shrink-0 animate-pulse rounded-full bg-border/60" />
           <div className="flex-1 space-y-2">
-            <div className="h-4 w-1/3 animate-pulse rounded bg-slate-100" />
-            <div className="h-3 w-1/2 animate-pulse rounded bg-slate-100" />
+            <div className="h-4 w-1/3 animate-pulse rounded bg-border/60" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-border/60" />
           </div>
         </div>
       ))}

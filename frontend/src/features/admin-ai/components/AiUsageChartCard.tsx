@@ -35,10 +35,7 @@ export function AiUsageChartCard({
   return (
     <section
       aria-labelledby="ai-chart-title"
-      className={cn(
-        'flex flex-col rounded-3xl border border-border bg-white p-5 shadow-2xs sm:p-6',
-        className,
-      )}
+      className={cn('flex flex-col surface-card p-5 sm:p-6', className)}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -170,7 +167,7 @@ function UsageTooltip({
 }) {
   if (!active || !point) return null;
   return (
-    <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-slate-900/10">
+    <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-navy/10">
       <p className="text-muted-foreground">{bucketLabel(point.bucket, by)}</p>
       {AI_FEATURES.map(({ key, label, color }) => (
         <p key={key} className="mt-1 flex items-center gap-1.5">

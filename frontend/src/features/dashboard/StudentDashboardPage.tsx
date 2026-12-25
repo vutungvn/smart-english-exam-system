@@ -85,12 +85,7 @@ export function StudentDashboardPage() {
           {skills ? (
             <WeakTopicsCard data={skills} title="Gợi ý luyện tập" limit={3} />
           ) : (
-            !failed && (
-              <div
-                aria-busy
-                className="h-80 animate-pulse rounded-3xl border border-border bg-white"
-              />
-            )
+            !failed && <div aria-busy className="h-80 animate-pulse surface-card" />
           )}
         </div>
       )}

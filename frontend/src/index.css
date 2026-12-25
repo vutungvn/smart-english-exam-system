@@ -1,7 +1,11 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/inter';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource/be-vietnam-pro/800.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -9,52 +13,73 @@
 @custom-variant tall (@media (min-height: 821px));
 @custom-variant tiny (@media (max-height: 700px));
 
-/* Bảng màu theo Stitch (project "Hệ thống luyện thi tiếng anh", màn Đăng nhập). Chưa làm dark mode. */
+/* Bảng màu theo Stitch (project "Hệ thống luyện thi Toeic"). Chưa làm dark mode. */
 :root {
   --radius: 0.75rem;
-  --background: #f8f9ff;
-  --foreground: #0b1c30;
+  --background: #eef2fb;
+  --foreground: #14213d;
   --card: #ffffff;
-  --card-foreground: #0b1c30;
+  --card-foreground: #14213d;
   --popover: #ffffff;
-  --popover-foreground: #0b1c30;
+  --popover-foreground: #14213d;
   --primary: #4263eb;
   --primary-foreground: #ffffff;
-  --secondary: #eff4ff;
-  --secondary-foreground: #0b1c30;
-  --muted: #eff4ff;
-  --muted-foreground: #464555;
+  --secondary: #edf2ff;
+  --secondary-foreground: #0035be;
+  --muted: #f6f8fe;
+  --muted-foreground: #525e7d;
   --accent: #edf2ff;
-  --accent-foreground: #3b5bdb;
+  --accent-foreground: #0035be;
   --destructive: #ba1a1a;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
+  --border: #d9e2ff;
+  --input: #d9e2ff;
   --ring: #4c6ef5;
 
   /* Token riêng của dự án */
   --brand: #3b5bdb; /* link, chữ nhấn, đầu gradient */
   --primary-light: #4c6ef5; /* cuối gradient banner */
   --highlight: #38d9a9; /* chữ nhấn trên nền xanh đậm */
-  --subtle: #777587;
+  --subtle: #647092;
   --success: #006c49;
-  --success-soft: #6ffbbe;
-  --danger-soft: rgb(255 218 214 / 0.4);
+  --success-soft: #e6fcf5;
+  --danger-soft: #ffedea;
   --on-danger-soft: #93000a;
+
+  --brand-deep: #0035be; /* cuối gradient banner, chữ đậm trên nền xanh nhạt */
+  --surface-low: #f6f8fe; /* nền ô nhập, ô con nằm trong thẻ trắng */
+  --warning: #fab005;
+  --warning-soft: #fff9db;
+  --on-warning-soft: #604100;
+
+  /* Sidebar và các khối nền tối */
+  --navy: #14213d;
+  --navy-surface: #23304d;
+  --navy-muted: #b9c6ea;
 
   /* Màu nhận diện 4 kỹ năng TOEIC, dùng chung cho landing, dashboard, kết quả */
   --skill-listening: #12b886;
   --skill-reading: #4263eb;
   --skill-speaking: #7950f2;
   --skill-writing: #fab005;
+  /* -soft: nền nhạt của thẻ, pill; -ink: chữ đậm đặt trên nền nhạt đó */
+  --skill-listening-soft: #e6fcf5;
+  --skill-listening-ink: #005139;
+  --skill-reading-soft: #edf2ff;
+  --skill-reading-ink: #0035be;
+  --skill-speaking-soft: #f3f0ff;
+  --skill-speaking-ink: #4e13c7;
+  --skill-writing-soft: #fff9db;
+  --skill-writing-ink: #604100;
 }
 
 @theme inline {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
+  --radius-3xl: 1.25rem; /* thẻ lớn */
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -88,6 +113,32 @@
   --color-skill-reading: var(--skill-reading);
   --color-skill-speaking: var(--skill-speaking);
   --color-skill-writing: var(--skill-writing);
+  --color-skill-listening-soft: var(--skill-listening-soft);
+  --color-skill-listening-ink: var(--skill-listening-ink);
+  --color-skill-reading-soft: var(--skill-reading-soft);
+  --color-skill-reading-ink: var(--skill-reading-ink);
+  --color-skill-speaking-soft: var(--skill-speaking-soft);
+  --color-skill-speaking-ink: var(--skill-speaking-ink);
+  --color-skill-writing-soft: var(--skill-writing-soft);
+  --color-skill-writing-ink: var(--skill-writing-ink);
+  --color-brand-deep: var(--brand-deep);
+  --color-surface-low: var(--surface-low);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-on-warning-soft: var(--on-warning-soft);
+  --color-navy: var(--navy);
+  --color-navy-surface: var(--navy-surface);
+  --color-navy-muted: var(--navy-muted);
+
+  --shadow-card: 0 8px 24px -4px rgb(20 33 61 / 0.06), 0 2px 6px -1px rgb(66 99 235 / 0.04);
+  --shadow-card-hover: 0 12px 28px -4px rgb(20 33 61 / 0.1), 0 4px 10px -2px rgb(66 99 235 / 0.08);
+}
+
+/* Thẻ trắng dùng chung: nổi trên nền bằng bóng mềm, không viền */
+@utility surface-card {
+  border-radius: var(--radius-3xl);
+  background-color: var(--card);
+  box-shadow: var(--shadow-card);
 }
 
 /* Chuyển động dùng chung:

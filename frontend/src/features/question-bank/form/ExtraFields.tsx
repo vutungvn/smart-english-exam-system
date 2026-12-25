@@ -101,7 +101,7 @@ export function GroupFields({ rule, editing, questionId }: GroupFieldsProps) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_160px]">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_160px]">
         <FormField id="groupId" label="Nhóm câu" required error={errors.groupId?.message}>
           <NativeSelect
             id="groupId"
@@ -176,7 +176,7 @@ export function GroupFields({ rule, editing, questionId }: GroupFieldsProps) {
       ) : (
         !isLoading &&
         groups.length === 0 && (
-          <p className="flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <p className="flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-on-warning-soft">
             <Layers className="mt-0.5 size-4 shrink-0" />
             <span className="min-w-0 flex-1">
               Bạn chưa có nhóm câu nào cho Part {rule.part}. Mỗi nhóm chứa {contentName} dùng chung

@@ -23,7 +23,7 @@ function Progress({ section, scale }: { section: ExamSectionItem; scale: Scoring
     <span
       className={cn(
         'inline-flex shrink-0 items-center gap-1 text-xs font-semibold tabular-nums',
-        ok ? 'text-success' : 'text-amber-600',
+        ok ? 'text-success' : 'text-on-warning-soft',
       )}
     >
       {expected === null ? section.questionCount : `${section.questionCount}/${expected}`}
@@ -39,10 +39,7 @@ export function PartNav(props: PartNavProps) {
 
   return (
     <>
-      <nav
-        aria-label="Các Part trong đề"
-        className="hidden rounded-3xl border border-border bg-white p-4 shadow-2xs lg:block"
-      >
+      <nav aria-label="Các Part trong đề" className="hidden surface-card p-4 lg:block">
         <div className="flex items-center justify-between gap-2 px-1">
           <h2 className="font-bold text-foreground">Cấu trúc đề</h2>
           <span className="text-xs text-subtle">{sections.length} Part</span>
@@ -71,7 +68,7 @@ export function PartNav(props: PartNavProps) {
                           aria-current={active ? 'true' : undefined}
                           className={cn(
                             'relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-primary/30',
-                            active ? 'bg-accent font-semibold text-brand' : 'hover:bg-slate-50',
+                            active ? 'bg-accent font-semibold text-brand' : 'hover:bg-surface-low',
                           )}
                         >
                           {active && (
@@ -119,7 +116,7 @@ export function PartNav(props: PartNavProps) {
                   'flex items-center gap-2 rounded-full border px-3 py-2 text-sm whitespace-nowrap transition-colors',
                   active
                     ? 'border-primary bg-accent font-semibold text-brand'
-                    : 'border-border bg-white text-slate-700',
+                    : 'border-border bg-white text-foreground',
                 )}
               >
                 <span className={cn('size-2 rounded-full', SKILL_META[section.skill].dot)} />
@@ -164,7 +161,7 @@ function AddPartMenu({
           'flex items-center justify-center gap-1.5 text-sm font-semibold text-brand transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-primary/30',
           compact
             ? 'rounded-full border border-dashed border-primary/40 px-3 py-2 whitespace-nowrap'
-            : 'h-10 w-full rounded-xl border border-dashed border-primary/40',
+            : 'h-11 w-full rounded-xl border border-dashed border-primary/40',
         )}
       >
         <Plus className="size-4" />
@@ -175,7 +172,7 @@ function AddPartMenu({
           align="start"
           sideOffset={6}
           collisionPadding={16}
-          className="z-50 max-h-80 w-64 overflow-y-auto rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-slate-900/10"
+          className="z-50 max-h-80 w-64 overflow-y-auto rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10"
         >
           {scale !== 'PERCENT' && missing.length > 1 && (
             <>

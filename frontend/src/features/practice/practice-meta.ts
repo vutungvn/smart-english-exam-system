@@ -36,9 +36,12 @@ export function attemptScope(attempt: {
 
 /** Tên loại đề cho học viên (giáo viên dùng nhãn ngắn hơn ở EXAM_TYPE_META) */
 export const SCALE_META: Record<ScoringScale, { label: string; pill: string }> = {
-  TOEIC_990: { label: 'TOEIC Listening & Reading', pill: 'bg-accent text-brand' },
-  TOEIC_SW: { label: 'TOEIC Speaking & Writing', pill: 'bg-violet-50 text-violet-700' },
-  PERCENT: { label: 'Luyện tập', pill: 'bg-slate-100 text-slate-700' },
+  TOEIC_990: { label: 'TOEIC Listening & Reading', pill: 'bg-accent text-brand-deep' },
+  TOEIC_SW: {
+    label: 'TOEIC Speaking & Writing',
+    pill: 'bg-skill-speaking-soft text-skill-speaking-ink',
+  },
+  PERCENT: { label: 'Luyện tập', pill: 'bg-surface-low text-muted-foreground' },
 };
 
 export const SCALE_OPTIONS: readonly ScoringScale[] = ['TOEIC_990', 'TOEIC_SW', 'PERCENT'];
