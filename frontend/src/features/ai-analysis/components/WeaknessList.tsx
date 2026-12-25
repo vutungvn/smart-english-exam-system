@@ -2,7 +2,8 @@ import { Link } from 'react-router';
 import { ArrowRight, CircleCheckBig, Target, TrendingDown, TrendingUp } from 'lucide-react';
 import type { AbilityItemView, AnalysisWeaknessNoteView } from '@/api/generated';
 import { SkillPill } from '@/features/question-bank/components/Pills';
-import { PRACTICE_PATH } from '@/features/practice/practice-meta';
+import { practiceNowPath } from '@/features/ai-practice/practice-set-meta';
+import { PERMISSION, useHasPermission } from '@/features/auth/permissions';
 import { formatPercent } from '@/features/progress/progress-meta';
 import { cn } from '@/lib/utils';
 import { isChoiceSkill, itemScope, trendText } from '../analysis-meta';
@@ -66,6 +67,7 @@ function WeaknessItem({
 }) {
   const trend = trendText(item.trend);
   const choice = isChoiceSkill(item.skill);
+  const canCreateSet = useHasPermission(PERMISSION.AI_PRACTICE_CREATE);
 
   return (
     <li className="rounded-2xl border border-border bg-background p-4">
@@ -121,7 +123,7 @@ function WeaknessItem({
       )}
 
       <Link
-        to={`${PRACTICE_PATH}?skill=${item.skill}`}
+        to={practiceNowPath(item, canCreateSet)}
         className="mt-3 flex items-center justify-end gap-1 text-sm font-semibold text-primary hover:text-brand"
       >
         Luyện ngay

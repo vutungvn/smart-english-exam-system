@@ -3,7 +3,13 @@ import { Link } from 'react-router';
 import { ArrowRight, Clock3, FilePlus2 } from 'lucide-react';
 import { useListInProgressAttemptsQuery, type InProgressAttempt } from '@/api/generated';
 import { useCountdown } from '@/features/practice/attempt/use-countdown';
-import { attemptPath, formatClock, PRACTICE_PATH } from '@/features/practice/practice-meta';
+import {
+  attemptPath,
+  attemptScope,
+  formatClock,
+  isPracticeSet,
+  PRACTICE_PATH,
+} from '@/features/practice/practice-meta';
 
 /** Bài làm dở gần nhất (cả đề có đồng hồ theo giờ server; luyện Part không đếm giờ) */
 export function InProgressExamCard() {
@@ -46,8 +52,8 @@ function AttemptCard({ attempt }: { attempt: InProgressAttempt }) {
 
       <h2 className="mt-4 text-lg font-bold text-foreground">{attempt.exam.title}</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        {attempt.section
-          ? `Luyện Part ${attempt.section.part} · ${attempt.section.name} · không tính giờ`
+        {attempt.section || isPracticeSet(attempt.exam)
+          ? `${attemptScope(attempt)} · không tính giờ`
           : `Làm cả đề · ${attempt.exam.durationMinutes} phút`}
       </p>
 

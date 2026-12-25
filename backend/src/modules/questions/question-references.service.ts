@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AppException } from '../../common/errors/app.exception.js';
 import { ErrorCode } from '../../common/errors/error-codes.js';
 import { fieldError } from '../../common/errors/field-error.js';
-import { AttemptMode, AttemptStatus, ExamStatus } from '../../generated/prisma/enums.js';
+import { AttemptMode, AttemptStatus, ExamKind, ExamStatus } from '../../generated/prisma/enums.js';
 import type { Skill } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../infra/prisma/prisma.service.js';
 import { describeLockedFields, type LockedField } from './content-lock.js';
@@ -49,7 +49,10 @@ export class QuestionReferencesService {
     const rows = await this.prisma.examQuestion.findMany({
       where: {
         questionId: { in: questionIds },
-        section: { exam: { status: ExamStatus.PUBLISHED, deletedAt: null } },
+        // Bộ luyện tập AI của học viên không khóa câu: giáo viên vẫn sửa, xóa câu được
+        section: {
+          exam: { kind: ExamKind.STANDARD, status: ExamStatus.PUBLISHED, deletedAt: null },
+        },
       },
       select: { questionId: true },
       distinct: ['questionId'],
@@ -67,6 +70,7 @@ export class QuestionReferencesService {
     const exams = await this.prisma.exam.findMany({
       where: {
         deletedAt: null,
+        kind: ExamKind.STANDARD,
         sections: { some: { questions: { some: { questionId: { in: questionIds } } } } },
         OR: [
           { status: ExamStatus.PUBLISHED },

@@ -30,7 +30,9 @@ const TREND_LIMIT = 200;
 
 const trendSelect = {
   ...resultSelect,
-  exam: { select: { id: true, title: true, scoringScale: true, durationMinutes: true } },
+  exam: {
+    select: { id: true, kind: true, title: true, scoringScale: true, durationMinutes: true },
+  },
   section: { select: { id: true, skill: true, part: true } },
 } satisfies Prisma.ExamAttemptSelect;
 

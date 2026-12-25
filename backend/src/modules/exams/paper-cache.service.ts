@@ -8,6 +8,7 @@ import { examPaperSelect, type ExamPaperRow } from './exams.mapper.js';
 const cachedExamSelect = {
   ...examPaperSelect,
   kind: true,
+  ownerStudentId: true,
   status: true,
   deletedAt: true,
   maxAttempts: true,
@@ -34,7 +35,13 @@ export interface PaperTarget {
 export interface CachedPaper {
   exam: Pick<
     CachedExamRow,
-    'kind' | 'status' | 'deletedAt' | 'maxAttempts' | 'allowPartPractice' | 'shuffleQuestions'
+    | 'kind'
+    | 'ownerStudentId'
+    | 'status'
+    | 'deletedAt'
+    | 'maxAttempts'
+    | 'allowPartPractice'
+    | 'shuffleQuestions'
   >;
   /** Đề như examPaperSelect (không có đáp án). Dùng chung mọi request: không được sửa trực tiếp */
   paper: ExamPaperRow;
@@ -49,6 +56,7 @@ interface Entry {
 
 function toCached({
   kind,
+  ownerStudentId,
   status,
   deletedAt,
   maxAttempts,
@@ -68,7 +76,15 @@ function toCached({
     }
   }
   return {
-    exam: { kind, status, deletedAt, maxAttempts, allowPartPractice, shuffleQuestions },
+    exam: {
+      kind,
+      ownerStudentId,
+      status,
+      deletedAt,
+      maxAttempts,
+      allowPartPractice,
+      shuffleQuestions,
+    },
     paper,
     targets,
   };
@@ -105,6 +121,11 @@ export class PaperCacheService {
       this.entries.delete(this.entries.keys().next().value as string);
     }
     return value;
+  }
+
+  /** Bỏ một đề khỏi cache (học viên bỏ bộ luyện tập AI) */
+  forget(examId: string): void {
+    this.entries.delete(examId);
   }
 
   /** Xóa toàn bộ: nội dung câu, nhóm, đề có thể đã đổi */

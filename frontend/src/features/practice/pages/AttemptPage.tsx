@@ -38,7 +38,13 @@ import { useRecordingUploads } from '../speaking/use-recording-uploads';
 import { WritingStepBar } from '../writing/WritingStepBar';
 import { useWritingSteps } from '../writing/use-writing-steps';
 import { clearPosition, writingSteps } from '../writing/writing-steps';
-import { attemptResultPath, formatClock, PRACTICE_PATH, practiceExamPath } from '../practice-meta';
+import {
+  attemptResultPath,
+  attemptScope,
+  examHomePath,
+  formatClock,
+  PRACTICE_PATH,
+} from '../practice-meta';
 
 /** Dưới 5 phút: đồng hồ chuyển đỏ */
 const WARNING_SECONDS = 5 * 60;
@@ -91,8 +97,7 @@ export function AttemptPage() {
   if (!data) return null;
   const attempt = data.data;
   // Bài đã nộp (hoặc đã hủy) thì không làm tiếp được
-  if (attempt.status === 'CANCELLED')
-    return <Navigate to={practiceExamPath(attempt.exam.id)} replace />;
+  if (attempt.status === 'CANCELLED') return <Navigate to={examHomePath(attempt.exam)} replace />;
   if (attempt.status !== 'IN_PROGRESS')
     return <Navigate to={attemptResultPath(attempt.id)} replace />;
   return <AttemptWorkspace key={attempt.id} attempt={attempt} />;
@@ -234,7 +239,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
 
   const exit = async () => {
     await flush();
-    void navigate(practiceExamPath(attempt.exam.id));
+    void navigate(examHomePath(attempt.exam));
   };
 
   const cancel = async () => {
@@ -242,7 +247,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
       await cancelAttempt(attempt.id).unwrap();
       clearAnswerQueue(attempt.id);
       clearPosition(attempt.id);
-      void navigate(practiceExamPath(attempt.exam.id), { replace: true });
+      void navigate(examHomePath(attempt.exam), { replace: true });
     } catch (cause) {
       setActionError(toApiError(cause).message);
       setDialog(null);
@@ -279,11 +284,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
             <p className="truncate text-sm font-bold text-foreground sm:text-base">
               {attempt.exam.title}
             </p>
-            <p className="truncate text-xs text-subtle">
-              {attempt.section
-                ? `Luyện Part ${attempt.section.part} · ${attempt.section.name}`
-                : 'Làm cả đề'}
-            </p>
+            <p className="truncate text-xs text-subtle">{attemptScope(attempt)}</p>
           </div>
 
           <div

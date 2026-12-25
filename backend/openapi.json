@@ -20299,6 +20299,778 @@
         ]
       }
     },
+    "/api/v1/ai/recommendations": {
+      "get": {
+        "description": "Gợi ý (cũng là lộ trình đơn giản) là các chủ đề Listening/Reading yếu theo số liệu năng lực 90 ngày, kèm số câu chưa làm; mọi chủ đề có câu để tự chọn; lời khuyên từ lần phân tích gần nhất; số bộ còn tạo được hôm nay và bộ đang làm dở (nếu có). Không gọi AI.",
+        "operationId": "getRecommendations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PracticeRecommendations"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gợi ý chủ đề cần luyện và dữ liệu cho trang tạo bộ luyện tập",
+        "tags": [
+          "AI Practice"
+        ]
+      }
+    },
+    "/api/v1/ai/practice-sets": {
+      "post": {
+        "description": "Chọn 1–3 chủ đề Listening/Reading, 10/20/30 câu. Lấy câu đang dùng (nhóm câu lấy nguyên nhóm, không vượt số câu), ưu tiên câu chưa làm, rồi câu sai/bỏ trống, rồi câu đúng làm lâu nhất; độ khó theo mức yếu. Không đếm giờ, tính điểm %. Trả kèm bài làm vừa bắt đầu. Mỗi học viên một bộ làm dở, tối đa 10 bộ mới mỗi ngày (giờ Việt Nam). Làm lại bộ cũ: POST /exams/{id}/attempts (mode FULL).",
+        "operationId": "createPracticeSet",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePracticeSetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 201
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PracticeSetCreated"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "topicIds",
+                            "message": "Chỉ chọn được chủ đề Listening hoặc Reading"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: PRACTICE_SET_IN_PROGRESS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "PRACTICE_SET_IN_PROGRESS": {
+                    "summary": "PRACTICE_SET_IN_PROGRESS: Bạn đang có một bộ luyện tập chưa nộp, hãy làm tiếp hoặc bỏ bộ đó trước",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "PRACTICE_SET_IN_PROGRESS",
+                        "message": "Bạn đang có một bộ luyện tập chưa nộp, hãy làm tiếp hoặc bỏ bộ đó trước",
+                        "details": {
+                          "practiceSetId": "5b1e…",
+                          "attemptId": "9c2d…"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Lỗi, error.code thuộc: PRACTICE_SET_NOT_ENOUGH_QUESTIONS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "PRACTICE_SET_NOT_ENOUGH_QUESTIONS": {
+                    "summary": "PRACTICE_SET_NOT_ENOUGH_QUESTIONS: Ngân hàng chưa đủ câu cho chủ đề này, hãy chọn thêm chủ đề",
+                    "value": {
+                      "success": false,
+                      "status": 422,
+                      "error": {
+                        "code": "PRACTICE_SET_NOT_ENOUGH_QUESTIONS",
+                        "message": "Ngân hàng chưa đủ câu cho chủ đề này, hãy chọn thêm chủ đề",
+                        "details": {
+                          "available": 3,
+                          "minimum": 5
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi, error.code thuộc: PRACTICE_SET_DAILY_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "PRACTICE_SET_DAILY_LIMIT": {
+                    "summary": "PRACTICE_SET_DAILY_LIMIT: Bạn đã tạo đủ số bộ luyện tập hôm nay",
+                    "value": {
+                      "success": false,
+                      "status": 429,
+                      "error": {
+                        "code": "PRACTICE_SET_DAILY_LIMIT",
+                        "message": "Bạn đã tạo đủ số bộ luyện tập hôm nay",
+                        "details": {
+                          "limit": 10,
+                          "resetAt": "2026-12-24T17:00:00.000Z"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tạo bộ luyện tập theo chủ đề và bắt đầu làm bài",
+        "tags": [
+          "AI Practice"
+        ]
+      },
+      "get": {
+        "description": "Mới nhất trước, kèm trạng thái, số lần đã nộp và kết quả lần gần nhất.",
+        "operationId": "listPracticeSets",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PracticeSetItem"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "page",
+                            "message": "page không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bộ luyện tập của tôi",
+        "tags": [
+          "AI Practice"
+        ]
+      }
+    },
+    "/api/v1/ai/practice-sets/{id}": {
+      "delete": {
+        "description": "Hủy bài đang làm (câu đã trả lời không tính vào số liệu). Bộ chưa nộp lần nào thì bị xóa; bộ đã nộp trước đó thì giữ bộ và kết quả cũ. Bỏ bộ không trả lại lượt tạo bộ trong ngày.",
+        "operationId": "discardPracticeSet",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PracticeSetDiscarded"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "id",
+                            "message": "id không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: PRACTICE_SET_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "PRACTICE_SET_NOT_FOUND": {
+                    "summary": "PRACTICE_SET_NOT_FOUND: Không tìm thấy bộ luyện tập",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "PRACTICE_SET_NOT_FOUND",
+                        "message": "Không tìm thấy bộ luyện tập"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: ATTEMPT_NOT_IN_PROGRESS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "ATTEMPT_NOT_IN_PROGRESS": {
+                    "summary": "ATTEMPT_NOT_IN_PROGRESS: Bộ luyện tập này không có bài đang làm dở",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "ATTEMPT_NOT_IN_PROGRESS",
+                        "message": "Bộ luyện tập này không có bài đang làm dở"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bỏ bộ luyện tập đang làm dở",
+        "tags": [
+          "AI Practice"
+        ]
+      }
+    },
     "/api/v1/admin/users": {
       "get": {
         "description": "Tài khoản admin không nằm trong danh sách.",
@@ -27200,6 +27972,10 @@
           "AI_EXPLANATION_NOT_SUPPORTED",
           "ANALYSIS_NOT_ENOUGH_DATA",
           "ANALYSIS_NOT_FOUND",
+          "PRACTICE_SET_NOT_FOUND",
+          "PRACTICE_SET_IN_PROGRESS",
+          "PRACTICE_SET_DAILY_LIMIT",
+          "PRACTICE_SET_NOT_ENOUGH_QUESTIONS",
           "NOTIFICATION_NOT_FOUND",
           "TEACHER_APPLICATION_NOT_FOUND",
           "TEACHER_APPLICATION_ALREADY_REVIEWED",
@@ -31592,6 +32368,14 @@
             "type": "string",
             "format": "uuid"
           },
+          "kind": {
+            "description": "AI_PRACTICE: bộ luyện tập AI của học viên (không có trang đề trong danh sách đề)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExamKind"
+              }
+            ]
+          },
           "title": {
             "type": "string"
           },
@@ -31608,6 +32392,7 @@
         },
         "required": [
           "id",
+          "kind",
           "title",
           "scoringScale",
           "durationMinutes"
@@ -35185,6 +35970,461 @@
           "quota"
         ]
       },
+      "PracticeSuggestionReason": {
+        "type": "string",
+        "enum": [
+          "WEAK",
+          "INSUFFICIENT_DATA"
+        ],
+        "description": "WEAK: chủ đề đang yếu · INSUFFICIENT_DATA: đã làm ít câu, nên làm thêm để có số liệu"
+      },
+      "PracticeSuggestion": {
+        "type": "object",
+        "properties": {
+          "topicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "P5/P6 – Từ loại"
+          },
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "activeQuestions": {
+            "type": "integer",
+            "description": "Số câu đang dùng trong ngân hàng"
+          },
+          "unseenQuestions": {
+            "type": "integer",
+            "description": "Số câu đang dùng mà học viên chưa làm lần nào"
+          },
+          "accuracy": {
+            "type": "number",
+            "nullable": true,
+            "description": "% đúng trong 90 ngày; null khi chưa làm câu nào của chủ đề"
+          },
+          "total": {
+            "type": "integer",
+            "description": "Số lượt câu đã làm trong 90 ngày"
+          },
+          "assessment": {
+            "nullable": true,
+            "description": "Đánh giá theo số liệu năng lực; null khi chưa làm",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilityAssessment"
+              }
+            ]
+          },
+          "severity": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilitySeverity"
+              }
+            ]
+          },
+          "reason": {
+            "description": "WEAK: chủ đề đang yếu · INSUFFICIENT_DATA: đã làm ít câu, nên làm thêm để có số liệu",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticeSuggestionReason"
+              }
+            ]
+          }
+        },
+        "required": [
+          "topicId",
+          "name",
+          "skill",
+          "parts",
+          "activeQuestions",
+          "unseenQuestions",
+          "accuracy",
+          "total",
+          "assessment",
+          "severity",
+          "reason"
+        ]
+      },
+      "PracticeTopicOption": {
+        "type": "object",
+        "properties": {
+          "topicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "P5/P6 – Từ loại"
+          },
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "activeQuestions": {
+            "type": "integer",
+            "description": "Số câu đang dùng trong ngân hàng"
+          },
+          "unseenQuestions": {
+            "type": "integer",
+            "description": "Số câu đang dùng mà học viên chưa làm lần nào"
+          },
+          "accuracy": {
+            "type": "number",
+            "nullable": true,
+            "description": "% đúng trong 90 ngày; null khi chưa làm câu nào của chủ đề"
+          },
+          "total": {
+            "type": "integer",
+            "description": "Số lượt câu đã làm trong 90 ngày"
+          },
+          "assessment": {
+            "nullable": true,
+            "description": "Đánh giá theo số liệu năng lực; null khi chưa làm",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilityAssessment"
+              }
+            ]
+          },
+          "severity": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbilitySeverity"
+              }
+            ]
+          }
+        },
+        "required": [
+          "topicId",
+          "name",
+          "skill",
+          "parts",
+          "activeQuestions",
+          "unseenQuestions",
+          "accuracy",
+          "total",
+          "assessment",
+          "severity"
+        ]
+      },
+      "PracticeTopicAdvice": {
+        "type": "object",
+        "properties": {
+          "topicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "explanation": {
+            "type": "string",
+            "description": "Vì sao có thể yếu"
+          },
+          "actions": {
+            "description": "Việc nên làm",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "topicId",
+          "explanation",
+          "actions"
+        ]
+      },
+      "PracticeDailyQuota": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "example": 10
+          },
+          "used": {
+            "type": "integer",
+            "description": "Số bộ đã tạo hôm nay (kể cả bộ đã bỏ)"
+          },
+          "remaining": {
+            "type": "integer"
+          },
+          "resetAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "0h ngày mai giờ Việt Nam"
+          }
+        },
+        "required": [
+          "limit",
+          "used",
+          "remaining",
+          "resetAt"
+        ]
+      },
+      "PracticeSetStatus": {
+        "type": "string",
+        "enum": [
+          "IN_PROGRESS",
+          "NOT_SUBMITTED",
+          "SUBMITTED"
+        ],
+        "description": "IN_PROGRESS: đang có bài làm dở · NOT_SUBMITTED: chưa nộp lần nào (bài đầu đã hủy) · SUBMITTED: đã nộp ít nhất một lần, không có bài dở"
+      },
+      "PracticeLastResult": {
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scaledScore": {
+            "type": "number",
+            "nullable": true,
+            "description": "% câu đúng"
+          },
+          "correctCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attemptId",
+          "submittedAt",
+          "scaledScore",
+          "correctCount"
+        ]
+      },
+      "PracticeSetItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id bộ (cũng là id đề để làm lại)"
+          },
+          "title": {
+            "type": "string",
+            "example": "Luyện tập: Part 5 – Từ loại"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "questionCount": {
+            "type": "integer"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Skill"
+            }
+          },
+          "status": {
+            "description": "IN_PROGRESS: đang có bài làm dở · NOT_SUBMITTED: chưa nộp lần nào (bài đầu đã hủy) · SUBMITTED: đã nộp ít nhất một lần, không có bài dở",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticeSetStatus"
+              }
+            ]
+          },
+          "inProgressAttemptId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Bài đang làm dở"
+          },
+          "attemptCount": {
+            "type": "integer",
+            "description": "Số lần đã nộp"
+          },
+          "lastResult": {
+            "nullable": true,
+            "description": "Lần nộp gần nhất",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticeLastResult"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "createdAt",
+          "questionCount",
+          "skills",
+          "status",
+          "inProgressAttemptId",
+          "attemptCount",
+          "lastResult"
+        ]
+      },
+      "PracticeRecommendations": {
+        "type": "object",
+        "properties": {
+          "suggestions": {
+            "description": "Tối đa 5: chủ đề yếu (hụt ngưỡng nhiều trước, rồi nhiều câu hơn, rồi đang giảm); không có chủ đề yếu thì chủ đề chưa đủ mẫu. Bỏ chủ đề không còn câu đang dùng",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeSuggestion"
+            }
+          },
+          "topics": {
+            "description": "Mọi chủ đề Listening/Reading có câu đang dùng (tự chọn), theo kỹ năng rồi tên",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeTopicOption"
+            }
+          },
+          "advice": {
+            "description": "Theo lần phân tích năng lực gần nhất",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeTopicAdvice"
+            }
+          },
+          "questionCounts": {
+            "example": [
+              10,
+              20,
+              30
+            ],
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "maxTopics": {
+            "type": "integer",
+            "example": 3
+          },
+          "minQuestions": {
+            "type": "integer",
+            "example": 5,
+            "description": "Chọn được ít hơn thì không tạo bộ"
+          },
+          "quota": {
+            "$ref": "#/components/schemas/PracticeDailyQuota"
+          },
+          "unfinished": {
+            "nullable": true,
+            "description": "Bộ đang làm dở: phải làm tiếp hoặc bỏ trước khi tạo bộ mới",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticeSetItem"
+              }
+            ]
+          }
+        },
+        "required": [
+          "suggestions",
+          "topics",
+          "advice",
+          "questionCounts",
+          "maxTopics",
+          "minQuestions",
+          "quota",
+          "unfinished"
+        ]
+      },
+      "PracticeSetCreated": {
+        "type": "object",
+        "properties": {
+          "practiceSet": {
+            "$ref": "#/components/schemas/PracticeSetItem"
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Bài làm vừa bắt đầu: mở ngay màn làm bài"
+          },
+          "requestedCount": {
+            "type": "integer",
+            "description": "Số câu học viên chọn"
+          },
+          "questionCount": {
+            "type": "integer",
+            "description": "Số câu thực tế (ít hơn requestedCount khi ngân hàng không đủ câu)"
+          },
+          "quota": {
+            "$ref": "#/components/schemas/PracticeDailyQuota"
+          }
+        },
+        "required": [
+          "practiceSet",
+          "attemptId",
+          "requestedCount",
+          "questionCount",
+          "quota"
+        ]
+      },
+      "CreatePracticeSetDto": {
+        "type": "object",
+        "properties": {
+          "topicIds": {
+            "minItems": 1,
+            "maxItems": 3,
+            "description": "Chủ đề Listening/Reading, theo thứ tự ưu tiên (số câu chia đều, dư cho chủ đề đầu)",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "questionCount": {
+            "type": "number",
+            "enum": [
+              10,
+              20,
+              30
+            ],
+            "example": 10
+          }
+        },
+        "required": [
+          "topicIds",
+          "questionCount"
+        ]
+      },
+      "PracticeSetDiscarded": {
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "boolean",
+            "description": "true: bộ chưa nộp lần nào nên bị xóa · false: bộ đã nộp trước đó, chỉ hủy bài làm lại đang dở"
+          }
+        },
+        "required": [
+          "removed"
+        ]
+      },
       "ManagedRole": {
         "type": "string",
         "enum": [
@@ -38151,6 +39391,7 @@
           "result",
           "ai-explanation",
           "ai-analysis",
+          "ai-practice",
           "regrade",
           "role",
           "user",

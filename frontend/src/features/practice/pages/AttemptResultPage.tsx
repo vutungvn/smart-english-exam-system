@@ -26,13 +26,17 @@ import { PERMISSION, useHasPermission } from '@/features/auth/permissions';
 import { EmptyState, ErrorState } from '@/features/question-bank/components/ListStates';
 import { SkillPill } from '@/features/question-bank/components/Pills';
 import { cn } from '@/lib/utils';
+import { RedoPracticeButton } from '@/features/ai-practice/components/RedoPracticeButton';
 import {
+  AI_PRACTICE_PATH,
   attemptPath,
   attemptReviewPath,
+  attemptScope,
+  examHomePath,
   formatDateTime,
   formatTime,
+  isPracticeSet,
   PRACTICE_PATH,
-  practiceExamPath,
   resultsPath,
 } from '../practice-meta';
 import {
@@ -73,8 +77,8 @@ export function AttemptResultPage() {
     return (
       <div className="rounded-3xl border border-border bg-white">
         <EmptyState title="Bài làm đã hủy" description="Bài này đã hủy nên không có kết quả.">
-          <ButtonLink to={practiceExamPath(attempt.exam.id)} className="h-10 w-auto px-5">
-            Về đề thi
+          <ButtonLink to={examHomePath(attempt.exam)} className="h-10 w-auto px-5">
+            {isPracticeSet(attempt.exam) ? 'Về bộ luyện tập' : 'Về đề thi'}
           </ButtonLink>
         </EmptyState>
       </div>
@@ -82,6 +86,7 @@ export function AttemptResultPage() {
   }
 
   const result = attempt.result;
+  const practice = isPracticeSet(attempt.exam);
   // Nộp lúc đã hết giờ (đồng hồ ở trình duyệt về 0, hoặc job phía server tự nộp) là bài tự nộp
   const autoSubmitted =
     attempt.expiresAt !== null &&
@@ -91,16 +96,14 @@ export function AttemptResultPage() {
       <title>{`Kết quả – ${attempt.exam.title}`}</title>
       <PageHeader
         breadcrumbs={[
-          { label: 'Luyện đề thi', to: PRACTICE_PATH },
-          { label: attempt.exam.title, to: practiceExamPath(attempt.exam.id) },
+          practice
+            ? { label: 'Bộ luyện tập của tôi', to: AI_PRACTICE_PATH }
+            : { label: 'Luyện đề thi', to: PRACTICE_PATH },
+          { label: attempt.exam.title, to: examHomePath(attempt.exam) },
           { label: 'Kết quả' },
         ]}
         title="Kết quả bài làm"
-        description={
-          attempt.section
-            ? `${attempt.exam.title} · Luyện Part ${attempt.section.part} · ${attempt.section.name}`
-            : `${attempt.exam.title} · Làm cả đề`
-        }
+        description={`${attempt.exam.title} · ${attemptScope(attempt)}`}
       />
 
       {autoSubmitted && (
@@ -128,17 +131,31 @@ export function AttemptResultPage() {
 
         <aside className="space-y-3 rounded-3xl border border-border bg-white p-5 shadow-2xs">
           <h2 className="font-bold text-foreground">Tiếp theo</h2>
-          <ButtonLink to={PRACTICE_PATH} className="h-11">
-            Về danh sách đề
-          </ButtonLink>
-          <ButtonLink
-            to={practiceExamPath(attempt.exam.id)}
-            variant="secondary"
-            className="h-11 bg-white ring-1 ring-border"
-          >
-            <ListRestart />
-            Làm lại đề
-          </ButtonLink>
+          {practice ? (
+            <>
+              <ButtonLink to={AI_PRACTICE_PATH} className="h-11">
+                Về bộ luyện tập
+              </ButtonLink>
+              <RedoPracticeButton
+                setId={attempt.exam.id}
+                className="h-11 bg-white text-foreground shadow-none ring-1 ring-border hover:bg-accent"
+              />
+            </>
+          ) : (
+            <>
+              <ButtonLink to={PRACTICE_PATH} className="h-11">
+                Về danh sách đề
+              </ButtonLink>
+              <ButtonLink
+                to={examHomePath(attempt.exam)}
+                variant="secondary"
+                className="h-11 bg-white ring-1 ring-border"
+              >
+                <ListRestart />
+                Làm lại đề
+              </ButtonLink>
+            </>
+          )}
           <ButtonLink
             to={attemptReviewPath(attempt.id)}
             variant="secondary"
@@ -153,7 +170,7 @@ export function AttemptResultPage() {
             className="h-10 text-sm text-slate-600"
           >
             <History />
-            Lịch sử làm đề này
+            {practice ? 'Lịch sử làm bộ này' : 'Lịch sử làm đề này'}
           </ButtonLink>
         </aside>
       </div>

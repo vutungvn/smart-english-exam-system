@@ -1,16 +1,20 @@
 import { ArrowRight, CirclePlay, Timer } from 'lucide-react';
 import type { InProgressAttempt } from '@/api/generated';
 import { ButtonLink } from '@/components/ButtonLink';
-import { attemptPath, formatClock, practiceExamPath } from '../practice-meta';
+import {
+  attemptPath,
+  attemptScope,
+  examHomePath,
+  formatClock,
+  isPracticeSet,
+} from '../practice-meta';
 
 /** Bài đang làm dở gần nhất: vào lại trang luyện đề là thấy ngay nút "Làm tiếp" */
 export function ContinueBanner({ attempt }: { attempt: InProgressAttempt }) {
   const percent = attempt.totalQuestions
     ? Math.round((attempt.answeredCount / attempt.totalQuestions) * 100)
     : 0;
-  const scope = attempt.section
-    ? `Luyện Part ${attempt.section.part} · ${attempt.section.name}`
-    : 'Làm cả đề';
+  const scope = attemptScope(attempt);
 
   return (
     <section
@@ -39,11 +43,11 @@ export function ContinueBanner({ attempt }: { attempt: InProgressAttempt }) {
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <ButtonLink
-          to={practiceExamPath(attempt.exam.id)}
+          to={examHomePath(attempt.exam)}
           variant="ghost"
           className="h-10 w-auto px-3 text-slate-600"
         >
-          Xem đề
+          {isPracticeSet(attempt.exam) ? 'Bộ luyện tập' : 'Xem đề'}
         </ButtonLink>
         <ButtonLink to={attemptPath(attempt.id)} className="h-10 w-auto px-4">
           Làm tiếp

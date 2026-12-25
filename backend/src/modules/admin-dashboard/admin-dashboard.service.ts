@@ -5,6 +5,7 @@ import {
   AiCallStatus,
   AttemptMode,
   AttemptStatus,
+  ExamKind,
   ExamStatus,
   QuestionStatus,
   ScoringScale,
@@ -125,9 +126,10 @@ export class AdminDashboardService {
       // Đúng hàng chờ ở trang Duyệt giáo viên (giáo viên bị từ chối vẫn PENDING_APPROVAL)
       this.prisma.teacherApplication.count({ where: REVIEW_QUEUE_WHERE }),
       // exams, questions xóa mềm nhưng không có extension tự lọc: phải ghi deletedAt: null
+      // Bộ luyện tập AI của học viên không phải đề thi
       this.prisma.exam.groupBy({
         by: ['status'],
-        where: { deletedAt: null },
+        where: { deletedAt: null, kind: ExamKind.STANDARD },
         _count: { _all: true },
       }),
       this.prisma.question.count({ where: { deletedAt: null } }),

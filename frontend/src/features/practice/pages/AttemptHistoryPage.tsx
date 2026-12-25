@@ -19,8 +19,9 @@ import {
   attemptReviewPath,
   formatClock,
   formatDateTime,
+  examHomePath,
+  isPracticeSet,
   PRACTICE_PATH,
-  practiceExamPath,
 } from '../practice-meta';
 import { choiceSummary, formatScore } from '../review/review-meta';
 
@@ -182,7 +183,7 @@ function HistoryTable({ items }: { items: AttemptHistoryItem[] }) {
           <tr key={item.id} className="align-top hover:bg-slate-50/60">
             <td className="max-w-80 px-5 py-4">
               <Link
-                to={practiceExamPath(item.exam.id)}
+                to={examHomePath(item.exam)}
                 className="line-clamp-2 font-semibold text-foreground hover:text-brand"
               >
                 {item.exam.title}
@@ -213,7 +214,7 @@ function HistoryCard({ item }: { item: AttemptHistoryItem }) {
     <li className="space-y-3 p-4">
       <div className="min-w-0">
         <Link
-          to={practiceExamPath(item.exam.id)}
+          to={examHomePath(item.exam)}
           className="font-semibold text-foreground hover:text-brand"
         >
           {item.exam.title}
@@ -237,6 +238,10 @@ function ModeLabel({ item }: { item: AttemptHistoryItem }) {
           <SkillPill skill={item.section.skill} />
           Luyện Part {item.section.part} · {item.section.name}
         </>
+      ) : isPracticeSet(item.exam) ? (
+        <span className="rounded-full bg-violet-50 px-2 py-0.5 font-semibold text-violet-700">
+          Luyện tập AI
+        </span>
       ) : (
         'Làm cả đề'
       )}

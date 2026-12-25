@@ -148,6 +148,25 @@ export const router = createBrowserRouter([
                   ),
                 },
               ]),
+              // Bộ luyện tập AI (SPRINT-61): danh sách theo quyền Xem, trang tạo bộ theo quyền Thêm
+              withPermission(PERMISSION.AI_PRACTICE_VIEW, [
+                {
+                  path: 'ai-practice',
+                  ...lazyPage(
+                    () => import('@/features/ai-practice/pages/PracticeSetsPage'),
+                    'PracticeSetsPage',
+                  ),
+                },
+              ]),
+              withPermission(PERMISSION.AI_PRACTICE_CREATE, [
+                {
+                  path: 'ai-practice/new',
+                  ...lazyPage(
+                    () => import('@/features/ai-practice/pages/CreatePracticeSetPage'),
+                    'CreatePracticeSetPage',
+                  ),
+                },
+              ]),
               {
                 path: 'profile',
                 ...lazyPage(() => import('@/features/profile/ProfilePage'), 'ProfilePage'),

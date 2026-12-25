@@ -290,9 +290,11 @@ model Student {
   /// Lúc đồng ý cho hệ thống ghi âm và xử lý giọng nói (D19); null: chưa đồng ý, chưa làm được Speaking
   voiceConsentAt DateTime? @map("voice_consent_at") @db.Timestamptz(6)
 
-  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_students_user_id")
-  attempts   ExamAttempt[]
-  aiAnalyses AiAnalysis[]
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_students_user_id")
+  attempts     ExamAttempt[]
+  aiAnalyses   AiAnalysis[]
+  /// Bộ luyện tập AI của học viên (SPRINT-61)
+  practiceSets Exam[]
 
   @@map("students")
 }
@@ -550,9 +552,14 @@ model QuestionOption {
 // Nhóm Đề thi
 // ================================================================
 
+/// STANDARD: giáo viên soạn (author_id) · AI_PRACTICE: bộ luyện tập riêng của một học viên
+/// (owner_student_id, SPRINT-61), không hiện ở danh sách đề chung. CHECK ck_exams_kind_owner viết tay
 model Exam {
   id                String       @id(map: "pk_exams") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  authorId          String       @map("author_id") @db.Uuid
+  /// Giáo viên soạn đề; null với bộ luyện tập AI
+  authorId          String?      @map("author_id") @db.Uuid
+  /// Học viên sở hữu bộ luyện tập AI; null với đề STANDARD
+  ownerStudentId    String?      @map("owner_student_id") @db.Uuid
   /// Chương trình thi (D4): lọc đề theo TOEIC, sau này IELTS
   subjectId         String       @map("subject_id") @db.Uuid
   kind              ExamKind     @default(STANDARD)
@@ -573,12 +580,15 @@ model Exam {
   updatedAt         DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt         DateTime?    @map("deleted_at") @db.Timestamptz(6)
 
-  author   Teacher       @relation(fields: [authorId], references: [userId], onDelete: Restrict, map: "fk_exams_author_id")
-  subject  Subject       @relation(fields: [subjectId], references: [id], onDelete: Restrict, map: "fk_exams_subject_id")
-  sections ExamSection[]
-  attempts ExamAttempt[]
+  author       Teacher?      @relation(fields: [authorId], references: [userId], onDelete: Restrict, map: "fk_exams_author_id")
+  ownerStudent Student?      @relation(fields: [ownerStudentId], references: [userId], onDelete: Restrict, map: "fk_exams_owner_student_id")
+  subject      Subject       @relation(fields: [subjectId], references: [id], onDelete: Restrict, map: "fk_exams_subject_id")
+  sections     ExamSection[]
+  attempts     ExamAttempt[]
 
   @@index([authorId], map: "ix_exams_author_id")
+  /// Bộ luyện tập của học viên mới nhất trước; đếm số bộ tạo trong ngày
+  @@index([ownerStudentId, createdAt(sort: Desc)], map: "ix_exams_owner_student_created")
   @@index([subjectId], map: "ix_exams_subject_id")
   @@map("exams")
 }

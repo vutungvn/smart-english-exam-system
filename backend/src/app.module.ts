@@ -22,6 +22,7 @@ import { ProgressModule } from './modules/progress/progress.module.js';
 import { AiModule } from './infra/ai/ai.module.js';
 import { AiExplanationsModule } from './modules/ai-explanations/ai-explanations.module.js';
 import { AiAnalysesModule } from './modules/ai-analyses/ai-analyses.module.js';
+import { AiPracticeModule } from './modules/ai-practice/ai-practice.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { AuditModule } from './infra/audit/audit.module.js';
 import { AdminUsersModule } from './modules/admin-users/admin-users.module.js';
@@ -63,6 +64,7 @@ import { TeacherApplicationsModule } from './modules/teacher-applications/teache
     ProgressModule,
     AiExplanationsModule,
     AiAnalysesModule,
+    AiPracticeModule,
     NotificationsModule,
     AdminUsersModule,
     AdminAuditLogsModule,

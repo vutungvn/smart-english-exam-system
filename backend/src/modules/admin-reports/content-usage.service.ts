@@ -137,7 +137,7 @@ export class ContentUsageReportService {
           (COUNT(*) FILTER (WHERE NOT EXISTS (
             SELECT 1 FROM exam_questions eq
             JOIN exam_sections s ON s.id = eq.section_id
-            JOIN exams e ON e.id = s.exam_id AND e.deleted_at IS NULL
+            JOIN exams e ON e.id = s.exam_id AND e.deleted_at IS NULL AND e.kind = 'STANDARD'
             WHERE eq.question_id = q.id)))::int AS "unusedQuestions",
           (SELECT COUNT(DISTINCT question_id) FROM (${answersInRange(range)}) ans)::int AS "answeredQuestions"
         FROM questions q

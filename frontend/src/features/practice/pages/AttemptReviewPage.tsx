@@ -20,8 +20,10 @@ import { cn } from '@/lib/utils';
 import {
   attemptPath,
   attemptResultPath,
+  attemptScope,
+  examHomePath,
   formatDateTime,
-  practiceExamPath,
+  isPracticeSet,
   RESULTS_PATH,
 } from '../practice-meta';
 import { ReviewBlockView } from '../review/ReviewBlockView';
@@ -136,9 +138,7 @@ function ReviewContent({ review }: { review: AttemptReview }) {
   const { result } = review;
   const score = formatScore(result);
   const choice = hasChoice(result);
-  const subtitle = review.section
-    ? `Luyện Part ${review.section.part} · ${review.section.name}`
-    : 'Làm cả đề';
+  const subtitle = attemptScope(review);
 
   return (
     <div className="space-y-6">
@@ -146,7 +146,7 @@ function ReviewContent({ review }: { review: AttemptReview }) {
       <PageHeader
         breadcrumbs={[
           { label: 'Kết quả & xem lại', to: RESULTS_PATH },
-          { label: review.exam.title, to: practiceExamPath(review.exam.id) },
+          { label: review.exam.title, to: examHomePath(review.exam) },
           { label: 'Xem lại đáp án' },
         ]}
         title="Xem lại đáp án"
@@ -161,9 +161,9 @@ function ReviewContent({ review }: { review: AttemptReview }) {
               <BarChart3 />
               Kết quả
             </ButtonLink>
-            <ButtonLink to={practiceExamPath(review.exam.id)} className="h-10 w-auto px-4">
+            <ButtonLink to={examHomePath(review.exam)} className="h-10 w-auto px-4">
               <ListRestart />
-              Làm lại đề
+              {isPracticeSet(review.exam) ? 'Bộ luyện tập' : 'Làm lại đề'}
             </ButtonLink>
           </>
         }

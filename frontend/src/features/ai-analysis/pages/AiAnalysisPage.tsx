@@ -3,6 +3,7 @@ import { toApiError } from '@/api/errors';
 import { useGetAbilityStatsQuery, type AbilityStats } from '@/api/generated';
 import { ButtonLink } from '@/components/ButtonLink';
 import { PageHeader } from '@/components/PageHeader';
+import { MyPracticeSetsCard } from '@/features/ai-practice/components/MyPracticeSetsCard';
 import { PERMISSION, useCan } from '@/features/auth/permissions';
 import { PRACTICE_PATH } from '@/features/practice/practice-meta';
 import { EmptyState, ErrorState } from '@/features/question-bank/components/ListStates';
@@ -27,6 +28,7 @@ export function AiAnalysisPage() {
   const canCreate = can(PERMISSION.AI_ANALYSIS_CREATE);
   // Số liệu hiện tại thuộc quyền xem kết quả; thiếu quyền thì chỉ dùng số liệu đã chụp
   const canResult = can(PERMISSION.RESULT_VIEW);
+  const canPracticeSets = can(PERMISSION.AI_PRACTICE_VIEW);
   const latestQuery = useLatestAnalysis();
   const currentQuery = useGetAbilityStatsQuery(undefined, {
     skip: !canResult,
@@ -99,6 +101,7 @@ export function AiAnalysisPage() {
         </div>
         <NotesCard notes={content?.notes ?? []} />
         <WeaknessList items={stats.weaknesses} notes={content?.weaknesses} />
+        {canPracticeSets && <MyPracticeSetsCard />}
         <StrengthsCard items={stats.strengths} text={content?.strengths ?? ''} />
         <OpenDetailsCard stats={stats} />
       </div>

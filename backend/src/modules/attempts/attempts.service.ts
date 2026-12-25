@@ -24,6 +24,7 @@ import { AssessmentsService } from '../assessments/assessments.service.js';
 import type { GradingProgress } from '../assessments/assessments.types.js';
 import { AttemptSubmissionService, resultSelect, toResult } from './attempt-submission.service.js';
 import { findPartRule } from '../questions/toeic-parts.js';
+import { unfinishedPracticeWhere } from '../ai-practice/practice-rules.js';
 import {
   ANSWER_GRACE_SECONDS,
   answerProblem,
@@ -59,7 +60,9 @@ export const attemptSelect = {
   startedAt: true,
   expiresAt: true,
   submittedAt: true,
-  exam: { select: { id: true, title: true, scoringScale: true, durationMinutes: true } },
+  exam: {
+    select: { id: true, kind: true, title: true, scoringScale: true, durationMinutes: true },
+  },
   section: { select: { id: true, skill: true, part: true } },
 } satisfies Prisma.ExamAttemptSelect;
 
@@ -168,15 +171,18 @@ export class AttemptsService {
     // Đề lấy từ cache (giáo viên gỡ, sửa đề thì cache bị xóa ngay): 200 học viên bấm "Bắt đầu"
     // cùng lúc chỉ đọc đề một lần
     const cached = await this.papers.get(examId);
+    // Đề chuẩn: ai cũng làm được khi đang xuất bản. Bộ luyện tập AI: chỉ chủ bộ (bộ của người khác
+    // coi như không tồn tại)
     if (
       !cached ||
       cached.exam.status !== ExamStatus.PUBLISHED ||
       cached.exam.deletedAt !== null ||
-      cached.exam.kind !== ExamKind.STANDARD
+      (cached.exam.kind === ExamKind.AI_PRACTICE && cached.exam.ownerStudentId !== user.id)
     ) {
       throw new AppException(ErrorCode.EXAM_NOT_FOUND);
     }
     const { exam, paper } = cached;
+    const practice = exam.kind === ExamKind.AI_PRACTICE;
 
     let sectionId: string | null = null;
     if (dto.mode === AttemptMode.PART) {
@@ -219,6 +225,27 @@ export class AttemptsService {
       });
     }
 
+    // Làm lại bộ luyện tập: mỗi học viên chỉ một bộ làm dở (kể cả bộ chưa nộp lần nào)
+    if (practice) {
+      const other = await this.prisma.exam.findFirst({
+        where: unfinishedPracticeWhere(user.id, examId),
+        select: {
+          id: true,
+          attempts: {
+            where: { status: AttemptStatus.IN_PROGRESS },
+            select: { id: true },
+            take: 1,
+          },
+        },
+      });
+      if (other) {
+        throw new AppException(ErrorCode.PRACTICE_SET_IN_PROGRESS, undefined, {
+          practiceSetId: other.id,
+          attemptId: other.attempts[0]?.id ?? null,
+        });
+      }
+    }
+
     // Giới hạn số lượt chỉ tính lượt làm cả đề chưa hủy
     if (dto.mode === AttemptMode.FULL && exam.maxAttempts !== null) {
       const used = await this.prisma.examAttempt.count({
@@ -241,7 +268,8 @@ export class AttemptsService {
           mode: dto.mode,
           sectionId,
           startedAt: now,
-          expiresAt: expiresAtFor(dto.mode, paper.durationMinutes, now),
+          // Bộ luyện tập không đếm giờ: làm lúc nào nộp lúc đó
+          expiresAt: practice ? null : expiresAtFor(dto.mode, paper.durationMinutes, now),
         },
         select: detailSelect,
       });

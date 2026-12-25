@@ -17,6 +17,7 @@ export const addTagTypes = [
   'Progress',
   'AI Explanations',
   'AI Analyses',
+  'AI Practice',
   'Admin Users',
   'Admin Audit Logs',
   'Admin Dashboard',
@@ -799,6 +800,28 @@ const injectedRtkApi = api
       getAnalysis: build.query<GetAnalysisApiResponse, GetAnalysisApiArg>({
         query: (queryArg) => ({ url: `/api/v1/ai/analyses/${queryArg}` }),
         providesTags: ['AI Analyses'],
+      }),
+      getRecommendations: build.query<GetRecommendationsApiResponse, GetRecommendationsApiArg>({
+        query: () => ({ url: `/api/v1/ai/recommendations` }),
+        providesTags: ['AI Practice'],
+      }),
+      createPracticeSet: build.mutation<CreatePracticeSetApiResponse, CreatePracticeSetApiArg>({
+        query: (queryArg) => ({ url: `/api/v1/ai/practice-sets`, method: 'POST', body: queryArg }),
+        invalidatesTags: ['AI Practice'],
+      }),
+      listPracticeSets: build.query<ListPracticeSetsApiResponse, ListPracticeSetsApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/ai/practice-sets`,
+          params: {
+            page: queryArg.page,
+            limit: queryArg.limit,
+          },
+        }),
+        providesTags: ['AI Practice'],
+      }),
+      discardPracticeSet: build.mutation<DiscardPracticeSetApiResponse, DiscardPracticeSetApiArg>({
+        query: (queryArg) => ({ url: `/api/v1/ai/practice-sets/${queryArg}`, method: 'DELETE' }),
+        invalidatesTags: ['AI Practice'],
       }),
       listAdminUsers: build.query<ListAdminUsersApiResponse, ListAdminUsersApiArg>({
         query: (queryArg) => ({
@@ -1957,6 +1980,34 @@ export type GetAnalysisApiResponse = /** status 200 Thành công */ {
   data: AiAnalysisView;
 };
 export type GetAnalysisApiArg = string;
+export type GetRecommendationsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: PracticeRecommendations;
+};
+export type GetRecommendationsApiArg = void;
+export type CreatePracticeSetApiResponse = /** status 201 Thành công */ {
+  success: true;
+  status: number;
+  data: PracticeSetCreated;
+};
+export type CreatePracticeSetApiArg = CreatePracticeSetDto;
+export type ListPracticeSetsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: PracticeSetItem[];
+  meta: PaginationMetaDto;
+};
+export type ListPracticeSetsApiArg = {
+  page?: number;
+  limit?: number;
+};
+export type DiscardPracticeSetApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: PracticeSetDiscarded;
+};
+export type DiscardPracticeSetApiArg = string;
 export type ListAdminUsersApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -2381,6 +2432,10 @@ export type ErrorCode =
   | 'AI_EXPLANATION_NOT_SUPPORTED'
   | 'ANALYSIS_NOT_ENOUGH_DATA'
   | 'ANALYSIS_NOT_FOUND'
+  | 'PRACTICE_SET_NOT_FOUND'
+  | 'PRACTICE_SET_IN_PROGRESS'
+  | 'PRACTICE_SET_DAILY_LIMIT'
+  | 'PRACTICE_SET_NOT_ENOUGH_QUESTIONS'
   | 'NOTIFICATION_NOT_FOUND'
   | 'TEACHER_APPLICATION_NOT_FOUND'
   | 'TEACHER_APPLICATION_ALREADY_REVIEWED'
@@ -3399,6 +3454,8 @@ export type ExamCatalogDetail = {
 export type AttemptStatus = 'IN_PROGRESS' | 'SUBMITTED' | 'GRADED' | 'CANCELLED';
 export type AttemptExamRef = {
   id: string;
+  /** AI_PRACTICE: bộ luyện tập AI của học viên (không có trang đề trong danh sách đề) */
+  kind: ExamKind;
   title: string;
   scoringScale: ScoringScale;
   durationMinutes: number;
@@ -4321,6 +4378,116 @@ export type AiAnalysisLatest = {
   /** Lượt phân tích bằng AI hôm nay */
   quota: AiQuota;
 };
+export type PracticeSuggestionReason = 'WEAK' | 'INSUFFICIENT_DATA';
+export type PracticeSuggestion = {
+  topicId: string;
+  name: string;
+  skill: Skill;
+  parts: number[];
+  /** Số câu đang dùng trong ngân hàng */
+  activeQuestions: number;
+  /** Số câu đang dùng mà học viên chưa làm lần nào */
+  unseenQuestions: number;
+  /** % đúng trong 90 ngày; null khi chưa làm câu nào của chủ đề */
+  accuracy: number | null;
+  /** Số lượt câu đã làm trong 90 ngày */
+  total: number;
+  /** Đánh giá theo số liệu năng lực; null khi chưa làm */
+  assessment: AbilityAssessment | null;
+  severity: AbilitySeverity | null;
+  /** WEAK: chủ đề đang yếu · INSUFFICIENT_DATA: đã làm ít câu, nên làm thêm để có số liệu */
+  reason: PracticeSuggestionReason;
+};
+export type PracticeTopicOption = {
+  topicId: string;
+  name: string;
+  skill: Skill;
+  parts: number[];
+  /** Số câu đang dùng trong ngân hàng */
+  activeQuestions: number;
+  /** Số câu đang dùng mà học viên chưa làm lần nào */
+  unseenQuestions: number;
+  /** % đúng trong 90 ngày; null khi chưa làm câu nào của chủ đề */
+  accuracy: number | null;
+  /** Số lượt câu đã làm trong 90 ngày */
+  total: number;
+  /** Đánh giá theo số liệu năng lực; null khi chưa làm */
+  assessment: AbilityAssessment | null;
+  severity: AbilitySeverity | null;
+};
+export type PracticeTopicAdvice = {
+  topicId: string;
+  /** Vì sao có thể yếu */
+  explanation: string;
+  /** Việc nên làm */
+  actions: string[];
+};
+export type PracticeDailyQuota = {
+  limit: number;
+  /** Số bộ đã tạo hôm nay (kể cả bộ đã bỏ) */
+  used: number;
+  remaining: number;
+  /** 0h ngày mai giờ Việt Nam */
+  resetAt: string;
+};
+export type PracticeSetStatus = 'IN_PROGRESS' | 'NOT_SUBMITTED' | 'SUBMITTED';
+export type PracticeLastResult = {
+  attemptId: string;
+  submittedAt: string;
+  /** % câu đúng */
+  scaledScore: number | null;
+  correctCount: number;
+};
+export type PracticeSetItem = {
+  /** Id bộ (cũng là id đề để làm lại) */
+  id: string;
+  title: string;
+  createdAt: string;
+  questionCount: number;
+  skills: Skill[];
+  /** IN_PROGRESS: đang có bài làm dở · NOT_SUBMITTED: chưa nộp lần nào (bài đầu đã hủy) · SUBMITTED: đã nộp ít nhất một lần, không có bài dở */
+  status: PracticeSetStatus;
+  /** Bài đang làm dở */
+  inProgressAttemptId: string | null;
+  /** Số lần đã nộp */
+  attemptCount: number;
+  /** Lần nộp gần nhất */
+  lastResult: PracticeLastResult | null;
+};
+export type PracticeRecommendations = {
+  /** Tối đa 5: chủ đề yếu (hụt ngưỡng nhiều trước, rồi nhiều câu hơn, rồi đang giảm); không có chủ đề yếu thì chủ đề chưa đủ mẫu. Bỏ chủ đề không còn câu đang dùng */
+  suggestions: PracticeSuggestion[];
+  /** Mọi chủ đề Listening/Reading có câu đang dùng (tự chọn), theo kỹ năng rồi tên */
+  topics: PracticeTopicOption[];
+  /** Theo lần phân tích năng lực gần nhất */
+  advice: PracticeTopicAdvice[];
+  questionCounts: number[];
+  maxTopics: number;
+  /** Chọn được ít hơn thì không tạo bộ */
+  minQuestions: number;
+  quota: PracticeDailyQuota;
+  /** Bộ đang làm dở: phải làm tiếp hoặc bỏ trước khi tạo bộ mới */
+  unfinished: PracticeSetItem | null;
+};
+export type PracticeSetCreated = {
+  practiceSet: PracticeSetItem;
+  /** Bài làm vừa bắt đầu: mở ngay màn làm bài */
+  attemptId: string;
+  /** Số câu học viên chọn */
+  requestedCount: number;
+  /** Số câu thực tế (ít hơn requestedCount khi ngân hàng không đủ câu) */
+  questionCount: number;
+  quota: PracticeDailyQuota;
+};
+export type CreatePracticeSetDto = {
+  /** Chủ đề Listening/Reading, theo thứ tự ưu tiên (số câu chia đều, dư cho chủ đề đầu) */
+  topicIds: string[];
+  questionCount: 10 | 20 | 30;
+};
+export type PracticeSetDiscarded = {
+  /** true: bộ chưa nộp lần nào nên bị xóa · false: bộ đã nộp trước đó, chỉ hủy bài làm lại đang dở */
+  removed: boolean;
+};
 export type ManagedRole = 'STUDENT' | 'TEACHER';
 export type AdminUserListItem = {
   id: string;
@@ -5102,6 +5269,7 @@ export type PermissionModule =
   | 'result'
   | 'ai-explanation'
   | 'ai-analysis'
+  | 'ai-practice'
   | 'regrade'
   | 'role'
   | 'user'
@@ -5240,6 +5408,10 @@ export const {
   useRequestAnalysisMutation,
   useGetLatestAnalysisQuery,
   useGetAnalysisQuery,
+  useGetRecommendationsQuery,
+  useCreatePracticeSetMutation,
+  useListPracticeSetsQuery,
+  useDiscardPracticeSetMutation,
   useListAdminUsersQuery,
   useExportAdminUsersMutation,
   useGetAdminUserQuery,

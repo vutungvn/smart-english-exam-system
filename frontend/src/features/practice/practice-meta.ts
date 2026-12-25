@@ -1,4 +1,4 @@
-import type { ScoringScale } from '@/api/generated';
+import type { ExamKind, ScoringScale } from '@/api/generated';
 
 // Khu học viên: luyện đề và làm bài (SPRINT-54)
 
@@ -13,6 +13,26 @@ export const attemptReviewPath = (id: string) => `/app/attempts/${id}/review`;
 export const RESULTS_PATH = '/app/results';
 export const resultsPath = (examId?: string) =>
   examId ? `${RESULTS_PATH}?examId=${examId}` : RESULTS_PATH;
+
+/** Bộ luyện tập AI của học viên (SPRINT-61): danh sách, trang tạo bộ (chọn sẵn chủ đề) */
+export const AI_PRACTICE_PATH = '/app/ai-practice';
+export const newPracticeSetPath = (topicId?: string) =>
+  topicId ? `${AI_PRACTICE_PATH}/new?topic=${topicId}` : `${AI_PRACTICE_PATH}/new`;
+
+export const isPracticeSet = (exam: { kind: ExamKind }) => exam.kind === 'AI_PRACTICE';
+
+/** Trang của đề: bộ luyện tập AI không có trang đề, về danh sách bộ luyện tập */
+export const examHomePath = (exam: { id: string; kind: ExamKind }) =>
+  isPracticeSet(exam) ? AI_PRACTICE_PATH : practiceExamPath(exam.id);
+
+/** Kiểu làm bài: "Luyện Part 5 · …", "Luyện tập AI", "Làm cả đề" */
+export function attemptScope(attempt: {
+  exam: { kind: ExamKind };
+  section: { part: number; name: string } | null;
+}): string {
+  if (attempt.section) return `Luyện Part ${attempt.section.part} · ${attempt.section.name}`;
+  return isPracticeSet(attempt.exam) ? 'Luyện tập AI' : 'Làm cả đề';
+}
 
 /** Tên loại đề cho học viên (giáo viên dùng nhãn ngắn hơn ở EXAM_TYPE_META) */
 export const SCALE_META: Record<ScoringScale, { label: string; pill: string }> = {

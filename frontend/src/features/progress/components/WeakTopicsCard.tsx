@@ -2,7 +2,8 @@ import { Link } from 'react-router';
 import { ArrowRight, CircleCheckBig, Target } from 'lucide-react';
 import type { ProgressSkills } from '@/api/generated';
 import { SkillPill } from '@/features/question-bank/components/Pills';
-import { PRACTICE_PATH } from '@/features/practice/practice-meta';
+import { practiceNowPath } from '@/features/ai-practice/practice-set-meta';
+import { PERMISSION, useHasPermission } from '@/features/auth/permissions';
 import { cn } from '@/lib/utils';
 import { formatPercent } from '../progress-meta';
 
@@ -14,7 +15,10 @@ interface WeakTopicsCardProps {
   className?: string;
 }
 
-/** Chủ đề làm sai nhiều (tính bằng số liệu, chưa phải AI); "Luyện ngay" mở danh sách đề theo kỹ năng */
+/**
+ * Chủ đề làm sai nhiều (tính bằng số liệu, chưa phải AI); "Luyện ngay" mở trang tạo bộ luyện tập chọn
+ * sẵn chủ đề (không có quyền tạo bộ thì mở danh sách đề theo kỹ năng)
+ */
 export function WeakTopicsCard({
   data,
   title = 'Chủ đề cần luyện thêm',
@@ -22,6 +26,7 @@ export function WeakTopicsCard({
   className,
 }: WeakTopicsCardProps) {
   const topics = data.weakTopics.slice(0, limit);
+  const canCreateSet = useHasPermission(PERMISSION.AI_PRACTICE_CREATE);
 
   return (
     <section
@@ -66,7 +71,7 @@ export function WeakTopicsCard({
                 {topic.skipped > 0 && ` · bỏ trống ${topic.skipped}`}
               </p>
               <Link
-                to={`${PRACTICE_PATH}?skill=${topic.skill}`}
+                to={practiceNowPath(topic, canCreateSet)}
                 className="mt-2 flex items-center justify-end gap-1 text-sm font-semibold text-primary hover:text-brand"
               >
                 Luyện ngay
