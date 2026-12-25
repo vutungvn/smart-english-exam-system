@@ -208,7 +208,13 @@ export const router = createBrowserRouter([
             path: '/teacher',
             element: <TeacherLayout />,
             children: [
-              { index: true, element: <Navigate to="questions" replace /> },
+              {
+                index: true,
+                ...lazyPage(
+                  () => import('@/features/teacher-dashboard/pages/TeacherOverviewPage'),
+                  'TeacherOverviewPage',
+                ),
+              },
               withPermission(PERMISSION.QUESTION_VIEW, [
                 {
                   path: 'questions',

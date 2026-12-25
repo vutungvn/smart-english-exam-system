@@ -6,6 +6,7 @@ import {
   FileText,
   FileUp,
   Layers,
+  LayoutDashboard,
   ListChecks,
 } from 'lucide-react';
 import { PERMISSION, useHasPermission } from '@/features/auth/permissions';
@@ -17,6 +18,7 @@ import type { SearchTarget } from '../shared/TopbarSearch';
 
 const SECTIONS: SidebarSection[] = [
   [
+    { to: '/teacher', label: 'Tổng quan', icon: LayoutDashboard, end: true },
     {
       to: '/teacher/questions',
       label: 'Ngân hàng câu hỏi',

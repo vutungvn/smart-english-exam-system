@@ -1,6 +1,5 @@
 import { RefreshCw } from 'lucide-react';
 import { toApiError } from '@/api/errors';
-import { useRefreshDashboardMutation } from '@/api/generated';
 import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/features/question-bank/components/FilterControls';
 import { cn } from '@/lib/utils';
@@ -11,12 +10,21 @@ interface DashboardToolbarProps {
   onRangeChange: (range: DashboardRange) => void;
   /** Thời điểm server tổng hợp số liệu (có thể lấy từ cache 5 phút) */
   generatedAt?: string;
+  /** Xóa cache số liệu ở server; mutation có invalidatesTags nên số liệu tự tải lại */
+  onRefresh: () => void;
+  refreshing: boolean;
+  refreshError?: unknown;
 }
 
-/** Chọn kỳ xem, thời điểm cập nhật và nút Làm mới (xóa cache số liệu ở server) */
-export function DashboardToolbar({ range, onRangeChange, generatedAt }: DashboardToolbarProps) {
-  const [refresh, { isLoading, error }] = useRefreshDashboardMutation();
-
+/** Chọn kỳ xem, thời điểm cập nhật và nút Làm mới; dùng cho tổng quan quản trị và giáo viên */
+export function DashboardToolbar({
+  range,
+  onRangeChange,
+  generatedAt,
+  onRefresh,
+  refreshing,
+  refreshError,
+}: DashboardToolbarProps) {
   return (
     <div className="flex flex-col gap-2 sm:items-end">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -30,18 +38,17 @@ export function DashboardToolbar({ range, onRangeChange, generatedAt }: Dashboar
         <Button
           variant="outline"
           size="lg"
-          disabled={isLoading}
-          // Mutation có invalidatesTags 'Admin Dashboard': số liệu và biểu đồ tự tải lại
-          onClick={() => void refresh()}
+          disabled={refreshing}
+          onClick={onRefresh}
           className="h-11 rounded-xl px-3.5 font-semibold"
         >
-          <RefreshCw className={cn(isLoading && 'animate-spin')} />
+          <RefreshCw className={cn(refreshing && 'animate-spin')} />
           Làm mới
         </Button>
       </div>
       <p className="text-xs text-muted-foreground" aria-live="polite">
-        {error
-          ? `Làm mới thất bại: ${toApiError(error).message}`
+        {refreshError
+          ? `Làm mới thất bại: ${toApiError(refreshError).message}`
           : generatedAt && `Cập nhật lúc ${formatGeneratedAt(generatedAt)}`}
       </p>
     </div>

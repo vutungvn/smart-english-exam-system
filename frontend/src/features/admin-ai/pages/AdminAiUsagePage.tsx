@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import { useBlocker } from 'react-router';
 import { FlaskConical, Sparkles } from 'lucide-react';
 import { toApiError } from '@/api/errors';
-import { useGetAdminSettingsQuery, useGetAiUsageQuery, type AiUsageStats } from '@/api/generated';
+import {
+  useGetAdminSettingsQuery,
+  useGetAiUsageQuery,
+  useRefreshDashboardMutation,
+  type AiUsageStats,
+} from '@/api/generated';
 import { AppDialog } from '@/components/AppDialog';
 import { Button } from '@/components/ui/button';
 import { DashboardToolbar } from '@/features/admin/components/DashboardToolbar';
@@ -23,6 +28,7 @@ import { AiUsageStatCards, AiUsageStatCardsSkeleton } from '../components/AiUsag
 export function AdminAiUsagePage() {
   const { range, by, setRange, setBy, arg } = useDashboardFilters();
   const usage = useGetAiUsageQuery({ ...arg, granularity: by });
+  const [refresh, refreshState] = useRefreshDashboardMutation();
   const stats = usage.data?.data;
 
   return (
@@ -36,7 +42,14 @@ export function AdminAiUsagePage() {
             ngày.
           </p>
         </div>
-        <DashboardToolbar range={range} onRangeChange={setRange} generatedAt={stats?.generatedAt} />
+        <DashboardToolbar
+          range={range}
+          onRangeChange={setRange}
+          generatedAt={stats?.generatedAt}
+          onRefresh={() => void refresh()}
+          refreshing={refreshState.isLoading}
+          refreshError={refreshState.error}
+        />
       </header>
 
       {stats?.simulated && (

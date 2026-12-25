@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { ChevronRight } from 'lucide-react';
 import { toApiError } from '@/api/errors';
-import { useGetOverviewQuery } from '@/api/generated';
+import { useGetOverviewQuery, useRefreshDashboardMutation } from '@/api/generated';
 import { useAppSelector } from '@/hooks/hooks';
 import { cn } from '@/lib/utils';
 import { selectCurrentUser } from '@/store/slice/auth-slice';
@@ -42,6 +42,7 @@ export function AdminOverviewPage() {
   const user = useAppSelector(selectCurrentUser);
   const { range, by, setRange, setBy, arg } = useDashboardFilters();
   const { data, error, isLoading, isFetching, refetch } = useGetOverviewQuery(arg);
+  const [refresh, refreshState] = useRefreshDashboardMutation();
   const overview = data?.data;
 
   return (
@@ -59,6 +60,9 @@ export function AdminOverviewPage() {
           range={range}
           onRangeChange={setRange}
           generatedAt={overview?.generatedAt}
+          onRefresh={() => void refresh()}
+          refreshing={refreshState.isLoading}
+          refreshError={refreshState.error}
         />
       </header>
 

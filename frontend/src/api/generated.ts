@@ -26,6 +26,7 @@ export const addTagTypes = [
   'Admin Settings',
   'Settings',
   'Admin Roles',
+  'Teacher Dashboard',
 ] as const;
 const injectedRtkApi = api
   .enhanceEndpoints({
@@ -1141,6 +1142,23 @@ const injectedRtkApi = api
           body: queryArg.updateRolePermissionsDto,
         }),
         invalidatesTags: ['Admin Roles'],
+      }),
+      getTeacherOverview: build.query<GetTeacherOverviewApiResponse, GetTeacherOverviewApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/teacher/dashboard/overview`,
+          params: {
+            from: queryArg['from'],
+            to: queryArg.to,
+          },
+        }),
+        providesTags: ['Teacher Dashboard'],
+      }),
+      refreshTeacherDashboard: build.mutation<
+        RefreshTeacherDashboardApiResponse,
+        RefreshTeacherDashboardApiArg
+      >({
+        query: () => ({ url: `/api/v1/teacher/dashboard/refresh`, method: 'POST' }),
+        invalidatesTags: ['Teacher Dashboard'],
       }),
     }),
     overrideExisting: false,
@@ -2331,6 +2349,23 @@ export type UpdateRolePermissionsApiArg = {
   id: string;
   updateRolePermissionsDto: UpdateRolePermissionsDto;
 };
+export type GetTeacherOverviewApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: TeacherDashboardOverview;
+};
+export type GetTeacherOverviewApiArg = {
+  /** Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước "to". Kỳ tối đa 366 ngày */
+  from?: string;
+  /** Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay */
+  to?: string;
+};
+export type RefreshTeacherDashboardApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: TeacherDashboardRefreshResult;
+};
+export type RefreshTeacherDashboardApiArg = void;
 export type UserStatus = 'PENDING_VERIFICATION' | 'PENDING_APPROVAL' | 'ACTIVE' | 'LOCKED';
 export type RegisterResult = {
   id: string;
@@ -5305,6 +5340,80 @@ export type UpdateRolePermissionsDto = {
   /** updatedAt của vai trò lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
   updatedAt: string;
 };
+export type TeacherAttemptStats = {
+  /** Lượt bắt đầu trong kỳ, tính cả lượt đã hủy */
+  started: number;
+  /** Trong số đó, lượt đã nộp bài */
+  completed: number;
+  /** completed / started (%); null khi chưa có lượt nào */
+  completionRate: number | null;
+  /** Số học viên khác nhau có làm bài trong kỳ */
+  students: number;
+};
+export type TeacherSkillResult = {
+  skill: Skill;
+  /** Listening/Reading: % câu đúng; Speaking/Writing: % điểm đạt được. Câu bỏ trống tính 0, câu chờ chấm chưa tính; null khi chưa có dữ liệu */
+  percent: number | null;
+  /** Số lượt câu đã tính vào percent */
+  scored: number;
+  /** Số lượt câu Speaking/Writing chờ chấm, chưa tính */
+  pending: number;
+};
+export type TeacherExamOverview = {
+  /** Đề của giáo viên, số hiện tại */
+  exams: DashboardExamStats;
+  attempts: TeacherAttemptStats;
+  /** Luôn đủ 4 kỹ năng */
+  skills: TeacherSkillResult[];
+};
+export type TeacherWrongQuestion = {
+  questionId: string;
+  code: string | null;
+  skill: Skill;
+  part: number;
+  /** Nội dung câu, tối đa 160 ký tự */
+  excerpt: string;
+  topicName: string;
+  /** Lượt trả lời (không tính bỏ trống) */
+  answered: number;
+  wrong: number;
+  /** wrong / answered (%) */
+  wrongPercent: number;
+};
+export type TeacherBankPart = {
+  skill: Skill;
+  part: number;
+  /** Số câu dùng được để ghép đề trong ngân hàng chung */
+  available: number;
+  /** Trong số đó, câu do giáo viên này soạn */
+  mine: number;
+  /** Số câu của Part trong một đề TOEIC đầy đủ */
+  required: number;
+};
+export type TeacherQuestionOverview = {
+  /** Câu trắc nghiệm có tỉ lệ sai cao nhất trong các đề của giáo viên, trong kỳ */
+  mostWrong: TeacherWrongQuestion[];
+  /** Đủ mọi Part, theo thứ tự chuẩn */
+  bank: TeacherBankPart[];
+};
+export type TeacherGradingOverview = {
+  /** Số câu ở hàng chờ trang Chấm lại bài (mọi đề) */
+  waiting: number;
+};
+export type TeacherDashboardOverview = {
+  range: DashboardRangeInfo;
+  /** Thời điểm tổng hợp số liệu trong kỳ (có thể lấy từ cache) */
+  generatedAt: string;
+  /** null khi không có quyền xem đề thi */
+  exam: TeacherExamOverview | null;
+  /** null khi không có quyền xem câu hỏi */
+  question: TeacherQuestionOverview | null;
+  /** null khi không có quyền xem bài cần chấm */
+  grading: TeacherGradingOverview | null;
+};
+export type TeacherDashboardRefreshResult = {
+  refreshedAt: string;
+};
 export const {
   useRegisterMutation,
   useRegisterTeacherMutation,
@@ -5447,4 +5556,6 @@ export const {
   useListAdminRolesQuery,
   useGetRolePermissionsQuery,
   useUpdateRolePermissionsMutation,
+  useGetTeacherOverviewQuery,
+  useRefreshTeacherDashboardMutation,
 } = injectedRtkApi;

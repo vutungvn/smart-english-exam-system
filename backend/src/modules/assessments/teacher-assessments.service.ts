@@ -236,6 +236,13 @@ export class TeacherAssessmentsService {
     );
   }
 
+  /** Số câu ở tab Chờ chấm khi chưa lọc (mọi đề), dùng cho trang Tổng quan giáo viên */
+  countWaiting(user: AuthUser): Promise<number> {
+    return this.prisma.attemptAnswer.count({
+      where: { ...openAnswerWhere(user, 'ALL'), ...WAITING_WHERE },
+    });
+  }
+
   /** blind: chấm đối chiếu, ẩn bản AI khi giáo viên chưa chấm câu này */
   async detail(answerId: string, user: AuthUser, blind = false): Promise<TeacherReviewDetail> {
     const row = await this.prisma.attemptAnswer.findFirst({

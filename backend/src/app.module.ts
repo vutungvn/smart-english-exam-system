@@ -33,6 +33,7 @@ import { AdminReportsModule } from './modules/admin-reports/admin-reports.module
 import { SettingsModule } from './modules/settings/settings.module.js';
 import { PermissionsModule } from './infra/permissions/permissions.module.js';
 import { AdminRolesModule } from './modules/admin-roles/admin-roles.module.js';
+import { TeacherDashboardModule } from './modules/teacher-dashboard/teacher-dashboard.module.js';
 import { TeacherApplicationsModule } from './modules/teacher-applications/teacher-applications.module.js';
 
 @Module({
@@ -74,6 +75,7 @@ import { TeacherApplicationsModule } from './modules/teacher-applications/teache
     SettingsModule,
     AdminRolesModule,
     TeacherApplicationsModule,
+    TeacherDashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService],

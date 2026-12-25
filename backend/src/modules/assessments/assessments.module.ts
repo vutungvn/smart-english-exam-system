@@ -22,6 +22,11 @@ import { TeacherAssessmentsService } from './teacher-assessments.service.js';
     AnswerGraderService,
     TeacherAssessmentsService,
   ],
-  exports: [AssessmentsService, AttemptScoringService, GradingQueueService],
+  exports: [
+    AssessmentsService,
+    AttemptScoringService,
+    GradingQueueService,
+    TeacherAssessmentsService,
+  ],
 })
 export class AssessmentsModule {}

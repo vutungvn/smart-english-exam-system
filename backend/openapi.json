@@ -27851,6 +27851,324 @@
           "Admin Roles"
         ]
       }
+    },
+    "/api/v1/teacher/dashboard/overview": {
+      "get": {
+        "description": "Kỳ from/to theo giờ Việt Nam, mặc định 30 ngày, tối đa 366 ngày. Lượt làm bài, kết quả, câu sai (từ 5 lượt trả lời) tính trong kỳ và lưu tạm 5 phút; số đề, ngân hàng, câu chờ chấm là số hiện tại.",
+        "operationId": "getTeacherOverview",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước \"to\". Kỳ tối đa 366 ngày",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TeacherDashboardOverview"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: BAD_REQUEST, VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "BAD_REQUEST": {
+                    "summary": "BAD_REQUEST: Ngày bắt đầu phải trước hoặc trùng ngày kết thúc",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc"
+                      }
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "from",
+                            "message": "from không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tổng quan giáo viên: đề của tôi, kết quả học viên, câu hay sai, độ phủ ngân hàng",
+        "tags": [
+          "Teacher Dashboard"
+        ]
+      }
+    },
+    "/api/v1/teacher/dashboard/refresh": {
+      "post": {
+        "operationId": "refreshTeacherDashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TeacherDashboardRefreshResult"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xóa số liệu đang lưu tạm của tôi để lần xem kế tiếp tính lại",
+        "tags": [
+          "Teacher Dashboard"
+        ]
+      }
     }
   },
   "info": {
@@ -39515,6 +39833,294 @@
         "required": [
           "permissions",
           "updatedAt"
+        ]
+      },
+      "TeacherAttemptStats": {
+        "type": "object",
+        "properties": {
+          "started": {
+            "type": "number",
+            "description": "Lượt bắt đầu trong kỳ, tính cả lượt đã hủy",
+            "example": 48
+          },
+          "completed": {
+            "type": "number",
+            "description": "Trong số đó, lượt đã nộp bài",
+            "example": 41
+          },
+          "completionRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "completed / started (%); null khi chưa có lượt nào",
+            "example": 85.4
+          },
+          "students": {
+            "type": "number",
+            "description": "Số học viên khác nhau có làm bài trong kỳ",
+            "example": 23
+          }
+        },
+        "required": [
+          "started",
+          "completed",
+          "completionRate",
+          "students"
+        ]
+      },
+      "TeacherSkillResult": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "percent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Listening/Reading: % câu đúng; Speaking/Writing: % điểm đạt được. Câu bỏ trống tính 0, câu chờ chấm chưa tính; null khi chưa có dữ liệu",
+            "example": 62.5
+          },
+          "scored": {
+            "type": "number",
+            "description": "Số lượt câu đã tính vào percent",
+            "example": 820
+          },
+          "pending": {
+            "type": "number",
+            "description": "Số lượt câu Speaking/Writing chờ chấm, chưa tính",
+            "example": 3
+          }
+        },
+        "required": [
+          "skill",
+          "percent",
+          "scored",
+          "pending"
+        ]
+      },
+      "TeacherExamOverview": {
+        "type": "object",
+        "properties": {
+          "exams": {
+            "description": "Đề của giáo viên, số hiện tại",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardExamStats"
+              }
+            ]
+          },
+          "attempts": {
+            "$ref": "#/components/schemas/TeacherAttemptStats"
+          },
+          "skills": {
+            "description": "Luôn đủ 4 kỹ năng",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeacherSkillResult"
+            }
+          }
+        },
+        "required": [
+          "exams",
+          "attempts",
+          "skills"
+        ]
+      },
+      "TeacherWrongQuestion": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true,
+            "example": "P5-001"
+          },
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "number",
+            "example": 5
+          },
+          "excerpt": {
+            "type": "string",
+            "description": "Nội dung câu, tối đa 160 ký tự"
+          },
+          "topicName": {
+            "type": "string",
+            "example": "Thì của động từ"
+          },
+          "answered": {
+            "type": "number",
+            "description": "Lượt trả lời (không tính bỏ trống)",
+            "example": 20
+          },
+          "wrong": {
+            "type": "number",
+            "example": 15
+          },
+          "wrongPercent": {
+            "type": "number",
+            "description": "wrong / answered (%)",
+            "example": 75
+          }
+        },
+        "required": [
+          "questionId",
+          "code",
+          "skill",
+          "part",
+          "excerpt",
+          "topicName",
+          "answered",
+          "wrong",
+          "wrongPercent"
+        ]
+      },
+      "TeacherBankPart": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "number",
+            "example": 5
+          },
+          "available": {
+            "type": "number",
+            "description": "Số câu dùng được để ghép đề trong ngân hàng chung",
+            "example": 45
+          },
+          "mine": {
+            "type": "number",
+            "description": "Trong số đó, câu do giáo viên này soạn",
+            "example": 20
+          },
+          "required": {
+            "type": "number",
+            "description": "Số câu của Part trong một đề TOEIC đầy đủ",
+            "example": 30
+          }
+        },
+        "required": [
+          "skill",
+          "part",
+          "available",
+          "mine",
+          "required"
+        ]
+      },
+      "TeacherQuestionOverview": {
+        "type": "object",
+        "properties": {
+          "mostWrong": {
+            "description": "Câu trắc nghiệm có tỉ lệ sai cao nhất trong các đề của giáo viên, trong kỳ",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeacherWrongQuestion"
+            }
+          },
+          "bank": {
+            "description": "Đủ mọi Part, theo thứ tự chuẩn",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeacherBankPart"
+            }
+          }
+        },
+        "required": [
+          "mostWrong",
+          "bank"
+        ]
+      },
+      "TeacherGradingOverview": {
+        "type": "object",
+        "properties": {
+          "waiting": {
+            "type": "number",
+            "description": "Số câu ở hàng chờ trang Chấm lại bài (mọi đề)",
+            "example": 4
+          }
+        },
+        "required": [
+          "waiting"
+        ]
+      },
+      "TeacherDashboardOverview": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/DashboardRangeInfo"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Thời điểm tổng hợp số liệu trong kỳ (có thể lấy từ cache)"
+          },
+          "exam": {
+            "nullable": true,
+            "description": "null khi không có quyền xem đề thi",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeacherExamOverview"
+              }
+            ]
+          },
+          "question": {
+            "nullable": true,
+            "description": "null khi không có quyền xem câu hỏi",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeacherQuestionOverview"
+              }
+            ]
+          },
+          "grading": {
+            "nullable": true,
+            "description": "null khi không có quyền xem bài cần chấm",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeacherGradingOverview"
+              }
+            ]
+          }
+        },
+        "required": [
+          "range",
+          "generatedAt",
+          "exam",
+          "question",
+          "grading"
+        ]
+      },
+      "TeacherDashboardRefreshResult": {
+        "type": "object",
+        "properties": {
+          "refreshedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "refreshedAt"
         ]
       }
     }
