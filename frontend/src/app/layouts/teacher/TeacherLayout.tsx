@@ -13,6 +13,7 @@ import { useMyBankCounts } from '@/features/question-bank/hooks/use-question-cou
 import { AppShell, type SidebarSlotProps } from '../shared/AppShell';
 import { AppSidebar, type SidebarSection } from '../shared/AppSidebar';
 import { AppTopbar } from '../shared/AppTopbar';
+import type { SearchTarget } from '../shared/TopbarSearch';
 
 const SECTIONS: SidebarSection[] = [
   [
@@ -50,6 +51,25 @@ const SECTIONS: SidebarSection[] = [
   ],
 ];
 
+const SEARCH_TARGETS: SearchTarget[] = [
+  {
+    to: '/teacher/questions',
+    noun: 'câu hỏi',
+    label: 'Ngân hàng câu hỏi',
+    hint: 'Theo nội dung câu hỏi',
+    icon: ListChecks,
+    permission: PERMISSION.QUESTION_VIEW,
+  },
+  {
+    to: '/teacher/exams',
+    noun: 'đề thi',
+    label: 'Đề thi',
+    hint: 'Theo tên đề',
+    icon: FileText,
+    permission: PERMISSION.EXAM_VIEW,
+  },
+];
+
 // Khung khu vực giáo viên `/teacher/*`
 export function TeacherLayout() {
   return (
@@ -59,7 +79,7 @@ export function TeacherLayout() {
       renderTopbar={(onOpenSidebar) => (
         <AppTopbar
           homePath="/teacher"
-          searchPlaceholder="Tìm câu hỏi, nhóm câu…"
+          searchTargets={SEARCH_TARGETS}
           onOpenSidebar={onOpenSidebar}
         />
       )}

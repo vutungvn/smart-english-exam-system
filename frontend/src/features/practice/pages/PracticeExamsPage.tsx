@@ -1,5 +1,3 @@
-import { useState } from 'react';
-import { useSearchParams } from 'react-router';
 import { FileSearch } from 'lucide-react';
 import { toApiError } from '@/api/errors';
 import {
@@ -17,40 +15,21 @@ import { SKILL_META, SKILLS } from '@/features/question-bank/toeic';
 import { cn } from '@/lib/utils';
 import { ContinueBanner } from '../components/ContinueBanner';
 import { ExamCatalogCard } from '../components/ExamCatalogCard';
+import { CATALOG_PAGE_SIZES, toCatalogArg, useCatalogFilters } from '../hooks/use-catalog-filters';
 import { SCALE_META, SCALE_OPTIONS } from '../practice-meta';
-
-const PAGE_SIZES = [9, 18, 36] as const;
 
 /** Trang "Luyện đề thi": đề đã xuất bản, bài đang làm dở */
 export function PracticeExamsPage() {
-  // Mở từ nút "Luyện ngay" (?skill=READING) thì lọc sẵn theo kỹ năng
-  const [params] = useSearchParams();
-  const [skill, setSkill] = useState<Skill | undefined>(() =>
-    SKILLS.find((item) => item === params.get('skill')),
-  );
-  const [scale, setScale] = useState<ScoringScale>();
-  const [q, setQ] = useState<string>();
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState<number>(PAGE_SIZES[0]);
+  const { filters, update, hasFilters } = useCatalogFilters();
+  const { skill, scoringScale, q, page, limit } = filters;
 
-  const { data, error, isLoading, isFetching, refetch } = useListPublishedExamsQuery({
-    skill,
-    scoringScale: scale,
-    q,
-    page,
-    limit,
-  });
+  const { data, error, isLoading, isFetching, refetch } = useListPublishedExamsQuery(
+    toCatalogArg(filters),
+  );
   const inProgress = useListInProgressAttemptsQuery();
   const exams = data?.data ?? [];
   const meta = data?.meta;
   const latest = inProgress.data?.data[0];
-  const filtered = Boolean(skill || scale || q);
-
-  // Đổi bộ lọc thì về trang 1
-  const filter = (apply: () => void) => {
-    apply();
-    setPage(1);
-  };
 
   return (
     <div className="space-y-6">
@@ -69,7 +48,7 @@ export function PracticeExamsPage() {
         <SegmentedControl<Skill>
           label="Kỹ năng"
           value={skill}
-          onChange={(value) => filter(() => setSkill(value))}
+          onChange={(value) => update({ skill: value })}
           options={[
             { label: 'Tất cả' },
             ...SKILLS.map((item) => ({ value: item, label: SKILL_META[item].label })),
@@ -79,15 +58,17 @@ export function PracticeExamsPage() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_240px] xl:flex-1">
           <SearchInput
             value={q}
-            onSearch={(value) => filter(() => setQ(value))}
+            onSearch={(value) => update({ q: value })}
             placeholder="Tìm theo tên đề…"
           />
           <div className="[&>div>label]:sr-only">
             <FilterSelect
               label="Loại đề"
-              value={scale ?? ''}
+              value={scoringScale ?? ''}
               placeholder="Mọi loại đề"
-              onChange={(value) => filter(() => setScale((value || undefined) as ScoringScale))}
+              onChange={(value) =>
+                update({ scoringScale: (value || undefined) as ScoringScale | undefined })
+              }
             >
               {SCALE_OPTIONS.map((item) => (
                 <option key={item} value={item}>
@@ -118,9 +99,9 @@ export function PracticeExamsPage() {
         <div className="surface-card">
           <EmptyState
             icon={FileSearch}
-            title={filtered ? 'Không có đề phù hợp' : 'Chưa có đề nào'}
+            title={hasFilters ? 'Không có đề phù hợp' : 'Chưa có đề nào'}
             description={
-              filtered
+              hasFilters
                 ? 'Thử bỏ bớt điều kiện lọc hoặc đổi từ khóa.'
                 : 'Giáo viên chưa xuất bản đề thi nào. Hãy quay lại sau nhé.'
             }
@@ -146,9 +127,9 @@ export function PracticeExamsPage() {
             page={page}
             totalPages={meta.totalPages}
             limit={limit}
-            pageSizes={PAGE_SIZES}
-            onPageChange={setPage}
-            onLimitChange={(value) => filter(() => setLimit(value))}
+            pageSizes={CATALOG_PAGE_SIZES}
+            onPageChange={(value) => update({ page: value })}
+            onLimitChange={(value) => update({ limit: value })}
           />
         </div>
       )}
