@@ -8,7 +8,7 @@ export function LandingFooter() {
   const session = useLandingSession();
 
   return (
-    <footer className="bg-foreground text-white">
+    <footer className="bg-navy text-white">
       <div className="mx-auto w-full max-w-300 px-4 sm:px-6">
         {/* Mobile: thông tin thương hiệu và Pháp lý chiếm cả hàng, 2 cột link nằm cạnh nhau */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-14 lg:grid-cols-[2fr_1fr_1fr_1fr]">

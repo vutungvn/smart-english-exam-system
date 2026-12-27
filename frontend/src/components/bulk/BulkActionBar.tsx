@@ -16,7 +16,7 @@ export function BulkActionBar({ count, noun, onClear, onDelete }: BulkActionBarP
     <div
       role="region"
       aria-label="Thao tác với mục đã chọn"
-      className="sticky bottom-3 z-20 flex flex-wrap items-center gap-3 rounded-2xl border border-primary/25 bg-white/95 px-4 py-3 shadow-lg shadow-navy/10 backdrop-blur"
+      className="sticky bottom-3 z-20 flex flex-wrap items-center gap-3 rounded-2xl border border-primary/25 bg-card/95 px-4 py-3 shadow-lg shadow-navy/10 backdrop-blur"
     >
       <p className="text-sm font-semibold text-foreground">
         Đã chọn <span className="text-brand tabular-nums">{count}</span> {noun}

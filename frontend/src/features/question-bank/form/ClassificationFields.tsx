@@ -167,7 +167,7 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
                           'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold',
                           grouped
                             ? 'bg-skill-speaking-soft text-skill-speaking-ink'
-                            : 'bg-white text-muted-foreground',
+                            : 'bg-card text-muted-foreground',
                         )}
                       >
                         {grouped ? <Layers className="size-3" /> : <Square className="size-3" />}

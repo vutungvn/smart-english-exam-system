@@ -38,7 +38,7 @@ export function MatrixEditor({ parts, configs, scale, scope, onChange }: MatrixE
           <section
             key={key}
             className={cn(
-              'rounded-2xl border bg-white p-4',
+              'rounded-2xl border bg-card p-4',
               error && config.enabled ? 'border-destructive/40' : 'border-border',
               !config.enabled && 'opacity-60',
             )}
@@ -209,7 +209,7 @@ function TopicRows({
             type="button"
             aria-label="Xóa chủ đề"
             onClick={() => onChange(rows.filter((_, i) => i !== index))}
-            className="rounded-lg p-1.5 text-subtle hover:bg-white hover:text-destructive"
+            className="rounded-lg p-1.5 text-subtle hover:bg-card hover:text-destructive"
           >
             <Trash2 className="size-4" />
           </button>

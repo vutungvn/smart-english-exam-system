@@ -119,7 +119,7 @@ export function QuestionCard({
                 <span
                   className={cn(
                     'flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
-                    selected ? 'bg-primary text-white' : 'bg-white text-foreground',
+                    selected ? 'bg-primary text-white' : 'bg-card text-foreground',
                   )}
                 >
                   {option.label}
@@ -155,7 +155,7 @@ function WritingAnswer({ value, onChange }: { value: string; onChange: (text: st
         maxLength={10000}
         placeholder="Viết câu trả lời của bạn…"
         aria-label="Câu trả lời"
-        className="w-full resize-y rounded-2xl border border-border bg-white px-4 py-3 text-sm leading-relaxed outline-none focus:border-primary focus:ring-3 focus:ring-primary/20"
+        className="w-full resize-y rounded-2xl border border-border bg-card px-4 py-3 text-sm leading-relaxed outline-none focus:border-primary focus:ring-3 focus:ring-primary/20"
       />
       <p className="mt-1.5 flex justify-between text-xs text-subtle">
         <span>Tự lưu khi ngừng gõ · không có kiểm tra chính tả như thi thật</span>

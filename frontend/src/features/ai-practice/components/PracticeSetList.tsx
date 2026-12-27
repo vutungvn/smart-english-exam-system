@@ -162,7 +162,7 @@ function PracticeSetRow({
           <ButtonLink
             to={attemptReviewPath(item.lastResult.attemptId)}
             variant="secondary"
-            className="h-9 w-auto bg-white px-3 ring-1 ring-border"
+            className="h-9 w-auto bg-card px-3 ring-1 ring-border"
           >
             <Eye />
             Xem lại
@@ -172,7 +172,7 @@ function PracticeSetRow({
           <Button
             type="button"
             variant="secondary"
-            className="h-9 rounded-xl bg-white px-3 ring-1 ring-border"
+            className="h-9 rounded-xl bg-card px-3 ring-1 ring-border"
             disabled={busy}
             onClick={onRedo}
           >

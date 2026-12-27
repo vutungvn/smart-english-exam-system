@@ -315,7 +315,7 @@ function DetailBody({ log }: { log: AuditLogListItem }) {
           <span>Không tải được dữ liệu thay đổi: {toApiError(error).message}</span>
           <Button
             variant="outline"
-            className="h-9 rounded-xl bg-white px-3"
+            className="h-9 rounded-xl bg-card px-3"
             disabled={isFetching}
             onClick={() => void refetch()}
           >

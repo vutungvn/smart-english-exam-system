@@ -192,7 +192,7 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
             {!forced && (
               <Link
                 to={`${areaPath}/profile`}
-                className="inline-flex h-11 items-center rounded-xl border border-border bg-white px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+                className="inline-flex h-11 items-center rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent"
               >
                 Hủy
               </Link>
@@ -341,7 +341,7 @@ function CreatePasswordCard({ email }: { email: string }) {
         <>
           <Link
             to={`${areaPath}/profile`}
-            className="inline-flex h-11 items-center rounded-xl border border-border bg-white px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="inline-flex h-11 items-center rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
             Quay lại
           </Link>
@@ -413,9 +413,9 @@ function CreatePasswordCard({ email }: { email: string }) {
 
 function PasswordTips() {
   return (
-    <aside className="rounded-3xl bg-white shadow-card p-6">
+    <aside className="rounded-3xl bg-card shadow-card p-6">
       <h2 className="flex items-center gap-3 font-bold text-foreground">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-white text-primary">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-card text-primary">
           <Lightbulb className="size-5" />
         </span>
         Mẹo tạo mật khẩu an toàn

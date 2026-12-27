@@ -41,7 +41,7 @@ export function MyPracticeSetsCard() {
           <ButtonLink
             to={newPracticeSetPath()}
             variant="secondary"
-            className="h-11 w-auto bg-white px-4 ring-1 ring-border"
+            className="h-11 w-auto bg-card px-4 ring-1 ring-border"
           >
             <Plus />
             Tạo bộ mới

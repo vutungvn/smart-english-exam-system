@@ -130,7 +130,7 @@ export function AgreementPage() {
       {isLoading ? (
         <div aria-hidden className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
           {[0, 1, 2, 3, 4].map((key) => (
-            <div key={key} className="h-28 animate-pulse rounded-3xl bg-white" />
+            <div key={key} className="h-28 animate-pulse rounded-3xl bg-card" />
           ))}
         </div>
       ) : error && !data ? (
@@ -229,7 +229,7 @@ function PartChart({ rows }: { rows: AgreementRow[] }) {
                 const row = payload?.[0]?.payload as (typeof chartRows)[number] | undefined;
                 if (!active || !row) return null;
                 return (
-                  <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-navy/10">
+                  <div className="rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-lg shadow-navy/10">
                     <p className="font-semibold text-foreground">
                       {row.label} · {row.count} câu
                     </p>

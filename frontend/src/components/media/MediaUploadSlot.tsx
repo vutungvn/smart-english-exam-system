@@ -105,7 +105,7 @@ export function MediaUploadSlot({
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
       className={cn(
-        'relative min-w-0 rounded-2xl border bg-white p-3 transition-colors',
+        'relative min-w-0 rounded-2xl border bg-card p-3 transition-colors',
         dragging ? 'border-primary bg-accent' : 'border-border',
       )}
     >
@@ -213,7 +213,7 @@ export function MediaUploadSlot({
       )}
 
       {busy && (
-        <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-2xl bg-white/80 text-sm font-medium text-foreground">
+        <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-2xl bg-card/80 text-sm font-medium text-foreground">
           <LoaderCircle className="size-4 animate-spin text-primary" />
           {busy === 'upload' ? 'Đang tải lên…' : 'Đang gỡ…'}
         </div>

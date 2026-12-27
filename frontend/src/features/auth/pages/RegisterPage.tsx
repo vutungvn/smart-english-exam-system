@@ -61,7 +61,7 @@ export function RegisterPage() {
                 'flex h-9 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition',
                 'focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none',
                 type === value
-                  ? 'bg-white text-primary shadow-sm'
+                  ? 'bg-card text-primary shadow-sm'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >

@@ -129,14 +129,14 @@ export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
               <FolderOpen />
               Chọn tệp từ máy
             </Button>
-            <p className="mt-4 rounded-full border border-border bg-white px-3 py-1 text-xs text-muted-foreground">
+            <p className="mt-4 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
               Chỉ nhận tệp .zip, tối đa 100 MB
             </p>
           </div>
 
           {file && (
             <div className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-accent/60 px-4 py-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-primary">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-card text-primary">
                 <FileArchive className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
@@ -150,7 +150,7 @@ export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
                 type="button"
                 disabled={isLoading}
                 onClick={() => inputRef.current?.click()}
-                className="hidden items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-primary hover:bg-white disabled:opacity-40 sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-primary hover:bg-card disabled:opacity-40 sm:inline-flex"
               >
                 <RefreshCw className="size-4" />
                 Đổi tệp
@@ -160,7 +160,7 @@ export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
                 disabled={isLoading}
                 onClick={() => setFile(null)}
                 aria-label="Bỏ chọn tệp"
-                className="rounded-lg p-1.5 text-subtle hover:bg-white hover:text-foreground disabled:opacity-40"
+                className="rounded-lg p-1.5 text-subtle hover:bg-card hover:text-foreground disabled:opacity-40"
               >
                 <X className="size-4" />
               </button>
@@ -210,7 +210,7 @@ function TemplateCard() {
           variant="outline"
           disabled={pending === 'template'}
           onClick={() => void downloadTemplate()}
-          className="h-11 w-full rounded-xl bg-white font-semibold"
+          className="h-11 w-full rounded-xl bg-card font-semibold"
         >
           {pending === 'template' ? <Loader2 className="animate-spin" /> : <Download />}
           Tải tệp mẫu (.zip)

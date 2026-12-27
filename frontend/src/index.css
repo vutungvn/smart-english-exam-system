@@ -13,7 +13,7 @@
 @custom-variant tall (@media (min-height: 821px));
 @custom-variant tiny (@media (max-height: 700px));
 
-/* Bảng màu theo Stitch (project "Hệ thống luyện thi Toeic"). Chưa làm dark mode. */
+/* Bảng màu theo Stitch (project "Hệ thống luyện thi Toeic"). Bảng màu tối ở `.dark` bên dưới. */
 :root {
   --radius: 0.75rem;
   --background: #eef2fb;
@@ -71,6 +71,71 @@
   --skill-speaking-ink: #4e13c7;
   --skill-writing-soft: #fff9db;
   --skill-writing-ink: #604100;
+
+  --card-shadow: 0 8px 24px -4px rgb(20 33 61 / 0.06), 0 2px 6px -1px rgb(66 99 235 / 0.04);
+  --card-shadow-hover: 0 12px 28px -4px rgb(20 33 61 / 0.1), 0 4px 10px -2px rgb(66 99 235 / 0.08);
+
+  /* Màu khi dùng làm CHỮ (text-primary, text-success...). Giao diện sáng: chữ và nền cùng một màu.
+     Giao diện tối: chữ phải sáng hơn, còn nền nút chữ trắng vẫn giữ đậm */
+  --primary-text: var(--primary);
+  --brand-text: var(--brand);
+  --brand-deep-text: var(--brand-deep);
+  --destructive-text: var(--destructive);
+  --success-text: var(--success);
+  --skill-reading-text: var(--skill-reading);
+  --skill-speaking-text: var(--skill-speaking);
+  --skill-listening-ink-text: var(--skill-listening-ink);
+}
+
+/* Giao diện tối. Class `dark` gắn trên <html> bởi index.html (lần tải đầu) và src/lib/theme.ts */
+.dark {
+  --background: #0f1729;
+  --foreground: #e6ebf8;
+  --card: #19233b;
+  --card-foreground: #e6ebf8;
+  --popover: #19233b;
+  --popover-foreground: #e6ebf8;
+  --secondary: #26355f;
+  --secondary-foreground: #b4c5ff;
+  --muted: #202c48;
+  --muted-foreground: #b3bfdb;
+  --accent: #26355f;
+  --accent-foreground: #b4c5ff;
+  --destructive: #d92d2d;
+  --border: #314063;
+  --input: #3a4a70;
+
+  --subtle: #9aa7c7;
+  --success: #087f5b;
+  --success-soft: #11382f;
+  --danger-soft: #45202a;
+  --on-danger-soft: #ffb4ab;
+  --surface-low: #202c48;
+  --warning-soft: #3d3218;
+  --on-warning-soft: #ffe08a;
+
+  --navy: #0a1020;
+  --navy-surface: #1c2742;
+
+  --skill-listening-soft: #11382f;
+  --skill-reading-soft: #26355f;
+  --skill-reading-ink: #b4c5ff;
+  --skill-speaking-soft: #33285c;
+  --skill-speaking-ink: #d0bfff;
+  --skill-writing-soft: #3d3218;
+  --skill-writing-ink: #ffe08a;
+
+  --card-shadow: 0 8px 24px -4px rgb(0 0 0 / 0.35), 0 2px 6px -1px rgb(0 0 0 / 0.25);
+  --card-shadow-hover: 0 12px 28px -4px rgb(0 0 0 / 0.5), 0 4px 10px -2px rgb(0 0 0 / 0.3);
+
+  --primary-text: #9db2ff;
+  --brand-text: #a9bbff;
+  --brand-deep-text: #b4c5ff;
+  --destructive-text: #ff9c94;
+  --success-text: #63e6be;
+  --skill-reading-text: #9db2ff;
+  --skill-speaking-text: #b9a3ff;
+  --skill-listening-ink-text: #8ff0cf;
 }
 
 @theme inline {
@@ -131,11 +196,21 @@
   --color-navy-surface: var(--navy-surface);
   --color-navy-muted: var(--navy-muted);
 
-  --shadow-card: 0 8px 24px -4px rgb(20 33 61 / 0.06), 0 2px 6px -1px rgb(66 99 235 / 0.04);
-  --shadow-card-hover: 0 12px 28px -4px rgb(20 33 61 / 0.1), 0 4px 10px -2px rgb(66 99 235 / 0.08);
+  /* text-* ưu tiên --text-color-* rồi mới tới --color-*, nên bg-primary và text-primary khác màu được */
+  --text-color-primary: var(--primary-text);
+  --text-color-brand: var(--brand-text);
+  --text-color-brand-deep: var(--brand-deep-text);
+  --text-color-destructive: var(--destructive-text);
+  --text-color-success: var(--success-text);
+  --text-color-skill-reading: var(--skill-reading-text);
+  --text-color-skill-speaking: var(--skill-speaking-text);
+  --text-color-skill-listening-ink: var(--skill-listening-ink-text);
+
+  --shadow-card: var(--card-shadow);
+  --shadow-card-hover: var(--card-shadow-hover);
 }
 
-/* Thẻ trắng dùng chung: nổi trên nền bằng bóng mềm, không viền */
+/* Thẻ dùng chung: nổi trên nền bằng bóng mềm, không viền */
 @utility surface-card {
   border-radius: var(--radius-3xl);
   background-color: var(--card);

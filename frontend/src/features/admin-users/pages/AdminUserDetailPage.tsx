@@ -22,7 +22,7 @@ import { RoleBadge, StatusBadge } from '../components/UserBadges';
 import { EditUserDialog, LockUserDialog, UnlockUserDialog } from '../components/UserDialogs';
 
 const LIST_PATH = adminPath('users');
-const outlineButton = 'h-11 rounded-xl bg-white px-4';
+const outlineButton = 'h-11 rounded-xl bg-card px-4';
 
 // Trang chi tiết người dùng `/admin/users/:id`: thông tin, hồ sơ theo vai trò, lịch sử đăng nhập
 export function AdminUserDetailPage() {

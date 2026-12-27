@@ -396,7 +396,7 @@ function QuestionEditor({
             <Button
               type="button"
               variant="outline"
-              className="h-9 rounded-xl bg-white px-3"
+              className="h-9 rounded-xl bg-card px-3"
               disabled={reloading}
               onClick={() => void reloadLatest()}
             >
@@ -463,7 +463,7 @@ function QuestionEditor({
         {formError && <FormAlert message={formError} onClose={() => clearErrors('root.server')} />}
 
         {/* Thanh lưu dính đáy màn hình: form dài vẫn thấy nút Lưu */}
-        <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-3xl bg-white/95 px-4 py-3 shadow-lg shadow-navy/10 backdrop-blur">
+        <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-3xl bg-card/95 px-4 py-3 shadow-lg shadow-navy/10 backdrop-blur">
           {readOnly ? (
             <>
               <p className="mr-auto text-sm text-muted-foreground">Chế độ chỉ xem</p>

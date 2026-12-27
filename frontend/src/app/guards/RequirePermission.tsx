@@ -13,7 +13,7 @@ export function RequirePermission({ permission }: { permission: PermissionCode }
 export function NoPermissionPage() {
   const home = useAreaPath();
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-white px-6 py-16 text-center">
+    <div className="flex min-h-[60vh] flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card px-6 py-16 text-center">
       <title>Không có quyền truy cập – Smart English Exam</title>
       <span className="flex size-14 items-center justify-center rounded-2xl bg-danger-soft text-destructive">
         <ShieldOff className="size-7" />

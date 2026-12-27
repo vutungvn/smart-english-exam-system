@@ -45,14 +45,14 @@ export function BulkResultBanner({
           type="button"
           onClick={onClose}
           aria-label="Đóng thông báo"
-          className="rounded-md p-1 hover:bg-black/5"
+          className="rounded-md p-1 hover:bg-foreground/10"
         >
           <X className="size-4" />
         </button>
       </div>
 
       {open && (
-        <ul className="mt-3 max-h-60 space-y-1.5 overflow-y-auto rounded-xl bg-white/80 p-3 text-foreground">
+        <ul className="mt-3 max-h-60 space-y-1.5 overflow-y-auto rounded-xl bg-card/80 p-3 text-foreground">
           {outcome.skipped.map((item) => (
             <li key={item.id} className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
               <span className="font-semibold break-all text-foreground sm:max-w-64 sm:truncate">

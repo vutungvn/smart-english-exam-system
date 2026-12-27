@@ -41,7 +41,7 @@ export function UserMenu() {
         <button
           type="button"
           aria-label={`Tài khoản ${fullName}`}
-          className="group flex h-11 items-center gap-2.5 rounded-xl px-1.5 text-left lg:bg-white lg:shadow-card transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent sm:pr-2.5"
+          className="group flex h-11 items-center gap-2.5 rounded-xl px-1.5 text-left lg:bg-card lg:shadow-card transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent sm:pr-2.5"
         >
           <UserAvatar fullName={fullName} avatarUrl={user?.avatarUrl} className="size-8 text-xs" />
           <span className="hidden max-w-40 truncate text-sm font-semibold text-foreground sm:block">
@@ -56,7 +56,7 @@ export function UserMenu() {
           align="end"
           sideOffset={8}
           collisionPadding={16}
-          className="z-50 w-72 rounded-2xl border border-border bg-white p-2 shadow-xl shadow-navy/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-72 rounded-2xl border border-border bg-card p-2 shadow-xl shadow-navy/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           <DropdownMenu.Label className="flex items-center gap-3 rounded-xl bg-accent/70 p-3">
             <UserAvatar
@@ -69,7 +69,7 @@ export function UserMenu() {
               {user && (
                 <>
                   <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
-                  <span className="mt-1.5 inline-flex rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-brand">
+                  <span className="mt-1.5 inline-flex rounded-full bg-card px-2 py-0.5 text-[11px] font-semibold text-brand">
                     {ROLE_LABELS[user.role]}
                   </span>
                 </>

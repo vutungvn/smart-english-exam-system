@@ -219,7 +219,7 @@ export function SpeakingSection({
               type="button"
               variant="outline"
               onClick={() => void beginRecording()}
-              className="h-9 rounded-xl bg-white"
+              className="h-9 rounded-xl bg-card"
             >
               Thử lại
             </Button>
@@ -308,7 +308,7 @@ export function SpeakingSection({
           return (
             <li
               key={question.examQuestionId}
-              className="flex items-center gap-3 rounded-2xl bg-white shadow-card px-4 py-3 text-sm"
+              className="flex items-center gap-3 rounded-2xl bg-card shadow-card px-4 py-3 text-sm"
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent font-bold text-brand tabular-nums">
                 {question.number}

@@ -10,6 +10,7 @@ import type { ChatConversationDetail, ChatMessageItem } from '@/api/generated';
 import { PERMISSION, type PermissionCode } from '@/features/auth/permissions';
 import { aiChatSlice, conversationSelected, selectAiChat } from '@/store/slice/ai-chat-slice';
 import { authSlice, sessionCleared, type AuthState } from '@/store/slice/auth-slice';
+import { themeSlice } from '@/store/slice/theme-slice';
 import { useAppDispatch, useAppSelector } from '@/hooks/hooks';
 import { makeUser } from '@/test/fixtures';
 import { chatDelta, chatEnded, chatStarted } from './chat-actions';
@@ -127,6 +128,7 @@ function open(conversationId: string | null = ID, permissions: PermissionCode[] 
     reducer: {
       [authSlice.reducerPath]: authSlice.reducer,
       [aiChatSlice.reducerPath]: aiChatSlice.reducer,
+      theme: themeSlice.reducer,
       [baseApi.reducerPath]: baseApi.reducer,
     },
     middleware: (getDefault) => getDefault().concat(baseApi.middleware),

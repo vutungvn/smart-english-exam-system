@@ -41,7 +41,7 @@ export function QuestionMedia({
           className,
         )}
       >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-subtle">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-card text-subtle">
           <Icon className="size-4" />
         </span>
         <span className="min-w-0">
@@ -53,7 +53,7 @@ export function QuestionMedia({
   }
 
   return (
-    <figure className={cn('rounded-2xl border border-border bg-white p-3', className)}>
+    <figure className={cn('rounded-2xl border border-border bg-card p-3', className)}>
       <figcaption className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
         <Icon className="size-4 text-primary" />
         {title}

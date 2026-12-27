@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, LogOut, Menu, X } from 'lucide-react';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { ThemeMenu } from '@/components/theme/ThemeMenu';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useLogout } from '@/features/auth/hooks/use-logout';
 import { cn } from '@/lib/utils';
@@ -39,12 +40,12 @@ export function LandingHeader() {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-white/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-border/70 bg-card/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-300 items-center justify-between gap-4 px-4 sm:px-6 xl:h-18">
         <BrandLogo compact />
 
         <nav aria-label="Điều hướng trang chủ" className="hidden xl:block">
-          <ul className="flex items-center gap-1 rounded-full border border-border/80 bg-white/70 p-1 shadow-2xs">
+          <ul className="flex items-center gap-1 rounded-full border border-border/80 bg-card/70 p-1 shadow-2xs">
             {NAV_ITEMS.map((item) => (
               <li key={item.href}>
                 <a
@@ -59,6 +60,8 @@ export function LandingHeader() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <ThemeMenu className="size-10 lg:bg-transparent lg:shadow-none" />
+
           {/* Đang khôi phục phiên: giữ chỗ để nút không chớp từ "Đăng nhập" sang "Vào học" */}
           {session.state === 'loading' && (
             <span aria-hidden className="h-10 w-24 animate-pulse rounded-xl bg-border/60 sm:w-52" />
@@ -106,7 +109,7 @@ export function LandingHeader() {
             aria-expanded={menuOpen}
             aria-controls="landing-mobile-menu"
             aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
-            className="flex size-10 items-center justify-center rounded-xl border border-border bg-white text-foreground transition-colors hover:bg-accent hover:text-brand xl:hidden"
+            className="flex size-10 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-accent hover:text-brand xl:hidden"
           >
             {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -118,7 +121,7 @@ export function LandingHeader() {
         id="landing-mobile-menu"
         aria-label="Điều hướng trang chủ"
         className={cn(
-          'absolute inset-x-0 top-full border-b border-border bg-white shadow-xl shadow-navy/5 xl:hidden',
+          'absolute inset-x-0 top-full border-b border-border bg-card shadow-xl shadow-navy/5 xl:hidden',
           !menuOpen && 'hidden',
         )}
       >

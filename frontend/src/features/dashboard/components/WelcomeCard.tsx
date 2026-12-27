@@ -83,7 +83,7 @@ export function WelcomeCard({ fullName, trend, overview, openSkills, failed }: W
         <div className="grid grid-cols-2 gap-2.5 @xl:flex @xl:flex-wrap @xl:gap-3 @xl:self-start">
           <Link
             to={PRACTICE_PATH}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold whitespace-nowrap text-brand transition-colors hover:bg-accent"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold whitespace-nowrap text-(color:--brand) transition-colors hover:bg-accent dark:hover:bg-white/90"
           >
             <PenLine className="size-4 max-sm:hidden" />
             Làm bài thi thử

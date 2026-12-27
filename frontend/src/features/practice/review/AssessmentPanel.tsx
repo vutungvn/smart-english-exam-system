@@ -121,7 +121,7 @@ export function AssessmentPanel({
           {assessment.subScores.map((item) => (
             <li
               key={item.key}
-              className="rounded-xl bg-white px-3 py-1.5 font-semibold text-foreground ring-1 ring-border"
+              className="rounded-xl bg-card px-3 py-1.5 font-semibold text-foreground ring-1 ring-border"
             >
               {item.label}:{' '}
               <span className="text-foreground tabular-nums">
@@ -140,7 +140,7 @@ export function AssessmentPanel({
           )}
         >
           {assessment.criteria.map((criterion) => (
-            <div key={criterion.key} className="rounded-xl bg-white px-3 py-2 ring-1 ring-border">
+            <div key={criterion.key} className="rounded-xl bg-card px-3 py-2 ring-1 ring-border">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <dt className="font-semibold text-foreground">{criterion.label}</dt>
                 <dd className="font-bold text-foreground tabular-nums">{criterion.score}/5</dd>
@@ -162,7 +162,7 @@ export function AssessmentPanel({
             <AudioLines className="size-4 text-brand" />
             AI nghe được bạn nói
           </h4>
-          <p className="rounded-xl bg-white px-3 py-2 leading-relaxed wrap-break-word whitespace-pre-line text-foreground italic ring-1 ring-border">
+          <p className="rounded-xl bg-card px-3 py-2 leading-relaxed wrap-break-word whitespace-pre-line text-foreground italic ring-1 ring-border">
             {assessment.transcript}
           </p>
         </div>
@@ -186,7 +186,7 @@ export function AssessmentPanel({
           </h4>
           <ul className="space-y-2">
             {assessment.corrections.map((item, index) => (
-              <li key={index} className="rounded-xl bg-white px-3 py-2 ring-1 ring-border">
+              <li key={index} className="rounded-xl bg-card px-3 py-2 ring-1 ring-border">
                 <p className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-2">
                   <span className="text-destructive line-through decoration-destructive/50 wrap-break-word">
                     {item.original}
@@ -204,7 +204,7 @@ export function AssessmentPanel({
       )}
 
       {assessment.improvedAnswer && (
-        <details className="group rounded-xl bg-white px-3 py-2 text-sm ring-1 ring-border">
+        <details className="group rounded-xl bg-card px-3 py-2 text-sm ring-1 ring-border">
           <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-foreground select-none [&::-webkit-details-marker]:hidden">
             <WandSparkles className="size-4 text-primary" />
             {text.improved}
@@ -220,7 +220,7 @@ export function AssessmentPanel({
       )}
 
       {byTeacher && aiAssessment && (
-        <details className="group rounded-xl bg-white px-3 py-2 text-sm ring-1 ring-border">
+        <details className="group rounded-xl bg-card px-3 py-2 text-sm ring-1 ring-border">
           <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-foreground select-none [&::-webkit-details-marker]:hidden">
             <Bot className="size-4 text-brand" />
             Bản AI chấm (để đối chiếu)

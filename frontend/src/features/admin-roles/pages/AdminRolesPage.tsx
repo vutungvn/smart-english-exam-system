@@ -81,7 +81,7 @@ function RoleCard({
       aria-selected={active}
       onClick={onSelect}
       className={cn(
-        'flex flex-col rounded-3xl border bg-white p-5 shadow-card text-left transition-all outline-none hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-primary/30',
+        'flex flex-col rounded-3xl border bg-card p-5 shadow-card text-left transition-all outline-none hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-primary/30',
         active ? 'border-primary ring-2 ring-primary/20' : 'border-transparent',
       )}
     >

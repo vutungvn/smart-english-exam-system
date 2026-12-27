@@ -34,7 +34,7 @@ export function FinalCta() {
             <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link
                 to="/register"
-                className="inline-flex h-13 items-center gap-2 rounded-xl bg-white px-8 font-semibold whitespace-nowrap text-brand shadow-lg shadow-black/10 transition hover:bg-accent"
+                className="inline-flex h-13 items-center gap-2 rounded-xl bg-white px-8 font-semibold whitespace-nowrap text-(color:--brand) shadow-lg shadow-black/10 transition hover:bg-accent dark:hover:bg-white/90"
               >
                 Đăng ký
               </Link>

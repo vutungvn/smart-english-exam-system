@@ -109,7 +109,7 @@ function CoverBadge({ exam }: { exam: ExamCatalogItem }) {
     return <span className={cn(base, 'bg-danger-soft text-on-danger-soft')}>Hết lượt</span>;
   }
   return (
-    <span className={cn(base, 'bg-white text-foreground')}>
+    <span className={cn(base, 'bg-card text-foreground')}>
       {exam.maxAttempts === null
         ? 'Không giới hạn lượt'
         : `Còn ${exam.attemptsLeft ?? 0}/${exam.maxAttempts} lượt làm cả đề`}

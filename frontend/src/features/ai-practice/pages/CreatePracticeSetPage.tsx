@@ -307,7 +307,7 @@ function CreateForm({
                   'h-11 rounded-xl border text-sm font-semibold tabular-nums transition-colors',
                   count === value
                     ? 'border-primary bg-accent text-brand'
-                    : 'border-border bg-white text-foreground hover:border-primary/40',
+                    : 'border-border bg-card text-foreground hover:border-primary/40',
                 )}
               >
                 {value} câu
@@ -442,13 +442,13 @@ function OptionBox({
       onClick={onToggle}
       className={cn(
         'flex h-full w-full items-start gap-3 rounded-2xl border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-        checked ? 'border-primary bg-accent/60' : 'border-border bg-white hover:border-primary/40',
+        checked ? 'border-primary bg-accent/60' : 'border-border bg-card hover:border-primary/40',
       )}
     >
       <span
         className={cn(
           'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border',
-          checked ? 'border-primary bg-primary text-white' : 'border-navy-muted bg-white',
+          checked ? 'border-primary bg-primary text-white' : 'border-navy-muted bg-card',
         )}
       >
         {checked && <Check className="size-3.5" />}

@@ -16,7 +16,7 @@ export function AbilityCard({ student }: { student: StudentProfile }) {
       icon: Star,
       label: 'Trình độ',
       value: currentLevel ? (
-        <span className="rounded-lg border border-border bg-white px-2.5 py-0.5 font-semibold text-foreground">
+        <span className="rounded-lg border border-border bg-card px-2.5 py-0.5 font-semibold text-foreground">
           {LEVEL_LABELS[currentLevel]}
         </span>
       ) : (
@@ -65,7 +65,7 @@ export function AbilityCard({ student }: { student: StudentProfile }) {
             className="flex items-center justify-between gap-3 rounded-2xl bg-surface-low px-4 py-3 text-sm"
           >
             <span className="flex items-center gap-3 text-muted-foreground">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-white text-primary">
+              <span className="flex size-8 items-center justify-center rounded-lg bg-card text-primary">
                 <Icon className="size-4" />
               </span>
               {label}

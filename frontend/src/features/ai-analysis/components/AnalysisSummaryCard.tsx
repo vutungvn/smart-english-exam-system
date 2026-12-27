@@ -22,7 +22,7 @@ export function AnalysisSummaryCard({ analysis, emptyHint, className }: Analysis
         id="analysis-summary-title"
         className="flex items-center gap-2 text-lg font-bold text-foreground"
       >
-        <span className="flex size-9 items-center justify-center rounded-xl bg-white text-brand">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-card text-brand">
           <Sparkles className="size-5" />
         </span>
         Nhận xét tổng quan
@@ -34,7 +34,7 @@ export function AnalysisSummaryCard({ analysis, emptyHint, className }: Analysis
 
 function Empty({ hint }: { hint: string }) {
   return (
-    <div className="mt-4 flex flex-col items-start gap-2 rounded-2xl border border-dashed border-primary/30 bg-white/70 px-4 py-6">
+    <div className="mt-4 flex flex-col items-start gap-2 rounded-2xl border border-dashed border-primary/30 bg-card/70 px-4 py-6">
       <Bot className="size-7 text-primary" />
       <p className="font-semibold text-foreground">Chưa có nhận xét</p>
       <p className="text-sm text-muted-foreground">{hint}</p>
@@ -54,7 +54,7 @@ function SummaryBody({ analysis }: { analysis: AiAnalysisView }) {
           className={cn(
             'rounded-full px-2 py-0.5 font-semibold',
             analysis.source === 'AI'
-              ? 'bg-white text-brand'
+              ? 'bg-card text-brand'
               : 'bg-warning-soft text-on-warning-soft',
           )}
         >
@@ -92,9 +92,9 @@ function Pending({ createdAt }: { createdAt: string }) {
         AI đang phân tích số liệu của bạn…
       </p>
       <div className="mt-3 space-y-2" aria-hidden>
-        <div className="h-3 w-11/12 animate-pulse rounded bg-white" />
-        <div className="h-3 w-4/5 animate-pulse rounded bg-white" />
-        <div className="h-3 w-2/3 animate-pulse rounded bg-white" />
+        <div className="h-3 w-11/12 animate-pulse rounded bg-card" />
+        <div className="h-3 w-4/5 animate-pulse rounded bg-card" />
+        <div className="h-3 w-2/3 animate-pulse rounded bg-card" />
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
         {slow

@@ -42,7 +42,7 @@ export function ReviewNavigator({ sections, onJump }: ReviewNavigatorProps) {
                   >
                     {question.number}
                     {question.isFlagged && (
-                      <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-warning ring-2 ring-white" />
+                      <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-warning ring-2 ring-card" />
                     )}
                   </button>
                 );

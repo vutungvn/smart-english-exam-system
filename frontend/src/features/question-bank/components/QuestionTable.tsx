@@ -185,7 +185,7 @@ function RowMenu({
           align="end"
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 w-44 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-44 rounded-xl border border-border bg-card p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           {/* Câu của người khác: chỉ xem, quyền sửa/xóa backend cũng chặn */}
           <DropdownMenu.Item onSelect={onView} className={cn(menuItem, 'text-foreground')}>

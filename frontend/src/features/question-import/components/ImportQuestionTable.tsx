@@ -145,7 +145,7 @@ function PageButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'flex size-8 items-center justify-center rounded-lg border border-border bg-white text-muted-foreground hover:bg-accent',
+        'flex size-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-accent',
         'disabled:pointer-events-none disabled:opacity-40',
       )}
     >

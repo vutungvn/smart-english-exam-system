@@ -170,7 +170,7 @@ function ChoiceReview({ question }: { question: ReviewQuestion }) {
                   ? 'border-skill-listening/50 bg-success-soft text-foreground'
                   : wrongChoice
                     ? 'border-destructive/30 bg-danger-soft text-foreground'
-                    : 'border-border bg-white text-foreground',
+                    : 'border-border bg-card text-foreground',
               )}
             >
               <span
@@ -222,7 +222,7 @@ function WritingReview({ question }: { question: ReviewQuestion }) {
     <Note
       icon={<NotebookPen className="size-4" />}
       title="Bài làm của bạn"
-      tone="bg-white ring-1 ring-border text-foreground"
+      tone="bg-card ring-1 ring-border text-foreground"
       aside={text ? `${countWords(text)} từ` : undefined}
     >
       {text ? (

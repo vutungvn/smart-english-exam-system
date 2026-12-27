@@ -18,7 +18,7 @@ export function NativeSelect({
       <select
         className={cn(
           'h-11 w-full cursor-pointer appearance-none truncate rounded-xl border pr-9 pl-3.5 text-sm text-foreground outline-none transition-colors hover:border-primary/40 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:bg-surface-low disabled:text-subtle aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/15',
-          soft ? 'border-transparent bg-surface-low font-medium' : 'border-border bg-white',
+          soft ? 'border-transparent bg-surface-low font-medium' : 'border-border bg-card',
         )}
         {...props}
       >

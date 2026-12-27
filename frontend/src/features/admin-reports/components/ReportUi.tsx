@@ -185,7 +185,7 @@ export function DataTable<T>({
                   key={column.key}
                   className={cn(
                     'px-4 py-3 text-foreground',
-                    index === 0 && 'sticky left-0 z-10 bg-white pl-5 group-hover:bg-surface-low',
+                    index === 0 && 'sticky left-0 z-10 bg-card pl-5 group-hover:bg-surface-low',
                     index === columns.length - 1 && 'pr-5',
                     column.numeric && 'text-right whitespace-nowrap tabular-nums',
                     column.className,

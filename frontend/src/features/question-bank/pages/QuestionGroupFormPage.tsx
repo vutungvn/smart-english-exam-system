@@ -77,7 +77,7 @@ function EditGroup({ id }: { id: string }) {
   const user = useAppSelector(selectCurrentUser);
   const { data, error, isLoading, refetch } = useGetQuestionGroupQuery(id);
 
-  if (isLoading) return <div aria-busy className="h-96 animate-pulse rounded-3xl bg-white" />;
+  if (isLoading) return <div aria-busy className="h-96 animate-pulse rounded-3xl bg-card" />;
   if (!data) {
     const apiError = toApiError(error);
     return (
@@ -294,7 +294,7 @@ function GroupEditor({ defaultValues, group, reload, refresh }: GroupEditorProps
             <Button
               type="button"
               variant="outline"
-              className="h-9 rounded-xl bg-white px-3"
+              className="h-9 rounded-xl bg-card px-3"
               disabled={reloading}
               onClick={() => void reloadLatest()}
             >
@@ -357,7 +357,7 @@ function GroupEditor({ defaultValues, group, reload, refresh }: GroupEditorProps
 
         {formError && <FormAlert message={formError} onClose={() => clearErrors('root.server')} />}
 
-        <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-3xl bg-white/95 px-4 py-3 shadow-lg shadow-navy/10 backdrop-blur">
+        <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-3xl bg-card/95 px-4 py-3 shadow-lg shadow-navy/10 backdrop-blur">
           <div className="flex items-center gap-2">
             <label htmlFor="status" className="text-sm font-medium text-foreground">
               Trạng thái

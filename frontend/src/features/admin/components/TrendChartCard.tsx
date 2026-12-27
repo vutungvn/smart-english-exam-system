@@ -172,8 +172,12 @@ function TrendPlot({
               strokeWidth={2}
               fill={`url(#${gradientId})`}
               // Nhiều mốc (90 ngày) thì bỏ chấm cho đỡ rối, vẫn có chấm khi rê chuột
-              dot={points.length <= 31 ? { r: 3, fill: '#fff', stroke: 'var(--primary)' } : false}
-              activeDot={{ r: 5, stroke: '#fff', strokeWidth: 2 }}
+              dot={
+                points.length <= 31
+                  ? { r: 3, fill: 'var(--card)', stroke: 'var(--primary)' }
+                  : false
+              }
+              activeDot={{ r: 5, stroke: 'var(--card)', strokeWidth: 2 }}
               isAnimationActive={false}
             />
           </AreaChart>
@@ -219,7 +223,7 @@ function TrendTooltip({
   if (!active || !point) return null;
   const meta = TREND_METRICS.find((item) => item.value === metric) ?? TREND_METRICS[0];
   return (
-    <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-navy/10">
+    <div className="rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-lg shadow-navy/10">
       <p className="text-muted-foreground">{bucketLabel(point.bucket, by)}</p>
       <p className="mt-0.5 text-sm font-bold text-foreground tabular-nums">
         {formatNumber(point[metric])} {meta.unit}

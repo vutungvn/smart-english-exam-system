@@ -42,7 +42,7 @@ function TooltipBox({
   items: { color: string; label: string; value: string }[];
 }) {
   return (
-    <div className="max-w-64 rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-navy/10">
+    <div className="max-w-64 rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-lg shadow-navy/10">
       <p className="text-muted-foreground">{title}</p>
       {items.map((item) => (
         <p key={item.label} className="mt-1 flex items-center gap-1.5">

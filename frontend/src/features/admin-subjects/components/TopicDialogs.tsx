@@ -242,7 +242,7 @@ function TopicForm({
                   'flex h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40',
                   skill === value
                     ? 'border-primary bg-accent text-brand'
-                    : 'border-border bg-white text-muted-foreground hover:border-primary/40',
+                    : 'border-border bg-card text-muted-foreground hover:border-primary/40',
                 )}
               >
                 <Icon className="size-4" />

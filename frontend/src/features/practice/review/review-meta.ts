@@ -20,7 +20,7 @@ export const OUTCOME_META: Record<
   SKIPPED: {
     label: 'Bỏ trống',
     badge: 'bg-background text-muted-foreground',
-    cell: 'border-border bg-white text-muted-foreground',
+    cell: 'border-border bg-card text-muted-foreground',
     number: 'bg-border text-foreground',
   },
   PENDING: {

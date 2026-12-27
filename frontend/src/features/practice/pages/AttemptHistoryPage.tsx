@@ -52,7 +52,7 @@ export function AttemptHistoryPage() {
         <div
           role="radiogroup"
           aria-label="Kiểu làm bài"
-          className="flex gap-1 rounded-2xl bg-white shadow-card p-1"
+          className="flex gap-1 rounded-2xl bg-card shadow-card p-1"
         >
           {MODE_OPTIONS.map((option) => {
             const active = filters.mode === option.value;
@@ -81,7 +81,7 @@ export function AttemptHistoryPage() {
               type="button"
               aria-label="Bỏ lọc theo đề"
               onClick={() => update({ examId: undefined })}
-              className="rounded-full p-1 hover:bg-white"
+              className="rounded-full p-1 hover:bg-card"
             >
               <X className="size-3.5" />
             </button>
@@ -290,7 +290,7 @@ function Actions({ item }: { item: AttemptHistoryItem }) {
       <ButtonLink
         to={attemptResultPath(item.id)}
         variant="secondary"
-        className="h-9 flex-1 bg-white px-3 text-sm ring-1 ring-border md:w-auto md:flex-none"
+        className="h-9 flex-1 bg-card px-3 text-sm ring-1 ring-border md:w-auto md:flex-none"
       >
         <BarChart3 />
         Kết quả

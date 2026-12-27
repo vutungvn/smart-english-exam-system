@@ -25,7 +25,7 @@ export function ApplicationHistory({
           const meta = APPLICATION_STATUS_META[application.status];
           return (
             <li key={application.id}>
-              <details className="group rounded-xl border border-border bg-white">
+              <details className="group rounded-xl border border-border bg-card">
                 <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm transition hover:bg-surface-low focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
                   <span
                     className={cn(

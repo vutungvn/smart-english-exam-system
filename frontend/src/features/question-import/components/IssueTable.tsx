@@ -48,7 +48,7 @@ export function IssueTable({ issues, total, tone }: IssueTableProps) {
               'rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
               sheet === chip.key
                 ? 'border-primary bg-accent text-brand'
-                : 'border-border bg-white text-muted-foreground hover:border-primary/40',
+                : 'border-border bg-card text-muted-foreground hover:border-primary/40',
             )}
           >
             {chip.label}

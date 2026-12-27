@@ -65,9 +65,9 @@ export function AiExplanationPanel({ attemptId, question, blanks }: AiExplanatio
           AI đang viết lời giải thích…
         </p>
         <div className="mt-3 space-y-2" aria-hidden>
-          <div className="h-3 w-11/12 animate-pulse rounded bg-white" />
-          <div className="h-3 w-4/5 animate-pulse rounded bg-white" />
-          <div className="h-3 w-2/3 animate-pulse rounded bg-white" />
+          <div className="h-3 w-11/12 animate-pulse rounded bg-card" />
+          <div className="h-3 w-4/5 animate-pulse rounded bg-card" />
+          <div className="h-3 w-2/3 animate-pulse rounded bg-card" />
         </div>
       </div>
     );
@@ -170,7 +170,7 @@ function ExplanationView({
               key={item.label}
               className={cn(
                 'flex gap-3 rounded-xl px-3 py-2',
-                correct ? 'bg-success-soft' : chosen ? 'bg-danger-soft' : 'bg-white',
+                correct ? 'bg-success-soft' : chosen ? 'bg-danger-soft' : 'bg-card',
               )}
             >
               <span
@@ -217,7 +217,7 @@ function ExplanationView({
       )}
 
       {explanation.tip && (
-        <p className="mt-3 flex gap-2 rounded-xl bg-white px-3 py-2 text-foreground">
+        <p className="mt-3 flex gap-2 rounded-xl bg-card px-3 py-2 text-foreground">
           <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" />
           <span className="min-w-0 wrap-break-word">
             <span className="font-semibold text-foreground">Mẹo: </span>

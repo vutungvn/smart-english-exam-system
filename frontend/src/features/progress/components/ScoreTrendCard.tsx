@@ -247,8 +247,8 @@ function TrendPlot({
               stroke="var(--primary)"
               strokeWidth={3}
               fill={`url(#${gradientId})`}
-              dot={{ r: 4, fill: '#fff', stroke: 'var(--primary)', strokeWidth: 2 }}
-              activeDot={{ r: 6, stroke: '#fff', strokeWidth: 2 }}
+              dot={{ r: 4, fill: 'var(--card)', stroke: 'var(--primary)', strokeWidth: 2 }}
+              activeDot={{ r: 6, stroke: 'var(--card)', strokeWidth: 2 }}
               isAnimationActive={false}
             />
           </AreaChart>
@@ -296,7 +296,7 @@ function TrendTooltip({
   if (!active || !row) return null;
   const { point } = row;
   return (
-    <div className="max-w-64 rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-navy/10">
+    <div className="max-w-64 rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-lg shadow-navy/10">
       <p className="font-semibold text-foreground">{point.exam.title}</p>
       <p className="text-muted-foreground">
         {modeLabel(point)} · {formatDateTime(point.submittedAt)}

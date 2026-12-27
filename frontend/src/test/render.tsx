@@ -5,12 +5,17 @@ import { Provider } from 'react-redux';
 import { MemoryRouter, type InitialEntry } from 'react-router';
 import { aiChatSlice } from '@/store/slice/ai-chat-slice';
 import { authSlice, type AuthState } from '@/store/slice/auth-slice';
+import { themeSlice } from '@/store/slice/theme-slice';
 
-/** Store chỉ có trạng thái phía trình duyệt (đăng nhập, khung chat); API mock riêng */
+/** Store chỉ có trạng thái phía trình duyệt (đăng nhập, khung chat, giao diện); API mock riêng */
 export function createTestStore(auth: Partial<AuthState> = {}) {
   const initial: AuthState = { status: 'guest', accessToken: null, user: null, ...auth };
   return configureStore({
-    reducer: { auth: authSlice.reducer, aiChat: aiChatSlice.reducer },
+    reducer: {
+      auth: authSlice.reducer,
+      aiChat: aiChatSlice.reducer,
+      theme: themeSlice.reducer,
+    },
     preloadedState: { auth: initial },
   });
 }

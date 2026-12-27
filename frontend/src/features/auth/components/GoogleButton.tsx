@@ -33,7 +33,7 @@ export function GoogleButton({ label = 'Tiếp tục với Google', className }:
         asChild
         variant="outline"
         className={cn(
-          'h-11 w-full gap-3 rounded-xl border-border bg-white text-sm font-semibold text-foreground hover:bg-surface-low hover:shadow-xs',
+          'h-11 w-full gap-3 rounded-xl border-border bg-card text-sm font-semibold text-foreground hover:bg-surface-low hover:shadow-xs',
           redirecting && 'pointer-events-none opacity-70',
         )}
       >

@@ -581,7 +581,7 @@ function RowMenu({ exam, onDelete }: { exam: ExamSummary; onDelete?: () => void 
           align="end"
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 w-52 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-52 rounded-xl border border-border bg-card p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           <DropdownMenu.Item onSelect={() => void navigate(examPath(exam.id))} className={menuItem}>
             <PencilRuler className="size-4 text-subtle" />

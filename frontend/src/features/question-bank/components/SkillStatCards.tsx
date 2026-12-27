@@ -44,7 +44,7 @@ function SkillStatCard({
       aria-pressed={active}
       className={cn(
         'flex items-center gap-3 rounded-3xl border p-4 shadow-card text-left transition-all outline-none hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:ring-3 focus-visible:ring-primary/30',
-        active ? 'border-primary bg-accent' : 'border-transparent bg-white',
+        active ? 'border-primary bg-accent' : 'border-transparent bg-card',
       )}
     >
       <span

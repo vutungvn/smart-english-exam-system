@@ -121,7 +121,7 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
                           'flex size-7 items-center justify-center rounded-full text-xs font-semibold',
                           isCorrect
                             ? 'bg-success text-white'
-                            : 'border border-border bg-white text-foreground',
+                            : 'border border-border bg-card text-foreground',
                         )}
                       >
                         {label}
@@ -132,11 +132,11 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
                       placeholder={`Nội dung phương án ${label}`}
                       aria-label={`Nội dung phương án ${label}`}
                       aria-invalid={!!error}
-                      className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-white px-3.5 text-sm outline-none placeholder:text-subtle focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 disabled:cursor-not-allowed aria-invalid:border-destructive"
+                      className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-card px-3.5 text-sm outline-none placeholder:text-subtle focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 disabled:cursor-not-allowed aria-invalid:border-destructive"
                       {...register(`options.${index}.content`)}
                     />
                     {isCorrect && (
-                      <span className="hidden shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-success sm:inline-flex">
+                      <span className="hidden shrink-0 items-center gap-1 rounded-full bg-card px-3 py-1 text-xs font-semibold text-success sm:inline-flex">
                         <CircleCheck className="size-4" />
                         Đáp án đúng
                       </span>

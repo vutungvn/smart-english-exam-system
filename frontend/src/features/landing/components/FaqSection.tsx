@@ -33,7 +33,7 @@ export function FaqSection() {
   const faqs = buildFaqs(useRecordingRetention());
 
   return (
-    <Section id="hoi-dap" className="bg-white">
+    <Section id="hoi-dap" className="bg-card">
       <SectionHeading eyebrow="Hỏi đáp" title="Câu hỏi thường gặp" />
 
       <div className="mx-auto mt-12 max-w-3xl space-y-3">
@@ -41,7 +41,7 @@ export function FaqSection() {
           <details
             key={question}
             open={index === 0}
-            className="group rounded-2xl border border-border bg-background transition open:border-primary open:bg-white open:shadow-md open:shadow-primary/5"
+            className="group rounded-2xl border border-border bg-background transition open:border-primary open:bg-card open:shadow-md open:shadow-primary/5"
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
               {question}

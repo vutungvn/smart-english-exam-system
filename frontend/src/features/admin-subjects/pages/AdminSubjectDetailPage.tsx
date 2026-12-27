@@ -122,7 +122,7 @@ export function AdminSubjectDetailPage() {
           <>
             <Button
               variant="outline"
-              className="h-11 rounded-xl bg-white px-4"
+              className="h-11 rounded-xl bg-card px-4"
               onClick={() => setSubjectAction('edit')}
             >
               <Pencil />
@@ -148,7 +148,7 @@ export function AdminSubjectDetailPage() {
             ['Câu hỏi', subject.questionCount],
           ] as const
         ).map(([label, value]) => (
-          <div key={label} className="rounded-2xl bg-white shadow-card p-4">
+          <div key={label} className="rounded-2xl bg-card shadow-card p-4">
             <dt className="text-xs font-semibold text-subtle">{label}</dt>
             <dd className="mt-1 text-2xl font-bold text-foreground tabular-nums">
               {formatCount(value)}

@@ -4,7 +4,7 @@ import { ButtonLink } from './ButtonLink';
 // Trang giữ chỗ cho mục menu chưa làm, để điều hướng vẫn nằm trong layout thay vì về trang chủ
 export function ComingSoonPage({ title, backTo }: { title: string; backTo: string }) {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-white px-6 py-16 text-center">
+    <div className="flex min-h-[60vh] flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card px-6 py-16 text-center">
       <title>{`${title} – Smart English Exam`}</title>
       <span className="flex size-14 items-center justify-center rounded-2xl bg-accent text-primary">
         <Construction className="size-7" />

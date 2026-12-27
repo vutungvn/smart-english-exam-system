@@ -34,7 +34,7 @@ const SAMPLE_QUESTIONS = [
 
 export function TeacherSection() {
   return (
-    <Section id="giao-vien" className="bg-white">
+    <Section id="giao-vien" className="bg-card">
       <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2">
         <div>
           <SectionHeading
@@ -76,7 +76,7 @@ export function TeacherSection() {
             </span>
           </div>
 
-          <div className="mt-5 flex items-center gap-2.5 rounded-xl border border-border bg-white px-4 py-3 text-sm text-subtle">
+          <div className="mt-5 flex items-center gap-2.5 rounded-xl border border-border bg-card px-4 py-3 text-sm text-subtle">
             <Search className="size-4 shrink-0" />
             <span className="truncate">Tìm theo Part, từ khóa hoặc chủ đề...</span>
           </div>
@@ -85,7 +85,7 @@ export function TeacherSection() {
             {SAMPLE_QUESTIONS.map(({ badge, title, meta, tone }) => (
               <li
                 key={badge}
-                className="flex items-center gap-3.5 rounded-xl border border-border bg-white p-3.5"
+                className="flex items-center gap-3.5 rounded-xl border border-border bg-card p-3.5"
               >
                 <span
                   className={cn(

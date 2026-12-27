@@ -27,7 +27,7 @@ export function WritingStepBar({ step, index, total, remaining, onNext }: Writin
   return (
     <section
       aria-label="Thời gian của phần đang làm"
-      className="flex flex-wrap items-center gap-3 rounded-2xl bg-white shadow-card px-4 py-3"
+      className="flex flex-wrap items-center gap-3 rounded-2xl bg-card shadow-card px-4 py-3"
     >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-foreground">
@@ -53,7 +53,7 @@ export function WritingStepBar({ step, index, total, remaining, onNext }: Writin
         type="button"
         variant="outline"
         onClick={onNext}
-        className="h-9 rounded-xl bg-white px-3 text-sm"
+        className="h-9 rounded-xl bg-card px-3 text-sm"
       >
         {last ? 'Nộp bài' : 'Sang phần tiếp'}
         <ChevronRight />

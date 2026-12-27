@@ -28,11 +28,11 @@ export function NotificationBell() {
         <button
           type="button"
           aria-label={count > 0 ? `Thông báo (${count} chưa đọc)` : 'Thông báo'}
-          className="relative flex size-11 items-center justify-center rounded-xl text-foreground lg:bg-white lg:shadow-card outline-none hover:bg-accent hover:text-brand focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent data-[state=open]:text-brand"
+          className="relative flex size-11 items-center justify-center rounded-xl text-foreground lg:bg-card lg:shadow-card outline-none hover:bg-accent hover:text-brand focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent data-[state=open]:text-brand"
         >
           <Bell className="size-5" />
           {count > 0 && (
-            <span className="absolute top-0.5 right-0.5 flex lg:-top-1 lg:-right-1 h-4.5 min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-bold text-white ring-2 ring-white">
+            <span className="absolute top-0.5 right-0.5 flex lg:-top-1 lg:-right-1 h-4.5 min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-bold text-white ring-2 ring-card">
               {count > 9 ? '9+' : count}
             </span>
           )}
@@ -44,7 +44,7 @@ export function NotificationBell() {
           align="end"
           sideOffset={8}
           collisionPadding={16}
-          className="z-50 flex max-h-[min(32rem,calc(100dvh-6rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-xl shadow-navy/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 flex max-h-[min(32rem,calc(100dvh-6rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xl shadow-navy/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           {/* Chỉ tải danh sách khi mở chuông */}
           <NotificationPanel unreadCount={count} onNavigate={() => setOpen(false)} />

@@ -180,7 +180,7 @@ export function ResubmitForm({ rejected, onCancel, onDone, onStale }: ResubmitFo
                     'flex items-center gap-2.5 rounded-lg border px-3 py-2',
                     kept
                       ? 'border-primary/15 bg-accent/50'
-                      : 'border-dashed border-navy-muted bg-white',
+                      : 'border-dashed border-navy-muted bg-card',
                   )}
                 >
                   <Icon className={cn('size-4 shrink-0', kept ? 'text-primary' : 'text-subtle')} />
@@ -206,7 +206,7 @@ export function ResubmitForm({ rejected, onCancel, onDone, onStale }: ResubmitFo
                       disabled={isSubmitting}
                       onClick={() => toggleKeep(file.id)}
                       aria-label={`Bỏ tệp ${file.name}`}
-                      className="rounded-md p-1 text-subtle hover:bg-white hover:text-foreground disabled:opacity-40"
+                      className="rounded-md p-1 text-subtle hover:bg-card hover:text-foreground disabled:opacity-40"
                     >
                       <X className="size-4" />
                     </button>

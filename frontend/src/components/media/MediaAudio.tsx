@@ -69,7 +69,7 @@ export function MediaAudio({ url, className }: MediaAudioProps) {
         <button
           type="button"
           onClick={() => setAttempt((value) => value + 1)}
-          className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold hover:bg-white/70"
+          className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold hover:bg-card/70"
         >
           <RotateCw className="size-3.5" />
           Thử lại

@@ -42,12 +42,12 @@ function StudentPreview({ values, rule }: { values: QuestionFormValues; rule?: P
         {rule && rule.media !== 'none' && (
           <div className="mt-3 flex gap-2">
             {rule.media.includes('image') && (
-              <span className="flex h-16 flex-1 items-center justify-center rounded-xl border border-dashed border-navy-muted bg-white text-subtle">
+              <span className="flex h-16 flex-1 items-center justify-center rounded-xl border border-dashed border-navy-muted bg-card text-subtle">
                 <ImageIcon className="size-5" />
               </span>
             )}
             {rule.media.includes('audio') && (
-              <span className="flex h-16 flex-1 items-center justify-center gap-2 rounded-xl border border-dashed border-navy-muted bg-white text-xs text-subtle">
+              <span className="flex h-16 flex-1 items-center justify-center gap-2 rounded-xl border border-dashed border-navy-muted bg-card text-xs text-subtle">
                 <Headphones className="size-4" />
                 Âm thanh
               </span>
@@ -72,7 +72,7 @@ function StudentPreview({ values, rule }: { values: QuestionFormValues; rule?: P
                 key={label}
                 className="flex items-center gap-2.5 rounded-xl border border-border bg-surface-low px-3 py-2.5 text-sm"
               >
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-white text-xs font-semibold text-foreground">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-card text-xs font-semibold text-foreground">
                   {label}
                 </span>
                 <span
@@ -89,7 +89,7 @@ function StudentPreview({ values, rule }: { values: QuestionFormValues; rule?: P
         )}
 
         {rule?.type === 'SPOKEN_RESPONSE' && (
-          <div className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-white px-3 py-2.5 text-xs text-muted-foreground">
+          <div className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-xs text-muted-foreground">
             <span className="flex size-8 items-center justify-center rounded-full bg-skill-speaking/12 text-skill-speaking-ink">
               <Mic className="size-4" />
             </span>
@@ -101,7 +101,7 @@ function StudentPreview({ values, rule }: { values: QuestionFormValues; rule?: P
         )}
 
         {rule?.type === 'WRITTEN_RESPONSE' && (
-          <div className="mt-3 flex h-20 items-start gap-2 rounded-xl border border-border bg-white px-3 py-2.5 text-xs text-subtle">
+          <div className="mt-3 flex h-20 items-start gap-2 rounded-xl border border-border bg-card px-3 py-2.5 text-xs text-subtle">
             <PenLine className="size-4" />Ô nhập câu trả lời của học viên
           </div>
         )}

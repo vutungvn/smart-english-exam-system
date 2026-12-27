@@ -57,7 +57,7 @@ import { AutoFillDialog } from '../auto-fill/AutoFillDialog';
 import { EXAM_LIST_PATH, examPreviewPath } from '../paths';
 import type { ExamsLocationState } from './ExamsPage';
 
-const outlineButton = 'h-11 rounded-xl bg-white px-4 font-semibold';
+const outlineButton = 'h-11 rounded-xl bg-card px-4 font-semibold';
 
 function toFormValues(exam: ExamDetail): ExamFormValues {
   return {
@@ -374,7 +374,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
           </p>
           <Button
             variant="outline"
-            className="h-9 rounded-xl bg-white px-3"
+            className="h-9 rounded-xl bg-card px-3"
             onClick={() => setConfirm('unpublish')}
           >
             <Undo2 />
@@ -581,7 +581,7 @@ function MoreMenu({ published, onDelete }: { published: boolean; onDelete: () =>
         aria-label="Thao tác khác"
         className={cn(
           buttonVariants({ variant: 'outline' }),
-          'size-10 rounded-xl bg-white p-0 data-[state=open]:bg-accent',
+          'size-10 rounded-xl bg-card p-0 data-[state=open]:bg-accent',
         )}
       >
         <MoreVertical className="size-4" />
@@ -591,7 +591,7 @@ function MoreMenu({ published, onDelete }: { published: boolean; onDelete: () =>
           align="end"
           sideOffset={6}
           collisionPadding={16}
-          className="z-50 w-56 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10"
+          className="z-50 w-56 rounded-xl border border-border bg-card p-1.5 shadow-xl shadow-navy/10"
         >
           <DropdownMenu.Item
             disabled={published}

@@ -54,7 +54,7 @@ export function ProgressPage() {
           <div
             role="radiogroup"
             aria-label="Khoảng thời gian"
-            className="flex rounded-2xl bg-white shadow-card p-1"
+            className="flex rounded-2xl bg-card shadow-card p-1"
           >
             {RANGES.map((value) => (
               <button

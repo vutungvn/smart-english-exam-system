@@ -22,14 +22,14 @@ export function ContinueBanner({ attempt }: { attempt: InProgressAttempt }) {
       className="flex flex-col gap-4 rounded-3xl bg-warning-soft p-4 text-on-warning-soft shadow-card sm:flex-row sm:items-center sm:p-5"
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-card">
           <Clock3 className="size-6" />
         </span>
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 text-lg font-semibold text-foreground">
             <span className="min-w-0 wrap-break-word">Bạn đang làm dở {attempt.exam.title}</span>
             {attempt.remainingSeconds !== null && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-on-warning-soft tabular-nums">
+              <span className="inline-flex items-center gap-1 rounded-full bg-card px-2.5 py-0.5 text-xs font-semibold text-on-warning-soft tabular-nums">
                 <Timer className="size-3.5" />
                 còn {formatClock(attempt.remainingSeconds)}
               </span>
@@ -44,7 +44,7 @@ export function ContinueBanner({ attempt }: { attempt: InProgressAttempt }) {
         <ButtonLink
           to={examHomePath(attempt.exam)}
           variant="ghost"
-          className="flex-1 bg-white px-4 text-foreground sm:w-auto"
+          className="flex-1 bg-card px-4 text-foreground sm:w-auto"
         >
           {isPracticeSet(attempt.exam) ? 'Bộ luyện tập' : 'Xem đề'}
         </ButtonLink>

@@ -36,7 +36,7 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
     >
       <div className="flex flex-col gap-4 rounded-2xl bg-surface-low p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3.5">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card text-primary">
             <KeyRound className="size-5" />
           </span>
           <div>
@@ -50,7 +50,7 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
         </div>
         <Link
           to={`${areaPath}/profile/password`}
-          className="inline-flex h-11 w-fit items-center gap-1.5 rounded-xl border border-primary/30 bg-white px-4 text-sm font-semibold text-primary transition-colors hover:bg-accent"
+          className="inline-flex h-11 w-fit items-center gap-1.5 rounded-xl border border-primary/30 bg-card px-4 text-sm font-semibold text-primary transition-colors hover:bg-accent"
         >
           {hasPassword ? 'Đổi mật khẩu' : 'Tạo mật khẩu'}
           <ArrowRight className="size-4" />

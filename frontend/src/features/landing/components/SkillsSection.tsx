@@ -12,7 +12,7 @@ const SKILLS = [
     description: 'Part 1–4: mô tả tranh, hỏi đáp, hội thoại và bài nói. Xem lại kèm lời thoại.',
     count: '100 câu hỏi',
     card: 'bg-skill-listening-soft',
-    soft: 'bg-white',
+    soft: 'bg-card',
     iconColor: 'text-skill-listening',
     text: 'text-skill-listening-ink',
   },
@@ -23,7 +23,7 @@ const SKILLS = [
     description: 'Part 5–7: hoàn thành câu, hoàn thành đoạn văn, đọc hiểu đơn và đa văn bản.',
     count: '100 câu hỏi',
     card: 'bg-skill-reading-soft',
-    soft: 'bg-white',
+    soft: 'bg-card',
     iconColor: 'text-skill-reading',
     text: 'text-skill-reading-ink',
   },
@@ -34,7 +34,7 @@ const SKILLS = [
     description: 'Ghi âm ngay trên trình duyệt, có thời gian chuẩn bị và trả lời như thi thật.',
     count: '11 câu hỏi',
     card: 'bg-skill-speaking-soft',
-    soft: 'bg-white',
+    soft: 'bg-card',
     iconColor: 'text-skill-speaking',
     text: 'text-skill-speaking-ink',
   },
@@ -45,7 +45,7 @@ const SKILLS = [
     description: 'Từ viết câu theo tranh, trả lời email đến bài luận nêu quan điểm.',
     count: '8 câu hỏi',
     card: 'bg-skill-writing-soft',
-    soft: 'bg-white',
+    soft: 'bg-card',
     iconColor: 'text-warning',
     text: 'text-on-warning-soft',
   },
@@ -53,7 +53,7 @@ const SKILLS = [
 
 export function SkillsSection() {
   return (
-    <Section id="ky-nang" className="bg-white">
+    <Section id="ky-nang" className="bg-card">
       <SectionHeading
         eyebrow="4 kỹ năng"
         title="Luyện đủ 4 kỹ năng theo cấu trúc đề TOEIC"

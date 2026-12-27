@@ -86,7 +86,7 @@ export function CredentialFilesInput({
             invalid && 'border-destructive',
           )}
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-primary shadow-xs">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-card text-primary shadow-xs">
             <Paperclip className="size-4" />
           </span>
           <span className="min-w-0">
@@ -124,7 +124,7 @@ export function CredentialFilesInput({
                     onPickError(null);
                   }}
                   aria-label={`Bỏ tệp ${file.name}`}
-                  className="rounded-md p-1 text-subtle hover:bg-white hover:text-foreground disabled:opacity-40"
+                  className="rounded-md p-1 text-subtle hover:bg-card hover:text-foreground disabled:opacity-40"
                 >
                   <X className="size-4" />
                 </button>

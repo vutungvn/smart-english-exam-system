@@ -131,7 +131,7 @@ function GroupDetail({ group }: { group: QuestionGroupDetail }) {
               <ButtonLink
                 to={groupEditPath(group.id)}
                 variant="secondary"
-                className="h-11 w-auto bg-white px-4 ring-1 ring-border"
+                className="h-11 w-auto bg-card px-4 ring-1 ring-border"
               >
                 <Pencil />
                 Sửa nhóm

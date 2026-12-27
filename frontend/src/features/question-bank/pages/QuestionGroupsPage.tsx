@@ -173,7 +173,7 @@ export function QuestionGroupsPage() {
       ) : (
         <div className="space-y-3">
           {canDelete && myIds.length > 0 && (
-            <div className="flex items-center gap-1 rounded-2xl bg-white shadow-card px-3 py-1.5 text-sm">
+            <div className="flex items-center gap-1 rounded-2xl bg-card shadow-card px-3 py-1.5 text-sm">
               <SelectCheckbox
                 checked={allMineSelected}
                 indeterminate={selection.count > 0}

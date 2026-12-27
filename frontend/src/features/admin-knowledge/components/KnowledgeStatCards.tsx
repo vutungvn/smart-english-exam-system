@@ -31,7 +31,7 @@ export function KnowledgeStatCards({ pollingInterval }: { pollingInterval: numbe
   return (
     <dl className="grid gap-3 sm:grid-cols-3">
       {cards.map((card) => (
-        <div key={card.label} className="rounded-2xl bg-white p-4 shadow-card">
+        <div key={card.label} className="rounded-2xl bg-card p-4 shadow-card">
           <dt className="text-xs font-semibold text-subtle">{card.label}</dt>
           <dd className="mt-1 text-2xl font-bold text-foreground tabular-nums">
             {format(card.value)}

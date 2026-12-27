@@ -121,7 +121,7 @@ export function TargetScoreCard({ targetScore }: { targetScore: number | null })
             >
               <Minus />
             </Button>
-            <div className="flex h-12 items-center gap-1.5 rounded-xl border-2 border-primary bg-white px-3 focus-within:ring-3 focus-within:ring-primary/20">
+            <div className="flex h-12 items-center gap-1.5 rounded-xl border-2 border-primary bg-card px-3 focus-within:ring-3 focus-within:ring-primary/20">
               <input
                 id="targetScore"
                 type="number"
@@ -164,7 +164,7 @@ export function TargetScoreCard({ targetScore }: { targetScore: number | null })
                   'inline-flex items-center gap-1 rounded-xl border px-3.5 py-1.5 text-sm font-medium transition-colors',
                   active
                     ? 'border-primary bg-primary text-white shadow-sm shadow-primary/30'
-                    : 'border-border bg-white text-foreground hover:border-primary/40 hover:bg-accent',
+                    : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-accent',
                 )}
               >
                 {active && <Check className="size-3.5" />}

@@ -227,7 +227,7 @@ function QuestionRow({
   return (
     <li
       className={cn(
-        'flex items-start gap-3 rounded-2xl border bg-white transition-colors',
+        'flex items-start gap-3 rounded-2xl border bg-card transition-colors',
         compact ? 'p-3' : 'p-3 sm:p-4',
         inactive ? 'border-destructive/40 border-l-4' : 'border-border',
       )}

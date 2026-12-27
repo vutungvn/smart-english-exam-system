@@ -44,7 +44,7 @@ export function GroupCard({ group, mine, onDelete, selected, onSelect }: GroupCa
     <article
       onClick={() => void navigate(detail)}
       className={cn(
-        'group flex cursor-pointer flex-col rounded-3xl border bg-white p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-card-hover',
+        'group flex cursor-pointer flex-col rounded-3xl border bg-card p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-card-hover',
         selected ? 'border-primary ring-2 ring-primary/20' : 'border-transparent',
       )}
     >
@@ -146,7 +146,7 @@ function CardMenu({ group, mine, onDelete }: GroupCardProps) {
           align="end"
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 w-52 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-52 rounded-xl border border-border bg-card p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           <DropdownMenu.Item
             onSelect={() => void navigate(groupPath(group.id))}

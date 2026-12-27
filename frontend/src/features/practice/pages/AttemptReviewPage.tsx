@@ -180,7 +180,7 @@ function ReviewContent({ review }: { review: AttemptReview }) {
             <ButtonLink
               to={attemptResultPath(review.id)}
               variant="secondary"
-              className="h-11 w-auto bg-white px-4 ring-1 ring-border"
+              className="h-11 w-auto bg-card px-4 ring-1 ring-border"
             >
               <BarChart3 />
               Kết quả
@@ -260,7 +260,7 @@ function ReviewContent({ review }: { review: AttemptReview }) {
               'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition-colors',
               filter === value
                 ? 'border-primary bg-primary text-white'
-                : 'border-border bg-white text-foreground hover:border-primary/40',
+                : 'border-border bg-card text-foreground hover:border-primary/40',
             )}
           >
             {label}
@@ -280,7 +280,7 @@ function ReviewContent({ review }: { review: AttemptReview }) {
       <div className="grid grid-cols-1 items-start gap-6 pb-20 lg:grid-cols-[minmax(0,1fr)_260px] lg:pb-0">
         <div className="min-w-0 space-y-8">
           {visibleSections.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-border bg-white">
+            <div className="rounded-3xl border border-dashed border-border bg-card">
               <EmptyState
                 icon={FileQuestion}
                 title="Không có câu nào"
@@ -336,7 +336,7 @@ function ReviewContent({ review }: { review: AttemptReview }) {
         onClick={() => setNavOpen(true)}
         aria-label={`Bảng câu hỏi, ${review.totalQuestions} câu`}
         // Bên trái và gọn trên điện thoại: góc phải là chỗ của robot trợ giảng AI
-        className="fixed bottom-7 left-4 z-20 inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-foreground shadow-lg ring-1 ring-border lg:hidden"
+        className="fixed bottom-7 left-4 z-20 inline-flex items-center gap-2 rounded-2xl bg-card px-4 py-3 text-sm font-semibold text-foreground shadow-lg ring-1 ring-border lg:hidden"
       >
         <LayoutGrid className="size-4 text-primary" />
         <span className="max-sm:hidden">Bảng câu hỏi ·</span> {review.totalQuestions} câu

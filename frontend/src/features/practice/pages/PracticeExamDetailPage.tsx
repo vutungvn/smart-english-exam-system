@@ -45,7 +45,7 @@ export function PracticeExamDetailPage() {
   const { data, error, isLoading, refetch } = useGetPublishedExamQuery(id);
 
   if (isLoading) {
-    return <div className="h-96 animate-pulse rounded-3xl bg-white" aria-hidden />;
+    return <div className="h-96 animate-pulse rounded-3xl bg-card" aria-hidden />;
   }
   if (error && !data) {
     const apiError = toApiError(error);
@@ -200,7 +200,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
                           variant="outline"
                           disabled={starting || !canStart}
                           onClick={() => void start(dto)}
-                          className="h-9 rounded-xl bg-white px-4 font-semibold"
+                          className="h-9 rounded-xl bg-card px-4 font-semibold"
                         >
                           {busyFor(dto) ? <Loader2 className="animate-spin" /> : <CirclePlay />}
                           Luyện Part này
@@ -266,7 +266,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
                   type="button"
                   variant="outline"
                   onClick={() => setConfirmCancel(true)}
-                  className="h-9 rounded-xl bg-white px-4 font-semibold"
+                  className="h-9 rounded-xl bg-card px-4 font-semibold"
                 >
                   <Trash2 />
                   Hủy bài đó

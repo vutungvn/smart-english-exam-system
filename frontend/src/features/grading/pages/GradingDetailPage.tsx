@@ -59,7 +59,7 @@ export function GradingDetailPage() {
   const [saved, setSaved] = useState(false);
   const next = useNextCalibration();
 
-  if (isLoading) return <div className="h-96 animate-pulse rounded-3xl bg-white" aria-hidden />;
+  if (isLoading) return <div className="h-96 animate-pulse rounded-3xl bg-card" aria-hidden />;
   if (error && !data) {
     return (
       <div className="surface-card">
@@ -258,7 +258,7 @@ function CalibrationResult({
             value: diff === null ? '—' : diff === 0 ? 'Khớp' : `${diff > 0 ? '+' : ''}${diff}`,
           },
         ].map(({ label, value }) => (
-          <div key={label} className="rounded-2xl bg-white px-3 py-2 ring-1 ring-border">
+          <div key={label} className="rounded-2xl bg-card px-3 py-2 ring-1 ring-border">
             <dt className="text-xs text-subtle">{label}</dt>
             <dd className="text-lg font-bold text-foreground tabular-nums">{value}</dd>
           </div>

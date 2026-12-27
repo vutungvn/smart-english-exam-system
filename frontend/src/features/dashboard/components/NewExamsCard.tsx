@@ -100,7 +100,7 @@ function NewExamTile({ exam }: { exam: ExamCatalogItem }) {
           cover.className,
         )}
       >
-        <span className="hidden rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-foreground md:block">
+        <span className="hidden rounded-full bg-card px-2.5 py-0.5 text-xs font-semibold text-foreground md:block">
           {SCALE_TAGS[exam.scoringScale]}
         </span>
         <Icon

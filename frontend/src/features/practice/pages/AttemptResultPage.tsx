@@ -255,7 +255,7 @@ function ScoreHero({ result }: { result: AttemptResult }) {
             label="Bỏ trống"
             value={result.skippedCount}
             total={choiceTotal}
-            tone="bg-white text-muted-foreground [&>span]:bg-surface-low"
+            tone="bg-card text-muted-foreground [&>span]:bg-surface-low"
           />
         </dl>
       )}
@@ -321,11 +321,11 @@ function GradingCard({ grading, reviewPath }: { grading: GradingProgress; review
         <h2 className="text-lg font-semibold text-foreground">
           {running ? 'AI đang chấm bài làm' : 'Còn câu chưa chấm được'}
         </h2>
-        <span className="ml-auto rounded-full bg-white px-3 py-1 text-xs font-semibold tabular-nums">
+        <span className="ml-auto rounded-full bg-card px-3 py-1 text-xs font-semibold tabular-nums">
           Đã chấm {grading.done}/{grading.total} câu
         </span>
       </div>
-      <div className="h-2.5 overflow-hidden rounded-full bg-white">
+      <div className="h-2.5 overflow-hidden rounded-full bg-card">
         <div
           className="h-full rounded-full bg-warning transition-[width]"
           style={{ width: `${percent}%` }}
@@ -387,7 +387,7 @@ function Stat({
 }) {
   return (
     <div className={cn('flex items-center gap-3.5 rounded-3xl p-3.5 shadow-card sm:p-5', tone)}>
-      <span className="hidden size-11 shrink-0 items-center justify-center rounded-xl bg-white sm:flex">
+      <span className="hidden size-11 shrink-0 items-center justify-center rounded-xl bg-card sm:flex">
         <Icon className="size-5" />
       </span>
       <div className="min-w-0">
@@ -440,7 +440,7 @@ function SkillScores({
             <li key={skill.skill} className={cn('rounded-2xl p-4', meta.soft, meta.ink)}>
               <div className="flex items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card">
                     <Icon className={cn('size-5', meta.iconColor)} />
                   </span>
                   <div className="min-w-0">
@@ -471,7 +471,7 @@ function SkillScores({
                 </p>
               </div>
               {(skill.total > 0 || openDone) && (
-                <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-white">
+                <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-card">
                   <div
                     className={cn('h-full rounded-full', meta.bar)}
                     style={{ width: `${percent}%` }}

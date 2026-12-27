@@ -106,7 +106,7 @@ export function SkillScoreCards({
             className={cn('flex flex-col rounded-3xl p-4 shadow-card sm:p-5', meta.soft, meta.ink)}
           >
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-white sm:size-10">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-card sm:size-10">
                 <Icon className={cn('size-5', meta.iconColor)} />
               </span>
               {/* Màn hẹp: tên kỹ năng xuống dòng riêng dưới icon */}
@@ -123,7 +123,7 @@ export function SkillScoreCards({
               {meta.aiScored && (
                 <span
                   title="Điểm do AI chấm theo tiêu chí, không phải điểm thi chính thức"
-                  className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold whitespace-nowrap"
+                  className="rounded-full bg-card px-2 py-0.5 text-xs font-semibold whitespace-nowrap"
                 >
                   AI ước lượng
                 </span>
@@ -132,7 +132,7 @@ export function SkillScoreCards({
             {/* Có điểm quy đổi thì con số đã đủ rõ, chỉ giữ ghi chú cho trình đọc màn hình */}
             <p className={card.max ? 'sr-only' : 'mt-1 text-xs'}>{card.note}</p>
             <div className="mt-auto pt-3 sm:pt-4">
-              <div className="h-2 overflow-hidden rounded-full bg-white">
+              <div className="h-2 overflow-hidden rounded-full bg-card">
                 <div
                   className={cn('h-full rounded-full', meta.bar)}
                   style={{ width: `${card.percent}%` }}
@@ -152,7 +152,7 @@ function DeltaBadge({ delta }: { delta: number }) {
     <span
       title="So với lần trước"
       className={cn(
-        'ml-auto inline-flex items-center gap-0.5 rounded-full bg-white px-2 py-0.5 text-xs font-semibold tabular-nums',
+        'ml-auto inline-flex items-center gap-0.5 rounded-full bg-card px-2 py-0.5 text-xs font-semibold tabular-nums',
         delta < 0 && 'text-destructive',
       )}
     >

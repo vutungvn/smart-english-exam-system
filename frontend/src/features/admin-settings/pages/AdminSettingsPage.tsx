@@ -67,7 +67,7 @@ export function AdminSettingsPage() {
             to={`${AUDIT_LOGS_PATH}?entity=setting`}
             className={cn(
               buttonVariants({ variant: 'outline' }),
-              'h-11 rounded-xl bg-white px-4 font-semibold',
+              'h-11 rounded-xl bg-card px-4 font-semibold',
             )}
           >
             <History />
@@ -90,7 +90,7 @@ export function AdminSettingsPage() {
           <div
             role="tablist"
             aria-label="Nhóm cấu hình"
-            className="flex gap-0.5 overflow-x-auto rounded-2xl bg-white shadow-card p-1.5 sm:gap-1"
+            className="flex gap-0.5 overflow-x-auto rounded-2xl bg-card shadow-card p-1.5 sm:gap-1"
           >
             {SETTING_TABS.map(({ value, label, icon: Icon }) => (
               <button

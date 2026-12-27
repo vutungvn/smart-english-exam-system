@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router';
+import { ThemeMenu } from '@/components/theme/ThemeMenu';
 import { AuthBanner } from './AuthBanner';
 
 // Desktop: banner trái + form phải, cả hai cao đúng một màn hình; mobile/tablet: chỉ có form
@@ -14,6 +15,10 @@ export function AuthLayout() {
           aria-hidden
           className="pointer-events-none absolute -top-12 left-1/2 size-72 -translate-x-1/2 rounded-full bg-primary/15 blur-[32px] lg:hidden"
         />
+
+        <div className="absolute top-3 right-3 z-10">
+          <ThemeMenu />
+        </div>
 
         <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-6 sm:px-6 lg:min-h-full tiny:py-3 tall:py-12">
           <Outlet />

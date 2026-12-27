@@ -97,7 +97,7 @@ export function HeroSection() {
               {/* TẠM: chưa có trang đề thi công khai, dẫn tới phần giới thiệu 4 kỹ năng */}
               <a
                 href="#ky-nang"
-                className="inline-flex h-13 items-center justify-center gap-2 rounded-xl border border-border bg-white px-7 font-semibold whitespace-nowrap text-foreground shadow-2xs transition hover:bg-accent"
+                className="inline-flex h-13 items-center justify-center gap-2 rounded-xl border border-border bg-card px-7 font-semibold whitespace-nowrap text-foreground shadow-2xs transition hover:bg-accent"
               >
                 <Play className="size-4 fill-primary text-primary" />
                 Xem đề thi mẫu
@@ -147,7 +147,7 @@ function HeroVisual() {
   return (
     <div className="mx-auto w-full max-w-130 sm:pb-10 xl:mr-0">
       <div className="relative">
-        <div className="relative aspect-4/3 overflow-hidden rounded-[28px] shadow-2xl shadow-primary/25 ring-1 ring-white">
+        <div className="relative aspect-4/3 overflow-hidden rounded-[28px] shadow-2xl shadow-primary/25 ring-1 ring-card">
           <img
             src={heroImage}
             alt="Học viên đeo tai nghe luyện thi TOEIC cùng giao diện trợ lý AI"
@@ -201,7 +201,7 @@ function HeroVisual() {
         </div>
 
         {/* Thẻ nổi góc trên trái */}
-        <div className="absolute -top-5 -left-3 flex items-center gap-3 rounded-2xl bg-white p-3 pr-4 shadow-xl ring-1 ring-border sm:-left-8">
+        <div className="absolute -top-5 -left-3 flex items-center gap-3 rounded-2xl bg-card p-3 pr-4 shadow-xl ring-1 ring-border sm:-left-8">
           <span className="relative flex size-10 items-center justify-center rounded-xl bg-skill-listening/12 text-skill-listening">
             {/* Sóng lan ra như radar ngắm mục tiêu; tắt khi người dùng chọn giảm chuyển động */}
             <span
@@ -216,7 +216,7 @@ function HeroVisual() {
           </div>
         </div>
 
-        <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-skill-speaking-ink shadow-lg ring-1 ring-border backdrop-blur-sm">
+        <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-card/90 px-3 py-1.5 text-xs font-semibold text-skill-speaking-ink shadow-lg ring-1 ring-border backdrop-blur-sm">
           <Sparkles className="size-3.5" />
           AI vừa chấm Speaking
         </span>

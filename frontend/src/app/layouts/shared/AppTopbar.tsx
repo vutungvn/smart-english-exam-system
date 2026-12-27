@@ -1,7 +1,8 @@
 import { Menu } from 'lucide-react';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { ThemeMenu } from '@/components/theme/ThemeMenu';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
-import { LanguageMenu, ThemeMenu } from './TopbarPreferences';
+import { LanguageMenu } from './TopbarPreferences';
 import { TopbarSearch, type SearchTarget } from './TopbarSearch';
 import { UserMenu } from './UserMenu';
 
@@ -14,7 +15,7 @@ interface AppTopbarProps {
 // Thanh trên dùng chung cho các khu vực sau đăng nhập
 export function AppTopbar({ homePath, searchTargets, onOpenSidebar }: AppTopbarProps) {
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 bg-white px-4 shadow-card sm:px-6 lg:h-20 lg:bg-background/90 lg:px-8 lg:shadow-none lg:backdrop-blur-md">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 bg-card px-4 shadow-card sm:px-6 lg:h-20 lg:bg-background/90 lg:px-8 lg:shadow-none lg:backdrop-blur-md">
       <button
         type="button"
         onClick={onOpenSidebar}

@@ -133,7 +133,7 @@ export function AdminAuditLogsPage() {
             <button
               type="button"
               onClick={() => update({ entity: undefined, entityId: undefined })}
-              className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-primary hover:bg-white"
+              className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-primary hover:bg-card"
             >
               <X className="size-3.5" />
               Xem tất cả

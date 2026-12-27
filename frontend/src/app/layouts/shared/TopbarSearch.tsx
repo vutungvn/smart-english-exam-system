@@ -94,7 +94,7 @@ export function TopbarSearch({ targets }: { targets: SearchTarget[] }) {
         }}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
-        className="h-11 w-full rounded-xl bg-surface-low pr-4 pl-10 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary lg:bg-white lg:shadow-card"
+        className="h-11 w-full rounded-xl bg-surface-low pr-4 pl-10 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary lg:bg-card lg:shadow-card"
       />
 
       {expanded && (
@@ -102,7 +102,7 @@ export function TopbarSearch({ targets }: { targets: SearchTarget[] }) {
           id={listId}
           role="listbox"
           aria-label="Chọn nơi tìm"
-          className="absolute top-full right-0 left-0 z-50 mt-2 rounded-2xl border border-border bg-white p-2 shadow-xl shadow-navy/10"
+          className="absolute top-full right-0 left-0 z-50 mt-2 rounded-2xl border border-border bg-card p-2 shadow-xl shadow-navy/10"
         >
           {allowed.map((target, index) => (
             <li

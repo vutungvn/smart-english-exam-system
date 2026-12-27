@@ -116,7 +116,7 @@ export function PartNav(props: PartNavProps) {
                   'flex items-center gap-2 rounded-full border px-3 py-2 text-sm whitespace-nowrap transition-colors',
                   active
                     ? 'border-primary bg-accent font-semibold text-brand'
-                    : 'border-border bg-white text-foreground',
+                    : 'border-border bg-card text-foreground',
                 )}
               >
                 <span className={cn('size-2 rounded-full', SKILL_META[section.skill].dot)} />
@@ -172,7 +172,7 @@ function AddPartMenu({
           align="start"
           sideOffset={6}
           collisionPadding={16}
-          className="z-50 max-h-80 w-64 overflow-y-auto rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10"
+          className="z-50 max-h-80 w-64 overflow-y-auto rounded-xl border border-border bg-card p-1.5 shadow-xl shadow-navy/10"
         >
           {scale !== 'PERCENT' && missing.length > 1 && (
             <>

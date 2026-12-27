@@ -128,7 +128,7 @@ function NotEnoughData({ stats }: { stats: AbilityStats }) {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-start gap-3 rounded-2xl bg-white shadow-card px-4 py-3 text-sm text-muted-foreground"
+      className="flex flex-wrap items-start gap-3 rounded-2xl bg-card shadow-card px-4 py-3 text-sm text-muted-foreground"
     >
       <Info className="mt-0.5 size-4 shrink-0 text-primary" />
       <p className="min-w-0 flex-1">

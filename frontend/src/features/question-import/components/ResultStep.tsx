@@ -61,7 +61,7 @@ export function ResultStep({ result, fileName, onImportAnother }: ResultStepProp
             { label: 'Câu hỏi', value: result.questionCount },
             { label: 'Tệp media', value: result.mediaCount },
           ].map((item) => (
-            <div key={item.label} className="rounded-xl bg-white px-2 py-3">
+            <div key={item.label} className="rounded-xl bg-card px-2 py-3">
               <dt className="text-[11px] font-semibold tracking-wider text-subtle uppercase">
                 {item.label}
               </dt>
@@ -79,7 +79,7 @@ export function ResultStep({ result, fileName, onImportAnother }: ResultStepProp
             type="button"
             variant="outline"
             onClick={onImportAnother}
-            className="h-11 rounded-xl bg-white px-5 font-semibold"
+            className="h-11 rounded-xl bg-card px-5 font-semibold"
           >
             <FilePlus2 />
             Nhập tệp khác

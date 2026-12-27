@@ -90,7 +90,7 @@ export function ConversionChart({
                   ConversionPointDto | undefined;
                 if (!active || !point) return null;
                 return (
-                  <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-navy/10">
+                  <div className="rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-lg shadow-navy/10">
                     <p className="text-muted-foreground">
                       {rawLabel}: {point.raw}
                     </p>
@@ -122,8 +122,8 @@ export function ConversionChart({
               type="linear"
               stroke={color}
               strokeWidth={2}
-              dot={{ r: 3, fill: '#fff', stroke: color }}
-              activeDot={{ r: 5, stroke: '#fff', strokeWidth: 2 }}
+              dot={{ r: 3, fill: 'var(--card)', stroke: color }}
+              activeDot={{ r: 5, stroke: 'var(--card)', strokeWidth: 2 }}
               isAnimationActive={false}
             />
           </LineChart>

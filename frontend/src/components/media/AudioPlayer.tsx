@@ -126,7 +126,7 @@ export function AudioPlayer({ src, className }: AudioPlayerProps) {
         type="button"
         onClick={toggleMute}
         aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
-        className="mr-1 flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-white focus-visible:ring-3 focus-visible:ring-primary/30"
+        className="mr-1 flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-card focus-visible:ring-3 focus-visible:ring-primary/30"
       >
         {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
       </button>

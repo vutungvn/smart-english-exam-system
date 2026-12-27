@@ -33,7 +33,7 @@ import { ApplicationStatusBadge } from '../components/ApplicationStatusBadge';
 import { ApproveDialog, RejectDialog } from '../components/ReviewDialogs';
 import { APPLICATIONS_PATH } from '../labels';
 
-const outlineButton = 'h-11 rounded-xl bg-white px-4 font-semibold';
+const outlineButton = 'h-11 rounded-xl bg-card px-4 font-semibold';
 
 // Trang duyệt một hồ sơ `/admin/teacher-applications/:id`
 export function AdminTeacherApplicationDetailPage() {

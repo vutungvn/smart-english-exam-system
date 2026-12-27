@@ -25,6 +25,7 @@ import { AppDialog } from '@/components/AppDialog';
 import { ButtonLink } from '@/components/ButtonLink';
 import { preloadAudio } from '@/components/media/audio-cache';
 import { FormAlert } from '@/components/form/FormAlert';
+import { ThemeMenu } from '@/components/theme/ThemeMenu';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/features/question-bank/components/ListStates';
 import { cn } from '@/lib/utils';
@@ -275,7 +276,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
       <title>{`${attempt.exam.title} – Làm bài`}</title>
 
       {/* Thanh trên: tên đề, đồng hồ, trạng thái lưu, nộp bài */}
-      <header className="sticky top-0 z-30 bg-white shadow-card">
+      <header className="sticky top-0 z-30 bg-card shadow-card">
         <div className="mx-auto flex h-16 max-w-[1360px] items-center gap-3 px-4 lg:px-8">
           <span className="hidden size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white sm:flex">
             <GraduationCap className="size-5" />
@@ -305,6 +306,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
             status={status}
             className="hidden h-11 rounded-full bg-surface-low px-3.5 lg:flex"
           />
+          <ThemeMenu className="hidden sm:flex lg:bg-transparent lg:shadow-none" />
           <Button
             type="button"
             variant="ghost"
@@ -425,7 +427,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
                 variant="outline"
                 disabled={sectionIndex === 0 || speaking}
                 onClick={() => goSection(sectionIndex - 1)}
-                className="h-11 rounded-xl border-transparent bg-white px-5 font-semibold shadow-card max-sm:flex-1"
+                className="h-11 rounded-xl border-transparent bg-card px-5 font-semibold shadow-card max-sm:flex-1"
               >
                 <ChevronLeft />
                 Part trước
@@ -446,7 +448,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
                   variant="outline"
                   disabled={speaking}
                   onClick={() => goSection(sectionIndex + 1)}
-                  className="h-11 rounded-xl border-transparent bg-white px-5 font-semibold text-brand-deep shadow-card max-sm:flex-1"
+                  className="h-11 rounded-xl border-transparent bg-card px-5 font-semibold text-brand-deep shadow-card max-sm:flex-1"
                 >
                   Part tiếp
                   <ChevronRight />

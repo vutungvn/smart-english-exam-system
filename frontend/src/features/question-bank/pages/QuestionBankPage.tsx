@@ -99,7 +99,7 @@ export function QuestionBankPage() {
             <ButtonLink
               to="/teacher/question-groups"
               variant="secondary"
-              className="h-11 w-auto bg-white px-4 ring-1 ring-border"
+              className="h-11 w-auto bg-card px-4 ring-1 ring-border"
             >
               <Layers />
               Nhóm câu hỏi
@@ -109,7 +109,7 @@ export function QuestionBankPage() {
                 <ButtonLink
                   to={IMPORT_PATH}
                   variant="secondary"
-                  className="h-11 w-auto bg-white px-4 ring-1 ring-border"
+                  className="h-11 w-auto bg-card px-4 ring-1 ring-border"
                 >
                   <FileUp />
                   Nhập từ tệp

@@ -83,7 +83,7 @@ export function ExamPreviewPage() {
           <ButtonLink
             to={examPath(paper.id)}
             variant="secondary"
-            className="h-11 w-auto bg-white px-4 ring-1 ring-border"
+            className="h-11 w-auto bg-card px-4 ring-1 ring-border"
           >
             <ArrowLeft />
             Về màn soạn đề
@@ -118,7 +118,7 @@ export function ExamPreviewPage() {
                 <li key={section.id}>
                   <a
                     href={`#part-${section.id}`}
-                    className="flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5 text-sm font-medium whitespace-nowrap text-foreground transition-colors hover:border-primary hover:text-brand"
+                    className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium whitespace-nowrap text-foreground transition-colors hover:border-primary hover:text-brand"
                   >
                     {section.skill.charAt(0)}
                     {section.part}

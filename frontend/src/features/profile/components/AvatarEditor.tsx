@@ -71,13 +71,13 @@ export function AvatarEditor({ fullName, avatarUrl }: AvatarEditorProps) {
             <UserAvatar
               fullName={fullName}
               avatarUrl={avatarUrl}
-              className="size-24 border-4 border-white text-3xl shadow-md"
+              className="size-24 border-4 border-card text-3xl shadow-md"
             />
             {/* Lớp phủ khi rê chuột (máy tính); nút máy ảnh nhỏ luôn hiện cho màn cảm ứng */}
             <span className="absolute inset-1 flex items-center justify-center rounded-full bg-navy/50 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[state=open]:opacity-100">
               <Camera className="size-6" />
             </span>
-            <span className="absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full border-2 border-white bg-primary text-white shadow-md transition-colors group-hover:bg-brand">
+            <span className="absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full border-2 border-card bg-primary text-white shadow-md transition-colors group-hover:bg-brand">
               <Camera className="size-4" />
             </span>
           </button>
@@ -88,7 +88,7 @@ export function AvatarEditor({ fullName, avatarUrl }: AvatarEditorProps) {
             align="center"
             sideOffset={8}
             collisionPadding={16}
-            className="z-50 w-56 rounded-2xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+            className="z-50 w-56 rounded-2xl border border-border bg-card p-1.5 shadow-xl shadow-navy/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
           >
             <DropdownMenu.Item
               onSelect={pickFile}
@@ -126,7 +126,7 @@ export function AvatarEditor({ fullName, avatarUrl }: AvatarEditorProps) {
       {/* Nhãn xác nhận nổi trên dải gradient phía trên avatar, không đẩy bố cục */}
       <p role="status" className="absolute -top-9 left-1/2 -translate-x-1/2">
         {saved && (
-          <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold whitespace-nowrap text-success shadow-md motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1">
+          <span className="flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-semibold whitespace-nowrap text-success shadow-md motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1">
             <CircleCheck className="size-3.5" />
             Đã cập nhật ảnh đại diện
           </span>
@@ -237,7 +237,7 @@ function UploadDialog({ image, fullName, onPickAnother, onClose, onSaved }: Uplo
             <img
               src={image.previewUrl}
               alt="Xem trước ảnh đại diện"
-              className="size-40 rounded-full border-4 border-white object-cover shadow-lg ring-1 ring-border"
+              className="size-40 rounded-full border-4 border-card object-cover shadow-lg ring-1 ring-border"
             />
             {/* Cỡ nhỏ như trên thanh trên, để biết ảnh còn nhận ra được khi thu nhỏ */}
             <div className="flex flex-col items-center gap-1.5">

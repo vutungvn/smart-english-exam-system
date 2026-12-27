@@ -114,7 +114,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
                 variant="outline"
                 disabled={download.pending === 'issues'}
                 onClick={() => void download.downloadIssues(preview.token)}
-                className="h-11 rounded-xl bg-white px-4 font-semibold"
+                className="h-11 rounded-xl bg-card px-4 font-semibold"
               >
                 {download.pending === 'issues' ? (
                   <Loader2 className="animate-spin" />
@@ -128,7 +128,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
               type="button"
               variant="outline"
               onClick={() => onBack()}
-              className="h-11 rounded-xl bg-white px-4 font-semibold"
+              className="h-11 rounded-xl bg-card px-4 font-semibold"
             >
               <RefreshCw />
               Chọn tệp khác
@@ -211,7 +211,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
       </div>
 
       {/* Thanh hành động bám đáy màn hình khi cuộn bảng dài */}
-      <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-3xl bg-white/95 p-4 shadow-lg shadow-navy/10 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+      <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-3xl bg-card/95 p-4 shadow-lg shadow-navy/10 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
         {canConfirm ? (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
             <span className="text-sm font-semibold text-foreground">Trạng thái sau khi nhập</span>
@@ -237,7 +237,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
             type="button"
             variant="outline"
             onClick={() => onBack()}
-            className="h-11 flex-1 rounded-xl bg-white px-4 font-semibold sm:flex-none"
+            className="h-11 flex-1 rounded-xl bg-card px-4 font-semibold sm:flex-none"
           >
             Hủy
           </Button>
@@ -289,7 +289,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
             { label: 'Media', value: `${preview.mediaCount} tệp` },
             { label: 'Trạng thái', value: STATUS_META[status].label },
           ].map((item) => (
-            <div key={item.label} className="rounded-xl bg-white px-3 py-2 text-center">
+            <div key={item.label} className="rounded-xl bg-card px-3 py-2 text-center">
               <dt className="text-xs text-subtle">{item.label}</dt>
               <dd className="mt-0.5 text-sm font-bold whitespace-nowrap text-brand">
                 {item.value}
@@ -378,7 +378,7 @@ function Stat({
   return (
     <div
       className={cn(
-        'min-w-0 rounded-2xl bg-white shadow-card px-4 py-3',
+        'min-w-0 rounded-2xl bg-card shadow-card px-4 py-3',
         wide && 'col-span-2 sm:col-span-3 xl:col-span-1',
       )}
     >

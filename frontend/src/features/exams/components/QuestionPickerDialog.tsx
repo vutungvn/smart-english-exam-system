@@ -133,7 +133,7 @@ export function QuestionPickerDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-navy/50 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         {/* Màn hẹp: toàn màn hình; từ sm: hộp thoại giữa màn, tối đa 85% chiều cao */}
-        <Dialog.Content className="fixed inset-0 z-50 flex flex-col bg-white shadow-2xl shadow-navy/20 outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85dvh] sm:w-[calc(100%-2rem)] sm:max-w-4xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:border sm:border-border">
+        <Dialog.Content className="fixed inset-0 z-50 flex flex-col bg-card shadow-2xl shadow-navy/20 outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85dvh] sm:w-[calc(100%-2rem)] sm:max-w-4xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:border sm:border-border">
           <div className="flex items-start gap-4 border-b border-border px-5 pt-5 pb-4 sm:px-6">
             <div className="min-w-0 flex-1">
               <Dialog.Title className="flex flex-wrap items-center gap-2 text-lg font-bold text-foreground">
@@ -467,7 +467,7 @@ function GroupOption({
             {groupText(group) || 'Chưa có nội dung'}
           </span>
           <span className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 font-semibold text-foreground ring-1 ring-border">
+            <span className="inline-flex items-center gap-1 rounded-full bg-card px-2 py-0.5 font-semibold text-foreground ring-1 ring-border">
               <ListChecks className="size-3.5" />
               {group.questionCount} câu hỏi
             </span>
