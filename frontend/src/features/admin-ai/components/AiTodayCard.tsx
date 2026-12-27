@@ -5,6 +5,7 @@ import { formatNumber } from '@/features/admin/dashboard-meta';
 import { cn } from '@/lib/utils';
 import {
   AI_FEATURES,
+  EMBEDDING_FEATURE,
   formatResetTime,
   TODAY_WARNING_RATIO,
   usedPercent,
@@ -162,6 +163,45 @@ function TodayBody({ today }: { today: AiTodayStats }) {
           />
         ))}
       </dl>
+
+      <EmbeddingUsage used={today.embeddingUsed} limit={today.embeddingLimit} />
+    </div>
+  );
+}
+
+/** Kho kiến thức của trợ giảng AI: model và hạn mức riêng, không cộng vào tổng lượt ở trên */
+function EmbeddingUsage({ used, limit }: { used: number; limit: number }) {
+  const { label, color } = EMBEDDING_FEATURE;
+  return (
+    <div className="border-t border-border pt-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <span aria-hidden className="size-2.5 rounded-full" style={{ background: color }} />
+          {label}
+        </p>
+        <p className="text-sm font-semibold text-foreground tabular-nums">
+          {formatNumber(used)}{' '}
+          <span className="font-medium text-muted-foreground">/ {formatNumber(limit)} đoạn</span>
+        </p>
+      </div>
+      <div
+        role="meter"
+        aria-label="Số đoạn đã tạo vector hôm nay"
+        aria-valuemin={0}
+        aria-valuemax={limit}
+        aria-valuenow={Math.min(used, limit)}
+        className="mt-2 h-2 overflow-hidden rounded-full bg-background"
+      >
+        <div
+          className="h-full"
+          style={{ width: `${Math.min(100, usedPercent(used, limit))}%`, background: color }}
+        />
+      </div>
+      <p className="mt-2 text-xs text-subtle">
+        {used >= limit
+          ? 'Đã hết lượt hôm nay. Phần còn lại tự làm tiếp sau giờ làm mới.'
+          : 'Hạn mức riêng, không tính vào tổng lượt ở trên.'}
+      </p>
     </div>
   );
 }

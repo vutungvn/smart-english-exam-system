@@ -137,6 +137,8 @@ enum AiFeature {
   SW_GRADING
   /// Phân tích năng lực (SPRINT-60)
   ANALYSIS
+  /// Tạo vector cho kho kiến thức và câu hỏi của chatbot (RAG, SPRINT-64)
+  EMBEDDING
 
   @@map("ai_feature")
 }
@@ -517,12 +519,13 @@ model Question {
   updatedAt       DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt       DateTime?      @map("deleted_at") @db.Timestamptz(6)
 
-  topic         Topic            @relation(fields: [topicId], references: [id], onDelete: Restrict, map: "fk_questions_topic_id")
-  author        Teacher          @relation(fields: [authorId], references: [userId], onDelete: Restrict, map: "fk_questions_author_id")
-  group         QuestionGroup?   @relation(fields: [groupId], references: [id], onDelete: Restrict, map: "fk_questions_group_id")
-  options       QuestionOption[]
-  examQuestions ExamQuestion[]
-  aiExplanation AiExplanation?
+  topic           Topic            @relation(fields: [topicId], references: [id], onDelete: Restrict, map: "fk_questions_topic_id")
+  author          Teacher          @relation(fields: [authorId], references: [userId], onDelete: Restrict, map: "fk_questions_author_id")
+  group           QuestionGroup?   @relation(fields: [groupId], references: [id], onDelete: Restrict, map: "fk_questions_group_id")
+  options         QuestionOption[]
+  examQuestions   ExamQuestion[]
+  aiExplanation   AiExplanation?
+  knowledgeChunks KnowledgeChunk[]
 
   @@index([topicId], map: "ix_questions_topic_id")
   @@index([authorId], map: "ix_questions_author_id")
@@ -798,6 +801,41 @@ model AiExplanation {
   question Question @relation(fields: [questionId], references: [id], onDelete: Cascade, map: "fk_ai_explanations_question_id")
 
   @@map("ai_explanations")
+}
+
+/// NOTE: ghi chú ngữ pháp, chiến lược làm bài, mọi học viên dùng được
+/// EXPLANATION: lời giải thích của giáo viên, có đáp án nên chỉ học viên đã nộp bài có câu đó dùng được
+enum KnowledgeSource {
+  NOTE
+  EXPLANATION
+
+  @@map("knowledge_source")
+}
+
+/// Kho kiến thức của chatbot (RAG, D28): mỗi dòng là một đoạn văn bản và vector của nó. Bảng này sinh
+/// từ dữ liệu khác, xóa hết thì hệ thống tự tạo lại. Không có chỉ mục HNSW: vài trăm đoạn thì quét
+/// toàn bộ vẫn nhanh và không bỏ sót kết quả khi lọc theo quyền
+model KnowledgeChunk {
+  id          String                     @id(map: "pk_knowledge_chunks") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  source      KnowledgeSource
+  /// question:<id câu> hoặc note:<mã ghi chú>#<số thứ tự đoạn>
+  sourceKey   String                     @unique(map: "uq_knowledge_chunks_source_key") @map("source_key") @db.VarChar(150)
+  /// Có khi và chỉ khi source = EXPLANATION (ck_knowledge_chunks_source)
+  questionId  String?                    @map("question_id") @db.Uuid
+  title       String                     @db.VarChar(255)
+  content     String
+  /// SHA-256 của nội dung: khác bản hiện tại thì tạo lại vector
+  contentHash String                     @map("content_hash") @db.Char(64)
+  /// Model đã tạo vector; vector của hai model khác nhau không so sánh được
+  model       String                     @db.VarChar(100)
+  embedding   Unsupported("vector(768)")
+  createdAt   DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime                   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  question Question? @relation(fields: [questionId], references: [id], onDelete: Cascade, map: "fk_knowledge_chunks_question_id")
+
+  @@index([questionId], map: "ix_knowledge_chunks_question_id")
+  @@map("knowledge_chunks")
 }
 
 /// PENDING: đang chờ hàng đợi xử lý · DONE: đã có nội dung (do AI viết hoặc theo quy tắc)

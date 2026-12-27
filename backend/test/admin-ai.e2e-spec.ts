@@ -19,7 +19,7 @@ import {
 } from './e2e/helpers.js';
 
 const { SUCCESS, FAILED, INVALID_OUTPUT } = AiCallStatus;
-const { EXPLANATION, SW_GRADING } = AiFeature;
+const { EXPLANATION, SW_GRADING, EMBEDDING } = AiFeature;
 
 describe('Thống kê AI /admin/ai (e2e)', () => {
   let app: INestApplication<App>;
@@ -88,6 +88,15 @@ describe('Thống kê AI /admin/ai (e2e)', () => {
         latencyMs: 30000,
         userId: null,
       },
+      // Hệ thống tạo vector cho kho kiến thức: không gắn người dùng
+      {
+        at: '2026-01-12T02:00:00Z',
+        feature: EMBEDDING,
+        status: SUCCESS,
+        model: 'fake',
+        latencyMs: 2000,
+        userId: null,
+      },
       // 23:59 ngày 09/01 giờ VN: ngoài kỳ
       {
         at: '2026-01-09T16:59:00Z',
@@ -131,25 +140,25 @@ describe('Thống kê AI /admin/ai (e2e)', () => {
       simulated: true,
     });
     expect(stats.summary).toEqual({
-      calls: 5,
-      success: 2,
+      calls: 6,
+      success: 3,
       failed: 2,
       invalidOutput: 1,
-      successRate: 40,
+      successRate: 50,
       inputTokens: 400,
       outputTokens: 70,
-      // Độ trễ chỉ tính 2 lượt thành công: 1000 và 3000 ms
+      // Độ trễ chỉ tính 3 lượt thành công: 1000, 2000 và 3000 ms
       avgLatencyMs: 2000,
       p95LatencyMs: 2900,
       users: 2,
     });
     expect(stats.points).toEqual([
-      { bucket: '2026-01-10', explanation: 1, swGrading: 0, analysis: 0 },
-      { bucket: '2026-01-11', explanation: 0, swGrading: 3, analysis: 0 },
-      { bucket: '2026-01-12', explanation: 1, swGrading: 0, analysis: 0 },
+      { bucket: '2026-01-10', explanation: 1, swGrading: 0, analysis: 0, embedding: 0 },
+      { bucket: '2026-01-11', explanation: 0, swGrading: 3, analysis: 0, embedding: 0 },
+      { bucket: '2026-01-12', explanation: 1, swGrading: 0, analysis: 0, embedding: 1 },
     ]);
     expect(stats.models).toEqual([
-      { model: 'fake', role: 'PRIMARY', calls: 4, success: 1 },
+      { model: 'fake', role: 'PRIMARY', calls: 5, success: 2 },
       { model: 'old-model', role: 'OTHER', calls: 1, success: 1 },
     ]);
     expect(stats.errors).toEqual([
@@ -171,9 +180,9 @@ describe('Thống kê AI /admin/ai (e2e)', () => {
       expect(stats.simulated).toBe(false);
       expect(stats.summary).toMatchObject({ calls: 1, success: 1, successRate: 100, users: 1 });
       expect(stats.points).toEqual([
-        { bucket: '2026-01-10', explanation: 0, swGrading: 0, analysis: 0 },
-        { bucket: '2026-01-11', explanation: 0, swGrading: 1, analysis: 0 },
-        { bucket: '2026-01-12', explanation: 0, swGrading: 0, analysis: 0 },
+        { bucket: '2026-01-10', explanation: 0, swGrading: 0, analysis: 0, embedding: 0 },
+        { bucket: '2026-01-11', explanation: 0, swGrading: 1, analysis: 0, embedding: 0 },
+        { bucket: '2026-01-12', explanation: 0, swGrading: 0, analysis: 0, embedding: 0 },
       ]);
       expect(stats.models).toEqual([{ model: 'old-model', role: 'OTHER', calls: 1, success: 1 }]);
       expect(stats.errors.every((error) => error.count === 0)).toBe(true);
@@ -209,8 +218,10 @@ describe('Thống kê AI /admin/ai (e2e)', () => {
       budget: SETTING_DEFAULTS.ai.dailyBudget,
       explanationCap: 700,
       swGradingReserved: 300,
+      embeddingLimit: 900,
       simulated: true,
     });
+    // Lượt tạo vector đếm riêng, không cộng vào tổng
     expect(before.used).toBe(before.explanationUsed + before.swGradingUsed + before.analysisUsed);
     expect(new Date(before.resetAt).getTime()).toBeGreaterThan(Date.now());
 

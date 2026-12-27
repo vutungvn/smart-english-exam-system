@@ -58,7 +58,8 @@ export class AdminAiService {
     const unit = query.granularity;
     // Kèm chế độ AI: có/không có key cho số liệu khác nhau (có key thì bỏ lượt "fake")
     const mode = this.ai.usesFake ? 'fake' : 'real';
-    const key = `${DASHBOARD_CACHE_PREFIX}ai-usage:${mode}:${range.from}:${range.to}:${unit}`;
+    // v2: mốc có thêm embedding, không đọc lại bản lưu tạm thiếu cột này
+    const key = `${DASHBOARD_CACHE_PREFIX}ai-usage:v2:${mode}:${range.from}:${range.to}:${unit}`;
     const hit = await this.redis.get(key);
     if (hit) return JSON.parse(hit) as AiUsageStats;
 
@@ -78,6 +79,8 @@ export class AdminAiService {
       analysisUsed: usage.byFeature[AiFeature.ANALYSIS],
       swGradingUsed: usage.byFeature[AiFeature.SW_GRADING],
       swGradingReserved: ai.dailyBudget - explanationCap,
+      embeddingUsed: usage.embedding.used,
+      embeddingLimit: usage.embedding.limit,
       resetAt: usage.resetAt,
       simulated: this.ai.usesFake,
     };
@@ -138,6 +141,7 @@ export class AdminAiService {
     const explanation = series(AiFeature.EXPLANATION);
     const swGrading = series(AiFeature.SW_GRADING);
     const analysis = series(AiFeature.ANALYSIS);
+    const embedding = series(AiFeature.EMBEDDING);
 
     return {
       range: { from: range.from, to: range.to },
@@ -150,6 +154,7 @@ export class AdminAiService {
         explanation: explanation[index],
         swGrading: swGrading[index],
         analysis: analysis[index],
+        embedding: embedding[index],
       })),
       models: countModels(
         modelRows.map((row) => ({ model: row.model, status: row.status, count: row._count._all })),

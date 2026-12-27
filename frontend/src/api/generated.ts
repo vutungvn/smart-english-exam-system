@@ -4783,6 +4783,8 @@ export type AiUsagePoint = {
   swGrading: number;
   /** Lượt gọi cho phân tích năng lực */
   analysis: number;
+  /** Lượt gọi để tạo vector cho kho kiến thức, mỗi lượt gồm nhiều đoạn */
+  embedding: number;
 };
 export type AiModelRole = 'PRIMARY' | 'FALLBACK' | 'OTHER';
 export type AiModelUsage = {
@@ -4825,6 +4827,10 @@ export type AiTodayStats = {
   swGradingUsed: number;
   /** Số lượt giữ riêng cho chấm Speaking/Writing */
   swGradingReserved: number;
+  /** Số đoạn đã tạo vector cho kho kiến thức, hạn mức riêng nên không nằm trong used */
+  embeddingUsed: number;
+  /** Số đoạn được tạo vector mỗi ngày */
+  embeddingLimit: number;
   /** Lúc bộ đếm về 0: 0h giờ Thái Bình Dương (14h hoặc 15h giờ Việt Nam) */
   resetAt: string;
   /** true: chưa có GEMINI_API_KEY, kết quả AI là dữ liệu giả lập */

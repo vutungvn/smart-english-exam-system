@@ -10,6 +10,16 @@ export const AI_FEATURES = [
   { key: 'analysis', label: 'Phân tích năng lực', color: 'var(--skill-listening)' },
   { key: 'swGrading', label: 'Chấm Speaking/Writing', color: 'var(--skill-speaking)' },
 ] as const;
+/** Tạo vector cho kho kiến thức: hạn mức riêng, tính theo số đoạn nên không nằm trong AI_FEATURES */
+export const EMBEDDING_FEATURE = {
+  key: 'embedding',
+  label: 'Tạo vector kho kiến thức',
+  color: 'var(--skill-writing)',
+} as const;
+
+/** Mọi tính năng có gọi model, dùng cho biểu đồ theo kỳ */
+export const CHART_FEATURES = [...AI_FEATURES, EMBEDDING_FEATURE] as const;
+
 export type AiFeatureKey = (typeof AI_FEATURES)[number]['key'];
 
 export const AI_ERROR_LABELS: Record<AiErrorType, { label: string; hint: string }> = {

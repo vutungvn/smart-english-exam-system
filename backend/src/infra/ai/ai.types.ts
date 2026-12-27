@@ -26,6 +26,23 @@ export interface AiProviderResponse {
   outputTokens: number;
 }
 
+/** Số chiều của vector, khớp cột knowledge_chunks.embedding vector(768) */
+export const EMBEDDING_DIMENSIONS = 768;
+
+export interface AiEmbedItem {
+  /** Tên tài liệu, chỉ dùng khi kind = document */
+  title?: string;
+  text: string;
+}
+
+export interface AiEmbedRequest {
+  /** document: đoạn trong kho kiến thức; query: câu hỏi dùng để tìm */
+  kind: 'document' | 'query';
+  items: AiEmbedItem[];
+  /** Người dùng gây ra lượt gọi; null khi hệ thống tự gọi */
+  userId: string | null;
+}
+
 export interface AiGenerateRequest<T> {
   feature: AiFeature;
   /** Người dùng gây ra lượt gọi; null khi hệ thống tự gọi */
@@ -67,6 +84,8 @@ export interface AiTodayUsage {
   used: number;
   /** Lượt đã dùng của từng tính năng, cộng lại bằng used */
   byFeature: Record<AiFeature, number>;
+  /** Số đoạn đã tạo vector (kho kiến thức): model, hạn mức riêng nên không nằm trong used */
+  embedding: { used: number; limit: number };
   /** Lúc bộ đếm về 0 */
   resetAt: Date;
 }

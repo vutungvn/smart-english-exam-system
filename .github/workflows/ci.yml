@@ -29,7 +29,7 @@ jobs:
     # Hạ tầng cho test e2e, cùng image và cổng với infra/docker-compose.yml
     services:
       postgres:
-        image: postgres:16-alpine
+        image: pgvector/pgvector:1.0.0-pg16
         env:
           POSTGRES_USER: smart_exam
           POSTGRES_PASSWORD: smart_exam

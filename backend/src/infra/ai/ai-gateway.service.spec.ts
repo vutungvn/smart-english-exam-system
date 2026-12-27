@@ -7,7 +7,12 @@ import type { SystemSettingsService } from '../settings/system-settings.service.
 import { AiGateway } from './ai-gateway.service.js';
 import { AiProvider, AiProviderError } from './ai-provider.js';
 import type { AiQuotaService } from './ai-quota.service.js';
-import type { AiGenerateRequest, AiProviderRequest, AiProviderResponse } from './ai.types.js';
+import {
+  EMBEDDING_DIMENSIONS,
+  type AiGenerateRequest,
+  type AiProviderRequest,
+  type AiProviderResponse,
+} from './ai.types.js';
 
 // Bỏ thời gian chờ giữa các lần thử
 vi.mock('node:timers/promises', () => ({ setTimeout: () => Promise.resolve() }));
@@ -17,10 +22,19 @@ type Reply = string | AiProviderError;
 /** Trả lần lượt các kết quả cho trước, ghi lại model của từng lần gọi */
 class ScriptedProvider extends AiProvider {
   readonly models = ['main', 'backup'];
+  readonly embeddingModel = 'embedding';
   readonly calls: string[] = [];
+  /** Kết quả lần lượt của embed: danh sách vector hoặc lỗi */
+  embedReplies: (number[][] | AiProviderError)[] = [];
 
   constructor(private readonly replies: Reply[]) {
     super();
+  }
+
+  embed(): Promise<number[][]> {
+    this.calls.push(this.embeddingModel);
+    const reply = this.embedReplies.shift() ?? new AiProviderError('hết kịch bản', 500);
+    return reply instanceof AiProviderError ? Promise.reject(reply) : Promise.resolve(reply);
   }
 
   generateJson(request: AiProviderRequest): Promise<AiProviderResponse> {
@@ -35,15 +49,15 @@ class ScriptedProvider extends AiProvider {
 class MemoryQuota {
   readonly counts = new Map<string, number>();
 
-  take(key: string, limit: number): Promise<boolean> {
-    const used = (this.counts.get(key) ?? 0) + 1;
+  take(key: string, limit: number, amount = 1): Promise<boolean> {
+    const used = (this.counts.get(key) ?? 0) + amount;
     if (used > limit) return Promise.resolve(false);
     this.counts.set(key, used);
     return Promise.resolve(true);
   }
 
-  give(key: string): Promise<void> {
-    this.counts.set(key, (this.counts.get(key) ?? 0) - 1);
+  give(key: string, amount = 1): Promise<void> {
+    this.counts.set(key, (this.counts.get(key) ?? 0) - amount);
     return Promise.resolve();
   }
 
@@ -181,5 +195,64 @@ describe('AiGateway', () => {
       used: 2,
       byFeature: { [AiFeature.EXPLANATION]: 1, [AiFeature.SW_GRADING]: 1 },
     });
+  });
+});
+
+describe('AiGateway.embed', () => {
+  const vector = (): number[] => new Array<number>(EMBEDDING_DIMENSIONS).fill(0.1);
+  const items = [{ title: 'a', text: 'một' }, { text: 'hai' }];
+
+  it('trả đủ vector, đếm theo số đoạn và không trừ ngân sách sinh nội dung', async () => {
+    const { gateway, provider, quota, statuses } = setup([]);
+    provider.embedReplies = [[vector(), vector()]];
+    const vectors = await gateway.embed({ kind: 'document', items, userId: null });
+    expect(vectors).toHaveLength(2);
+    expect(statuses()).toEqual([AiCallStatus.SUCCESS]);
+    expect(quota.total('ai:embedding:')).toBe(2);
+    await expect(gateway.today()).resolves.toMatchObject({
+      used: 0,
+      embedding: { used: 2, limit: 900 },
+    });
+    expect(quota.total('ai:budget:')).toBe(0);
+  });
+
+  it('không có đoạn nào thì không gọi model', async () => {
+    const { gateway, provider } = setup([]);
+    await expect(gateway.embed({ kind: 'query', items: [], userId: null })).resolves.toEqual([]);
+    expect(provider.calls).toEqual([]);
+  });
+
+  it('lỗi tạm thời thì thử lại', async () => {
+    const { gateway, provider } = setup([]);
+    provider.embedReplies = [new AiProviderError('busy', 503), [vector(), vector()]];
+    await expect(gateway.embed({ kind: 'document', items, userId: null })).resolves.toHaveLength(2);
+    expect(provider.calls).toHaveLength(2);
+  });
+
+  it('hết lượt (429) thì dừng ngay và trả lại lượt', async () => {
+    const { gateway, provider, quota } = setup([]);
+    provider.embedReplies = [new AiProviderError('quota', 429)];
+    await expect(gateway.embed({ kind: 'document', items, userId: null })).rejects.toMatchObject({
+      code: ErrorCode.AI_UNAVAILABLE,
+    });
+    expect(provider.calls).toHaveLength(1);
+    expect(quota.total('ai:embedding:')).toBe(0);
+  });
+
+  it('quá hạn mức vector trong ngày thì không gọi model và không trừ lượt', async () => {
+    const { gateway, provider, quota } = setup([]);
+    const many = Array.from({ length: 901 }, () => ({ text: 'a' }));
+    await expect(
+      gateway.embed({ kind: 'document', items: many, userId: null }),
+    ).rejects.toMatchObject({ code: ErrorCode.AI_UNAVAILABLE });
+    expect(provider.calls).toEqual([]);
+    expect(quota.total('ai:embedding:')).toBe(0);
+  });
+
+  it('model gộp nhiều đoạn thành một vector thì báo lỗi, không lưu nhầm', async () => {
+    const { gateway, provider, statuses } = setup([]);
+    provider.embedReplies = [[vector()]];
+    await expect(gateway.embed({ kind: 'document', items, userId: null })).rejects.toThrow();
+    expect(statuses()).toEqual([AiCallStatus.INVALID_OUTPUT]);
   });
 });

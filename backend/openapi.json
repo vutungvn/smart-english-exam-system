@@ -37721,13 +37721,18 @@
           "analysis": {
             "type": "number",
             "description": "Lượt gọi cho phân tích năng lực"
+          },
+          "embedding": {
+            "type": "number",
+            "description": "Lượt gọi để tạo vector cho kho kiến thức, mỗi lượt gồm nhiều đoạn"
           }
         },
         "required": [
           "bucket",
           "explanation",
           "swGrading",
-          "analysis"
+          "analysis",
+          "embedding"
         ]
       },
       "AiModelRole": {
@@ -37892,6 +37897,16 @@
             "description": "Số lượt giữ riêng cho chấm Speaking/Writing",
             "example": 300
           },
+          "embeddingUsed": {
+            "type": "number",
+            "description": "Số đoạn đã tạo vector cho kho kiến thức, hạn mức riêng nên không nằm trong used",
+            "example": 422
+          },
+          "embeddingLimit": {
+            "type": "number",
+            "description": "Số đoạn được tạo vector mỗi ngày",
+            "example": 900
+          },
           "resetAt": {
             "format": "date-time",
             "type": "string",
@@ -37910,6 +37925,8 @@
           "analysisUsed",
           "swGradingUsed",
           "swGradingReserved",
+          "embeddingUsed",
+          "embeddingLimit",
           "resetAt",
           "simulated"
         ]

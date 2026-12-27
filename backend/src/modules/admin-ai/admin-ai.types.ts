@@ -66,6 +66,11 @@ export class AiUsagePoint {
 
   @ApiProperty({ description: 'Lượt gọi cho phân tích năng lực' })
   analysis: number;
+
+  @ApiProperty({
+    description: 'Lượt gọi để tạo vector cho kho kiến thức, mỗi lượt gồm nhiều đoạn',
+  })
+  embedding: number;
 }
 
 export class AiModelUsage {
@@ -152,6 +157,15 @@ export class AiTodayStats {
 
   @ApiProperty({ description: 'Số lượt giữ riêng cho chấm Speaking/Writing', example: 300 })
   swGradingReserved: number;
+
+  @ApiProperty({
+    description: 'Số đoạn đã tạo vector cho kho kiến thức, hạn mức riêng nên không nằm trong used',
+    example: 422,
+  })
+  embeddingUsed: number;
+
+  @ApiProperty({ description: 'Số đoạn được tạo vector mỗi ngày', example: 900 })
+  embeddingLimit: number;
 
   @ApiProperty({
     format: 'date-time',

@@ -38,8 +38,8 @@ export function AdminAiUsagePage() {
         <div className="min-w-0">
           <h1 className="text-2xl font-bold text-foreground sm:text-3xl">Thống kê AI</h1>
           <p className="mt-1.5 text-muted-foreground">
-            Mức sử dụng Gemini cho giải thích đáp án và chấm Speaking/Writing, cùng hạn mức mỗi
-            ngày.
+            Mức sử dụng Gemini cho giải thích đáp án, phân tích năng lực, chấm Speaking/Writing và
+            kho kiến thức, cùng hạn mức mỗi ngày.
           </p>
         </div>
         <DashboardToolbar

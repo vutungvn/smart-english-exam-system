@@ -9,7 +9,7 @@ import {
 } from '@/features/admin/dashboard-meta';
 import { SegmentedControl } from '@/features/question-bank/components/FilterControls';
 import { cn } from '@/lib/utils';
-import { AI_FEATURES } from '../ai-meta';
+import { CHART_FEATURES } from '../ai-meta';
 
 interface AiUsageChartCardProps {
   points: AiUsagePoint[];
@@ -28,7 +28,7 @@ export function AiUsageChartCard({
   className,
 }: AiUsageChartCardProps) {
   const total = points.reduce(
-    (sum, point) => sum + AI_FEATURES.reduce((acc, { key }) => acc + point[key], 0),
+    (sum, point) => sum + CHART_FEATURES.reduce((acc, { key }) => acc + point[key], 0),
     0,
   );
 
@@ -56,7 +56,7 @@ export function AiUsageChartCard({
       </div>
 
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        {AI_FEATURES.map(({ key, label, color }) => (
+        {CHART_FEATURES.map(({ key, label, color }) => (
           <li key={key} className="flex items-center gap-1.5">
             <span aria-hidden className="size-2.5 rounded-sm" style={{ background: color }} />
             {label}
@@ -110,7 +110,7 @@ export function AiUsageChartCard({
                     />
                   )}
                 />
-                {AI_FEATURES.map(({ key, color }, index) => (
+                {CHART_FEATURES.map(({ key, color }, index) => (
                   <Bar
                     key={key}
                     dataKey={key}
@@ -118,7 +118,7 @@ export function AiUsageChartCard({
                     fill={color}
                     maxBarSize={28}
                     // Bo góc trên của đoạn trên cùng
-                    radius={index === AI_FEATURES.length - 1 ? [4, 4, 0, 0] : 0}
+                    radius={index === CHART_FEATURES.length - 1 ? [4, 4, 0, 0] : 0}
                     isAnimationActive={false}
                   />
                 ))}
@@ -133,7 +133,7 @@ export function AiUsageChartCard({
               <thead>
                 <tr>
                   <th>{by === 'day' ? 'Ngày' : 'Tuần'}</th>
-                  {AI_FEATURES.map(({ key, label }) => (
+                  {CHART_FEATURES.map(({ key, label }) => (
                     <th key={key}>{label}</th>
                   ))}
                 </tr>
@@ -142,7 +142,7 @@ export function AiUsageChartCard({
                 {points.map((point) => (
                   <tr key={point.bucket}>
                     <td>{bucketLabel(point.bucket, by)}</td>
-                    {AI_FEATURES.map(({ key }) => (
+                    {CHART_FEATURES.map(({ key }) => (
                       <td key={key}>{point[key]}</td>
                     ))}
                   </tr>
@@ -169,7 +169,7 @@ function UsageTooltip({
   return (
     <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-navy/10">
       <p className="text-muted-foreground">{bucketLabel(point.bucket, by)}</p>
-      {AI_FEATURES.map(({ key, label, color }) => (
+      {CHART_FEATURES.map(({ key, label, color }) => (
         <p key={key} className="mt-1 flex items-center gap-1.5">
           <span aria-hidden className="size-2 rounded-sm" style={{ background: color }} />
           {label}:{' '}
