@@ -5,12 +5,17 @@ import { describePart, findPartRule } from '../questions/toeic-parts.js';
 /** Đổi cách ghép nội dung đoạn thì tăng số này: cả kho được tạo lại vector */
 const CHUNK_VERSION = 1;
 const MAX_TITLE_LENGTH = 255;
+/** Đoạn của ghi chú: đủ dài để trọn một ý, đủ ngắn để vector không gộp nhiều ý khác nhau */
+const MAX_NOTE_CHUNK = 800;
+/** Phần cuối ngắn hơn mức này thì gộp vào đoạn trước, tránh đoạn chỉ có một câu lẻ */
+const MIN_NOTE_CHUNK = 200;
 
 /** Một đoạn cần có trong kho kiến thức, chưa có vector */
 export interface KnowledgeChunkDraft {
   source: KnowledgeSource;
   sourceKey: string;
   questionId: string | null;
+  noteId: string | null;
   title: string;
   content: string;
   contentHash: string;
@@ -55,10 +60,80 @@ export function explanationChunk(question: ExplainedQuestion): KnowledgeChunkDra
     source: KnowledgeSource.EXPLANATION,
     sourceKey: `question:${question.id}`,
     questionId: question.id,
+    noteId: null,
     title,
     content,
     contentHash: hashOf(title, content),
   };
+}
+
+/** Cắt một khối quá dài: theo dòng, dòng vẫn quá dài thì theo từ */
+function splitLongBlock(block: string): string[] {
+  const separator = block.includes('\n') ? '\n' : ' ';
+  const pieces: string[] = [];
+  let current = '';
+  for (const part of block.split(separator)) {
+    const units =
+      part.length <= MAX_NOTE_CHUNK
+        ? [part]
+        : separator === '\n' && part.includes(' ')
+          ? splitLongBlock(part)
+          : (part.match(new RegExp(`.{1,${MAX_NOTE_CHUNK}}`, 'gsu')) ?? []);
+    for (const unit of units) {
+      const joined = current ? `${current}${separator}${unit}` : unit;
+      if (joined.length > MAX_NOTE_CHUNK) {
+        pieces.push(current);
+        current = unit;
+      } else {
+        current = joined;
+      }
+    }
+  }
+  if (current) pieces.push(current);
+  return pieces;
+}
+
+/** Chia nội dung ghi chú theo đoạn văn (cách nhau bằng dòng trống), ghép các đoạn ngắn liền nhau */
+export function splitNote(content: string): string[] {
+  const text = content.trim();
+  if (text.length <= MAX_NOTE_CHUNK) return text ? [text] : [];
+
+  const blocks = text
+    // Dòng dẫn kết thúc bằng ":" luôn đi cùng danh sách ngay sau nó
+    .split(/(?<!:\**)\n\s*\n/)
+    .flatMap((block) => (block.length > MAX_NOTE_CHUNK ? splitLongBlock(block) : [block]));
+  const chunks: string[] = [];
+  for (const block of blocks) {
+    const last = chunks.at(-1);
+    if (last !== undefined && last.length + block.length + 2 <= MAX_NOTE_CHUNK) {
+      chunks[chunks.length - 1] = `${last}\n\n${block}`;
+    } else {
+      chunks.push(block);
+    }
+  }
+  const tail = chunks.at(-1) ?? '';
+  if (chunks.length > 1 && tail.length < MIN_NOTE_CHUNK) {
+    chunks.pop();
+    chunks[chunks.length - 1] += `\n\n${tail}`;
+  }
+  return chunks;
+}
+
+/** Các đoạn của một ghi chú; tiêu đề đi kèm mọi đoạn để đoạn nào cũng biết đang nói về gì */
+export function noteChunks(note: {
+  id: string;
+  title: string;
+  content: string;
+}): KnowledgeChunkDraft[] {
+  return splitNote(note.content).map((content, index) => ({
+    source: KnowledgeSource.NOTE,
+    sourceKey: `note:${note.id}#${index + 1}`,
+    questionId: null,
+    noteId: note.id,
+    title: note.title,
+    content,
+    contentHash: hashOf(note.title, content),
+  }));
 }
 
 export interface StoredChunk {

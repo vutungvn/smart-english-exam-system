@@ -2,6 +2,7 @@ import {
   BookOpen,
   ChartNoAxesColumn,
   LayoutDashboard,
+  LibraryBig,
   ScrollText,
   Settings,
   Shield,
@@ -42,6 +43,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
     title: 'Nội dung & hệ thống',
     items: [
       { path: 'subjects', label: 'Chương trình thi & chủ đề', icon: BookOpen },
+      { path: 'knowledge', label: 'Kho kiến thức', icon: LibraryBig },
       { path: 'settings', label: 'Cấu hình hệ thống', icon: Settings },
       { path: 'ai-usage', label: 'Thống kê AI', icon: Sparkles },
       { path: 'reports', label: 'Báo cáo', icon: ChartNoAxesColumn },

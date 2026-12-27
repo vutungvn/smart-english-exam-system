@@ -9,3 +9,6 @@ src/generated/
 
 # Tài liệu OpenAPI sinh bằng npm run openapi:export
 openapi.json
+
+# Ghi chú soạn sẵn: Prettier tách tiêu đề nhỏ khỏi danh sách, làm lệch cách chia đoạn
+prisma/seed/knowledge-notes/

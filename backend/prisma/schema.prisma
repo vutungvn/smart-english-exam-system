@@ -812,16 +812,76 @@ enum KnowledgeSource {
   @@map("knowledge_source")
 }
 
+/// Nhóm của ghi chú: ngữ pháp, từ vựng, chiến lược làm bài
+enum KnowledgeNoteCategory {
+  GRAMMAR
+  VOCABULARY
+  STRATEGY
+
+  @@map("knowledge_note_category")
+}
+
+/// Tiến độ tạo vector của ghi chú. PENDING: đang chờ · READY: chatbot tìm thấy được · FAILED: lỗi,
+/// tự thử lại sau 10 phút. Ghi chú đang tắt (is_active = false) không được xử lý
+enum KnowledgeIndexStatus {
+  PENDING
+  READY
+  FAILED
+
+  @@map("knowledge_index_status")
+}
+
+/// Ghi chú kiến thức cho chatbot, admin quản lý. Tiêu đề không trùng, không phân biệt hoa thường:
+/// chỉ mục uq_knowledge_notes_title trên lower(title) viết tay trong migration
+model KnowledgeNote {
+  id            String                @id(map: "pk_knowledge_notes") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title         String                @db.VarChar(200)
+  category      KnowledgeNoteCategory
+  /// NULL: dùng chung cho mọi kỹ năng
+  skill         Skill?
+  /// Chỉ có khi đã chọn kỹ năng (ck_knowledge_notes_part)
+  part          Int?                  @db.SmallInt
+  content       String
+  isActive      Boolean               @default(true) @map("is_active")
+  indexStatus   KnowledgeIndexStatus  @default(PENDING) @map("index_status")
+  /// Lần tạo vector lỗi gần nhất, dùng để hẹn thử lại
+  indexFailedAt DateTime?             @map("index_failed_at") @db.Timestamptz(6)
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// Chỉ đổi khi admin sửa (khóa lạc quan). Không dùng @updatedAt: việc tạo vector chạy nền cũng ghi
+  /// vào bảng này, tự tăng thì admin đang mở form sẽ bị báo xung đột
+  updatedAt     DateTime              @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  chunks KnowledgeChunk[]
+  seed   KnowledgeNoteSeed?
+
+  @@index([category], map: "ix_knowledge_notes_category")
+  @@map("knowledge_notes")
+}
+
+/// Ghi chú soạn sẵn đã nạp: mỗi mã chỉ nạp một lần, nên deploy lại không ghi đè bài admin đã sửa và
+/// không tạo lại bài đã xóa (khi đó note_id về NULL)
+model KnowledgeNoteSeed {
+  code      String   @id(map: "pk_knowledge_note_seeds") @db.VarChar(20)
+  noteId    String?  @unique(map: "uq_knowledge_note_seeds_note_id") @map("note_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  note KnowledgeNote? @relation(fields: [noteId], references: [id], onDelete: SetNull, map: "fk_knowledge_note_seeds_note_id")
+
+  @@map("knowledge_note_seeds")
+}
+
 /// Kho kiến thức của chatbot (RAG, D28): mỗi dòng là một đoạn văn bản và vector của nó. Bảng này sinh
 /// từ dữ liệu khác, xóa hết thì hệ thống tự tạo lại. Không có chỉ mục HNSW: vài trăm đoạn thì quét
 /// toàn bộ vẫn nhanh và không bỏ sót kết quả khi lọc theo quyền
 model KnowledgeChunk {
   id          String                     @id(map: "pk_knowledge_chunks") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   source      KnowledgeSource
-  /// question:<id câu> hoặc note:<mã ghi chú>#<số thứ tự đoạn>
+  /// question:<id câu> hoặc note:<id ghi chú>#<số thứ tự đoạn>
   sourceKey   String                     @unique(map: "uq_knowledge_chunks_source_key") @map("source_key") @db.VarChar(150)
   /// Có khi và chỉ khi source = EXPLANATION (ck_knowledge_chunks_source)
   questionId  String?                    @map("question_id") @db.Uuid
+  /// Có khi và chỉ khi source = NOTE; xóa ghi chú thì đoạn mất ngay
+  noteId      String?                    @map("note_id") @db.Uuid
   title       String                     @db.VarChar(255)
   content     String
   /// SHA-256 của nội dung: khác bản hiện tại thì tạo lại vector
@@ -832,9 +892,11 @@ model KnowledgeChunk {
   createdAt   DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime                   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  question Question? @relation(fields: [questionId], references: [id], onDelete: Cascade, map: "fk_knowledge_chunks_question_id")
+  question Question?      @relation(fields: [questionId], references: [id], onDelete: Cascade, map: "fk_knowledge_chunks_question_id")
+  note     KnowledgeNote? @relation(fields: [noteId], references: [id], onDelete: Cascade, map: "fk_knowledge_chunks_note_id")
 
   @@index([questionId], map: "ix_knowledge_chunks_question_id")
+  @@index([noteId], map: "ix_knowledge_chunks_note_id")
   @@map("knowledge_chunks")
 }
 

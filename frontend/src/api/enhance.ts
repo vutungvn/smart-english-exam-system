@@ -11,6 +11,8 @@ function toFormData(file: Blob): FormData {
 
 const SUBJECT_TAGS = ['Admin Subjects', 'Subjects', 'Admin Audit Logs'] as const;
 
+const KNOWLEDGE_TAGS = ['Admin Knowledge', 'Admin Audit Logs'] as const;
+
 /**
  * Sửa cấu hình: số ngày giữ ghi âm công khai, lượt AI của học viên (cả lượt phân tích), khối "Hôm nay" ở trang
  * Thống kê AI, nhật ký kiểm toán đổi theo
@@ -251,6 +253,12 @@ export const enhancedApi = api.enhanceEndpoints({
     createTopic: { invalidatesTags: SUBJECT_TAGS },
     updateTopic: { invalidatesTags: SUBJECT_TAGS },
     deleteTopic: { invalidatesTags: SUBJECT_TAGS },
+
+    // Ghi chú của chatbot. Thử tìm kiếm không đổi ghi chú, chỉ tốn lượt tạo vector ở trang Thống kê AI
+    createKnowledgeNote: { invalidatesTags: KNOWLEDGE_TAGS },
+    updateKnowledgeNote: { invalidatesTags: KNOWLEDGE_TAGS },
+    deleteKnowledgeNote: { invalidatesTags: KNOWLEDGE_TAGS },
+    searchKnowledge: { invalidatesTags: ['Admin AI'] },
 
     // Ma trận quyền: danh sách vai trò (số quyền), ma trận và nhật ký cùng đổi
     updateRolePermissions: { invalidatesTags: ['Admin Roles', 'Admin Audit Logs'] },

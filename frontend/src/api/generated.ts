@@ -18,6 +18,7 @@ export const addTagTypes = [
   'AI Explanations',
   'AI Analyses',
   'AI Practice',
+  'Admin Knowledge',
   'Admin Users',
   'Admin Audit Logs',
   'Admin Dashboard',
@@ -823,6 +824,75 @@ const injectedRtkApi = api
       discardPracticeSet: build.mutation<DiscardPracticeSetApiResponse, DiscardPracticeSetApiArg>({
         query: (queryArg) => ({ url: `/api/v1/ai/practice-sets/${queryArg}`, method: 'DELETE' }),
         invalidatesTags: ['AI Practice'],
+      }),
+      getKnowledgeStats: build.query<GetKnowledgeStatsApiResponse, GetKnowledgeStatsApiArg>({
+        query: () => ({ url: `/api/v1/admin/knowledge/stats` }),
+        providesTags: ['Admin Knowledge'],
+      }),
+      searchKnowledge: build.mutation<SearchKnowledgeApiResponse, SearchKnowledgeApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/knowledge/search`,
+          method: 'POST',
+          body: queryArg,
+        }),
+        invalidatesTags: ['Admin Knowledge'],
+      }),
+      listKnowledgeNotes: build.query<ListKnowledgeNotesApiResponse, ListKnowledgeNotesApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/knowledge/notes`,
+          params: {
+            page: queryArg.page,
+            limit: queryArg.limit,
+            q: queryArg.q,
+            category: queryArg.category,
+            skill: queryArg.skill,
+            status: queryArg.status,
+          },
+        }),
+        providesTags: ['Admin Knowledge'],
+      }),
+      createKnowledgeNote: build.mutation<
+        CreateKnowledgeNoteApiResponse,
+        CreateKnowledgeNoteApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/knowledge/notes`,
+          method: 'POST',
+          body: queryArg,
+        }),
+        invalidatesTags: ['Admin Knowledge'],
+      }),
+      getKnowledgeNote: build.query<GetKnowledgeNoteApiResponse, GetKnowledgeNoteApiArg>({
+        query: (queryArg) => ({ url: `/api/v1/admin/knowledge/notes/${queryArg}` }),
+        providesTags: ['Admin Knowledge'],
+      }),
+      updateKnowledgeNote: build.mutation<
+        UpdateKnowledgeNoteApiResponse,
+        UpdateKnowledgeNoteApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/knowledge/notes/${queryArg.id}`,
+          method: 'PATCH',
+          body: queryArg.updateKnowledgeNoteDto,
+        }),
+        invalidatesTags: ['Admin Knowledge'],
+      }),
+      deleteKnowledgeNote: build.mutation<
+        DeleteKnowledgeNoteApiResponse,
+        DeleteKnowledgeNoteApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/knowledge/notes/${queryArg}`,
+          method: 'DELETE',
+        }),
+        invalidatesTags: ['Admin Knowledge'],
+      }),
+      retryKnowledgeNote: build.mutation<RetryKnowledgeNoteApiResponse, RetryKnowledgeNoteApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/knowledge/notes/${queryArg}/retry`,
+          method: 'POST',
+        }),
+        invalidatesTags: ['Admin Knowledge'],
       }),
       listAdminUsers: build.query<ListAdminUsersApiResponse, ListAdminUsersApiArg>({
         query: (queryArg) => ({
@@ -2026,6 +2096,66 @@ export type DiscardPracticeSetApiResponse = /** status 200 Thành công */ {
   data: PracticeSetDiscarded;
 };
 export type DiscardPracticeSetApiArg = string;
+export type GetKnowledgeStatsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: KnowledgeStats;
+};
+export type GetKnowledgeStatsApiArg = void;
+export type SearchKnowledgeApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: KnowledgeSearchResult;
+};
+export type SearchKnowledgeApiArg = SearchKnowledgeDto;
+export type ListKnowledgeNotesApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: KnowledgeNoteItem[];
+  meta: PaginationMetaDto;
+};
+export type ListKnowledgeNotesApiArg = {
+  page?: number;
+  limit?: number;
+  /** Tìm theo tiêu đề (không phân biệt hoa thường) */
+  q?: string;
+  category?: KnowledgeNoteCategory;
+  skill?: Skill;
+  status?: KnowledgeNoteStatus;
+};
+export type CreateKnowledgeNoteApiResponse = /** status 201 Thành công */ {
+  success: true;
+  status: number;
+  data: KnowledgeNoteDetail;
+};
+export type CreateKnowledgeNoteApiArg = CreateKnowledgeNoteDto;
+export type GetKnowledgeNoteApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: KnowledgeNoteDetail;
+};
+export type GetKnowledgeNoteApiArg = string;
+export type UpdateKnowledgeNoteApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: KnowledgeNoteDetail;
+};
+export type UpdateKnowledgeNoteApiArg = {
+  id: string;
+  updateKnowledgeNoteDto: UpdateKnowledgeNoteDto;
+};
+export type DeleteKnowledgeNoteApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: object | null;
+};
+export type DeleteKnowledgeNoteApiArg = string;
+export type RetryKnowledgeNoteApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: KnowledgeNoteDetail;
+};
+export type RetryKnowledgeNoteApiArg = string;
 export type ListAdminUsersApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -2476,7 +2606,8 @@ export type ErrorCode =
   | 'TEACHER_APPLICATION_ALREADY_REVIEWED'
   | 'TEACHER_APPLICATION_EMAIL_UNVERIFIED'
   | 'TEACHER_APPLICATION_PENDING_EXISTS'
-  | 'TEACHER_APPLICATION_NOT_RESUBMITTABLE';
+  | 'TEACHER_APPLICATION_NOT_RESUBMITTABLE'
+  | 'KNOWLEDGE_NOTE_NOT_FOUND';
 export type FieldErrorDto = {
   /** Trường lỗi, trường lồng nhau dạng address.city */
   field: string;
@@ -4523,6 +4654,91 @@ export type PracticeSetDiscarded = {
   /** true: bộ chưa nộp lần nào nên bị xóa · false: bộ đã nộp trước đó, chỉ hủy bài làm lại đang dở */
   removed: boolean;
 };
+export type KnowledgeStats = {
+  /** Tổng số ghi chú */
+  notes: number;
+  ready: number;
+  processing: number;
+  failed: number;
+  disabled: number;
+  /** Lời giải thích câu hỏi đã có trong kho */
+  explanations: number;
+};
+export type KnowledgeSearchHit = {
+  noteId: string;
+  title: string;
+  /** Đoạn khớp với câu hỏi */
+  content: string;
+  /** Mức liên quan, càng gần 1 càng liên quan */
+  similarity: number;
+  /** Vượt ngưỡng: chatbot sẽ dùng đoạn này */
+  relevant: boolean;
+};
+export type KnowledgeSearchResult = {
+  /** Ngưỡng liên quan đang dùng */
+  minSimilarity: number;
+  /** Liên quan nhất trước, tối đa 4 đoạn */
+  hits: KnowledgeSearchHit[];
+};
+export type SearchKnowledgeDto = {
+  question: string;
+};
+export type KnowledgeNoteCategory = 'GRAMMAR' | 'VOCABULARY' | 'STRATEGY';
+export type KnowledgeNoteStatus = 'PROCESSING' | 'READY' | 'FAILED' | 'DISABLED';
+export type KnowledgeNoteItem = {
+  id: string;
+  title: string;
+  category: KnowledgeNoteCategory;
+  /** null: dùng chung */
+  skill: Skill | null;
+  part: number | null;
+  /** false: chatbot không dùng */
+  isActive: boolean;
+  /** PROCESSING: chờ tạo vector · READY: chatbot tìm thấy được · FAILED: tự thử lại */
+  status: KnowledgeNoteStatus;
+  /** Gửi lại trong PATCH để kiểm tra xung đột */
+  updatedAt: string;
+};
+export type KnowledgeNoteDetail = {
+  id: string;
+  title: string;
+  category: KnowledgeNoteCategory;
+  /** null: dùng chung */
+  skill: Skill | null;
+  part: number | null;
+  /** false: chatbot không dùng */
+  isActive: boolean;
+  /** PROCESSING: chờ tạo vector · READY: chatbot tìm thấy được · FAILED: tự thử lại */
+  status: KnowledgeNoteStatus;
+  /** Gửi lại trong PATCH để kiểm tra xung đột */
+  updatedAt: string;
+  content: string;
+  createdAt: string;
+};
+export type CreateKnowledgeNoteDto = {
+  title: string;
+  category: KnowledgeNoteCategory;
+  /** null: dùng chung */
+  skill?: Skill | null;
+  /** Phải thuộc kỹ năng đã chọn */
+  part?: number | null;
+  content: string;
+  /** false: lưu nhưng chatbot chưa dùng */
+  isActive?: boolean;
+};
+export type UpdateKnowledgeNoteDto = {
+  title?: string;
+  category?: KnowledgeNoteCategory;
+  /** null: dùng chung */
+  skill?: Skill | null;
+  /** Phải thuộc kỹ năng đã chọn */
+  part?: number | null;
+  content?: string;
+  /** false: lưu nhưng chatbot chưa dùng */
+  isActive?: boolean;
+  /** updatedAt nhận được lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
+  updatedAt: string;
+};
 export type ManagedRole = 'STUDENT' | 'TEACHER';
 export type AdminUserListItem = {
   id: string;
@@ -5318,7 +5534,8 @@ export type PermissionModule =
   | 'audit-log'
   | 'subject'
   | 'statistic'
-  | 'report';
+  | 'report'
+  | 'knowledge';
 export type PermissionCell = {
   action: PermissionAction;
   /** null: hành động không áp dụng cho phân hệ (ô hiện mờ) */
@@ -5527,6 +5744,14 @@ export const {
   useCreatePracticeSetMutation,
   useListPracticeSetsQuery,
   useDiscardPracticeSetMutation,
+  useGetKnowledgeStatsQuery,
+  useSearchKnowledgeMutation,
+  useListKnowledgeNotesQuery,
+  useCreateKnowledgeNoteMutation,
+  useGetKnowledgeNoteQuery,
+  useUpdateKnowledgeNoteMutation,
+  useDeleteKnowledgeNoteMutation,
+  useRetryKnowledgeNoteMutation,
   useListAdminUsersQuery,
   useExportAdminUsersMutation,
   useGetAdminUserQuery,

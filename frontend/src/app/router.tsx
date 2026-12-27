@@ -423,6 +423,27 @@ export const router = createBrowserRouter([
                 ),
               },
               {
+                path: 'knowledge',
+                ...lazyPage(
+                  () => import('@/features/admin-knowledge/pages/AdminKnowledgePage'),
+                  'AdminKnowledgePage',
+                ),
+              },
+              {
+                path: 'knowledge/new',
+                ...lazyPage(
+                  () => import('@/features/admin-knowledge/pages/AdminKnowledgeNotePage'),
+                  'AdminKnowledgeNotePage',
+                ),
+              },
+              {
+                path: 'knowledge/:id',
+                ...lazyPage(
+                  () => import('@/features/admin-knowledge/pages/AdminKnowledgeNotePage'),
+                  'AdminKnowledgeNotePage',
+                ),
+              },
+              {
                 path: 'roles',
                 ...lazyPage(
                   () => import('@/features/admin-roles/pages/AdminRolesPage'),

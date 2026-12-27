@@ -122,7 +122,8 @@ export class AiGateway {
     const key = embeddingBudgetKey(pacificDay(now));
     // Dữ liệu mẫu không gọi Google nên không tính lượt
     const counted = !this.usesFake;
-    if (counted && !(await this.quota.take(key, EMBEDDING_DAILY_BUDGET, amount))) {
+    const limit = Math.min(request.dailyCap ?? EMBEDDING_DAILY_BUDGET, EMBEDDING_DAILY_BUDGET);
+    if (counted && !(await this.quota.take(key, limit, amount))) {
       throw new AppException(ErrorCode.AI_UNAVAILABLE, 'Đã dùng hết lượt tạo vector hôm nay', {
         resetAt: nextPacificMidnight(now).toISOString(),
       });

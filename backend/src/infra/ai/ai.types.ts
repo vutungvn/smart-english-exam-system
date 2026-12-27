@@ -39,6 +39,8 @@ export interface AiEmbedRequest {
   /** document: đoạn trong kho kiến thức; query: câu hỏi dùng để tìm */
   kind: 'document' | 'query';
   items: AiEmbedItem[];
+  /** Chỉ gọi khi tổng số đoạn trong ngày chưa vượt mức này (mặc định: hết hạn mức chung) */
+  dailyCap?: number;
   /** Người dùng gây ra lượt gọi; null khi hệ thống tự gọi */
   userId: string | null;
 }

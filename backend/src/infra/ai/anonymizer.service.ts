@@ -4,6 +4,10 @@ import { ErrorCode } from '../../common/errors/error-codes.js';
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 const EMAIL = /[^\s@"]+@[^\s@"]+\.[^\s@"]+/;
+/** Email trong câu người dùng gõ: không ăn cả dấu câu đứng liền sau */
+const TYPED_EMAIL = /[^\s@"<>(),;:]+@[^\s@"<>(),;:]+\.[\p{L}\d]+/gu;
+/** Số điện thoại Việt Nam: 0 hoặc +84, rồi 8–10 chữ số, có thể cách bằng dấu cách, chấm, gạch */
+const PHONE = /(?<![\d.])(?:\+?84|0)(?:[\s.-]?\d){8,10}(?!\d)/g;
 
 /** Danh sách mã tạm và cách đổi qua lại với giá trị thật */
 export interface Pseudonyms<T> {
@@ -25,6 +29,14 @@ export class AnonymizerService {
     const codes = items.map((_, index) => `${prefix}${index + 1}`);
     const byCode = new Map(codes.map((code, index) => [code, items[index]]));
     return { codes, resolve: (code) => byCode.get(code) };
+  }
+
+  /** Che email, số điện thoại, mã định danh trong nội dung người dùng tự gõ, giữ nguyên phần còn lại */
+  maskContacts(text: string): string {
+    return text
+      .replace(TYPED_EMAIL, '[email]')
+      .replace(new RegExp(UUID, 'gi'), '[mã]')
+      .replace(PHONE, '[số điện thoại]');
   }
 
   /**

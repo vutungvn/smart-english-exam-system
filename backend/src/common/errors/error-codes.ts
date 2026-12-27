@@ -140,6 +140,9 @@ export const ErrorCode = {
   TEACHER_APPLICATION_EMAIL_UNVERIFIED: 'TEACHER_APPLICATION_EMAIL_UNVERIFIED',
   TEACHER_APPLICATION_PENDING_EXISTS: 'TEACHER_APPLICATION_PENDING_EXISTS',
   TEACHER_APPLICATION_NOT_RESUBMITTABLE: 'TEACHER_APPLICATION_NOT_RESUBMITTABLE',
+
+  // Kho kiến thức của chatbot
+  KNOWLEDGE_NOTE_NOT_FOUND: 'KNOWLEDGE_NOTE_NOT_FOUND',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -579,6 +582,10 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorDefinition> = {
   [ErrorCode.TEACHER_APPLICATION_NOT_RESUBMITTABLE]: {
     status: HttpStatus.CONFLICT,
     message: 'Chỉ gửi lại được khi hồ sơ gần nhất bị từ chối',
+  },
+  [ErrorCode.KNOWLEDGE_NOTE_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Không tìm thấy ghi chú',
   },
 };
 

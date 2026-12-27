@@ -22,6 +22,7 @@ export const PermissionModule = {
   SUBJECT: 'subject',
   STATISTIC: 'statistic',
   REPORT: 'report',
+  KNOWLEDGE: 'knowledge',
 } as const;
 
 export type PermissionModule = (typeof PermissionModule)[keyof typeof PermissionModule];
@@ -176,6 +177,13 @@ export const PERMISSION_CATALOG: PermissionModuleDef[] = [
     label: 'Báo cáo',
     description: 'Báo cáo hoạt động học viên, sử dụng nội dung, nội dung AI và xuất CSV/Excel',
     actions: [VIEW],
+  },
+  {
+    module: PermissionModule.KNOWLEDGE,
+    role: RoleCode.ADMIN,
+    label: 'Kho kiến thức',
+    description: 'Ghi chú ngữ pháp, từ vựng, chiến lược làm bài mà chatbot dùng để trả lời',
+    actions: [VIEW, CREATE, UPDATE, DELETE],
   },
 ];
 

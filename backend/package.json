@@ -28,7 +28,8 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed/index.ts",
     "user:create": "tsx prisma/seed/create-user.ts",
-    "openapi:export": "nest build && node dist/openapi-export.js"
+    "openapi:export": "nest build && node dist/openapi-export.js",
+    "knowledge:eval": "nest build && node dist/knowledge-eval.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1149.0",

@@ -249,6 +249,15 @@ describe('AiGateway.embed', () => {
     expect(quota.total('ai:embedding:')).toBe(0);
   });
 
+  it('mức riêng (dailyCap) chỉ chặn nơi gọi đó, nơi khác vẫn dùng tới hạn mức chung', async () => {
+    const { gateway, provider } = setup([]);
+    provider.embedReplies = [[vector(), vector()]];
+    await expect(
+      gateway.embed({ kind: 'document', items, userId: null, dailyCap: 1 }),
+    ).rejects.toMatchObject({ code: ErrorCode.AI_UNAVAILABLE });
+    await expect(gateway.embed({ kind: 'document', items, userId: null })).resolves.toHaveLength(2);
+  });
+
   it('model gộp nhiều đoạn thành một vector thì báo lỗi, không lưu nhầm', async () => {
     const { gateway, provider, statuses } = setup([]);
     provider.embedReplies = [[vector()]];

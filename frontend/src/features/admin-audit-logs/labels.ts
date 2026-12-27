@@ -82,6 +82,9 @@ const FIELD_LABELS: Record<string, string> = {
   parts: 'Part',
   description: 'Mô tả',
   subject: 'Chương trình thi',
+  // Ghi chú kiến thức
+  title: 'Tiêu đề',
+  content: 'Nội dung',
   // Cấu hình hệ thống
   listening: 'Bảng Listening',
   reading: 'Bảng Reading',
@@ -128,6 +131,9 @@ const VALUE_LABELS: Record<string, string> = {
   READING: 'Reading',
   SPEAKING: 'Speaking',
   WRITING: 'Writing',
+  GRAMMAR: 'Ngữ pháp',
+  VOCABULARY: 'Từ vựng',
+  STRATEGY: 'Chiến lược làm bài',
   scoring: 'Quy đổi điểm',
   ai: 'Hạn mức AI',
   recording: 'Ghi âm Speaking',
