@@ -6,6 +6,7 @@ import { ChatContextService } from './chat-context.service.js';
 import { ChatConversationsService } from './chat-conversations.service.js';
 import { ChatLiveReplies } from './chat-live-replies.js';
 import { ChatLockService } from './chat-lock.service.js';
+import { ChatPapersService } from './chat-papers.service.js';
 import { ChatRepliesService } from './chat-replies.service.js';
 import { ChatSourcesService } from './chat-sources.service.js';
 import { ChatGateway } from './chat.gateway.js';
@@ -20,6 +21,7 @@ import { ChatGateway } from './chat.gateway.js';
     ChatRepliesService,
     ChatContextService,
     ChatSourcesService,
+    ChatPapersService,
     ChatLockService,
     ChatLiveReplies,
     ChatGateway,

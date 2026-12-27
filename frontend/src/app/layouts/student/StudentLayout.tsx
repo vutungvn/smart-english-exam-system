@@ -1,5 +1,8 @@
 import { FileText } from 'lucide-react';
-import { PERMISSION } from '@/features/auth/permissions';
+import { useLocation } from 'react-router';
+import { AssistantPanel } from '@/features/ai-chat/AssistantPanel';
+import { ASSISTANT_PATH } from '@/features/ai-chat/chat-meta';
+import { PERMISSION, useHasPermission } from '@/features/auth/permissions';
 import { AppShell } from '../shared/AppShell';
 import { AppTopbar } from '../shared/AppTopbar';
 import type { SearchTarget } from '../shared/TopbarSearch';
@@ -19,6 +22,10 @@ const SEARCH_TARGETS: SearchTarget[] = [
 
 // Khung khu vực học viên `/app/*`
 export function StudentLayout() {
+  const { pathname } = useLocation();
+  const canChat = useHasPermission(PERMISSION.AI_CHAT_VIEW);
+  // Trang trợ giảng đã là khung chat đầy đủ: không cần robot và khung nổi
+  const onAssistantPage = pathname === ASSISTANT_PATH || pathname.startsWith(`${ASSISTANT_PATH}/`);
   return (
     <AppShell
       ariaLabel="Menu học viên"
@@ -27,9 +34,10 @@ export function StudentLayout() {
         <AppTopbar homePath="/app" searchTargets={SEARCH_TARGETS} onOpenSidebar={onOpenSidebar} />
       )}
       // pb chừa chỗ cho nút trợ giảng AI nổi ở góc dưới
-      mainClassName="pb-28"
+      mainClassName={canChat && !onAssistantPage ? 'pb-28' : 'pb-4'}
     >
-      <AiAssistantFab />
+      {canChat && !onAssistantPage && <AiAssistantFab />}
+      {canChat && <AssistantPanel hidden={onAssistantPage} />}
     </AppShell>
   );
 }

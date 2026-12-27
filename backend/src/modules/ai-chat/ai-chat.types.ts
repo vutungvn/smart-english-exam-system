@@ -20,6 +20,14 @@ export class ChatStatus {
 
   @ApiProperty({ type: AiQuota })
   quota: AiQuota;
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description: 'Hội thoại đang có câu trả lời dở; mỗi lúc chỉ trả lời một câu',
+  })
+  activeConversationId: string | null;
 }
 
 export class ChatQuestionRef {
@@ -63,6 +71,19 @@ export class ChatConversationItem {
   lastMessageAt: Date | null;
 }
 
+export class ChatConversationDetail extends ChatConversationItem {
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 112,
+    description: 'Số câu ở trang xem lại; null: hỏi chung',
+  })
+  questionNumber: number | null;
+
+  @ApiProperty({ description: 'true: câu trắc nghiệm học viên đã chọn sai (để gợi ý câu hỏi)' })
+  answeredWrong: boolean;
+}
+
 export class ChatSource {
   @ApiProperty({ enum: KnowledgeSource, enumName: 'KnowledgeSource' })
   source: KnowledgeSource;
@@ -70,7 +91,10 @@ export class ChatSource {
   @ApiProperty({ format: 'uuid', description: 'Id ghi chú hoặc id câu hỏi' })
   id: string;
 
-  @ApiProperty({ example: 'Phân biệt despite và although' })
+  @ApiProperty({
+    example: 'Phân biệt despite và although',
+    description: 'Lời giải thích còn xem được: "Câu 112 · tên đề"',
+  })
   title: string;
 
   @ApiProperty({ description: 'false: tài liệu đã bị tắt, bị xóa hoặc hiện không được xem' })

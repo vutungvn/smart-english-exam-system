@@ -2255,7 +2255,7 @@ export type GetChatStatusApiArg = void;
 export type OpenChatConversationApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
-  data: ChatConversationItem;
+  data: ChatConversationDetail;
 };
 export type OpenChatConversationApiArg = OpenChatConversationDto;
 export type ListChatConversationsApiResponse = /** status 200 Thành công */ {
@@ -2271,7 +2271,7 @@ export type ListChatConversationsApiArg = {
 export type GetChatConversationApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
-  data: ChatConversationItem;
+  data: ChatConversationDetail;
 };
 export type GetChatConversationApiArg = string;
 export type RenameChatConversationApiResponse = /** status 200 Thành công */ {
@@ -4928,12 +4928,35 @@ export type ChatStatus = {
   /** true: chưa có GEMINI_API_KEY, câu trả lời là dữ liệu mẫu */
   simulated: boolean;
   quota: AiQuota;
+  /** Hội thoại đang có câu trả lời dở; mỗi lúc chỉ trả lời một câu */
+  activeConversationId: string | null;
 };
 export type ChatQuestionRef = {
   attemptId: string;
   examQuestionId: string;
   skill: Skill;
   part: number;
+};
+export type ChatConversationDetail = {
+  id: string;
+  /** null: hội thoại chung chưa có tin nào */
+  title: string | null;
+  /** null: hỏi chung */
+  question: ChatQuestionRef | null;
+  /** true: câu này nằm trong bài đang luyện, nộp bài xong mới xem và hỏi tiếp được */
+  locked: boolean;
+  createdAt: string;
+  lastMessageAt: string | null;
+  /** Số câu ở trang xem lại; null: hỏi chung */
+  questionNumber: number | null;
+  /** true: câu trắc nghiệm học viên đã chọn sai (để gợi ý câu hỏi) */
+  answeredWrong: boolean;
+};
+export type OpenChatConversationDto = {
+  /** Bài đã nộp; bỏ trống cả hai trường để hỏi chung */
+  attemptId?: string;
+  /** Câu trong đề của bài làm đó */
+  examQuestionId?: string;
 };
 export type ChatConversationItem = {
   id: string;
@@ -4946,12 +4969,6 @@ export type ChatConversationItem = {
   createdAt: string;
   lastMessageAt: string | null;
 };
-export type OpenChatConversationDto = {
-  /** Bài đã nộp; bỏ trống cả hai trường để hỏi chung */
-  attemptId?: string;
-  /** Câu trong đề của bài làm đó */
-  examQuestionId?: string;
-};
 export type RenameChatConversationDto = {
   title: string;
 };
@@ -4962,6 +4979,7 @@ export type ChatSource = {
   source: KnowledgeSource;
   /** Id ghi chú hoặc id câu hỏi */
   id: string;
+  /** Lời giải thích còn xem được: "Câu 112 · tên đề" */
   title: string;
   /** false: tài liệu đã bị tắt, bị xóa hoặc hiện không được xem */
   available: boolean;

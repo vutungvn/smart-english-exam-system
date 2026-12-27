@@ -3,13 +3,14 @@ import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { Provider } from 'react-redux';
 import { MemoryRouter, type InitialEntry } from 'react-router';
+import { aiChatSlice } from '@/store/slice/ai-chat-slice';
 import { authSlice, type AuthState } from '@/store/slice/auth-slice';
 
-/** Store chỉ có slice auth: guard và trang Đăng nhập chỉ đọc trạng thái đăng nhập, API mock riêng */
+/** Store chỉ có trạng thái phía trình duyệt (đăng nhập, khung chat); API mock riêng */
 export function createTestStore(auth: Partial<AuthState> = {}) {
   const initial: AuthState = { status: 'guest', accessToken: null, user: null, ...auth };
   return configureStore({
-    reducer: { auth: authSlice.reducer },
+    reducer: { auth: authSlice.reducer, aiChat: aiChatSlice.reducer },
     preloadedState: { auth: initial },
   });
 }

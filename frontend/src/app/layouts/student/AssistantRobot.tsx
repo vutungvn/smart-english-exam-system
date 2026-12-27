@@ -218,7 +218,7 @@ export function AssistantRobot({ className }: { className?: string }) {
                     d="M30 30h26L36 98H10Z"
                     fill="#ffffff"
                     opacity="0.09"
-                    className="-translate-x-[70px] motion-safe:animate-robot-sheen"
+                    className="-translate-x-17.5 motion-safe:animate-robot-sheen"
                   />
                 </g>
 
@@ -285,7 +285,7 @@ export function AssistantRobot({ className }: { className?: string }) {
               d={STAR}
               fill={color}
               style={{ animationDelay: delay }}
-              className="origin-[0px_0px] opacity-0 motion-safe:animate-robot-twinkle"
+              className="origin-top-left opacity-0 motion-safe:animate-robot-twinkle"
             />
           </g>
         ))}
@@ -298,7 +298,7 @@ export function AssistantRobot({ className }: { className?: string }) {
               fontWeight="800"
               fill={color}
               style={{ animationDelay: delay }}
-              className="origin-[0px_0px] opacity-0 motion-safe:animate-robot-rise"
+              className="origin-top-left opacity-0 motion-safe:animate-robot-rise"
             >
               {text}
             </text>

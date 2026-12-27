@@ -11,8 +11,8 @@ import { AiGateway } from '../../infra/ai/ai-gateway.service.js';
 import { PrismaService } from '../../infra/prisma/prisma.service.js';
 import { SystemSettingsService } from '../../infra/settings/system-settings.service.js';
 import type { AiQuota } from '../ai-explanations/ai-explanations.types.js';
-import { shuffleSections } from '../attempts/paper-shuffle.js';
 import type {
+  ChatConversationDetail,
   ChatConversationItem,
   ChatMessageItem,
   ChatMessagePage,
@@ -21,6 +21,7 @@ import type {
 } from './ai-chat.types.js';
 import { ChatLiveReplies } from './chat-live-replies.js';
 import { ChatLockService } from './chat-lock.service.js';
+import { ChatPapersService } from './chat-papers.service.js';
 import { titleForQuestion } from './chat-prompt.js';
 import { ChatSourcesService } from './chat-sources.service.js';
 import type { ChatMessagesQueryDto, OpenChatConversationDto } from './dto/ai-chat.dto.js';
@@ -76,14 +77,25 @@ export class ChatConversationsService {
     private readonly locks: ChatLockService,
     private readonly sources: ChatSourcesService,
     private readonly live: ChatLiveReplies,
+    private readonly papers: ChatPapersService,
   ) {}
 
   async status(user: AuthUser): Promise<ChatStatus> {
-    const [lock, quota] = await Promise.all([
+    await this.closeStaleReplies(this.prisma, user.id);
+    const [lock, quota, active] = await Promise.all([
       this.locks.lockOf(user.id, null),
       this.quota(user.id),
+      this.prisma.chatMessage.findFirst({
+        where: { conversation: { studentId: user.id }, status: ChatMessageStatus.STREAMING },
+        select: { conversationId: true },
+      }),
     ]);
-    return { lockedByExam: lock !== null, simulated: this.ai.usesFake, quota };
+    return {
+      lockedByExam: lock !== null,
+      simulated: this.ai.usesFake,
+      quota,
+      activeConversationId: active?.conversationId ?? null,
+    };
   }
 
   async quota(studentId: string): Promise<AiQuota> {
@@ -92,7 +104,7 @@ export class ChatConversationsService {
   }
 
   /** Hỏi về một câu: vào tiếp hội thoại cũ của câu đó. Hỏi chung: dùng lại hội thoại còn trống */
-  async open(dto: OpenChatConversationDto, user: AuthUser): Promise<ChatConversationItem> {
+  async open(dto: OpenChatConversationDto, user: AuthUser): Promise<ChatConversationDetail> {
     if (dto.attemptId && dto.examQuestionId) {
       return this.openForQuestion(dto.attemptId, dto.examQuestionId, user);
     }
@@ -107,7 +119,7 @@ export class ChatConversationsService {
         data: { studentId: user.id },
         select: conversationSelect,
       }));
-    return toItem(row, false);
+    return this.toDetail(row, user.id);
   }
 
   /** Hội thoại đã có tin, mới nhất trước */
@@ -146,8 +158,8 @@ export class ChatConversationsService {
     return row;
   }
 
-  async detail(id: string, user: AuthUser): Promise<ChatConversationItem> {
-    return toItem(await this.owned(id, user), false);
+  async detail(id: string, user: AuthUser): Promise<ChatConversationDetail> {
+    return this.toDetail(await this.owned(id, user), user.id);
   }
 
   async rename(id: string, title: string, user: AuthUser): Promise<ChatConversationItem> {
@@ -218,54 +230,41 @@ export class ChatConversationsService {
     });
   }
 
+  /** Hội thoại đã kiểm tra khóa, kèm số câu và kết quả của câu đang hỏi */
+  private async toDetail(row: ConversationRow, studentId: string): Promise<ChatConversationDetail> {
+    const item = toItem(row, false);
+    if (!item.question) return { ...item, questionNumber: null, answeredWrong: false };
+    const { attemptId, examQuestionId } = item.question;
+    const [papers, answer] = await Promise.all([
+      this.papers.load(studentId, [attemptId]),
+      this.prisma.attemptAnswer.findUnique({
+        where: { attemptId_examQuestionId: { attemptId, examQuestionId } },
+        select: { isCorrect: true },
+      }),
+    ]);
+    const question = papers
+      .get(attemptId)
+      ?.questions.find((entry) => entry.examQuestionId === examQuestionId);
+    return {
+      ...item,
+      questionNumber: question?.number ?? null,
+      answeredWrong: answer?.isCorrect === false,
+    };
+  }
+
   private async openForQuestion(
     attemptId: string,
     examQuestionId: string,
     user: AuthUser,
-  ): Promise<ChatConversationItem> {
-    const attempt = await this.prisma.examAttempt.findFirst({
-      where: { id: attemptId, studentId: user.id },
-      select: {
-        status: true,
-        sectionId: true,
-        exam: {
-          select: {
-            shuffleQuestions: true,
-            sections: {
-              orderBy: { orderIndex: 'asc' },
-              select: {
-                id: true,
-                skill: true,
-                part: true,
-                questions: {
-                  orderBy: { orderIndex: 'asc' },
-                  select: {
-                    id: true,
-                    questionId: true,
-                    question: { select: { group: { select: { id: true } } } },
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    });
+  ): Promise<ChatConversationDetail> {
+    const attempt = (await this.papers.load(user.id, [attemptId])).get(attemptId);
     if (!attempt) throw new AppException(ErrorCode.ATTEMPT_NOT_FOUND);
     if (!SUBMITTED.includes(attempt.status)) {
       throw new AppException(ErrorCode.ATTEMPT_NOT_SUBMITTED);
     }
-
-    // Đánh số như trang xem lại: luyện theo Part thì từ 1, đề đảo câu thì theo thứ tự lúc làm bài
-    const { sections: all, shuffleQuestions } = attempt.exam;
-    const scoped = attempt.sectionId ? all.filter(({ id }) => id === attempt.sectionId) : all;
-    const sections = shuffleQuestions ? shuffleSections(scoped, attemptId) : scoped;
-    const items = sections.flatMap(({ skill, part, questions }) =>
-      questions.map((item) => ({ ...item, skill, part })),
-    );
-    const index = items.findIndex((item) => item.id === examQuestionId);
-    if (index < 0) throw new AppException(ErrorCode.ATTEMPT_QUESTION_NOT_FOUND);
-    const { questionId, skill, part } = items[index];
+    const question = attempt.questions.find((item) => item.examQuestionId === examQuestionId);
+    if (!question) throw new AppException(ErrorCode.ATTEMPT_QUESTION_NOT_FOUND);
+    const { questionId, skill, part, number } = question;
     await this.locks.assertUnlocked(user.id, questionId);
 
     // Hai tab mở cùng lúc: khóa duy nhất (bài làm, câu) bảo đảm chỉ có một hội thoại. Không dùng
@@ -275,7 +274,7 @@ export class ChatConversationsService {
         studentId: user.id,
         attemptId,
         examQuestionId,
-        title: titleForQuestion(skill, part, index + 1),
+        title: titleForQuestion(skill, part, number),
       },
       skipDuplicates: true,
     });
@@ -283,6 +282,6 @@ export class ChatConversationsService {
       where: { attemptId_examQuestionId: { attemptId, examQuestionId } },
       select: conversationSelect,
     });
-    return toItem(row, false);
+    return this.toDetail(row, user.id);
   }
 }

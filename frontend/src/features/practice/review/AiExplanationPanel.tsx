@@ -58,7 +58,7 @@ export function AiExplanationPanel({ attemptId, question, blanks }: AiExplanatio
       <div
         role="status"
         aria-live="polite"
-        className="mt-4 rounded-2xl border border-primary/20 bg-accent/40 px-4 py-3"
+        className="w-full rounded-2xl border border-primary/20 bg-accent/40 px-4 py-3"
       >
         <p className="flex items-center gap-2 text-sm font-semibold text-brand">
           <LoaderCircle className="size-4 animate-spin" />
@@ -81,7 +81,7 @@ export function AiExplanationPanel({ attemptId, question, blanks }: AiExplanatio
       <div
         role="alert"
         className={cn(
-          'mt-4 flex flex-wrap items-start gap-x-3 gap-y-2 rounded-2xl px-4 py-3 text-sm',
+          'flex w-full flex-wrap items-start gap-x-3 gap-y-2 rounded-2xl px-4 py-3 text-sm',
           quotaExceeded
             ? 'bg-warning-soft text-on-warning-soft'
             : 'bg-danger-soft text-destructive',
@@ -104,7 +104,7 @@ export function AiExplanationPanel({ attemptId, question, blanks }: AiExplanatio
   }
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <button
         type="button"
         onClick={() => setRequested(true)}
@@ -145,7 +145,7 @@ function ExplanationView({
   return (
     <section
       aria-label={`Giải thích bằng AI câu ${question.number}`}
-      className="mt-4 rounded-2xl border border-primary/20 bg-accent/40 px-4 py-3 text-sm leading-relaxed"
+      className="w-full rounded-2xl border border-primary/20 bg-accent/40 px-4 py-3 text-sm leading-relaxed"
     >
       <h3 className="flex flex-wrap items-center gap-2 font-semibold text-brand">
         <Sparkles className="size-4" />

@@ -20,9 +20,6 @@ import { StudentLayout } from './layouts/student/StudentLayout';
 import { TeacherLayout } from './layouts/teacher/TeacherLayout';
 import { AdminLayout } from './layouts/admin/AdminLayout';
 
-// TẠM: các mục menu học viên chưa làm, hiện trang "đang phát triển" trong layout
-const STUDENT_PLACEHOLDERS = [{ path: 'assistant', title: 'Trợ giảng AI' }];
-
 /**
  * Tải chậm một trang: mỗi trang thành một chunk riêng, chỉ tải khi vào route đó, để bundle chính
  * (landing, trang auth) không phải kéo theo code khu học viên/giáo viên/quản trị. Dùng `...lazyPage()`
@@ -178,10 +175,16 @@ export const router = createBrowserRouter([
                   'ChangePasswordPage',
                 ),
               },
-              ...STUDENT_PLACEHOLDERS.map(({ path, title }) => ({
-                path,
-                element: <ComingSoonPage title={title} backTo="/app" />,
-              })),
+              withPermission(PERMISSION.AI_CHAT_VIEW, [
+                {
+                  // Có hoặc không có mã hội thoại đều là một trang, chuyển qua lại không dựng lại
+                  path: 'assistant/:id?',
+                  ...lazyPage(
+                    () => import('@/features/ai-chat/pages/AssistantPage'),
+                    'AssistantPage',
+                  ),
+                },
+              ]),
             ],
           },
         ],

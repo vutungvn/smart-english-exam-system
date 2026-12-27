@@ -9,6 +9,9 @@ export const attemptPath = (id: string) => `/app/attempts/${id}`;
 export const attemptResultPath = (id: string) => `/app/attempts/${id}/result`;
 /** Xem lại đáp án từng câu của bài đã nộp (SPRINT-55) */
 export const attemptReviewPath = (id: string) => `/app/attempts/${id}/review`;
+/** Mở trang xem lại đúng một câu (nguồn tham khảo, thẻ câu của trợ giảng AI) */
+export const reviewQuestionPath = (id: string, examQuestionId: string) =>
+  `${attemptReviewPath(id)}?q=${examQuestionId}`;
 /** Lịch sử làm bài: mục "Kết quả & xem lại" trên sidebar */
 export const RESULTS_PATH = '/app/results';
 export const resultsPath = (examId?: string) =>

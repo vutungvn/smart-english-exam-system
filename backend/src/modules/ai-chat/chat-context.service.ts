@@ -5,6 +5,7 @@ import {
   ChatRole,
   Grader,
   QuestionType,
+  Skill,
 } from '../../generated/prisma/enums.js';
 import type { AiAttachment, AiChatTurn } from '../../infra/ai/ai.types.js';
 import { AnonymizerService } from '../../infra/ai/anonymizer.service.js';
@@ -18,13 +19,17 @@ import {
 } from '../assessments/assessments.service.js';
 import { KnowledgeSearchService } from '../knowledge/knowledge-search.service.js';
 import type { StoredSource } from './ai-chat.types.js';
+import { ChatPapersService } from './chat-papers.service.js';
 import {
   chatTurns,
   choiceContext,
   HISTORY_EXCHANGES,
   needsDocuments,
+  numberBlanks,
   openAnswerContext,
   searchContext,
+  withoutBlankOrder,
+  type PaperPosition,
 } from './chat-prompt.js';
 import { toStoredSources } from './chat-sources.service.js';
 
@@ -41,6 +46,8 @@ interface QuestionContext {
   summary: string;
   text: string;
   image: AiAttachment | null;
+  /** Số câu các chỗ trống nếu câu này cùng đoạn Part 6 với câu đang xem */
+  blanksOf: (questionId: string) => readonly number[] | undefined;
 }
 
 /**
@@ -54,6 +61,7 @@ export class ChatContextService {
     private readonly storage: StorageService,
     private readonly knowledge: KnowledgeSearchService,
     private readonly anonymizer: AnonymizerService,
+    private readonly papers: ChatPapersService,
   ) {}
 
   async build(input: {
@@ -71,7 +79,7 @@ export class ChatContextService {
       }),
       this.history(conversation.id, message.seq),
       conversation.attemptId && conversation.examQuestionId
-        ? this.question(conversation.attemptId, conversation.examQuestionId)
+        ? this.question(studentId, conversation.attemptId, conversation.examQuestionId)
         : null,
     ]);
     const mask = (text: string) =>
@@ -89,7 +97,14 @@ export class ChatContextService {
     const messages = chatTurns({
       history,
       questionContext: question?.text ?? null,
-      documents: hits,
+      documents: hits.map(({ title, content, questionId }) => {
+        if (!questionId) return { title, content };
+        const blanks = question?.blanksOf(questionId);
+        return {
+          title,
+          content: blanks ? numberBlanks(content, blanks) : withoutBlankOrder(content),
+        };
+      }),
       message: message.content,
     });
     return {
@@ -123,7 +138,31 @@ export class ChatContextService {
       .map((row) => ({ question: row.content, answer: row.reply?.content ?? '' }));
   }
 
-  private async question(attemptId: string, examQuestionId: string): Promise<QuestionContext> {
+  /** Số câu trên đề; Part 6 thêm số câu của các chỗ trống cùng đoạn */
+  private async positionOf(studentId: string, attemptId: string, examQuestionId: string) {
+    const paper = (await this.papers.load(studentId, [attemptId])).get(attemptId);
+    const question = paper?.questions.find((item) => item.examQuestionId === examQuestionId);
+    const isBlank = question?.groupId && question.skill === Skill.READING && question.part === 6;
+    const block = isBlank
+      ? (paper?.questions.filter((item) => item.groupId === question.groupId) ?? [])
+      : [];
+    const position: PaperPosition = {
+      number: question?.number ?? null,
+      blanks: block.map((item) => item.number),
+    };
+    const siblings = new Set(block.map((item) => item.questionId));
+    return {
+      position,
+      blanksOf: (questionId: string) => (siblings.has(questionId) ? position.blanks : undefined),
+    };
+  }
+
+  private async question(
+    studentId: string,
+    attemptId: string,
+    examQuestionId: string,
+  ): Promise<QuestionContext> {
+    const { position, blanksOf } = await this.positionOf(studentId, attemptId, examQuestionId);
     const { question, answers } = await this.prisma.examQuestion.findUniqueOrThrow({
       where: { id: examQuestionId },
       select: {
@@ -158,14 +197,17 @@ export class ChatContextService {
     });
     const answer = answers.at(0);
     const image = await loadQuestionImage(this.storage, question);
-    const base = { questionId: question.id, summary: question.content, image };
+    const base = { questionId: question.id, summary: question.content, image, blanksOf };
 
     if (
       question.type === QuestionType.SINGLE_CHOICE ||
       question.type === QuestionType.MULTIPLE_CHOICE
     ) {
       const selected = question.options.find(({ id }) => id === answer?.selectedOptionId);
-      return { ...base, text: choiceContext(question, selected?.label ?? null, image !== null) };
+      return {
+        ...base,
+        text: choiceContext(question, selected?.label ?? null, image !== null, position),
+      };
     }
 
     const row = effectiveAssessment(answer?.assessments ?? []);
@@ -185,6 +227,7 @@ export class ChatContextService {
         assessment,
       },
       image !== null,
+      position.number,
     );
     return { ...base, text };
   }

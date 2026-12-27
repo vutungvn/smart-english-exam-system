@@ -29,6 +29,7 @@ import type { WithMeta } from '../../common/types/api-response.js';
 import type { AuthUser } from '../../common/types/auth-user.js';
 import { PermissionAction } from '../../generated/prisma/enums.js';
 import {
+  ChatConversationDetail,
   ChatConversationItem,
   ChatExchange,
   ChatMessageItem,
@@ -82,7 +83,7 @@ export class AiChatController {
       'Có attemptId và examQuestionId: hỏi về một câu của bài đã nộp, mở lại thì vào tiếp hội thoại ' +
       'cũ của câu đó. Bỏ trống: hỏi chung, dùng lại hội thoại chưa có tin nào nếu còn.',
   })
-  @ApiEnvelope(ChatConversationItem)
+  @ApiEnvelope(ChatConversationDetail)
   @ApiErrors(
     ErrorCode.ATTEMPT_NOT_FOUND,
     ErrorCode.ATTEMPT_NOT_SUBMITTED,
@@ -92,7 +93,7 @@ export class AiChatController {
   openChatConversation(
     @Body() dto: OpenChatConversationDto,
     @CurrentUser() user: AuthUser,
-  ): Promise<ChatConversationItem> {
+  ): Promise<ChatConversationDetail> {
     return this.conversations.open(dto, user);
   }
 
@@ -114,12 +115,12 @@ export class AiChatController {
   @Get('conversations/:id')
   @RequirePermission(PermissionModule.AI_CHAT, PermissionAction.VIEW)
   @ApiOperation({ summary: 'Thông tin một hội thoại' })
-  @ApiEnvelope(ChatConversationItem)
+  @ApiEnvelope(ChatConversationDetail)
   @ApiErrors(ErrorCode.CHAT_CONVERSATION_NOT_FOUND, ...LOCKS)
   getChatConversation(
     @ConversationId() id: string,
     @CurrentUser() user: AuthUser,
-  ): Promise<ChatConversationItem> {
+  ): Promise<ChatConversationDetail> {
     return this.conversations.detail(id, user);
   }
 

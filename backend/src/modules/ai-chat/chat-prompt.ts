@@ -51,26 +51,75 @@ export interface OpenAnswerSource {
   > | null;
 }
 
+/** Vị trí của câu trên đề học viên đang xem */
+export interface PaperPosition {
+  number: number | null;
+  /** Reading Part 6: số câu của các chỗ trống theo thứ tự trong đoạn; câu khác để rỗng */
+  blanks: readonly number[];
+}
+
+function positionLines(number: number | null): string[] {
+  return number === null ? [] : [`Question number on the student's paper: ${number}`];
+}
+
+const BLANK_NOTE =
+  'Each blank in the passage is marked with its question number on the paper, e.g. [132]. ' +
+  'When you mention a blank, use that number without brackets, e.g. "chỗ trống 132".';
+
+/** Đổi dấu [n] (thứ tự trong đoạn) của Part 6 sang số câu học viên thấy trên đề */
+export function numberBlanks(text: string, numbers: readonly number[]): string {
+  return text.replace(/\[(\d+)\]/g, (match, order: string) => {
+    const number = numbers.at(Number(order) - 1);
+    return Number(order) > 0 && number !== undefined ? `[${number}]` : match;
+  });
+}
+
+/** Lời giải thích Part 6 của đoạn khác: [n] không ứng với gì trên màn hình nên bỏ số */
+export function withoutBlankOrder(text: string): string {
+  return text.replace(/(chỗ trống|blank)\s*\[\d+\]/giu, '$1');
+}
+
 /** Câu Listening, Reading: đề, đáp án, giải thích và lựa chọn của học viên */
 export function choiceContext(
   source: ExplainSource,
   selected: string | null,
   hasImage: boolean,
+  paper: PaperPosition = { number: null, blanks: [] },
 ): string {
+  const fill = (text: string) => numberBlanks(text, paper.blanks);
+  const passage = source.group?.passage;
+  const numbered = paper.blanks.length
+    ? {
+        ...source,
+        content: fill(source.content),
+        explanation: source.explanation && fill(source.explanation),
+        group: source.group && { ...source.group, passage: passage ? fill(passage) : null },
+      }
+    : source;
   const correct = source.options.find((option) => option.isCorrect)?.label;
   const answer =
     selected === null
       ? 'The student left this question blank (no option selected).'
       : `The student chose: ${selected} (${selected === correct ? 'correct' : 'incorrect'}).`;
-  return [explanationPrompt(source, hasImage), '', answer].join('\n');
+  return [
+    ...positionLines(paper.number),
+    explanationPrompt(numbered, hasImage, paper.blanks.length ? BLANK_NOTE : undefined),
+    '',
+    answer,
+  ].join('\n');
 }
 
 /** Câu Speaking, Writing: đề, bài làm, điểm và nhận xét. Bài nói chỉ gửi phần đã chép ra chữ */
-export function openAnswerContext(source: OpenAnswerSource, hasImage: boolean): string {
+export function openAnswerContext(
+  source: OpenAnswerSource,
+  hasImage: boolean,
+  number: number | null = null,
+): string {
   const { assessment } = source;
   const graded = assessment?.status === 'DONE';
   const rule = findPartRule(source.skill, source.part);
   const lines = [
+    ...positionLines(number),
     `Question type: TOEIC ${rule ? describePart(rule) : `${source.skill} Part ${source.part}`}`,
   ];
   if (hasImage) lines.push('The photo or graphic of the question is attached.');

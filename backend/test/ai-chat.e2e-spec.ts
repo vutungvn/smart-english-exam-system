@@ -12,6 +12,7 @@ import type { AiProviderStreamRequest, AiStreamChunk } from '../src/infra/ai/ai.
 import type { PrismaService } from '../src/infra/prisma/prisma.service.js';
 import { SETTING_DEFAULTS } from '../src/infra/settings/settings.schema.js';
 import type {
+  ChatConversationDetail,
   ChatConversationItem,
   ChatEvents,
   ChatExchange,
@@ -20,7 +21,7 @@ import type {
   ChatNoteSource,
   ChatStatus,
 } from '../src/modules/ai-chat/ai-chat.types.js';
-import type { AttemptDetail } from '../src/modules/attempts/attempts.types.js';
+import type { AttemptDetail, AttemptReview } from '../src/modules/attempts/attempts.types.js';
 import { TokenService } from '../src/modules/auth/token.service.js';
 import { KnowledgeIndexService } from '../src/modules/knowledge/knowledge-index.service.js';
 import {
@@ -125,10 +126,10 @@ describe('Trợ giảng AI: /ai/chat và Socket.IO /chat (e2e)', () => {
   const forever = () => new Promise(() => {});
   const refused = () => new AiProviderError('sai yêu cầu', 400);
 
-  async function open(client: Client, body: object = {}): Promise<ChatConversationItem> {
+  async function open(client: Client, body: object = {}): Promise<ChatConversationDetail> {
     const res = await client.post('/ai/chat/conversations', body);
     expect(res.status).toBe(200);
-    return data<ChatConversationItem>(res);
+    return data<ChatConversationDetail>(res);
   }
 
   const post = (
@@ -274,6 +275,8 @@ describe('Trợ giảng AI: /ai/chat và Socket.IO /chat (e2e)', () => {
       expect(first).toMatchObject({
         title: 'Reading Part 5 – Câu 3',
         question: { ...body, skill: 'READING', part: 5 },
+        questionNumber: 3,
+        answeredWrong: false,
       });
       expect(second.id).toBe(first.id);
     });
@@ -356,7 +359,10 @@ describe('Trợ giảng AI: /ai/chat và Socket.IO /chat (e2e)', () => {
       const busy = await post(client, second.id);
       expect(busy.status).toBe(409);
       expect(errorOf(busy).code).toBe('CHAT_REPLY_IN_PROGRESS');
-      expect(await used(client)).toBe(1);
+      expect(data<ChatStatus>(await client.get('/ai/chat/status'))).toMatchObject({
+        activeConversationId: id,
+        quota: { used: 1 },
+      });
 
       // Mở tab mới giữa chừng: thấy ngay phần đã có, không phải chờ nhịp lưu
       await vi.waitFor(async () => {
@@ -546,9 +552,74 @@ describe('Trợ giảng AI: /ai/chat và Socket.IO /chat (e2e)', () => {
       expect(lastText(requests)).toContain('Correct answer: A');
       expect(lastText(requests)).toMatch(/The student chose: [BCD] \(incorrect\)/);
       const second = await open(client, { attemptId, examQuestionId: blank.examQuestionId });
+      expect([first.answeredWrong, second.answeredWrong]).toEqual([true, false]);
       await ask(client, second.id, 'Giải thích giúp em');
       expect(lastText(requests)).toContain('E2E question 2');
       expect(lastText(requests)).toContain('left this question blank');
+    });
+
+    it('Part 6 của đề đảo câu: gọi chỗ trống bằng đúng số câu học viên thấy', async () => {
+      const { client } = await newStudent();
+      const shuffled = await createExam(prisma, teacherId, { shuffleQuestions: true });
+      const { topicId } = await prisma.question.findFirstOrThrow({ select: { topicId: true } });
+      const section = await prisma.examSection.create({
+        data: { examId: shuffled.examId, skill: 'READING', part: 6, orderIndex: 600 },
+      });
+      for (const block of [0, 1, 2]) {
+        const group = await prisma.questionGroup.create({
+          data: {
+            topicId,
+            authorId: teacherId,
+            skill: 'READING',
+            part: 6,
+            status: 'ACTIVE',
+            passage: `Passage ${block}: [1] and [2].`,
+          },
+        });
+        for (const order of [1, 2]) {
+          const { id: questionId } = await prisma.question.create({
+            data: {
+              topicId,
+              authorId: teacherId,
+              groupId: group.id,
+              orderInGroup: order,
+              type: 'SINGLE_CHOICE',
+              skill: 'READING',
+              part: 6,
+              difficulty: 'EASY',
+              status: 'ACTIVE',
+              content: `Choose for blank [${order}].`,
+              options: {
+                create: ['A', 'B', 'C', 'D'].map((label, orderIndex) => ({
+                  label,
+                  content: label,
+                  isCorrect: orderIndex === 0,
+                  orderIndex,
+                })),
+              },
+            },
+          });
+          await prisma.examQuestion.create({
+            data: { sectionId: section.id, questionId, orderIndex: block * 2 + order },
+          });
+        }
+      }
+      const attemptId = await submitted(client, shuffled);
+      const review = data<AttemptReview>(await client.get(`/attempts/${attemptId}/review`));
+      const part6 = review.sections.find((item) => item.part === 6);
+      const requests = script();
+      for (const block of part6?.blocks ?? []) {
+        const [first, second] = block.questions;
+        const { id, questionNumber } = await open(client, {
+          attemptId,
+          examQuestionId: second.examQuestionId,
+        });
+        expect(questionNumber).toBe(second.number);
+        await ask(client, id, 'Vì sao?');
+        expect(lastText(requests)).toContain(`: [${first.number}] and [${second.number}].`);
+        expect(lastText(requests)).toContain(`Choose for blank [${second.number}].`);
+      }
+      expect(part6?.blocks).toHaveLength(3);
     });
 
     it('Writing: có bài viết và điểm; che tên, email, số điện thoại của học viên', async () => {
@@ -660,11 +731,15 @@ describe('Trợ giảng AI: /ai/chat và Socket.IO /chat (e2e)', () => {
       const { id } = await open(student.client, { attemptId, examQuestionId });
       await ask(student.client, id, 'E2E question The report ready');
       const { sources } = (await page(student.client, id)).items[1];
+      const { title } = await prisma.exam.findUniqueOrThrow({ where: { id: exam.examId } });
       const explained = sources.filter((source) => source.source === 'EXPLANATION');
       expect(explained.length).toBeGreaterThan(0);
       for (const source of explained) {
         expect(source).toMatchObject({ available: true, attemptId });
         expect(source.examQuestionId).not.toBe(examQuestionId);
+        const number =
+          exam.questions.findIndex((item) => item.examQuestionId === source.examQuestionId) + 1;
+        expect(source.title).toBe(`Câu ${number} · ${title}`);
       }
     });
 

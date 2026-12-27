@@ -4,10 +4,12 @@ import {
   chatTurns,
   choiceContext,
   needsDocuments,
+  numberBlanks,
   openAnswerContext,
   searchContext,
   titleForQuestion,
   titleFromMessage,
+  withoutBlankOrder,
   type OpenAnswerSource,
 } from './chat-prompt.js';
 
@@ -54,6 +56,29 @@ describe('Ngữ cảnh câu hỏi', () => {
     expect(text).toContain('The student chose: B (incorrect).');
     expect(choiceContext(choice, 'A', false)).toContain('The student chose: A (correct).');
     expect(choiceContext(choice, null, false)).toContain('left this question blank');
+  });
+
+  it('Part 6: chỗ trống ghi theo số câu trên đề, không theo thứ tự trong đoạn', () => {
+    const part6: ExplainSource = {
+      ...choice,
+      part: 6,
+      content: 'Chọn phương án cho chỗ trống [2].',
+      explanation: 'Chỗ trống [2] cần động từ.',
+      group: { passage: 'Dear all, [1] we [2] open.', transcript: null, imageKey: null },
+    };
+    const text = choiceContext(part6, 'B', false, { number: 132, blanks: [131, 132] });
+    expect(text).toContain("Question number on the student's paper: 132");
+    expect(text).toContain('Dear all, [131] we [132] open.');
+    expect(text).toContain('cho chỗ trống [132].');
+    expect(text).toContain('Chỗ trống [132] cần động từ.');
+    expect(text).not.toContain('Never write a blank number without the brackets');
+  });
+
+  it('đổi số chỗ trống: bỏ qua dấu không ứng với câu nào; đoạn khác thì bỏ số', () => {
+    expect(numberBlanks('[1] [2] [5] [0]', [131, 132])).toBe('[131] [132] [5] [0]');
+    expect(withoutBlankOrder('Chỗ trống [2] cần danh từ, vị trí [1]')).toBe(
+      'Chỗ trống cần danh từ, vị trí [1]',
+    );
   });
 
   it('Writing đã chấm: có bài viết, điểm, nhận xét, sửa lỗi, bài mẫu', () => {

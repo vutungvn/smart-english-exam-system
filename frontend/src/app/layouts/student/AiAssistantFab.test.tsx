@@ -1,11 +1,12 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeUser } from '@/test/fixtures';
 import { renderWithProviders } from '@/test/render';
+import { panelClosed } from '@/store/slice/ai-chat-slice';
 import { AiAssistantFab } from './AiAssistantFab';
 
 const auth = { status: 'authenticated' as const, user: makeUser({ fullName: 'Vũ Thanh Tùng' }) };
-const render = (route = '/app') => renderWithProviders(<AiAssistantFab />, { auth, route });
+const render = () => renderWithProviders(<AiAssistantFab />, { auth });
 
 beforeEach(() => {
   sessionStorage.clear();
@@ -15,13 +16,20 @@ beforeEach(() => {
 });
 
 describe('AiAssistantFab', () => {
-  it('chào bằng tên gọi và có nút mở trang Trợ giảng AI', () => {
-    render();
+  it('chào bằng tên gọi; bấm nút hoặc robot thì mở khung chat và tự ẩn', () => {
+    const { store, container } = render();
     expect(screen.getByText('Chào Tùng!')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Hỏi trợ giảng AI' })).toHaveAttribute(
-      'href',
-      '/app/assistant',
-    );
+    const button = screen.getByRole('button', { name: 'Hỏi trợ giảng AI' });
+    fireEvent.click(button);
+    expect(store.getState().aiChat.panelOpen).toBe(true);
+    expect(container.firstChild).toHaveClass('invisible');
+
+    act(() => void store.dispatch(panelClosed()));
+    expect(container.firstChild).not.toHaveClass('invisible');
+    fireEvent.click(container.querySelector('button[aria-hidden]')!);
+    expect(store.getState().aiChat.panelOpen).toBe(true);
+    // Đóng khung thì focus về nút chính, không về hình robot (ẩn với bàn phím)
+    expect(button).toHaveFocus();
   });
 
   it('nút X chỉ đóng lời chào, robot vẫn còn; tải lại trang không hiện lại lời chào', () => {
@@ -33,14 +41,14 @@ describe('AiAssistantFab', () => {
     unmount();
     render();
     expect(screen.queryByText('Chào Tùng!')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Hỏi trợ giảng AI' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hỏi trợ giảng AI' })).toBeInTheDocument();
   });
 
   it('đã đóng lời chào thì rê chuột vào robot hiện lại, rời chuột thì ẩn', async () => {
     const { container } = render();
     fireEvent.click(screen.getByRole('button', { name: 'Đóng lời chào' }));
 
-    const robot = container.querySelector('a[aria-hidden]')!;
+    const robot = container.querySelector('button[aria-hidden]')!;
     fireEvent.pointerEnter(robot, { pointerType: 'mouse' });
     expect(screen.getByText('Chào Tùng!')).toBeInTheDocument();
 
@@ -57,10 +65,5 @@ describe('AiAssistantFab', () => {
       return robot.getAttribute('data-effect');
     });
     expect(seen).toEqual(['jump', 'spin', 'dance', 'jump']);
-  });
-
-  it('ẩn ở chính trang Trợ giảng AI', () => {
-    render('/app/assistant');
-    expect(screen.queryByRole('link', { name: 'Hỏi trợ giảng AI' })).not.toBeInTheDocument();
   });
 });

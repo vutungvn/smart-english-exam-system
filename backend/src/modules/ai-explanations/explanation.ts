@@ -86,7 +86,12 @@ export const EXPLANATION_SYSTEM = [
   'Be concise and friendly, no long introduction.',
 ].join('\n');
 
-export function explanationPrompt(source: ExplainSource, hasImage: boolean): string {
+/** `blankNote`: cách gọi chỗ trống Part 6; trợ giảng AI dùng số câu của đề thay cho dấu [n] */
+export function explanationPrompt(
+  source: ExplainSource,
+  hasImage: boolean,
+  blankNote = TEXT_COMPLETION_NOTE,
+): string {
   const rule = findPartRule(source.skill, source.part);
   const lines = [
     `Question type: TOEIC ${rule ? describePart(rule) : `${source.skill} Part ${source.part}`}`,
@@ -94,7 +99,7 @@ export function explanationPrompt(source: ExplainSource, hasImage: boolean): str
   if (source.skill === Skill.LISTENING) {
     lines.push('This is a listening question: the text below was spoken in the audio.');
   }
-  if (source.skill === Skill.READING && source.part === 6) lines.push(TEXT_COMPLETION_NOTE);
+  if (source.skill === Skill.READING && source.part === 6) lines.push(blankNote);
   if (hasImage) lines.push('The photo or graphic of the question is attached.');
   if (source.group?.transcript) lines.push('', 'Audio transcript:', source.group.transcript);
   if (source.group?.passage) lines.push('', 'Passage:', source.group.passage);

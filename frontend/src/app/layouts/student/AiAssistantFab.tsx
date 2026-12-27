@@ -1,15 +1,14 @@
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Sparkles, X } from 'lucide-react';
-import { Link, useLocation } from 'react-router';
-import { useAppSelector } from '@/hooks/hooks';
+import { useAppDispatch, useAppSelector } from '@/hooks/hooks';
 import { cn } from '@/lib/utils';
+import { panelOpened, selectAiChat } from '@/store/slice/ai-chat-slice';
 import { selectCurrentUser } from '@/store/slice/auth-slice';
 import { AssistantRobot } from './AssistantRobot';
 import { TYPE_SPEED, TypedText } from './TypedText';
 
 const INTRO = 'Mình là trợ giảng AI của Smart English Exam. Kẹt câu nào cứ hỏi mình nhé!';
 const TYPE_START = 250; // chờ bong bóng hiện ra rồi mới chạy chữ
-const ASSISTANT_PATH = '/app/assistant';
 const WIDTH = 208; // nút "Hỏi trợ giảng AI", khớp w-52
 const HEIGHT = 56; // khớp h-14
 const ROBOT_HEIGHT = 156; // robot đứng trên nút, khớp h-38 + mt-1
@@ -120,18 +119,20 @@ interface DragState {
 /**
  * Trợ giảng AI nổi trên khu vực học viên: robot, bong bóng lời chào và nút "Hỏi trợ giảng AI". Kéo
  * thả nút hoặc robot tới chỗ bất kỳ, thả ra tự bám mép gần nhất và nhớ vị trí. Bấm (không kéo) thì
- * mở trang Trợ giảng AI. Nút X chỉ đóng lời chào,
- * robot vẫn ở lại; rê chuột vào robot thì lời chào hiện lại, rời chuột thì ẩn.
+ * mở khung chat; khung đang mở thì ẩn đi (vẫn giữ trong trang để đóng khung là focus về đúng nút).
+ * Nút X chỉ đóng lời chào, robot vẫn ở lại; rê chuột vào robot thì lời chào hiện lại, rời chuột thì ẩn.
  */
 export function AiAssistantFab() {
   const user = useAppSelector(selectCurrentUser);
-  const { pathname } = useLocation();
+  const { panelOpen } = useAppSelector(selectAiChat);
+  const dispatch = useAppDispatch();
   const [greetingClosed, setGreetingClosed] = useState(isGreetingClosed);
   const [hovered, setHovered] = useState(false); // rê chuột vào robot: tạm hiện lại lời chào đã đóng
   const [position, setPosition] = useState<Position>(loadPosition);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<DragState | null>(null);
   const justDragged = useRef(false);
+  const mainButton = useRef<HTMLButtonElement>(null);
   const hideTimer = useRef<number | undefined>(undefined);
 
   // Đổi kích thước cửa sổ (xoay màn hình, thu nhỏ trình duyệt): tính lại từ vị trí đã lưu, để phóng
@@ -144,10 +145,7 @@ export function AiAssistantFab() {
 
   useEffect(() => () => window.clearTimeout(hideTimer.current), []);
 
-  // Đang ở trang Trợ giảng AI thì nút không còn tác dụng, chỉ che khung chat
-  if (pathname === ASSISTANT_PATH) return null;
-
-  const handlePointerDown = (event: PointerEvent<HTMLAnchorElement>) => {
+  const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return; // chỉ chuột trái / chạm
     justDragged.current = false;
     drag.current = {
@@ -161,7 +159,7 @@ export function AiAssistantFab() {
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const handlePointerMove = (event: PointerEvent<HTMLAnchorElement>) => {
+  const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
     const state = drag.current;
     if (!state || state.pointerId !== event.pointerId) return;
     const dx = event.clientX - state.startX;
@@ -172,11 +170,11 @@ export function AiAssistantFab() {
     setPosition(clampToBounds({ x: state.originX + dx, y: state.originY + dy }));
   };
 
-  const handlePointerEnd = (event: PointerEvent<HTMLAnchorElement>) => {
+  const handlePointerEnd = (event: PointerEvent<HTMLButtonElement>) => {
     const state = drag.current;
     if (!state || state.pointerId !== event.pointerId) return;
     drag.current = null;
-    if (!state.moved) return; // chỉ là bấm: để onClick điều hướng bình thường
+    if (!state.moved) return; // chỉ là bấm: để onClick mở khung chat
     justDragged.current = true;
     setDragging(false);
     const snapped = snapToEdge(position);
@@ -184,12 +182,15 @@ export function AiAssistantFab() {
     savePosition(snapped);
   };
 
-  // Kéo xong trình duyệt vẫn bắn sự kiện click: chặn lại để không mở trang
-  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+  // Kéo xong trình duyệt vẫn bắn sự kiện click: bỏ qua để không mở khung chat
+  const handleClick = () => {
     if (justDragged.current) {
-      event.preventDefault();
       justDragged.current = false;
+      return;
     }
+    setHovered(false);
+    mainButton.current?.focus(); // bấm vào robot thì khi đóng khung, focus vẫn về nút này
+    dispatch(panelOpened());
   };
 
   const closeGreeting = () => {
@@ -198,7 +199,7 @@ export function AiAssistantFab() {
     rememberGreetingClosed();
   };
 
-  // Chỉ tính chuột: chạm trên điện thoại là để mở trang hoặc kéo, không phải rê
+  // Chỉ tính chuột: chạm trên điện thoại là để mở chat hoặc kéo, không phải rê
   const showOnHover = (event: PointerEvent) => {
     if (event.pointerType === 'mouse') setHovered(true);
   };
@@ -208,17 +209,16 @@ export function AiAssistantFab() {
     hideTimer.current = window.setTimeout(() => setHovered(false), HIDE_DELAY);
   };
 
-  // Nút và robot cùng kéo được, cùng mở trang Trợ giảng AI
-  const linkProps = {
-    to: ASSISTANT_PATH,
-    draggable: false,
+  // Nút và robot cùng kéo được, cùng mở khung chat
+  const buttonProps = {
+    type: 'button' as const,
     onPointerDown: handlePointerDown,
     onPointerMove: handlePointerMove,
     onPointerUp: handlePointerEnd,
     onPointerCancel: handlePointerEnd,
     onClick: handleClick,
   };
-  const linkClass = cn(
+  const buttonClass = cn(
     'pointer-events-auto touch-none select-none',
     dragging ? 'cursor-grabbing' : 'cursor-grab',
   );
@@ -233,6 +233,7 @@ export function AiAssistantFab() {
       style={{ left: position.x, top: position.y }}
       className={cn(
         'pointer-events-none fixed z-30 h-14 w-52',
+        panelOpen && 'invisible',
         !dragging && 'transition-[left,top] duration-300 ease-out',
       )}
     >
@@ -268,30 +269,31 @@ export function AiAssistantFab() {
           </div>
         )}
         {/* Trùng đích với nút bên dưới nên bỏ qua khi dùng bàn phím, trình đọc màn hình */}
-        <Link
-          {...linkProps}
+        <button
+          {...buttonProps}
           onPointerEnter={showOnHover}
           tabIndex={-1}
           aria-hidden
-          className={cn(linkClass, 'mt-1', onLeft ? 'ml-8' : 'mr-8')}
+          className={cn(buttonClass, 'mt-1', onLeft ? 'ml-8' : 'mr-8')}
         >
           <AssistantRobot
             className={cn('h-38 w-auto transition-transform duration-300', dragging && 'rotate-6')}
           />
-        </Link>
+        </button>
       </div>
 
-      <Link
-        {...linkProps}
+      <button
+        {...buttonProps}
+        ref={mainButton}
         title="Hỏi trợ giảng AI (nhấn giữ để kéo)"
         className={cn(
-          linkClass,
+          buttonClass,
           'flex size-full items-center justify-center gap-2.5 rounded-full border bg-card font-semibold text-foreground shadow-card-hover transition hover:border-skill-speaking/40 hover:shadow-xl focus-visible:ring-4 focus-visible:ring-primary/30 focus-visible:outline-none',
         )}
       >
         <Sparkles aria-hidden className="size-5 text-skill-speaking" />
         Hỏi trợ giảng AI
-      </Link>
+      </button>
     </div>
   );
 }

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { useParams } from 'react-router';
+import { useLocation, useParams, useSearchParams } from 'react-router';
 import {
   BarChart3,
   CircleSlash,
@@ -121,7 +121,7 @@ function ReviewContent({ review }: { review: AttemptReview }) {
     .filter((item) => item.blocks.length > 0);
 
   /** Bảng câu hỏi: câu đang bị bộ lọc ẩn thì chuyển về "Tất cả" trước khi cuộn tới */
-  const jump = (examQuestionId: string) => {
+  const jump = (examQuestionId: string, instant = false) => {
     const question = all.find((q) => q.examQuestionId === examQuestionId);
     flushSync(() => {
       if (question && !matchesFilter(question, filter)) setFilter('ALL');
@@ -132,8 +132,32 @@ function ReviewContent({ review }: { review: AttemptReview }) {
     // Câu ở xa thì nhảy thẳng ('instant': trang đặt CSS scroll-behavior smooth nên 'auto' vẫn cuộn mượt): cuộn mượt qua cả đề vừa chậm vừa làm ảnh tải chậm (lazy) ở giữa
     // đường nạp vào, đẩy câu cần tới lệch khỏi vị trí
     const far = Math.abs(target.getBoundingClientRect().top) > window.innerHeight * 2;
-    target.scrollIntoView({ behavior: far ? 'instant' : 'smooth', block: 'start' });
+    target.scrollIntoView({ behavior: instant || far ? 'instant' : 'smooth', block: 'start' });
   };
+
+  // Mở từ nguồn tham khảo, thẻ câu của trợ giảng AI (?q=<câu>): tới đúng câu và làm nổi. Theo khóa của
+  // lần chuyển trang nên bấm lại cùng liên kết vẫn cuộn về
+  const { key: visit } = useLocation();
+  const linked = useSearchParams()[0].get('q');
+  const stopHolding = useRef<(() => void) | null>(null);
+  const openLinked = useEffectEvent((examQuestionId: string) => {
+    jump(examQuestionId, true);
+    const target = document.getElementById(`q-${examQuestionId}`);
+    if (target) stopHolding.current = holdInView(target);
+    target?.focus({ preventScroll: true });
+    target?.animate?.(
+      [{ boxShadow: '0 0 0 3px var(--primary)' }, { boxShadow: '0 0 0 3px transparent' }],
+      { duration: 2500, easing: 'ease-in' },
+    );
+  });
+  useEffect(() => {
+    if (!linked) return;
+    const frame = requestAnimationFrame(() => openLinked(linked));
+    return () => {
+      cancelAnimationFrame(frame);
+      stopHolding.current?.();
+    };
+  }, [linked, visit]);
 
   const { result } = review;
   const score = formatScore(result);
@@ -310,10 +334,12 @@ function ReviewContent({ review }: { review: AttemptReview }) {
       <button
         type="button"
         onClick={() => setNavOpen(true)}
-        className="fixed right-4 bottom-4 z-20 inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-foreground shadow-lg ring-1 ring-border lg:hidden"
+        aria-label={`Bảng câu hỏi, ${review.totalQuestions} câu`}
+        // Bên trái và gọn trên điện thoại: góc phải là chỗ của robot trợ giảng AI
+        className="fixed bottom-7 left-4 z-20 inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-foreground shadow-lg ring-1 ring-border lg:hidden"
       >
         <LayoutGrid className="size-4 text-primary" />
-        Bảng câu hỏi · {review.totalQuestions} câu
+        <span className="max-sm:hidden">Bảng câu hỏi ·</span> {review.totalQuestions} câu
       </button>
 
       <AppDialog
@@ -336,6 +362,28 @@ function ReviewContent({ review }: { review: AttemptReview }) {
       </AppDialog>
     </div>
   );
+}
+
+const HOLD_MS = 3000;
+
+/**
+ * Trang vừa mở, ảnh phía trên tải xong sẽ đẩy câu cần xem đi chỗ khác: cuộn lại về câu đó trong vài
+ * giây đầu, dừng ngay khi học viên tự cuộn hoặc bấm
+ */
+function holdInView(target: HTMLElement): () => void {
+  const observer = new ResizeObserver(() =>
+    target.scrollIntoView({ behavior: 'instant', block: 'start' }),
+  );
+  observer.observe(document.body);
+  const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+  const stop = () => {
+    observer.disconnect();
+    clearTimeout(timer);
+    for (const name of events) window.removeEventListener(name, stop);
+  };
+  const timer = setTimeout(stop, HOLD_MS);
+  for (const name of events) window.addEventListener(name, stop, { passive: true });
+  return stop;
 }
 
 function totalOf(sections: ReviewSection[], key: keyof ReviewSection['counts']): number {

@@ -13,6 +13,7 @@ import {
 import type { ReviewQuestion } from '@/api/generated';
 import { QuestionMedia } from '@/components/QuestionMedia';
 import { MediaAudio } from '@/components/media/MediaAudio';
+import { AskTutorButton } from '@/features/ai-chat/components/AskTutorButton';
 import { cn } from '@/lib/utils';
 import { countWords } from '../practice-meta';
 import { AiExplanationPanel } from './AiExplanationPanel';
@@ -29,7 +30,7 @@ interface ReviewQuestionCardProps {
 
 /**
  * Một câu ở màn xem lại: kết quả, lựa chọn của học viên so với đáp án đúng, giải thích, bài mẫu;
- * câu trắc nghiệm có thêm "Giải thích bằng AI"
+ * câu trắc nghiệm có thêm "Giải thích bằng AI"; câu nào cũng hỏi trợ giảng được
  */
 export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuestionCardProps) {
   const meta = OUTCOME_META[question.outcome];
@@ -40,7 +41,8 @@ export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuesti
     <article
       id={`q-${question.examQuestionId}`}
       aria-label={`Câu ${question.number}: ${meta.label}`}
-      className="scroll-mt-28 surface-card p-5 sm:p-6"
+      tabIndex={-1} // nhận focus khi mở thẳng tới câu từ nguồn của trợ giảng AI
+      className="scroll-mt-28 surface-card p-5 outline-none sm:p-6"
     >
       <div className="flex flex-wrap items-center gap-2">
         <span
@@ -137,9 +139,17 @@ export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuesti
         </details>
       )}
 
-      {choice && can(PERMISSION.AI_EXPLANATION_VIEW) && (
-        <AiExplanationPanel attemptId={attemptId} question={question} blanks={blanks} />
-      )}
+      {/* "Giải thích bằng AI" là bài viết sẵn dùng chung, trợ giảng là hỏi đáp riêng của học viên */}
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 empty:hidden">
+        {choice && can(PERMISSION.AI_EXPLANATION_VIEW) && (
+          <AiExplanationPanel attemptId={attemptId} question={question} blanks={blanks} />
+        )}
+        <AskTutorButton
+          attemptId={attemptId}
+          examQuestionId={question.examQuestionId}
+          number={question.number}
+        />
+      </div>
     </article>
   );
 }

@@ -5,6 +5,7 @@ import { KnowledgeSource } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../infra/prisma/prisma.service.js';
 import type { KnowledgeHit } from '../knowledge/knowledge-search.service.js';
 import type { ChatNoteSource, ChatSource, StoredSource } from './ai-chat.types.js';
+import { ChatPapersService } from './chat-papers.service.js';
 
 interface QuestionLocation {
   questionId: string;
@@ -25,7 +26,10 @@ export function toStoredSources(hits: readonly KnowledgeHit[]): StoredSource[] {
 /** Nguồn tham khảo của câu trả lời: kiểm tra lại lúc xem, vì tài liệu có thể đã tắt, xóa hoặc bị khóa */
 @Injectable()
 export class ChatSourcesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly papers: ChatPapersService,
+  ) {}
 
   /** Đổi dữ liệu đã lưu của nhiều tin sang dạng trả về, giữ đúng thứ tự đầu vào */
   async resolve(studentId: string, stored: StoredSource[][]): Promise<ChatSource[][]> {
@@ -41,13 +45,22 @@ export class ChatSourcesService {
       this.activeNotes(idsOf(KnowledgeSource.NOTE)),
       this.locate(studentId, idsOf(KnowledgeSource.EXPLANATION)),
     ]);
+    // Nhiều lời giải thích cùng chủ đề có tên giống nhau: ghi theo số câu và tên đề cho dễ phân biệt
+    const papers = await this.papers.load(studentId, [
+      ...new Set([...locations.values()].map((location) => location.attemptId)),
+    ]);
+    const titleAt = ({ attemptId, examQuestionId }: QuestionLocation) => {
+      const paper = papers.get(attemptId);
+      const question = paper?.questions.find((item) => item.examQuestionId === examQuestionId);
+      return paper && question ? `Câu ${question.number} · ${paper.examTitle}` : null;
+    };
     return stored.map((sources) =>
       sources.map(({ source, id, title }): ChatSource => {
         const location = locations.get(id);
         return {
           source,
           id,
-          title,
+          title: (location && titleAt(location)) ?? title,
           available: source === KnowledgeSource.NOTE ? notes.has(id) : location !== undefined,
           attemptId: location?.attemptId ?? null,
           examQuestionId: location?.examQuestionId ?? null,

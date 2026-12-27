@@ -22722,7 +22722,7 @@
                       "example": 200
                     },
                     "data": {
-                      "$ref": "#/components/schemas/ChatConversationItem"
+                      "$ref": "#/components/schemas/ChatConversationDetail"
                     }
                   }
                 }
@@ -23173,7 +23173,7 @@
                       "example": 200
                     },
                     "data": {
-                      "$ref": "#/components/schemas/ChatConversationItem"
+                      "$ref": "#/components/schemas/ChatConversationDetail"
                     }
                   }
                 }
@@ -41148,12 +41148,19 @@
           },
           "quota": {
             "$ref": "#/components/schemas/AiQuota"
+          },
+          "activeConversationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Hội thoại đang có câu trả lời dở; mỗi lúc chỉ trả lời một câu"
           }
         },
         "required": [
           "lockedByExam",
           "simulated",
-          "quota"
+          "quota",
+          "activeConversationId"
         ]
       },
       "ChatQuestionRef": {
@@ -41185,6 +41192,79 @@
           "skill",
           "part"
         ]
+      },
+      "ChatConversationDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "example": "Reading Part 5 – Câu 112",
+            "description": "null: hội thoại chung chưa có tin nào"
+          },
+          "question": {
+            "nullable": true,
+            "description": "null: hỏi chung",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatQuestionRef"
+              }
+            ]
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "true: câu này nằm trong bài đang luyện, nộp bài xong mới xem và hỏi tiếp được"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastMessageAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "questionNumber": {
+            "type": "number",
+            "nullable": true,
+            "example": 112,
+            "description": "Số câu ở trang xem lại; null: hỏi chung"
+          },
+          "answeredWrong": {
+            "type": "boolean",
+            "description": "true: câu trắc nghiệm học viên đã chọn sai (để gợi ý câu hỏi)"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "question",
+          "locked",
+          "createdAt",
+          "lastMessageAt",
+          "questionNumber",
+          "answeredWrong"
+        ]
+      },
+      "OpenChatConversationDto": {
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Bài đã nộp; bỏ trống cả hai trường để hỏi chung"
+          },
+          "examQuestionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Câu trong đề của bài làm đó"
+          }
+        }
       },
       "ChatConversationItem": {
         "type": "object",
@@ -41231,21 +41311,6 @@
           "createdAt",
           "lastMessageAt"
         ]
-      },
-      "OpenChatConversationDto": {
-        "type": "object",
-        "properties": {
-          "attemptId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Bài đã nộp; bỏ trống cả hai trường để hỏi chung"
-          },
-          "examQuestionId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Câu trong đề của bài làm đó"
-          }
-        }
       },
       "RenameChatConversationDto": {
         "type": "object",
@@ -41301,7 +41366,8 @@
           },
           "title": {
             "type": "string",
-            "example": "Phân biệt despite và although"
+            "example": "Phân biệt despite và although",
+            "description": "Lời giải thích còn xem được: \"Câu 112 · tên đề\""
           },
           "available": {
             "type": "boolean",

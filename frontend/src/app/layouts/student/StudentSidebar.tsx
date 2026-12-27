@@ -41,7 +41,14 @@ const SECTIONS: SidebarSection[] = [
       icon: BrainCircuit,
       permission: PERMISSION.AI_ANALYSIS_VIEW,
     },
-    { to: '/app/assistant', label: 'Trợ giảng AI', icon: Bot, badge: 'AI', badgeTone: 'ai' },
+    {
+      to: '/app/assistant',
+      label: 'Trợ giảng AI',
+      icon: Bot,
+      badge: 'AI',
+      badgeTone: 'ai',
+      permission: PERMISSION.AI_CHAT_VIEW,
+    },
   ],
 ];
 
