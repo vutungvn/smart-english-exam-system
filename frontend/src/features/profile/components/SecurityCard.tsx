@@ -16,11 +16,13 @@ import { cn } from '@/lib/utils';
 import { describeFailure, describeUserAgent, formatDateTime } from '../format';
 import { SectionCard } from './SectionCard';
 import { useAreaPath } from '@/features/auth/home-path';
+import { useTranslation } from '@/i18n';
 
 const HISTORY_LIMIT = 5;
 
 // hasPassword = false: tài khoản tạo bằng Google, chưa có mật khẩu để đổi
 export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
+  const { t } = useTranslation();
   const areaPath = useAreaPath();
   const { data, isLoading, error, refetch, isFetching } = useGetLoginHistoryQuery({
     page: 1,
@@ -31,8 +33,8 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
   return (
     <SectionCard
       icon={Shield}
-      title="Bảo mật & đăng nhập"
-      description="Quản lý mật khẩu và theo dõi các lần đăng nhập vào tài khoản"
+      title={t('Bảo mật & đăng nhập')}
+      description={t('Quản lý mật khẩu và theo dõi các lần đăng nhập vào tài khoản')}
     >
       <div className="flex flex-col gap-4 rounded-2xl bg-surface-low p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3.5">
@@ -40,11 +42,11 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
             <KeyRound className="size-5" />
           </span>
           <div>
-            <p className="font-semibold text-foreground">Mật khẩu</p>
+            <p className="font-semibold text-foreground">{t('Mật khẩu')}</p>
             <p className="text-sm text-muted-foreground">
               {hasPassword
-                ? 'Đổi mật khẩu định kỳ để bảo vệ tài khoản'
-                : 'Bạn đang đăng nhập bằng Google, chưa có mật khẩu'}
+                ? t('Đổi mật khẩu định kỳ để bảo vệ tài khoản')
+                : t('Bạn đang đăng nhập bằng Google, chưa có mật khẩu')}
             </p>
           </div>
         </div>
@@ -52,19 +54,22 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
           to={`${areaPath}/profile/password`}
           className="inline-flex h-11 w-fit items-center gap-1.5 rounded-xl border border-primary/30 bg-card px-4 text-sm font-semibold text-primary transition-colors hover:bg-accent"
         >
-          {hasPassword ? 'Đổi mật khẩu' : 'Tạo mật khẩu'}
+          {hasPassword ? t('Đổi mật khẩu') : t('Tạo mật khẩu')}
           <ArrowRight className="size-4" />
         </Link>
       </div>
 
       <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-sm font-bold tracking-wider text-foreground uppercase">
-          Lịch sử đăng nhập gần đây
+          {t('Lịch sử đăng nhập gần đây')}
         </h3>
         {data && (
           <span className="text-xs text-subtle">
             {data.meta.total > 0
-              ? `${Math.min(HISTORY_LIMIT, data.meta.total)} / ${data.meta.total} lần gần nhất`
+              ? t('{{historyLimit}} / {{total}} lần gần nhất', {
+                  historyLimit: Math.min(HISTORY_LIMIT, data.meta.total),
+                  total: data.meta.total,
+                })
               : ''}
           </span>
         )}
@@ -76,16 +81,16 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
           <thead className="bg-surface-low text-left text-xs font-semibold text-muted-foreground">
             <tr>
               <th scope="col" className="px-4 py-3">
-                Thời gian
+                {t('Thời gian')}
               </th>
               <th scope="col" className="px-4 py-3">
-                Thiết bị / Trình duyệt
+                {t('Thiết bị / Trình duyệt')}
               </th>
               <th scope="col" className="px-4 py-3">
-                Địa chỉ IP
+                {t('Địa chỉ IP')}
               </th>
               <th scope="col" className="px-4 py-3 text-right">
-                Kết quả
+                {t('Kết quả')}
               </th>
             </tr>
           </thead>
@@ -112,7 +117,7 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
                     onClick={() => void refetch()}
                   >
                     <RotateCw className={cn(isFetching && 'animate-spin')} />
-                    Thử lại
+                    {t('Thử lại')}
                   </Button>
                 </td>
               </tr>
@@ -121,7 +126,7 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
             {data && items.length === 0 && (
               <tr>
                 <td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">
-                  Chưa có lịch sử đăng nhập
+                  {t('Chưa có lịch sử đăng nhập')}
                 </td>
               </tr>
             )}
@@ -140,7 +145,7 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
                     {formatDateTime(item.createdAt)}
                     {index === 0 && item.success && (
                       <span className="ml-2 rounded-md bg-skill-listening/12 px-1.5 py-0.5 text-[11px] font-semibold text-success">
-                        Mới nhất
+                        {t('Mới nhất')}
                       </span>
                     )}
                   </td>
@@ -157,7 +162,7 @@ export function SecurityCard({ hasPassword }: { hasPassword: boolean }) {
                     {item.success ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-skill-listening/12 px-2.5 py-1 text-xs font-semibold text-success">
                         <Check className="size-3.5" />
-                        Thành công
+                        {t('Thành công')}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 rounded-full bg-danger-soft px-2.5 py-1 text-xs font-semibold text-destructive">

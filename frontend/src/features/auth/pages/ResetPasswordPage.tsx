@@ -19,6 +19,7 @@ import { AuthHeader } from '../components/AuthHeader';
 import { PasswordMatchHint, PasswordStrength } from '../components/PasswordStrength';
 import { ResultCard } from '../components/ResultCard';
 import { resetPasswordSchema, type ResetPasswordValues } from '../schemas';
+import { useTranslation } from '@/i18n';
 
 // Token trong liên kết đặt lại mật khẩu: 43 ký tự base64url (khớp ResetPasswordTokenDto ở backend)
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
@@ -49,6 +50,7 @@ interface ResetWithTokenProps {
 
 // Kiểm tra liên kết còn hạn trước khi cho nhập mật khẩu (validate không hủy token)
 function ResetWithToken({ token, onDone, onExpired }: ResetWithTokenProps) {
+  const { t } = useTranslation();
   const { isLoading, error } = useValidateResetTokenQuery(token);
 
   if (isLoading) {
@@ -56,8 +58,8 @@ function ResetWithToken({ token, onDone, onExpired }: ResetWithTokenProps) {
       <ResultCard
         tone="info"
         icon={<LoaderCircle className="animate-spin" />}
-        title="Đang kiểm tra liên kết..."
-        description="Vui lòng chờ trong giây lát."
+        title={t('Đang kiểm tra liên kết...')}
+        description={t('Vui lòng chờ trong giây lát.')}
       />
     );
   }
@@ -76,6 +78,7 @@ function ResetWithToken({ token, onDone, onExpired }: ResetWithTokenProps) {
 }
 
 function ResetPasswordForm({ token, onDone, onExpired }: ResetWithTokenProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [resetPassword] = useResetPasswordMutation();
   const {
@@ -119,12 +122,14 @@ function ResetPasswordForm({ token, onDone, onExpired }: ResetWithTokenProps) {
   return (
     <>
       <AuthHeader
-        badge="Bảo mật tài khoản"
-        title="Thiết lập mật khẩu mới"
+        badge={t('Bảo mật tài khoản')}
+        title={t('Thiết lập mật khẩu mới')}
         description={
           <>
-            Nhập mật khẩu mới để tiếp tục lộ trình học tập. Liên kết từ email có hiệu lực trong{' '}
-            <span className="font-medium text-brand">15 phút</span>.
+            {t(
+              'Nhập mật khẩu mới để tiếp tục lộ trình học tập. Liên kết từ email có hiệu lực trong',
+            )}{' '}
+            <span className="font-medium text-brand">{t('15 phút')}</span>.
           </>
         }
       />
@@ -133,7 +138,7 @@ function ResetPasswordForm({ token, onDone, onExpired }: ResetWithTokenProps) {
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
           <FormField
             id="newPassword"
-            label="Mật khẩu mới"
+            label={t('Mật khẩu mới')}
             required
             error={errors.newPassword?.message}
           >
@@ -141,7 +146,7 @@ function ResetPasswordForm({ token, onDone, onExpired }: ResetWithTokenProps) {
               id="newPassword"
               required
               autoComplete="new-password"
-              placeholder="Tạo mật khẩu mới"
+              placeholder={t('Tạo mật khẩu mới')}
               aria-invalid={!!errors.newPassword}
               {...register('newPassword', {
                 // Sửa mật khẩu sau khi đã nhập ô xác nhận thì kiểm tra lại ô xác nhận
@@ -155,7 +160,7 @@ function ResetPasswordForm({ token, onDone, onExpired }: ResetWithTokenProps) {
 
           <FormField
             id="confirmPassword"
-            label="Xác nhận mật khẩu mới"
+            label={t('Xác nhận mật khẩu mới')}
             required
             error={errors.confirmPassword?.message}
           >
@@ -164,7 +169,7 @@ function ResetPasswordForm({ token, onDone, onExpired }: ResetWithTokenProps) {
               required
               icon={<LockKeyhole />}
               autoComplete="new-password"
-              placeholder="Nhập lại mật khẩu mới"
+              placeholder={t('Nhập lại mật khẩu mới')}
               aria-invalid={!!errors.confirmPassword}
               {...register('confirmPassword')}
             />
@@ -176,7 +181,7 @@ function ResetPasswordForm({ token, onDone, onExpired }: ResetWithTokenProps) {
           )}
 
           <SubmitButton loading={isSubmitting}>
-            Xác nhận đổi mật khẩu <ArrowRight />
+            {t('Xác nhận đổi mật khẩu')} <ArrowRight />
           </SubmitButton>
 
           <Link
@@ -184,7 +189,7 @@ function ResetPasswordForm({ token, onDone, onExpired }: ResetWithTokenProps) {
             className="flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-brand"
           >
             <ArrowLeft className="size-3" />
-            Quay lại màn hình Đăng nhập
+            {t('Quay lại màn hình Đăng nhập')}
           </Link>
         </form>
       </AuthCard>
@@ -193,34 +198,40 @@ function ResetPasswordForm({ token, onDone, onExpired }: ResetWithTokenProps) {
 }
 
 function ResetDone() {
+  const { t } = useTranslation();
   return (
     <ResultCard
       tone="success"
       icon={<Check />}
-      title="Đổi mật khẩu thành công!"
-      description="Vì lý do an toàn, mọi thiết bị đã được đăng xuất. Hãy đăng nhập lại bằng mật khẩu mới."
+      title={t('Đổi mật khẩu thành công!')}
+      description={t(
+        'Vì lý do an toàn, mọi thiết bị đã được đăng xuất. Hãy đăng nhập lại bằng mật khẩu mới.',
+      )}
     >
       <ButtonLink to="/login">
-        Đến trang Đăng nhập <ArrowRight />
+        {t('Đến trang Đăng nhập')} <ArrowRight />
       </ButtonLink>
     </ResultCard>
   );
 }
 
 function LinkExpired({ message }: { message?: string }) {
+  const { t } = useTranslation();
   return (
     <ResultCard
       tone="error"
       icon={<CircleX />}
-      title="Liên kết không còn hiệu lực"
+      title={t('Liên kết không còn hiệu lực')}
       description={
         message ??
-        'Liên kết đặt lại mật khẩu không hợp lệ, đã được dùng hoặc đã quá 15 phút. Hãy gửi yêu cầu mới.'
+        t(
+          'Liên kết đặt lại mật khẩu không hợp lệ, đã được dùng hoặc đã quá 15 phút. Hãy gửi yêu cầu mới.',
+        )
       }
     >
-      <ButtonLink to="/forgot-password">Gửi lại liên kết mới</ButtonLink>
+      <ButtonLink to="/forgot-password">{t('Gửi lại liên kết mới')}</ButtonLink>
       <ButtonLink to="/login" variant="ghost">
-        Quay lại đăng nhập
+        {t('Quay lại đăng nhập')}
       </ButtonLink>
     </ResultCard>
   );

@@ -6,6 +6,7 @@ import { AppDialog } from '@/components/AppDialog';
 import { FormAlert } from '@/components/form/FormAlert';
 import { Button } from '@/components/ui/button';
 import { useRecordingRetention } from '@/hooks/use-recording-retention';
+import { useTranslation } from '@/i18n';
 
 interface VoiceConsentDialogProps {
   open: boolean;
@@ -19,6 +20,7 @@ interface VoiceConsentDialogProps {
  * phải nói rõ ghi âm dùng vào việc gì, lưu bao lâu, gửi đi đâu
  */
 export function VoiceConsentDialog({ open, onClose, onAgreed }: VoiceConsentDialogProps) {
+  const { t } = useTranslation();
   const [giveConsent, { isLoading }] = useGiveVoiceConsentMutation();
   const [error, setError] = useState<string>();
   const retentionDays = useRecordingRetention();
@@ -38,8 +40,8 @@ export function VoiceConsentDialog({ open, onClose, onAgreed }: VoiceConsentDial
       open={open}
       onOpenChange={(value) => !value && onClose()}
       busy={isLoading}
-      title="Đồng ý ghi âm giọng nói"
-      description="Phần Speaking cần ghi âm câu trả lời của bạn."
+      title={t('Đồng ý ghi âm giọng nói')}
+      description={t('Phần Speaking cần ghi âm câu trả lời của bạn.')}
       footer={
         <>
           <Button
@@ -49,7 +51,7 @@ export function VoiceConsentDialog({ open, onClose, onAgreed }: VoiceConsentDial
             onClick={onClose}
             className="h-11 rounded-xl px-4"
           >
-            Để sau
+            {t('Để sau')}
           </Button>
           <Button
             type="button"
@@ -58,22 +60,26 @@ export function VoiceConsentDialog({ open, onClose, onAgreed }: VoiceConsentDial
             className="h-11 rounded-xl px-5 font-semibold"
           >
             {isLoading ? <Loader2 className="animate-spin" /> : <Mic />}
-            Đồng ý và bắt đầu
+            {t('Đồng ý và bắt đầu')}
           </Button>
         </>
       }
     >
       {error && <FormAlert message={error} onClose={() => setError(undefined)} />}
       <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-        <li>Hệ thống dùng micro để ghi âm câu trả lời của bạn trong phần Speaking.</li>
+        <li>{t('Hệ thống dùng micro để ghi âm câu trả lời của bạn trong phần Speaking.')}</li>
         <li>
-          Bài nói được AI chấm theo tiêu chí TOEIC. Dữ liệu gửi AI không kèm tên, email hay mã tài
-          khoản của bạn.
+          {t(
+            'Bài nói được AI chấm theo tiêu chí TOEIC. Dữ liệu gửi AI không kèm tên, email hay mã tài khoản của bạn.',
+          )}
         </li>
         <li>
-          Bản ghi âm được lưu tối đa {retentionDays} ngày để bạn nghe lại, sau đó tự động xóa.
+          {t(
+            'Bản ghi âm được lưu tối đa {{retentionDays}} ngày để bạn nghe lại, sau đó tự động xóa.',
+            { retentionDays },
+          )}
         </li>
-        <li>Bạn chỉ cần đồng ý một lần; trình duyệt sẽ hỏi quyền dùng micro khi bắt đầu.</li>
+        <li>{t('Bạn chỉ cần đồng ý một lần; trình duyệt sẽ hỏi quyền dùng micro khi bắt đầu.')}</li>
       </ul>
     </AppDialog>
   );

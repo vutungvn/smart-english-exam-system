@@ -5,11 +5,13 @@ import { useListAuditLogsQuery } from '@/api/generated';
 import { ActionBadge } from '@/features/admin-audit-logs/components/AuditBadges';
 import { AUDIT_LOGS_PATH, formatAuditTime } from '@/features/admin-audit-logs/labels';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 
 const RECENT_LIMIT = 5;
 
 /** 5 thao tác quản trị gần nhất (theo Stitch, khối "Nhật ký thao tác quản trị gần đây") */
 export function RecentAuditCard({ className }: { className?: string }) {
+  const { t } = useTranslation();
   const { data, error, isLoading, refetch } = useListAuditLogsQuery({
     page: 1,
     limit: RECENT_LIMIT,
@@ -25,15 +27,15 @@ export function RecentAuditCard({ className }: { className?: string }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="recent-audit-title" className="text-lg font-bold text-foreground">
-            Thao tác gần đây
+            {t('Thao tác gần đây')}
           </h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">Nhật ký kiểm toán mới nhất</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{t('Nhật ký kiểm toán mới nhất')}</p>
         </div>
         <Link
           to={AUDIT_LOGS_PATH}
           className="flex shrink-0 items-center gap-0.5 text-sm font-semibold text-primary hover:text-brand"
         >
-          Xem tất cả
+          {t('Xem tất cả')}
           <ChevronRight className="size-4" />
         </Link>
       </div>
@@ -52,13 +54,13 @@ export function RecentAuditCard({ className }: { className?: string }) {
             onClick={() => void refetch()}
             className="font-semibold text-primary hover:text-brand"
           >
-            Thử lại
+            {t('Thử lại')}
           </button>
         </div>
       ) : logs.length === 0 ? (
         <div className="mt-4 flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border px-6 py-10 text-center">
           <ScrollText className="size-7 text-subtle" />
-          <p className="text-sm text-muted-foreground">Chưa có thao tác quản trị nào.</p>
+          <p className="text-sm text-muted-foreground">{t('Chưa có thao tác quản trị nào.')}</p>
         </div>
       ) : (
         <ul className="mt-4 divide-y divide-border">
@@ -79,7 +81,7 @@ export function RecentAuditCard({ className }: { className?: string }) {
                   {log.actor ? (
                     <span className="font-medium text-foreground">{log.actor.fullName}</span>
                   ) : (
-                    <span className="italic">Tài khoản đã bị xóa</span>
+                    <span className="italic">{t('Tài khoản đã bị xóa')}</span>
                   )}
                 </p>
               </li>

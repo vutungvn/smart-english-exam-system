@@ -19,6 +19,7 @@ import { AiQuotaForm } from '../components/AiQuotaForm';
 import { AiTodayCard } from '../components/AiTodayCard';
 import { AiUsageChartCard } from '../components/AiUsageChartCard';
 import { AiUsageStatCards, AiUsageStatCardsSkeleton } from '../components/AiUsageStatCards';
+import { useTranslation } from '@/i18n';
 
 /**
  * Trang Thống kê AI `/admin/ai-usage` (SPRINT-71): lượt AI hôm nay so với hạn mức, thống kê theo kỳ
@@ -26,6 +27,7 @@ import { AiUsageStatCards, AiUsageStatCardsSkeleton } from '../components/AiUsag
  * Kỳ xem, cách gom nằm trên URL như dashboard tổng quan; nút Làm mới dùng chung với dashboard
  */
 export function AdminAiUsagePage() {
+  const { t } = useTranslation();
   const { range, by, setRange, setBy, arg } = useDashboardFilters();
   const usage = useGetAiUsageQuery({ ...arg, granularity: by });
   const [refresh, refreshState] = useRefreshDashboardMutation();
@@ -33,13 +35,14 @@ export function AdminAiUsagePage() {
 
   return (
     <div className="space-y-6">
-      <title>Thống kê AI – Smart English Exam</title>
+      <title>{t('Thống kê AI – Smart English Exam')}</title>
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-foreground sm:text-3xl">Thống kê AI</h1>
+          <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{t('Thống kê AI')}</h1>
           <p className="mt-1.5 text-muted-foreground">
-            Mức sử dụng Gemini cho giải thích đáp án, phân tích năng lực, chấm Speaking/Writing và
-            kho kiến thức, cùng hạn mức mỗi ngày.
+            {t(
+              'Mức sử dụng Gemini cho giải thích đáp án, phân tích năng lực, chấm Speaking/Writing và kho kiến thức, cùng hạn mức mỗi ngày.',
+            )}
           </p>
         </div>
         <DashboardToolbar
@@ -55,8 +58,9 @@ export function AdminAiUsagePage() {
       {stats?.simulated && (
         <p className="flex items-start gap-2 rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-on-warning-soft">
           <FlaskConical className="mt-0.5 size-4 shrink-0" />
-          Chưa cấu hình GEMINI_API_KEY: kết quả AI là dữ liệu giả lập, số liệu dưới đây không phản
-          ánh mức dùng Gemini thật.
+          {t(
+            'Chưa cấu hình GEMINI_API_KEY: kết quả AI là dữ liệu giả lập, số liệu dưới đây không phản ánh mức dùng Gemini thật.',
+          )}
         </p>
       )}
 
@@ -65,11 +69,12 @@ export function AdminAiUsagePage() {
       <section aria-labelledby="ai-period-title" className="space-y-4">
         <div>
           <h2 id="ai-period-title" className="text-lg font-bold text-foreground">
-            Trong kỳ
+            {t('Trong kỳ')}
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Mỗi lần gọi model là một lượt, kể cả lần thử lại và chuyển sang model dự phòng; lời giải
-            thích lấy từ bộ nhớ đệm không tính. Ngày theo giờ Việt Nam.
+            {t(
+              'Mỗi lần gọi model là một lượt, kể cả lần thử lại và chuyển sang model dự phòng; lời giải thích lấy từ bộ nhớ đệm không tính. Ngày theo giờ Việt Nam.',
+            )}
           </p>
         </div>
         <PeriodStats
@@ -105,6 +110,7 @@ function PeriodStats({
   by: AiUsageStats['granularity'];
   onByChange: (by: AiUsageStats['granularity']) => void;
 }) {
+  const { t } = useTranslation();
   if (loading) {
     return (
       <>
@@ -117,7 +123,7 @@ function PeriodStats({
     return (
       <section className="surface-card">
         <ErrorState
-          message={error ? toApiError(error).message : 'Không tải được số liệu'}
+          message={error ? toApiError(error).message : t('Không tải được số liệu')}
           onRetry={onRetry}
         />
       </section>
@@ -128,8 +134,10 @@ function PeriodStats({
       <section className="surface-card">
         <EmptyState
           icon={Sparkles}
-          title="Chưa có lượt gọi AI trong kỳ này"
-          description="Học viên dùng giải thích đáp án hoặc nộp bài Speaking/Writing thì số liệu sẽ hiện ở đây. Thử chọn kỳ dài hơn."
+          title={t('Chưa có lượt gọi AI trong kỳ này')}
+          description={t(
+            'Học viên dùng giải thích đáp án hoặc nộp bài Speaking/Writing thì số liệu sẽ hiện ở đây. Thử chọn kỳ dài hơn.',
+          )}
         />
       </section>
     );
@@ -153,6 +161,7 @@ function PeriodStats({
 
 /** Form hạn mức AI; rời trang khi chưa lưu thì hỏi lại như trang Cấu hình */
 function QuotaSection() {
+  const { t } = useTranslation();
   // Hạn mức có thể vừa được sửa ở tab khác: mở trang là tải lại
   const { data, error, isLoading, refetch } = useGetAdminSettingsQuery(undefined, {
     refetchOnMountOrArgChange: true,
@@ -178,7 +187,7 @@ function QuotaSection() {
       ) : !settings ? (
         <section className="surface-card">
           <ErrorState
-            message={error ? toApiError(error).message : 'Không tải được hạn mức AI'}
+            message={error ? toApiError(error).message : t('Không tải được hạn mức AI')}
             onRetry={() => void refetch()}
           />
         </section>
@@ -189,8 +198,8 @@ function QuotaSection() {
       <AppDialog
         open={blocker.state === 'blocked'}
         onOpenChange={(open) => !open && blocker.reset?.()}
-        title="Rời trang khi chưa lưu?"
-        description="Thay đổi hạn mức AI chưa lưu sẽ mất."
+        title={t('Rời trang khi chưa lưu?')}
+        description={t('Thay đổi hạn mức AI chưa lưu sẽ mất.')}
         footer={
           <>
             <Button
@@ -199,20 +208,20 @@ function QuotaSection() {
               className="h-11 rounded-xl px-4"
               onClick={() => blocker.reset?.()}
             >
-              Ở lại
+              {t('Ở lại')}
             </Button>
             <Button
               type="button"
               className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
               onClick={() => blocker.proceed?.()}
             >
-              Rời trang
+              {t('Rời trang')}
             </Button>
           </>
         }
       >
         <p className="text-sm text-muted-foreground">
-          Bấm Lưu ở khối Hạn mức AI nếu muốn giữ thay đổi.
+          {t('Bấm Lưu ở khối Hạn mức AI nếu muốn giữ thay đổi.')}
         </p>
       </AppDialog>
     </>

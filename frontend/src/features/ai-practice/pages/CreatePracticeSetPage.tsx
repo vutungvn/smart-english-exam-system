@@ -39,6 +39,7 @@ import {
   toggleTopic,
 } from '../practice-set-meta';
 import { usePracticeSetActions } from '../use-practice-set-actions';
+import { useTranslation } from '@/i18n';
 
 const CARD = 'surface-card p-5 sm:p-6';
 const SKILL_GROUPS: { skill: Skill; label: string }[] = [
@@ -51,6 +52,7 @@ const SKILL_GROUPS: { skill: Skill; label: string }[] = [
  * theo điểm yếu rồi mở ngay màn làm bài. Mở từ "Luyện ngay" thì chủ đề đó được chọn sẵn
  */
 export function CreatePracticeSetPage() {
+  const { t } = useTranslation();
   const [params] = useSearchParams();
   const topicParam = params.get('topic');
   const { data, error, isLoading, refetch } = useGetRecommendationsQuery(undefined, {
@@ -70,7 +72,7 @@ export function CreatePracticeSetPage() {
     body = (
       <div className="surface-card">
         <ErrorState
-          message={error ? toApiError(error).message : 'Không tải được dữ liệu'}
+          message={error ? toApiError(error).message : t('Không tải được dữ liệu')}
           onRetry={() => void refetch()}
         />
       </div>
@@ -89,15 +91,17 @@ export function CreatePracticeSetPage() {
 
   return (
     <div className="space-y-6">
-      <title>Tạo bộ luyện tập – Smart English Exam</title>
+      <title>{t('Tạo bộ luyện tập – Smart English Exam')}</title>
       <PageHeader
         breadcrumbs={[
-          { label: 'Phân tích năng lực', to: ANALYSIS_PATH },
-          { label: 'Bộ luyện tập của tôi', to: AI_PRACTICE_PATH },
-          { label: 'Tạo bộ' },
+          { label: t('Phân tích năng lực'), to: ANALYSIS_PATH },
+          { label: t('Bộ luyện tập của tôi'), to: AI_PRACTICE_PATH },
+          { label: t('Tạo bộ') },
         ]}
-        title="Tạo bộ luyện tập"
-        description="Chọn chủ đề muốn luyện, hệ thống lấy câu bạn chưa làm trước, rồi câu từng làm sai. Không tính giờ, chấm theo % câu đúng."
+        title={t('Tạo bộ luyện tập')}
+        description={t(
+          'Chọn chủ đề muốn luyện, hệ thống lấy câu bạn chưa làm trước, rồi câu từng làm sai. Không tính giờ, chấm theo % câu đúng.',
+        )}
       />
       {body}
     </div>
@@ -113,6 +117,7 @@ function CreateForm({
   topicParam: string | null;
   onRefresh: () => void;
 }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string[]>(() => initialTopics(rec, topicParam));
   const [count, setCount] = useState<number>(rec.questionCounts[0] ?? 10);
@@ -147,7 +152,10 @@ function CreateForm({
       const created = res.data;
       if (created.questionCount < created.requestedCount) {
         toast.info(
-          `Ngân hàng chỉ đủ ${created.questionCount} câu cho các chủ đề đã chọn, bộ có ${created.questionCount} câu.`,
+          t(
+            'Ngân hàng chỉ đủ {{questionCount}} câu cho các chủ đề đã chọn, bộ có {{questionCount}} câu.',
+            { questionCount: created.questionCount },
+          ),
         );
       }
       void navigate(attemptPath(created.attemptId));
@@ -179,14 +187,14 @@ function CreateForm({
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
               <Sparkles className="size-5" />
             </span>
-            Gợi ý cho bạn
+            {t('Gợi ý cho bạn')}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Theo số liệu 90 ngày gần nhất, chủ đề nên luyện trước đứng đầu.
+            {t('Theo số liệu 90 ngày gần nhất, chủ đề nên luyện trước đứng đầu.')}
           </p>
           {rec.suggestions.length === 0 ? (
             <p className="mt-4 rounded-2xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-              Chưa có chủ đề nào cần ưu tiên. Hãy tự chọn chủ đề muốn luyện ở bên dưới.
+              {t('Chưa có chủ đề nào cần ưu tiên. Hãy tự chọn chủ đề muốn luyện ở bên dưới.')}
             </p>
           ) : (
             <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -207,18 +215,20 @@ function CreateForm({
 
         <section aria-labelledby="topics-title" className={CARD}>
           <h2 id="topics-title" className="text-lg font-bold text-foreground">
-            Chọn chủ đề khác
+            {t('Chọn chủ đề khác')}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Chọn tối đa {rec.maxTopics} chủ đề cho một bộ, số câu chia đều cho các chủ đề.
+            {t('Chọn tối đa {{maxTopics}} chủ đề cho một bộ, số câu chia đều cho các chủ đề.', {
+              maxTopics: rec.maxTopics,
+            })}
           </p>
           <label className="relative mt-4 block">
-            <span className="sr-only">Tìm chủ đề</span>
+            <span className="sr-only">{t('Tìm chủ đề')}</span>
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Tìm chủ đề, ví dụ: Từ loại"
+              placeholder={t('Tìm chủ đề, ví dụ: Từ loại')}
               className="h-11 rounded-xl pl-9"
             />
           </label>
@@ -248,7 +258,7 @@ function CreateForm({
             })}
             {others.length === 0 && (
               <p className="text-sm text-muted-foreground">
-                {query ? 'Không có chủ đề nào khớp từ khóa.' : 'Không còn chủ đề nào khác.'}
+                {query ? t('Không có chủ đề nào khớp từ khóa.') : t('Không còn chủ đề nào khác.')}
               </p>
             )}
           </div>
@@ -258,9 +268,9 @@ function CreateForm({
       {/* Tóm tắt và nút tạo: dính ở cột phải trên màn rộng */}
       <aside className={cn(CARD, 'space-y-5 lg:sticky lg:top-6')}>
         <div>
-          <h2 className="font-bold text-foreground">Bộ của bạn</h2>
+          <h2 className="font-bold text-foreground">{t('Bộ của bạn')}</h2>
           {selected.length === 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">Chưa chọn chủ đề nào.</p>
+            <p className="mt-2 text-sm text-muted-foreground">{t('Chưa chọn chủ đề nào.')}</p>
           ) : (
             <ol className="mt-3 space-y-2">
               {selected.map((id, index) => {
@@ -271,11 +281,11 @@ function CreateForm({
                       {index + 1}
                     </span>
                     <span className="min-w-0 flex-1 wrap-break-word text-foreground">
-                      {topic?.name ?? 'Chủ đề'}
+                      {topic?.name ?? t('Chủ đề')}
                     </span>
                     <button
                       type="button"
-                      aria-label={`Bỏ chọn ${topic?.name ?? 'chủ đề'}`}
+                      aria-label={t('Bỏ chọn {{name}}', { name: topic?.name ?? t('chủ đề') })}
                       className="rounded-lg p-1 text-subtle hover:bg-accent hover:text-foreground"
                       onClick={() => toggle(id)}
                     >
@@ -294,7 +304,7 @@ function CreateForm({
         </div>
 
         <fieldset>
-          <legend className="text-sm font-semibold text-foreground">Số câu</legend>
+          <legend className="text-sm font-semibold text-foreground">{t('Số câu')}</legend>
           <div role="radiogroup" className="mt-2 grid grid-cols-3 gap-2">
             {rec.questionCounts.map((value) => (
               <button
@@ -310,12 +320,12 @@ function CreateForm({
                     : 'border-border bg-card text-foreground hover:border-primary/40',
                 )}
               >
-                {value} câu
+                {t('{{value}} câu', { value })}
               </button>
             ))}
           </div>
           <p className="mt-2 text-xs text-subtle">
-            Câu Part 3, 4, 6, 7 lấy nguyên nhóm nên bộ có thể ít hơn vài câu.
+            {t('Câu Part 3, 4, 6, 7 lấy nguyên nhóm nên bộ có thể ít hơn vài câu.')}
           </p>
         </fieldset>
 
@@ -323,7 +333,7 @@ function CreateForm({
           <div className="space-y-3 rounded-2xl bg-warning-soft p-4 text-sm">
             <p className="flex items-center gap-2 font-semibold text-on-warning-soft">
               <Lightbulb className="size-4" />
-              Lời khuyên từ lần phân tích gần nhất
+              {t('Lời khuyên từ lần phân tích gần nhất')}
             </p>
             {advice.map((item) => (
               <div key={item.topicId} className="space-y-1">
@@ -350,10 +360,13 @@ function CreateForm({
             onClick={() => void submit()}
           >
             {creating ? <LoaderCircle className="animate-spin" /> : <ArrowRight />}
-            {creating ? 'Đang chọn câu…' : 'Tạo và làm bài'}
+            {creating ? t('Đang chọn câu…') : t('Tạo và làm bài')}
           </Button>
           <p className="text-center text-xs text-subtle tabular-nums">
-            Hôm nay còn tạo được {rec.quota.remaining}/{rec.quota.limit} bộ
+            {t('Hôm nay còn tạo được {{remaining}}/{{limit}} bộ', {
+              remaining: rec.quota.remaining,
+              limit: rec.quota.limit,
+            })}
           </p>
         </div>
       </aside>
@@ -362,6 +375,7 @@ function CreateForm({
 }
 
 function BlockNotice({ block }: { block: NonNullable<ReturnType<typeof createBlock>> }) {
+  const { t } = useTranslation();
   const actions = usePracticeSetActions();
   if (block.kind === 'LIMIT') {
     return (
@@ -370,8 +384,10 @@ function BlockNotice({ block }: { block: NonNullable<ReturnType<typeof createBlo
         className="flex items-start gap-2 rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-on-warning-soft"
       >
         <CircleAlert className="mt-0.5 size-4 shrink-0" />
-        Bạn đã tạo đủ {block.limit} bộ luyện tập hôm nay. Từ 0h ngày mai bạn tạo được bộ mới; vẫn
-        làm lại được các bộ đã có.
+        {t(
+          'Bạn đã tạo đủ {{limit}} bộ luyện tập hôm nay. Từ 0h ngày mai bạn tạo được bộ mới; vẫn làm lại được các bộ đã có.',
+          { limit: block.limit },
+        )}
       </p>
     );
   }
@@ -385,8 +401,8 @@ function BlockNotice({ block }: { block: NonNullable<ReturnType<typeof createBlo
       <p className="flex items-start gap-2">
         <CircleAlert className="mt-0.5 size-4 shrink-0" />
         <span>
-          Bạn đang có bộ <span className="font-semibold">{set.title}</span> chưa nộp. Hãy làm tiếp
-          hoặc bỏ bộ đó trước khi tạo bộ mới.
+          {t('Bạn đang có bộ')} <span className="font-semibold">{set.title}</span>{' '}
+          {t('chưa nộp. Hãy làm tiếp hoặc bỏ bộ đó trước khi tạo bộ mới.')}
         </span>
       </p>
       {actions.error && <FormAlert message={actions.error} onClose={actions.clearError} />}
@@ -399,11 +415,11 @@ function BlockNotice({ block }: { block: NonNullable<ReturnType<typeof createBlo
           onClick={() => void actions.discard(set.id)}
         >
           {actions.discarding ? <LoaderCircle className="animate-spin" /> : <Trash2 />}
-          Bỏ bộ đó
+          {t('Bỏ bộ đó')}
         </Button>
         {set.inProgressAttemptId ? (
           <ButtonLink to={attemptPath(set.inProgressAttemptId)} className="h-9 w-auto px-4">
-            Làm tiếp
+            {t('Làm tiếp')}
             <ArrowRight />
           </ButtonLink>
         ) : (
@@ -413,7 +429,7 @@ function BlockNotice({ block }: { block: NonNullable<ReturnType<typeof createBlo
             disabled={actions.starting}
             onClick={() => actions.resume(set)}
           >
-            Làm tiếp
+            {t('Làm tiếp')}
             <ArrowRight />
           </Button>
         )}
@@ -471,6 +487,7 @@ function SuggestionOption({
   disabled: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <OptionBox checked={checked} disabled={disabled} onToggle={onToggle}>
       <span className="flex flex-wrap items-center gap-1.5">
@@ -478,11 +495,11 @@ function SuggestionOption({
         <SkillPill skill={item.skill} />
         {item.severity === 'SEVERE' ? (
           <span className="rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-destructive">
-            Yếu nặng
+            {t('Yếu nặng')}
           </span>
         ) : (
           <span className="rounded-full bg-background px-2 py-0.5 text-xs font-semibold text-foreground">
-            {REASON_LABEL[item.reason]}
+            {t(REASON_LABEL[item.reason])}
           </span>
         )}
       </span>
@@ -492,11 +509,15 @@ function SuggestionOption({
       <span className="mt-0.5 block text-xs text-muted-foreground tabular-nums">
         {item.accuracy !== null && (
           <>
-            Đúng <span className="font-bold text-destructive">{formatPercent(item.accuracy)}</span>{' '}
+            {t('Đúng')}{' '}
+            <span className="font-bold text-destructive">{formatPercent(item.accuracy)}</span>{' '}
             ·{' '}
           </>
         )}
-        {item.unseenQuestions} câu chưa làm / {item.activeQuestions} câu
+        {t('{{unseenQuestions}} câu chưa làm / {{activeQuestions}} câu', {
+          unseenQuestions: item.unseenQuestions,
+          activeQuestions: item.activeQuestions,
+        })}
       </span>
     </OptionBox>
   );
@@ -513,14 +534,21 @@ function TopicOption({
   disabled: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <OptionBox checked={checked} disabled={disabled} onToggle={onToggle}>
       <span className="block text-sm font-medium wrap-break-word text-foreground">
         {topic.name}
       </span>
       <span className="mt-0.5 block text-xs text-subtle tabular-nums">
-        {topic.accuracy !== null ? `Đúng ${formatPercent(topic.accuracy)} · ` : 'Chưa làm · '}
-        {topic.unseenQuestions}/{topic.activeQuestions} câu chưa làm
+        {t('{{value}}{{unseenQuestions}}/{{activeQuestions}} câu chưa làm', {
+          value:
+            topic.accuracy !== null
+              ? `${t('Đúng {{accuracy}} ·', { accuracy: formatPercent(topic.accuracy) })} `
+              : `${t('Chưa làm ·')} `,
+          unseenQuestions: topic.unseenQuestions,
+          activeQuestions: topic.activeQuestions,
+        })}
       </span>
     </OptionBox>
   );

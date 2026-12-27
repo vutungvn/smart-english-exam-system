@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from '@/hooks/hooks';
 import { cn } from '@/lib/utils';
 import { draftChanged, noticeDismissed, selectAiChat } from '@/store/slice/ai-chat-slice';
 import { MAX_MESSAGE_LENGTH, quotaText } from '../chat-meta';
+import { useTranslation } from '@/i18n';
 
 const COUNTER_FROM = 800;
 
@@ -29,6 +30,7 @@ export function ChatComposer({
   onSend,
   onOpenActive,
 }: ChatComposerProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const { drafts, notices } = useAppSelector(selectAiChat);
   const text = drafts[draftKey] ?? '';
@@ -72,13 +74,13 @@ export function ChatComposer({
                 onClick={onOpenActive}
                 className="ml-1.5 font-semibold underline underline-offset-2"
               >
-                Mở hội thoại đó
+                {t('Mở hội thoại đó')}
               </button>
             )}
           </p>
           <button
             type="button"
-            aria-label="Đóng thông báo"
+            aria-label={t('Đóng thông báo')}
             onClick={() => dispatch(noticeDismissed(draftKey))}
             className="-m-1 rounded p-1 hover:bg-warning/20"
           >
@@ -99,8 +101,10 @@ export function ChatComposer({
           rows={1}
           disabled={exhausted}
           maxLength={MAX_MESSAGE_LENGTH}
-          aria-label="Câu hỏi cho trợ giảng"
-          placeholder={exhausted ? 'Bạn đã dùng hết lượt hôm nay' : 'Hỏi về tiếng Anh, TOEIC…'}
+          aria-label={t('Câu hỏi cho trợ giảng')}
+          placeholder={
+            exhausted ? t('Bạn đã dùng hết lượt hôm nay') : t('Hỏi về tiếng Anh, TOEIC…')
+          }
           onChange={(event) => dispatch(draftChanged({ key: draftKey, text: event.target.value }))}
           onKeyDown={onKeyDown}
           // text-base trên điện thoại: chữ nhỏ hơn 16px thì iOS tự phóng to trang khi bấm vào
@@ -110,8 +114,8 @@ export function ChatComposer({
           <button
             type="button"
             onClick={onStop}
-            aria-label="Dừng trả lời"
-            title="Dừng trả lời"
+            aria-label={t('Dừng trả lời')}
+            title={t('Dừng trả lời')}
             className="grid size-11 shrink-0 place-items-center rounded-full bg-navy text-white hover:bg-navy-surface focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none"
           >
             <Square aria-hidden className="size-4 fill-current" />
@@ -120,8 +124,8 @@ export function ChatComposer({
           <button
             type="submit"
             disabled={!canSend}
-            aria-label="Gửi"
-            title="Gửi (Enter)"
+            aria-label={t('Gửi')}
+            title={t('Gửi (Enter)')}
             className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white hover:bg-brand focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none disabled:opacity-40"
           >
             <SendHorizontal aria-hidden className="size-5" />
@@ -139,10 +143,13 @@ export function ChatComposer({
               text.length >= MAX_MESSAGE_LENGTH && 'font-semibold text-destructive',
             )}
           >
-            {text.length}/{MAX_MESSAGE_LENGTH} ký tự
+            {t('{{textCount}}/{{maxMessageLength}} ký tự', {
+              textCount: text.length,
+              maxMessageLength: MAX_MESSAGE_LENGTH,
+            })}
           </span>
         ) : (
-          <span>AI có thể sai, hãy đối chiếu với đáp án</span>
+          <span>{t('AI có thể sai, hãy đối chiếu với đáp án')}</span>
         )}
       </div>
     </div>

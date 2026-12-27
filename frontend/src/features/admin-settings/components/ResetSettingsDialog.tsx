@@ -1,6 +1,7 @@
 import { RotateCcw } from 'lucide-react';
 import { AppDialog } from '@/components/AppDialog';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/i18n';
 
 interface ResetSettingsDialogProps {
   open: boolean;
@@ -20,13 +21,16 @@ export function ResetSettingsDialog({
   onClose,
   onConfirm,
 }: ResetSettingsDialogProps) {
+  const { t } = useTranslation();
   return (
     <AppDialog
       open={open}
       onOpenChange={(value) => !value && onClose()}
       busy={busy}
-      title="Khôi phục mặc định?"
-      description={`Mọi tham số của nhóm "${title}" trở về giá trị mặc định của hệ thống.`}
+      title={t('Khôi phục mặc định?')}
+      description={t('Mọi tham số của nhóm "{{title}}" trở về giá trị mặc định của hệ thống.', {
+        title,
+      })}
       footer={
         <>
           <Button
@@ -36,7 +40,7 @@ export function ResetSettingsDialog({
             disabled={busy}
             onClick={onClose}
           >
-            Để sau
+            {t('Để sau')}
           </Button>
           <Button
             type="button"
@@ -45,14 +49,14 @@ export function ResetSettingsDialog({
             onClick={() => void onConfirm()}
           >
             <RotateCcw />
-            {busy ? 'Đang khôi phục…' : 'Khôi phục'}
+            {busy ? t('Đang khôi phục…') : t('Khôi phục')}
           </Button>
         </>
       }
     >
       <p className="text-sm text-muted-foreground">
-        Thay đổi có hiệu lực ngay và được ghi vào nhật ký kiểm toán.
-        {dirty && ' Phần đang sửa chưa lưu cũng sẽ mất.'}
+        {t('Thay đổi có hiệu lực ngay và được ghi vào nhật ký kiểm toán.')}
+        {dirty && ` ${t('Phần đang sửa chưa lưu cũng sẽ mất.')}`}
       </p>
     </AppDialog>
   );

@@ -7,21 +7,22 @@ import { PERMISSION, type PermissionCode } from '@/features/auth/permissions';
 import { makeUser } from '@/test/fixtures';
 import { renderWithProviders } from '@/test/render';
 import { TopbarSearch, type SearchTarget } from './TopbarSearch';
+import { msg } from '@/i18n';
 
 const TARGETS: SearchTarget[] = [
   {
     to: '/teacher/questions',
-    noun: 'câu hỏi',
-    label: 'Ngân hàng câu hỏi',
-    hint: 'Theo nội dung câu hỏi',
+    noun: msg('câu hỏi'),
+    label: msg('Ngân hàng câu hỏi'),
+    hint: msg('Theo nội dung câu hỏi'),
     icon: ListChecks,
     permission: PERMISSION.QUESTION_VIEW,
   },
   {
     to: '/teacher/exams',
-    noun: 'đề thi',
-    label: 'Đề thi',
-    hint: 'Theo tên đề',
+    noun: msg('đề thi'),
+    label: msg('Đề thi'),
+    hint: msg('Theo tên đề'),
     icon: FileText,
     permission: PERMISSION.EXAM_VIEW,
   },

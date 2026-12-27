@@ -3,15 +3,16 @@ import { useNavigate } from 'react-router';
 import { CornerDownLeft, Search, type LucideIcon } from 'lucide-react';
 import { useCan, type PermissionCode } from '@/features/auth/permissions';
 import { cn } from '@/lib/utils';
+import { useTranslation, type Msg } from '@/i18n';
 
 /** Một nơi có thể tìm: chọn thì mở trang danh sách `to` với từ khóa điền sẵn (?q=...) */
 export interface SearchTarget {
   to: string;
   /** Tên ngắn ghép vào placeholder: "Tìm câu hỏi, đề thi…" */
-  noun: string;
-  label: string;
+  noun: Msg;
+  label: Msg;
   /** Tìm theo trường nào */
-  hint: string;
+  hint: Msg;
   icon: LucideIcon;
   permission?: PermissionCode;
 }
@@ -24,6 +25,7 @@ const MAX_LENGTH = 100;
  * Không tự gọi API, kết quả do trang danh sách hiển thị
  */
 export function TopbarSearch({ targets }: { targets: SearchTarget[] }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const can = useCan();
   const listId = useId();
@@ -36,7 +38,7 @@ export function TopbarSearch({ targets }: { targets: SearchTarget[] }) {
 
   const q = text.trim();
   const expanded = open && q !== '';
-  const label = `Tìm ${allowed.map((target) => target.noun).join(', ')}`;
+  const label = t('Tìm {{value}}', { value: allowed.map((target) => t(target.noun)).join(', ') });
   const optionId = (index: number) => `${listId}-${index}`;
 
   const search = (target: SearchTarget) => {
@@ -101,7 +103,7 @@ export function TopbarSearch({ targets }: { targets: SearchTarget[] }) {
         <ul
           id={listId}
           role="listbox"
-          aria-label="Chọn nơi tìm"
+          aria-label={t('Chọn nơi tìm')}
           className="absolute top-full right-0 left-0 z-50 mt-2 rounded-2xl border border-border bg-card p-2 shadow-xl shadow-navy/10"
         >
           {allowed.map((target, index) => (
@@ -124,9 +126,9 @@ export function TopbarSearch({ targets }: { targets: SearchTarget[] }) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">
-                  Tìm “{q}” trong {target.label}
+                  {t('Tìm “{{q}}” trong {{label}}', { q, label: t(target.label) })}
                 </span>
-                <span className="block truncate text-xs text-subtle">{target.hint}</span>
+                <span className="block truncate text-xs text-subtle">{t(target.hint)}</span>
               </span>
               {index === active && <CornerDownLeft className="size-4 shrink-0 text-subtle" />}
             </li>

@@ -38,12 +38,14 @@ import {
   STATUSES,
   type FlashState,
 } from '../labels';
+import { useTranslation } from '@/i18n';
 
 /** Còn ghi chú đang xử lý thì tự tải lại để trạng thái đổi mà không cần F5 */
 const POLL_MS = 5_000;
 
 /** Trang Kho kiến thức `/admin/knowledge` (SPRINT-64): ghi chú chatbot dùng để trả lời học viên */
 export function AdminKnowledgePage() {
+  const { t } = useTranslation();
   const location = useLocation();
   const { filters, filtered, update, clear } = useNoteFilters();
   const [polling, setPolling] = useState(false);
@@ -80,7 +82,9 @@ export function AdminKnowledgePage() {
       id: note.id,
       updateKnowledgeNoteDto: { isActive: !note.isActive, updatedAt: note.updatedAt },
     }).unwrap();
-    return note.isActive ? `Đã tắt "${note.title}"` : `Đã bật lại "${note.title}", đang xử lý`;
+    return note.isActive
+      ? t('Đã tắt "{{title}}"', { title: note.title })
+      : t('Đã bật lại "{{title}}", đang xử lý', { title: note.title });
   };
   /** Chạy thao tác, báo kết quả; trả về true nếu thành công */
   const run = async (work: () => Promise<string>, onError: (message: string) => void) => {
@@ -94,7 +98,7 @@ export function AdminKnowledgePage() {
       if (apiError.code === 'VERSION_CONFLICT') void refetch();
       onError(
         apiError.code === 'VERSION_CONFLICT'
-          ? 'Ghi chú vừa được sửa ở nơi khác, danh sách đã tải lại. Hãy thử lại.'
+          ? t('Ghi chú vừa được sửa ở nơi khác, danh sách đã tải lại. Hãy thử lại.')
           : apiError.message,
       );
       return false;
@@ -106,7 +110,7 @@ export function AdminKnowledgePage() {
     if (action === 'retry') {
       void run(async () => {
         await retryNote(note.id).unwrap();
-        return `Đang thử lại "${note.title}"`;
+        return t('Đang thử lại "{{title}}"', { title: note.title });
       }, setFailure);
     } else if (action === 'toggle' && !note.isActive) {
       void run(() => toggle(note), setFailure);
@@ -121,7 +125,7 @@ export function AdminKnowledgePage() {
     const done = await run(async () => {
       if (action === 'toggle') return toggle(note);
       await deleteNote(note.id).unwrap();
-      return `Đã xóa "${note.title}"`;
+      return t('Đã xóa "{{title}}"', { title: note.title });
     }, setConfirmError);
     if (done) setConfirming(null);
   };
@@ -129,14 +133,16 @@ export function AdminKnowledgePage() {
 
   return (
     <div className="space-y-6">
-      <title>Kho kiến thức – Smart English Exam</title>
+      <title>{t('Kho kiến thức – Smart English Exam')}</title>
       <PageHeader
-        title="Kho kiến thức"
-        description="Ghi chú ngữ pháp, từ vựng, chiến lược làm bài để trợ giảng AI tra cứu khi trả lời học viên."
+        title={t('Kho kiến thức')}
+        description={t(
+          'Ghi chú ngữ pháp, từ vựng, chiến lược làm bài để trợ giảng AI tra cứu khi trả lời học viên.',
+        )}
         actions={
           <ButtonLink to={NEW_NOTE_PATH} className="w-auto px-4">
             <Plus />
-            Thêm ghi chú
+            {t('Thêm ghi chú')}
           </ButtonLink>
         }
       />
@@ -147,43 +153,43 @@ export function AdminKnowledgePage() {
       <KnowledgeStatCards pollingInterval={pollingInterval} />
       <SearchTryCard />
 
-      <section aria-label="Danh sách ghi chú" className="overflow-hidden surface-card">
+      <section aria-label={t('Danh sách ghi chú')} className="overflow-hidden surface-card">
         <div className="space-y-4 border-b border-border px-5 py-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-bold text-foreground">
               <LibraryBig className="size-5 text-primary" />
-              Ghi chú
+              {t('Ghi chú')}
             </h2>
             {meta && (
               <span className="text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">{meta.total}</span> ghi chú
+                <span className="font-semibold text-foreground">{meta.total}</span> {t('ghi chú')}
               </span>
             )}
           </div>
           <SearchInput
             value={filters.q}
             onSearch={(q) => update({ q })}
-            placeholder="Tìm theo tiêu đề…"
+            placeholder={t('Tìm theo tiêu đề…')}
           />
           <div className="grid gap-3 sm:grid-cols-3">
             <FilterSelect
-              label="Nhóm"
+              label={t('Nhóm')}
               value={filters.category ?? ''}
-              placeholder="Tất cả"
+              placeholder={t('Tất cả')}
               onChange={(value) =>
                 update({ category: (value || undefined) as KnowledgeNoteCategory | undefined })
               }
             >
               {CATEGORIES.map((value) => (
                 <option key={value} value={value}>
-                  {CATEGORY_LABELS[value]}
+                  {t(CATEGORY_LABELS[value])}
                 </option>
               ))}
             </FilterSelect>
             <FilterSelect
-              label="Kỹ năng"
+              label={t('Kỹ năng')}
               value={filters.skill ?? ''}
-              placeholder="Tất cả"
+              placeholder={t('Tất cả')}
               onChange={(value) => update({ skill: (value || undefined) as Skill | undefined })}
             >
               {SKILLS.map((value) => (
@@ -193,16 +199,16 @@ export function AdminKnowledgePage() {
               ))}
             </FilterSelect>
             <FilterSelect
-              label="Trạng thái"
+              label={t('Trạng thái')}
               value={filters.status ?? ''}
-              placeholder="Tất cả"
+              placeholder={t('Tất cả')}
               onChange={(value) =>
                 update({ status: (value || undefined) as KnowledgeNoteStatus | undefined })
               }
             >
               {STATUSES.map((value) => (
                 <option key={value} value={value}>
-                  {STATUS_META[value].label}
+                  {t(STATUS_META[value].label)}
                 </option>
               ))}
             </FilterSelect>
@@ -216,18 +222,20 @@ export function AdminKnowledgePage() {
         ) : notes.length === 0 ? (
           filtered ? (
             <EmptyState
-              title="Không có ghi chú phù hợp"
-              description="Thử đổi từ khóa hoặc bỏ bớt điều kiện lọc."
+              title={t('Không có ghi chú phù hợp')}
+              description={t('Thử đổi từ khóa hoặc bỏ bớt điều kiện lọc.')}
             >
               <Button variant="outline" className="h-11 rounded-xl px-4" onClick={clear}>
-                Xóa bộ lọc
+                {t('Xóa bộ lọc')}
               </Button>
             </EmptyState>
           ) : (
             <EmptyState
               icon={LibraryBig}
-              title="Chưa có ghi chú"
-              description="Thêm ghi chú đầu tiên để trợ giảng AI trả lời dựa trên tài liệu của hệ thống."
+              title={t('Chưa có ghi chú')}
+              description={t(
+                'Thêm ghi chú đầu tiên để trợ giảng AI trả lời dựa trên tài liệu của hệ thống.',
+              )}
             />
           )
         ) : (
@@ -251,9 +259,9 @@ export function AdminKnowledgePage() {
 
       <ConfirmDialog
         open={confirming !== null}
-        title={isDelete ? 'Xóa ghi chú?' : 'Tắt ghi chú?'}
+        title={isDelete ? t('Xóa ghi chú?') : t('Tắt ghi chú?')}
         description={confirming?.note.title ?? ''}
-        confirmLabel={isDelete ? 'Xóa ghi chú' : 'Tắt ghi chú'}
+        confirmLabel={isDelete ? t('Xóa ghi chú') : t('Tắt ghi chú')}
         icon={isDelete ? <Trash2 /> : <EyeOff />}
         tone="danger"
         busy={updating.isLoading || deleting.isLoading}
@@ -263,8 +271,8 @@ export function AdminKnowledgePage() {
       >
         <p>
           {isDelete
-            ? 'Không khôi phục lại được. Nếu chỉ muốn tạm ngừng, hãy tắt ghi chú.'
-            : 'Chatbot ngừng dùng ghi chú này ngay. Bạn có thể bật lại bất cứ lúc nào.'}
+            ? t('Không khôi phục lại được. Nếu chỉ muốn tạm ngừng, hãy tắt ghi chú.')
+            : t('Chatbot ngừng dùng ghi chú này ngay. Bạn có thể bật lại bất cứ lúc nào.')}
         </p>
       </ConfirmDialog>
     </div>

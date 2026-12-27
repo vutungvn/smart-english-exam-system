@@ -6,6 +6,7 @@ import type { OutgoingMessage } from '@/store/slice/ai-chat-slice';
 import { plainText } from '../chat-meta';
 import { ChatMarkdown } from './ChatMarkdown';
 import { MessageSources } from './MessageSources';
+import { useTranslation } from '@/i18n';
 
 const actionClass =
   'inline-flex min-h-8 items-center gap-1 rounded-lg px-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50';
@@ -28,11 +29,12 @@ export function OutgoingBubble({
   onResend: () => void;
   onEdit: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div>
       <UserBubble>{message.content}</UserBubble>
       {message.state === 'sending' ? (
-        <p className="mt-1 text-right text-xs text-subtle">Đang gửi…</p>
+        <p className="mt-1 text-right text-xs text-subtle">{t('Đang gửi…')}</p>
       ) : (
         <div
           role="alert"
@@ -40,14 +42,14 @@ export function OutgoingBubble({
         >
           <span className="inline-flex items-center gap-1">
             <CircleAlert aria-hidden className="size-3.5" />
-            Chưa gửi được, kiểm tra kết nối mạng
+            {t('Chưa gửi được, kiểm tra kết nối mạng')}
           </span>
           <button type="button" onClick={onResend} className={actionClass}>
             <RotateCw aria-hidden className="size-3.5" />
-            Gửi lại
+            {t('Gửi lại')}
           </button>
           <button type="button" onClick={onEdit} className={actionClass}>
-            Sửa tin
+            {t('Sửa tin')}
           </button>
         </div>
       )}
@@ -69,6 +71,7 @@ export const MessageBubble = memo(function MessageBubble({
   onOpenNote,
   onLeave,
 }: MessageBubbleProps) {
+  const { t } = useTranslation();
   if (message.role === 'USER') return <UserBubble>{message.content}</UserBubble>;
   const { id, status, content, sources } = message;
   const streaming = status === 'STREAMING';
@@ -82,21 +85,21 @@ export const MessageBubble = memo(function MessageBubble({
       </span>
       <div className="min-w-0 flex-1">
         <div className="w-fit max-w-full rounded-2xl rounded-tl-sm bg-surface-low px-3.5 py-2.5 text-sm text-foreground ring-1 ring-border/60">
-          <span className="sr-only">Trợ giảng: </span>
+          <span className="sr-only">{t('Trợ giảng:')} </span>
           {content && <ChatMarkdown text={content} />}
           {streaming && !content && (
             <p className="flex items-center gap-2 text-muted-foreground">
               <LoaderCircle aria-hidden className="size-4 motion-safe:animate-spin" />
-              Đang suy nghĩ…
+              {t('Đang suy nghĩ…')}
             </p>
           )}
           {status === 'STOPPED' && !content && (
-            <p className="text-muted-foreground">Bạn đã dừng trước khi có câu trả lời.</p>
+            <p className="text-muted-foreground">{t('Bạn đã dừng trước khi có câu trả lời.')}</p>
           )}
           {status === 'FAILED' && (
             <p className="flex items-start gap-2 text-destructive">
               <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-              Trợ giảng chưa trả lời được. Câu này không tính lượt.
+              {t('Trợ giảng chưa trả lời được. Câu này không tính lượt.')}
             </p>
           )}
           {!streaming && content && sources.length > 0 && (
@@ -104,8 +107,8 @@ export const MessageBubble = memo(function MessageBubble({
           )}
         </div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-subtle">
-          {status === 'STOPPED' && content && <span className="italic">Đã dừng</span>}
-          {status === 'INCOMPLETE' && <span className="italic">Chưa hoàn chỉnh</span>}
+          {status === 'STOPPED' && content && <span className="italic">{t('Đã dừng')}</span>}
+          {status === 'INCOMPLETE' && <span className="italic">{t('Chưa hoàn chỉnh')}</span>}
           {!streaming && content && <CopyButton text={content} />}
           {status === 'FAILED' && onRetry && <RetryButton onRetry={() => onRetry(id)} />}
         </div>
@@ -115,6 +118,7 @@ export const MessageBubble = memo(function MessageBubble({
 });
 
 function CopyButton({ text }: { text: string }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -126,19 +130,20 @@ function CopyButton({ text }: { text: string }) {
       await navigator.clipboard.writeText(plainText(text));
       setCopied(true);
     } catch {
-      toast.error('Trình duyệt không cho sao chép');
+      toast.error(t('Trình duyệt không cho sao chép'));
     }
   };
   const Icon = copied ? Check : Copy;
   return (
     <button type="button" onClick={() => void copy()} className={actionClass}>
       <Icon aria-hidden className="size-3.5" />
-      <span aria-live="polite">{copied ? 'Đã sao chép' : 'Sao chép'}</span>
+      <span aria-live="polite">{copied ? t('Đã sao chép') : t('Sao chép')}</span>
     </button>
   );
 }
 
 function RetryButton({ onRetry }: { onRetry: () => Promise<void> }) {
+  const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   return (
     <button
@@ -151,7 +156,7 @@ function RetryButton({ onRetry }: { onRetry: () => Promise<void> }) {
       className={actionClass}
     >
       <RotateCw aria-hidden className="size-3.5" />
-      Thử lại
+      {t('Thử lại')}
     </button>
   );
 }

@@ -20,12 +20,14 @@ import { cn } from '@/lib/utils';
 import { ExamTypePill } from '../components/ExamPills';
 import { sectionTitle } from '../exam-meta';
 import { EXAM_LIST_PATH, examPath } from '../paths';
+import { t, useTranslation } from '@/i18n';
 
 /**
  * `/teacher/exams/:id/preview`: đề đúng như học viên nhận (API không trả đáp án, câu trả lời mẫu,
  * giải thích, lời thoại). Chưa có đồng hồ và lưu bài: phần làm bài thật ở Giai đoạn 2.
  */
 export function ExamPreviewPage() {
+  const { t } = useTranslation();
   const { id = '' } = useParams();
   const { data, error, isLoading, refetch } = usePreviewExamQuery(id);
 
@@ -44,11 +46,11 @@ export function ExamPreviewPage() {
         {apiError.code === 'EXAM_NOT_FOUND' ? (
           <EmptyState
             icon={FileQuestion}
-            title="Không tìm thấy đề thi"
-            description="Đề không tồn tại hoặc đã bị xóa."
+            title={t('Không tìm thấy đề thi')}
+            description={t('Đề không tồn tại hoặc đã bị xóa.')}
           >
             <ButtonLink to={EXAM_LIST_PATH} className="h-11 w-auto px-5">
-              Về danh sách đề
+              {t('Về danh sách đề')}
             </ButtonLink>
           </EmptyState>
         ) : (
@@ -61,12 +63,12 @@ export function ExamPreviewPage() {
   const paper = data.data;
   return (
     <div className="space-y-6">
-      <title>{`Xem trước: ${paper.title} – Smart English Exam`}</title>
+      <title>{t('Xem trước: {{title}} – Smart English Exam', { title: paper.title })}</title>
       <PageHeader
         breadcrumbs={[
-          { label: 'Đề thi', to: EXAM_LIST_PATH },
+          { label: t('Đề thi'), to: EXAM_LIST_PATH },
           { label: paper.title, to: examPath(paper.id) },
-          { label: 'Xem trước' },
+          { label: t('Xem trước') },
         ]}
         title={paper.title}
         description={
@@ -74,9 +76,9 @@ export function ExamPreviewPage() {
             <ExamTypePill scale={paper.scoringScale} />
             <span className="inline-flex items-center gap-1">
               <Clock className="size-4 text-subtle" />
-              {paper.durationMinutes} phút
+              {t('{{durationMinutes}} phút', { durationMinutes: paper.durationMinutes })}
             </span>
-            <span>{paper.totalQuestions} câu</span>
+            <span>{t('{{totalQuestions}} câu', { totalQuestions: paper.totalQuestions })}</span>
           </span>
         }
         actions={
@@ -86,33 +88,34 @@ export function ExamPreviewPage() {
             className="h-11 w-auto bg-card px-4 ring-1 ring-border"
           >
             <ArrowLeft />
-            Về màn soạn đề
+            {t('Về màn soạn đề')}
           </ButtonLink>
         }
       />
 
       <p className="flex items-start gap-2.5 rounded-2xl border border-primary/20 bg-accent px-4 py-3 text-sm text-foreground">
         <EyeOff className="mt-0.5 size-4 shrink-0 text-primary" />
-        Chế độ xem trước: đề hiện đúng như học viên nhận, không có đáp án, câu trả lời mẫu và lời
-        thoại. Không tính giờ, không lưu bài làm.
+        {t(
+          'Chế độ xem trước: đề hiện đúng như học viên nhận, không có đáp án, câu trả lời mẫu và lời thoại. Không tính giờ, không lưu bài làm.',
+        )}
       </p>
 
       {paper.sections.length === 0 || paper.totalQuestions === 0 ? (
         <div className="surface-card">
           <EmptyState
             icon={FileQuestion}
-            title="Đề chưa có câu hỏi"
-            description="Thêm Part và câu hỏi ở màn soạn đề rồi xem trước lại."
+            title={t('Đề chưa có câu hỏi')}
+            description={t('Thêm Part và câu hỏi ở màn soạn đề rồi xem trước lại.')}
           >
             <ButtonLink to={examPath(paper.id)} className="h-11 w-auto px-5">
-              Về màn soạn đề
+              {t('Về màn soạn đề')}
             </ButtonLink>
           </EmptyState>
         </div>
       ) : (
         <>
           {/* Nhảy nhanh tới từng Part; màn hẹp cuộn ngang */}
-          <nav aria-label="Các Part" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <nav aria-label={t('Các Part')} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
               {paper.sections.map((section) => (
                 <li key={section.id}>
@@ -140,13 +143,16 @@ export function ExamPreviewPage() {
 
 function range(section: PaperSection): string {
   const numbers = section.blocks.flatMap((block) => block.questions.map((q) => q.number));
-  if (numbers.length === 0) return 'chưa có câu';
+  if (numbers.length === 0) return t('chưa có câu');
   const first = numbers[0];
   const last = numbers[numbers.length - 1];
-  return first === last ? `Câu ${first}` : `Câu ${first}–${last}`;
+  return first === last
+    ? t('Câu {{first}}', { first })
+    : t('Câu {{first}}–{{last}}', { first, last });
 }
 
 function SectionPaper({ section }: { section: PaperSection }) {
+  const { t } = useTranslation();
   return (
     <section id={`part-${section.id}`} className="scroll-mt-24 surface-card p-4 sm:p-6">
       <header className="flex flex-wrap items-center gap-2 border-b border-border pb-4">
@@ -157,7 +163,7 @@ function SectionPaper({ section }: { section: PaperSection }) {
         <span className="ml-auto text-sm text-subtle">{range(section)}</span>
       </header>
       {section.blocks.length === 0 ? (
-        <p className="pt-4 text-sm text-subtle italic">Part chưa có câu hỏi</p>
+        <p className="pt-4 text-sm text-subtle italic">{t('Part chưa có câu hỏi')}</p>
       ) : (
         <div className="divide-y divide-border">
           {section.blocks.map((block, index) => (
@@ -175,16 +181,18 @@ function SectionPaper({ section }: { section: PaperSection }) {
 }
 
 function MediaSlot({ kind, url }: { kind: 'audio' | 'image'; url: string | null }) {
+  const { t } = useTranslation();
   return (
     <QuestionMedia
       kind={kind}
       url={url}
-      emptyHint={kind === 'audio' ? 'Chưa có tệp âm thanh' : 'Chưa có hình ảnh'}
+      emptyHint={kind === 'audio' ? t('Chưa có tệp âm thanh') : t('Chưa có hình ảnh')}
     />
   );
 }
 
 function BlockPaper({ block, skill, part }: { block: PaperBlock; skill: Skill; part: number }) {
+  const { t } = useTranslation();
   const rule = findPartRule(skill, part);
   const group = block.group;
   const first = block.questions[0]?.number;
@@ -197,7 +205,12 @@ function BlockPaper({ block, skill, part }: { block: PaperBlock; skill: Skill; p
       {group && (
         <div className="mb-4 space-y-3 rounded-2xl bg-surface-low p-4">
           <p className="text-xs font-semibold tracking-wider text-subtle uppercase">
-            {first === last ? `Câu ${first}` : `Câu ${first}–${last}`} dùng chung nội dung sau
+            {t('{{value}} dùng chung nội dung sau', {
+              value:
+                first === last
+                  ? t('Câu {{first}}', { first })
+                  : t('Câu {{first}}–{{last}}', { first, last }),
+            })}
           </p>
           {skill === 'LISTENING' && <MediaSlot kind="audio" url={group.audioUrl} />}
           {group.imageUrl && <MediaSlot kind="image" url={group.imageUrl} />}
@@ -234,6 +247,7 @@ function QuestionPaper({
   skill: Skill;
   part: number;
 }) {
+  const { t } = useTranslation();
   // Listening Part 1, 2: học viên chỉ nghe, đề không in nội dung phương án (Ke_hoach_soan_cau_hoi)
   const hideOptionText = skill === 'LISTENING' && part <= 2;
   const needAudio = media === 'audio' || media === 'audio+image';
@@ -266,7 +280,7 @@ function QuestionPaper({
                   {option.label}
                 </span>
                 <span className={cn('min-w-0 pt-0.5', hideOptionText && 'text-subtle italic')}>
-                  {hideOptionText ? 'Phương án được đọc trong bài nghe' : option.content}
+                  {hideOptionText ? t('Phương án được đọc trong bài nghe') : option.content}
                 </span>
               </li>
             ))}
@@ -279,10 +293,14 @@ function QuestionPaper({
               <Mic className="size-4" />
             </span>
             <span>
-              Chuẩn bị <b>{question.prepSeconds ?? 0} giây</b> · Trả lời{' '}
-              <b>{question.responseSeconds ?? 0} giây</b>
+              {t('Chuẩn bị')}{' '}
+              <b>{t('{{prepSeconds}} giây', { prepSeconds: question.prepSeconds ?? 0 })}</b>{' '}
+              {t('· Trả lời')}{' '}
+              <b>
+                {t('{{responseSeconds}} giây', { responseSeconds: question.responseSeconds ?? 0 })}
+              </b>
             </span>
-            <span className="ml-auto text-xs text-subtle">Học viên ghi âm khi làm bài</span>
+            <span className="ml-auto text-xs text-subtle">{t('Học viên ghi âm khi làm bài')}</span>
           </div>
         )}
 
@@ -290,9 +308,9 @@ function QuestionPaper({
           <div className="rounded-xl border border-border bg-surface-low px-3 py-3">
             <div className="flex h-24 items-start gap-2 text-sm text-subtle">
               <PenLine className="mt-0.5 size-4" />
-              Học viên viết câu trả lời ở đây
+              {t('Học viên viết câu trả lời ở đây')}
             </div>
-            <p className="text-right text-xs text-subtle">0 từ</p>
+            <p className="text-right text-xs text-subtle">{t('0 từ')}</p>
           </div>
         )}
       </div>

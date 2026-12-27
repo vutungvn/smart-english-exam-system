@@ -11,6 +11,7 @@ import { FormAlert } from '@/components/form/FormAlert';
 import { Button } from '@/components/ui/button';
 import { textareaClass } from '@/features/question-bank/form/styles';
 import { formatDateTime } from '../practice-meta';
+import { useTranslation } from '@/i18n';
 
 const NOTE_MAX = 300;
 const schema = z.object({
@@ -33,6 +34,7 @@ export function ReviewRequestBox({
   attemptId: string;
   question: ReviewQuestion;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { assessment, reviewRequest } = question;
   if (!assessment || assessment.grader === 'TEACHER') return null;
@@ -43,13 +45,15 @@ export function ReviewRequestBox({
         <UserRoundSearch className="mt-0.5 size-4 shrink-0" />
         <div className="min-w-0">
           <p className="font-semibold">
-            Đã gửi yêu cầu giáo viên chấm lại lúc {formatDateTime(reviewRequest.requestedAt)}
+            {t('Đã gửi yêu cầu giáo viên chấm lại lúc {{requestedAt}}', {
+              requestedAt: formatDateTime(reviewRequest.requestedAt),
+            })}
           </p>
           <p className="mt-0.5 wrap-break-word text-skill-speaking-ink">
-            Lý do: {reviewRequest.note}
+            {t('Lý do: {{note}}', { note: reviewRequest.note })}
           </p>
           <p className="mt-1 text-xs text-skill-speaking-ink">
-            Giáo viên chấm xong bạn sẽ nhận thông báo, điểm bài làm tự tính lại.
+            {t('Giáo viên chấm xong bạn sẽ nhận thông báo, điểm bài làm tự tính lại.')}
           </p>
         </div>
       </div>
@@ -60,7 +64,7 @@ export function ReviewRequestBox({
 
   return (
     <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-      <span className="text-muted-foreground">Thấy điểm AI chưa hợp lý?</span>
+      <span className="text-muted-foreground">{t('Thấy điểm AI chưa hợp lý?')}</span>
       <Button
         type="button"
         variant="outline"
@@ -69,7 +73,7 @@ export function ReviewRequestBox({
         className="h-9 rounded-xl border-skill-speaking/25 px-3 text-skill-speaking-ink hover:bg-skill-speaking-soft"
       >
         <MessageSquareWarning />
-        Yêu cầu giáo viên chấm lại
+        {t('Yêu cầu giáo viên chấm lại')}
       </Button>
       {open && (
         <RequestDialog
@@ -91,6 +95,7 @@ function RequestDialog({
   assessmentId: string;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [request, { isLoading }] = useRequestAssessmentReviewMutation();
   const [error, setError] = useState<string>();
   const {
@@ -113,8 +118,8 @@ function RequestDialog({
     <AppDialog
       open
       onOpenChange={(next) => !next && onClose()}
-      title="Yêu cầu giáo viên chấm lại"
-      description="Mỗi câu chỉ gửi được một lần. Điểm giáo viên chấm sẽ thay cho điểm AI."
+      title={t('Yêu cầu giáo viên chấm lại')}
+      description={t('Mỗi câu chỉ gửi được một lần. Điểm giáo viên chấm sẽ thay cho điểm AI.')}
       busy={isLoading}
       footer={
         <>
@@ -125,7 +130,7 @@ function RequestDialog({
             disabled={isLoading}
             className="h-11 rounded-xl px-4"
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button
             type="submit"
@@ -134,7 +139,7 @@ function RequestDialog({
             className="h-11 rounded-xl px-4"
           >
             {isLoading ? <Loader2 className="animate-spin" /> : <Send />}
-            Gửi yêu cầu
+            {t('Gửi yêu cầu')}
           </Button>
         </>
       }
@@ -142,13 +147,13 @@ function RequestDialog({
       <form id="review-request-form" onSubmit={(event) => void submit(event)} className="space-y-3">
         {error && <FormAlert message={error} />}
         <label htmlFor="review-note" className="text-xs font-semibold text-foreground">
-          Lý do <span className="text-destructive">*</span>
+          {t('Lý do')} <span className="text-destructive">*</span>
         </label>
         <textarea
           id="review-note"
           {...register('note')}
           maxLength={NOTE_MAX}
-          placeholder="Ví dụ: Em nghĩ bài nói đã trả lời đủ 2 ý nhưng AI cho điểm thấp."
+          placeholder={t('Ví dụ: Em nghĩ bài nói đã trả lời đủ 2 ý nhưng AI cho điểm thấp.')}
           aria-invalid={!!errors.note}
           className={textareaClass}
         />

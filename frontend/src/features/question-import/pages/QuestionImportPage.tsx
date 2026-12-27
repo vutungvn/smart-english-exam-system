@@ -6,6 +6,7 @@ import { ImportStepper } from '../components/ImportStepper';
 import { PreviewStep } from '../components/PreviewStep';
 import { ResultStep } from '../components/ResultStep';
 import { UploadStep } from '../components/UploadStep';
+import { useTranslation } from '@/i18n';
 
 type ImportState =
   | { step: 'upload'; notice?: string; key: number }
@@ -20,6 +21,7 @@ const STEP_INDEX = { upload: 0, preview: 1, done: 2 } as const;
  * (token xem trước sống 1 giờ ở server), tải lại trang thì làm lại từ bước 1.
  */
 export function QuestionImportPage() {
+  const { t } = useTranslation();
   const [state, setState] = useState<ImportState>({ step: 'upload', key: 0 });
   // key mới: UploadStep dựng lại, xóa tệp đã chọn và hiện thông báo mới
   const restart = (notice?: string) => setState({ step: 'upload', notice, key: Date.now() });
@@ -33,11 +35,13 @@ export function QuestionImportPage() {
     <div className="space-y-6">
       <PageHeader
         breadcrumbs={[
-          { label: 'Ngân hàng câu hỏi', to: QUESTION_LIST_PATH },
-          { label: 'Nhập từ tệp' },
+          { label: t('Ngân hàng câu hỏi'), to: QUESTION_LIST_PATH },
+          { label: t('Nhập từ tệp') },
         ]}
-        title="Nhập câu hỏi từ tệp"
-        description="Tải tệp .zip gồm questions.xlsx và thư mục media/, xem trước lỗi rồi xác nhận nhập vào ngân hàng."
+        title={t('Nhập câu hỏi từ tệp')}
+        description={t(
+          'Tải tệp .zip gồm questions.xlsx và thư mục media/, xem trước lỗi rồi xác nhận nhập vào ngân hàng.',
+        )}
       />
 
       <ImportStepper current={STEP_INDEX[state.step]} />

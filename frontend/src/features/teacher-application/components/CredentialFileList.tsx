@@ -1,14 +1,16 @@
 import { ExternalLink, FileImage, FileText } from 'lucide-react';
 import type { CredentialFileView } from '@/api/generated';
 import { formatFileSize } from '@/features/profile/avatar';
+import { useTranslation } from '@/i18n';
 
 /**
  * Tệp minh chứng đã gửi, bấm để mở trong tab mới. URL có chữ ký, hết hạn sau khoảng 30 phút
  * (backend trả 403 MEDIA_LINK_INVALID): tải lại hồ sơ để lấy URL mới
  */
 export function CredentialFileList({ files }: { files: CredentialFileView[] }) {
+  const { t } = useTranslation();
   if (files.length === 0) {
-    return <p className="text-sm text-muted-foreground">Không gửi kèm minh chứng</p>;
+    return <p className="text-sm text-muted-foreground">{t('Không gửi kèm minh chứng')}</p>;
   }
 
   return (
@@ -36,7 +38,7 @@ export function CredentialFileList({ files }: { files: CredentialFileView[] }) {
                 aria-hidden
                 className="size-3.5 shrink-0 text-subtle transition group-hover:text-primary"
               />
-              <span className="sr-only">(mở trong tab mới)</span>
+              <span className="sr-only">{t('(mở trong tab mới)')}</span>
             </a>
           </li>
         );

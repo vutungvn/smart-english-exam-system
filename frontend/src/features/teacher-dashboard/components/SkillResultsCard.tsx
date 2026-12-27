@@ -4,27 +4,30 @@ import { formatNumber, formatPercent } from '@/features/admin/dashboard-meta';
 import { SKILL_META } from '@/features/dashboard/skill-meta';
 import { cn } from '@/lib/utils';
 import { OverviewCard, OverviewEmpty } from './OverviewCard';
+import { t, useTranslation } from '@/i18n';
 
 /** Dòng phụ: số lượt câu đã tính và số câu còn chờ chấm */
 function skillNote({ scored, pending }: TeacherSkillResult): string {
-  if (scored === 0 && pending === 0) return 'Chưa có dữ liệu';
-  const parts = [`${formatNumber(scored)} lượt câu`];
-  if (pending > 0) parts.push(`${formatNumber(pending)} câu chờ chấm, chưa tính`);
+  if (scored === 0 && pending === 0) return t('Chưa có dữ liệu');
+  const parts = [t('{{scored}} lượt câu', { scored: formatNumber(scored) })];
+  if (pending > 0)
+    parts.push(t('{{pending}} câu chờ chấm, chưa tính', { pending: formatNumber(pending) }));
   return parts.join(' · ');
 }
 
 /** Kết quả trung bình của học viên theo kỹ năng, đều quy về % để so được với nhau */
 export function SkillResultsCard({ skills }: { skills: TeacherSkillResult[] }) {
+  const { t } = useTranslation();
   const hasData = skills.some((item) => item.scored > 0 || item.pending > 0);
   return (
     <OverviewCard
       id="skill-results"
-      title="Kết quả theo kỹ năng"
-      hint="Nghe, Đọc: % câu đúng · Nói, Viết: % điểm đạt được"
+      title={t('Kết quả theo kỹ năng')}
+      hint={t('Nghe, Đọc: % câu đúng · Nói, Viết: % điểm đạt được')}
     >
       {!hasData ? (
         <OverviewEmpty icon={ChartNoAxesColumn}>
-          Chưa có bài nào được nộp trong kỳ này.
+          {t('Chưa có bài nào được nộp trong kỳ này.')}
         </OverviewEmpty>
       ) : (
         <ul className="mt-5 space-y-5">

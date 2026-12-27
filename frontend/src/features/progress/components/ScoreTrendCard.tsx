@@ -28,6 +28,7 @@ import {
   type ProgressRange,
   type TrendMetric,
 } from '../progress-meta';
+import { useTranslation } from '@/i18n';
 
 interface ScoreTrendCardProps {
   title: string;
@@ -68,6 +69,7 @@ export function ScoreTrendCard({
   fill = false,
   className,
 }: ScoreTrendCardProps) {
+  const { t } = useTranslation();
   const { data, error, isLoading, refetch } = useGetScoreTrendQuery(range);
   const points = data?.data.points ?? [];
   // Chỉ cho chọn thước đo có ít nhất một bài trong khoảng thời gian
@@ -85,8 +87,8 @@ export function ScoreTrendCard({
         {ranges && onRangeChange && (
           <Toggle
             className="max-sm:w-full"
-            label="Khoảng thời gian"
-            options={ranges.map((value) => ({ value, label: RANGE_LABEL[value] }))}
+            label={t('Khoảng thời gian')}
+            options={ranges.map((value) => ({ value, label: t(RANGE_LABEL[value]) }))}
             value={range}
             onChange={onRangeChange}
           />
@@ -96,8 +98,8 @@ export function ScoreTrendCard({
       {available.length > 1 && (
         <Toggle
           className="mt-4 max-w-full flex-wrap self-start"
-          label="Thước đo"
-          options={available.map((value) => ({ value, label: METRIC_LABEL[value] }))}
+          label={t('Thước đo')}
+          options={available.map((value) => ({ value, label: t(METRIC_LABEL[value]) }))}
           value={metric}
           onChange={setPicked}
         />
@@ -113,7 +115,7 @@ export function ScoreTrendCard({
             onClick={() => void refetch()}
             className="font-semibold text-primary hover:text-brand"
           >
-            Thử lại
+            {t('Thử lại')}
           </button>
         </div>
       ) : (
@@ -142,6 +144,7 @@ function TrendPlot({
   range: ProgressRange;
   fill: boolean;
 }) {
+  const { t } = useTranslation();
   const gradientId = useId(); // id duy nhất cho <linearGradient> khi trang có nhiều biểu đồ
   // Bài không có giá trị theo thước đo này (ví dụ bài luyện tập khi xem điểm TOEIC) thì bỏ qua
   const rows: ChartRow[] = points
@@ -156,14 +159,18 @@ function TrendPlot({
       <div className="mt-4 flex h-64 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border px-6 text-center sm:h-72">
         <LineChartIcon className="size-8 text-subtle" />
         <p className="font-semibold text-foreground">
-          Chưa có bài nộp trong {RANGE_LABEL[range].toLowerCase()}
+          {t('Chưa có bài nộp trong {{range}}', {
+            range: t(RANGE_LABEL[range]).toLowerCase(),
+          })}
         </p>
-        <p className="text-sm text-muted-foreground">Làm và nộp bài, điểm sẽ hiện trên biểu đồ.</p>
+        <p className="text-sm text-muted-foreground">
+          {t('Làm và nộp bài, điểm sẽ hiện trên biểu đồ.')}
+        </p>
         <Link
           to={PRACTICE_PATH}
           className="mt-1 text-sm font-semibold text-primary hover:text-brand"
         >
-          Luyện đề ngay
+          {t('Luyện đề ngay')}
         </Link>
       </div>
     );
@@ -180,19 +187,27 @@ function TrendPlot({
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium">
         <span className="flex items-center gap-2 text-foreground">
           <span className="size-2.5 rounded-full bg-primary" />
-          {METRIC_LABEL[metric]} · gần nhất {format(last)}
+          {t('{{metric}} · gần nhất {{last}}', {
+            metric: t(METRIC_LABEL[metric]),
+            last: format(last),
+          })}
         </span>
         {showTarget && (
           <span className="flex items-center gap-2 text-muted-foreground">
             <span className="w-4 border-t-2 border-dashed border-destructive" />
-            Mục tiêu {targetScore}
+            {t('Mục tiêu {{targetScore}}', { targetScore })}
           </span>
         )}
       </div>
 
       <div
         role="img"
-        aria-label={`Biểu đồ ${METRIC_LABEL[metric].toLowerCase()} qua ${rows.length} bài, từ ${format(first)} đến ${format(last)}`}
+        aria-label={t('Biểu đồ {{metric}} qua {{rowsCount}} bài, từ {{first}} đến {{last}}', {
+          metric: t(METRIC_LABEL[metric]).toLowerCase(),
+          rowsCount: rows.length,
+          first: format(first),
+          last: format(last),
+        })}
         // Cao cố định; fill: giãn theo thẻ nhưng không thấp hơn 256px (không dùng flex-1 khi thẻ
         // không bị kéo cao vì flex-basis 0 sẽ đè height, khung co về 0px)
         className={cn('mt-3', fill ? 'min-h-64 flex-1' : 'h-64 sm:h-72')}
@@ -259,12 +274,12 @@ function TrendPlot({
       {/* Bọc bằng div: thẻ <table> bỏ qua width 1px của sr-only nên vẫn chiếm chỗ, làm trang tràn ngang */}
       <div className="sr-only">
         <table>
-          <caption>{METRIC_LABEL[metric]} theo từng bài</caption>
+          <caption>{t('{{metric}} theo từng bài', { metric: t(METRIC_LABEL[metric]) })}</caption>
           <thead>
             <tr>
-              <th>Ngày nộp</th>
-              <th>Đề thi</th>
-              <th>{METRIC_LABEL[metric]}</th>
+              <th>{t('Ngày nộp')}</th>
+              <th>{t('Đề thi')}</th>
+              <th>{t(METRIC_LABEL[metric])}</th>
             </tr>
           </thead>
           <tbody>
@@ -293,6 +308,7 @@ function TrendTooltip({
   row?: ChartRow;
   metric: TrendMetric;
 }) {
+  const { t } = useTranslation();
   if (!active || !row) return null;
   const { point } = row;
   return (
@@ -306,9 +322,12 @@ function TrendTooltip({
       </p>
       <p className="text-muted-foreground">
         {point.choiceTotal > 0
-          ? `${point.correctCount}/${point.choiceTotal} câu trắc nghiệm đúng`
-          : 'Speaking/Writing chấm bằng AI'}
-        {point.scaledScore === null && ' · còn câu chờ AI chấm'}
+          ? t('{{correctCount}}/{{choiceTotal}} câu trắc nghiệm đúng', {
+              correctCount: point.correctCount,
+              choiceTotal: point.choiceTotal,
+            })
+          : t('Speaking/Writing chấm bằng AI')}
+        {point.scaledScore === null && ` ${t('· còn câu chờ AI chấm')}`}
       </p>
     </div>
   );

@@ -2,6 +2,7 @@ import { FileText, Layers3, Mic } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ExamDetail, ExamStatus, ScoringScale, Skill } from '@/api/generated';
 import { PART_RULES, type PartRule } from '@/features/question-bank/toeic';
+import { msg, type Msg } from '@/i18n';
 
 /** Giá trị form tạo/sửa thông tin đề (đã chuyển sang số, sẵn sàng gửi API) */
 export interface ExamFormValues {
@@ -39,10 +40,10 @@ export function quotaOf(scale: ScoringScale, skill: Skill, part: number): number
 
 interface ExamTypeMeta {
   /** Nhãn ngắn trên pill */
-  label: string;
+  label: Msg;
   /** Tên trên thẻ chọn loại đề */
-  title: string;
-  hint: string;
+  title: Msg;
+  hint: Msg;
   icon: LucideIcon;
   pill: string;
   skills: readonly Skill[];
@@ -52,27 +53,27 @@ interface ExamTypeMeta {
 /** Giáo viên chọn "loại đề"; thang điểm của backend suy ra từ đây */
 export const EXAM_TYPE_META: Record<ScoringScale, ExamTypeMeta> = {
   TOEIC_990: {
-    label: 'LR 990',
-    title: 'Đề LR đầy đủ',
-    hint: '7 Part · 200 câu · 120 phút',
+    label: msg('LR 990'),
+    title: msg('Đề LR đầy đủ'),
+    hint: msg('7 Part · 200 câu · 120 phút'),
     icon: FileText,
     pill: 'bg-skill-reading/12 text-brand',
     skills: ['LISTENING', 'READING'],
     defaultMinutes: 120,
   },
   TOEIC_SW: {
-    label: 'Speaking & Writing',
-    title: 'Đề Speaking / Writing',
-    hint: 'Speaking 11 câu · Writing 8 câu',
+    label: msg('Speaking & Writing'),
+    title: msg('Đề Speaking / Writing'),
+    hint: msg('Speaking 11 câu · Writing 8 câu'),
     icon: Mic,
     pill: 'bg-skill-speaking/12 text-skill-speaking-ink',
     skills: ['SPEAKING', 'WRITING'],
     defaultMinutes: 60,
   },
   PERCENT: {
-    label: 'Luyện tập',
-    title: 'Luyện tập theo Part',
-    hint: 'Chọn Part tùy ý, chấm theo %',
+    label: msg('Luyện tập'),
+    title: msg('Luyện tập theo Part'),
+    hint: msg('Chọn Part tùy ý, chấm theo %'),
     icon: Layers3,
     pill: 'bg-background text-muted-foreground',
     skills: ['LISTENING', 'READING', 'SPEAKING', 'WRITING'],
@@ -82,11 +83,11 @@ export const EXAM_TYPE_META: Record<ScoringScale, ExamTypeMeta> = {
 
 export const SCALES: readonly ScoringScale[] = ['TOEIC_990', 'TOEIC_SW', 'PERCENT'];
 
-export const EXAM_STATUS_META: Record<ExamStatus, { label: string; pill: string }> = {
-  DRAFT: { label: 'Nháp', pill: 'bg-background text-muted-foreground' },
-  PUBLISHED: { label: 'Đang xuất bản', pill: 'bg-success-soft text-success' },
+export const EXAM_STATUS_META: Record<ExamStatus, { label: Msg; pill: string }> = {
+  DRAFT: { label: msg('Nháp'), pill: 'bg-background text-muted-foreground' },
+  PUBLISHED: { label: msg('Đang xuất bản'), pill: 'bg-success-soft text-success' },
   UNPUBLISHED: {
-    label: 'Đã gỡ',
+    label: msg('Đã gỡ'),
     pill: 'bg-background text-muted-foreground line-through decoration-subtle/60',
   },
 };

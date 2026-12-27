@@ -8,6 +8,7 @@ import { useAppSelector } from '@/hooks/hooks';
 import { cn } from '@/lib/utils';
 import { ROLE_LABELS } from '@/lib/user-display';
 import { selectCurrentUser } from '@/store/slice/auth-slice';
+import { msg, useTranslation } from '@/i18n';
 
 const itemClass =
   'flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50';
@@ -17,30 +18,31 @@ const ACCOUNT_LINKS = [
   {
     path: '/profile',
     icon: UserRound,
-    label: 'Hồ sơ cá nhân',
-    hint: 'Họ tên, ảnh đại diện',
+    label: msg('Hồ sơ cá nhân'),
+    hint: msg('Họ tên, ảnh đại diện'),
   },
   {
     path: '/profile/password',
     icon: KeyRound,
-    label: 'Đổi mật khẩu',
-    hint: 'Cập nhật mật khẩu đăng nhập',
+    label: msg('Đổi mật khẩu'),
+    hint: msg('Cập nhật mật khẩu đăng nhập'),
   },
 ];
 
 // Menu tài khoản ở thanh trên (dùng chung mọi vai trò): Radix lo bàn phím, Esc và bấm ra ngoài để đóng
 export function UserMenu() {
+  const { t } = useTranslation();
   const user = useAppSelector(selectCurrentUser);
   const areaPath = useAreaPath();
   const { logout, isLoggingOut } = useLogout();
-  const fullName = user?.fullName ?? 'Tài khoản';
+  const fullName = user?.fullName ?? t('Tài khoản');
 
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <button
           type="button"
-          aria-label={`Tài khoản ${fullName}`}
+          aria-label={t('Tài khoản {{fullName}}', { fullName })}
           className="group flex h-11 items-center gap-2.5 rounded-xl px-1.5 text-left lg:bg-card lg:shadow-card transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent sm:pr-2.5"
         >
           <UserAvatar fullName={fullName} avatarUrl={user?.avatarUrl} className="size-8 text-xs" />
@@ -70,7 +72,7 @@ export function UserMenu() {
                 <>
                   <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
                   <span className="mt-1.5 inline-flex rounded-full bg-card px-2 py-0.5 text-[11px] font-semibold text-brand">
-                    {ROLE_LABELS[user.role]}
+                    {t(ROLE_LABELS[user.role])}
                   </span>
                 </>
               )}
@@ -93,8 +95,8 @@ export function UserMenu() {
                   <Icon className="size-4" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-medium">{label}</span>
-                  <span className="block truncate text-xs text-subtle">{hint}</span>
+                  <span className="block font-medium">{t(label)}</span>
+                  <span className="block truncate text-xs text-subtle">{t(hint)}</span>
                 </span>
               </Link>
             </DropdownMenu.Item>
@@ -113,7 +115,7 @@ export function UserMenu() {
             <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-danger-soft">
               <LogOut className="size-4" />
             </span>
-            Đăng xuất
+            {t('Đăng xuất')}
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

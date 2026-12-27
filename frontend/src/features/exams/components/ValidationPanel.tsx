@@ -3,6 +3,7 @@ import { ArrowRight, CircleAlert, CircleCheck, CircleX, Info, TriangleAlert } fr
 import { questionPath } from '@/features/question-bank/paths';
 import { cn } from '@/lib/utils';
 import type { ExamIssue, ExamValidation } from '@/api/generated';
+import { useTranslation } from '@/i18n';
 
 interface ValidationPanelProps {
   validation: ExamValidation;
@@ -12,12 +13,13 @@ interface ValidationPanelProps {
 
 // Kết quả kiểm tra trước khi xuất bản: lỗi chặn (đỏ) và nhắc nhở (vàng), bấm để tới chỗ cần sửa
 export function ValidationPanel({ validation, published, onGoToSection }: ValidationPanelProps) {
+  const { t } = useTranslation();
   const errors = validation.issues.filter((issue) => issue.level === 'ERROR');
   const warnings = validation.issues.filter((issue) => issue.level === 'WARNING');
 
   return (
-    <section aria-label="Kiểm tra trước khi xuất bản" className="surface-card p-5">
-      <h2 className="font-bold text-foreground">Kiểm tra trước khi xuất bản</h2>
+    <section aria-label={t('Kiểm tra trước khi xuất bản')} className="surface-card p-5">
+      <h2 className="font-bold text-foreground">{t('Kiểm tra trước khi xuất bản')}</h2>
 
       <div
         className={cn(
@@ -38,21 +40,27 @@ export function ValidationPanel({ validation, published, onGoToSection }: Valida
             )}
           >
             {published
-              ? 'Đề đang xuất bản'
+              ? t('Đề đang xuất bản')
               : validation.publishable
-                ? 'Đủ điều kiện xuất bản'
-                : 'Chưa thể xuất bản'}
+                ? t('Đủ điều kiện xuất bản')
+                : t('Chưa thể xuất bản')}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {errors.length} lỗi cần sửa · {warnings.length} nhắc nhở · {validation.totalQuestions}{' '}
-            câu
+            {t(
+              '{{errorsCount}} lỗi cần sửa · {{warningsCount}} nhắc nhở · {{totalQuestions}} câu',
+              {
+                errorsCount: errors.length,
+                warningsCount: warnings.length,
+                totalQuestions: validation.totalQuestions,
+              },
+            )}
           </p>
         </div>
       </div>
 
       {errors.length > 0 && (
         <IssueList
-          title="Lỗi cần sửa"
+          title={t('Lỗi cần sửa')}
           icon={CircleAlert}
           tone="error"
           issues={errors}
@@ -61,7 +69,7 @@ export function ValidationPanel({ validation, published, onGoToSection }: Valida
       )}
       {warnings.length > 0 && (
         <IssueList
-          title="Nhắc nhở"
+          title={t('Nhắc nhở')}
           icon={TriangleAlert}
           tone="warning"
           issues={warnings}
@@ -71,8 +79,9 @@ export function ValidationPanel({ validation, published, onGoToSection }: Valida
 
       <p className="mt-5 flex items-start gap-2 border-t border-border pt-4 text-xs text-subtle">
         <Info className="mt-0.5 size-3.5 shrink-0" />
-        Lỗi đỏ chặn xuất bản. Nhắc nhở vàng vẫn xuất bản được; tệp âm thanh, hình ảnh tải ở form câu
-        hỏi, trang nhóm câu hoặc chức năng Nhập từ tệp.
+        {t(
+          'Lỗi đỏ chặn xuất bản. Nhắc nhở vàng vẫn xuất bản được; tệp âm thanh, hình ảnh tải ở form câu hỏi, trang nhóm câu hoặc chức năng Nhập từ tệp.',
+        )}
       </p>
     </section>
   );
@@ -91,6 +100,7 @@ function IssueList({
   issues: ExamIssue[];
   onGoToSection: (sectionId: string) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="mt-5">
       <h3
@@ -118,7 +128,7 @@ function IssueList({
                 to={questionPath(issue.questionId)}
                 className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-brand"
               >
-                Mở câu hỏi
+                {t('Mở câu hỏi')}
                 <ArrowRight className="size-3.5" />
               </Link>
             ) : (
@@ -128,7 +138,7 @@ function IssueList({
                   onClick={() => issue.sectionId && onGoToSection(issue.sectionId)}
                   className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-brand"
                 >
-                  Đi tới Part
+                  {t('Đi tới Part')}
                   <ArrowRight className="size-3.5" />
                 </button>
               )

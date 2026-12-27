@@ -1,6 +1,8 @@
 import { Trash2, TriangleAlert } from 'lucide-react';
 import { AppDialog } from '@/components/AppDialog';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/i18n';
+import { currentLocale } from '@/i18n/format';
 
 export interface RecordingImpactState {
   days: number;
@@ -22,13 +24,16 @@ export function RecordingImpactDialog({
   onClose,
   onConfirm,
 }: RecordingImpactDialogProps) {
+  const { t } = useTranslation();
   return (
     <AppDialog
       open={impact !== null}
       onOpenChange={(value) => !value && onClose()}
       busy={busy}
-      title="Giảm số ngày giữ bản ghi âm?"
-      description={`Bản ghi đã nộp quá ${impact?.days ?? ''} ngày sẽ bị xóa khỏi hệ thống.`}
+      title={t('Giảm số ngày giữ bản ghi âm?')}
+      description={t('Bản ghi đã nộp quá {{days}} ngày sẽ bị xóa khỏi hệ thống.', {
+        days: impact?.days ?? '',
+      })}
       footer={
         <>
           <Button
@@ -38,7 +43,7 @@ export function RecordingImpactDialog({
             disabled={busy}
             onClick={onClose}
           >
-            Quay lại
+            {t('Quay lại')}
           </Button>
           <Button
             type="button"
@@ -47,7 +52,7 @@ export function RecordingImpactDialog({
             onClick={() => void onConfirm()}
           >
             <Trash2 />
-            {busy ? 'Đang lưu…' : 'Vẫn lưu'}
+            {busy ? t('Đang lưu…') : t('Vẫn lưu')}
           </Button>
         </>
       }
@@ -57,11 +62,15 @@ export function RecordingImpactDialog({
         <div className="space-y-1">
           <p className="font-semibold">
             {impact?.count == null
-              ? 'Không đếm được số bản ghi bị ảnh hưởng.'
-              : `${impact.count.toLocaleString('vi-VN')} bản ghi âm sẽ bị xóa vĩnh viễn lúc 3 giờ sáng.`}
+              ? t('Không đếm được số bản ghi bị ảnh hưởng.')
+              : t('{{total}} bản ghi âm sẽ bị xóa vĩnh viễn lúc 3 giờ sáng.', {
+                  total: impact.count.toLocaleString(currentLocale()),
+                })}
           </p>
           <p>
-            Không khôi phục lại được. Điểm, nội dung lời nói và nhận xét của bài làm vẫn giữ nguyên.
+            {t(
+              'Không khôi phục lại được. Điểm, nội dung lời nói và nhận xét của bài làm vẫn giữ nguyên.',
+            )}
           </p>
         </div>
       </div>

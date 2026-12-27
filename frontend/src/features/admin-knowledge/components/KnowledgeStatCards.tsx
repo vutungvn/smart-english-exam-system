@@ -1,9 +1,12 @@
 import { useGetKnowledgeStatsQuery } from '@/api/generated';
+import { useTranslation } from '@/i18n';
+import { currentLocale } from '@/i18n/format';
 
-const format = (value: number) => value.toLocaleString('vi-VN');
+const format = (value: number) => value.toLocaleString(currentLocale());
 
 /** Số liệu chung của kho; phụ trợ nên tải lỗi thì ẩn, danh sách bên dưới vẫn dùng được */
 export function KnowledgeStatCards({ pollingInterval }: { pollingInterval: number }) {
+  const { t } = useTranslation();
   const { data, isLoading } = useGetKnowledgeStatsQuery(undefined, {
     pollingInterval,
     refetchOnMountOrArgChange: true,
@@ -15,17 +18,17 @@ export function KnowledgeStatCards({ pollingInterval }: { pollingInterval: numbe
 
   const { notes, ready, processing, failed, disabled, explanations } = data.data;
   const waiting = [
-    processing > 0 && `${format(processing)} đang xử lý`,
-    failed > 0 && `${format(failed)} lỗi`,
-    disabled > 0 && `${format(disabled)} đã tắt`,
+    processing > 0 && t('{{processing}} đang xử lý', { processing: format(processing) }),
+    failed > 0 && t('{{failed}} lỗi', { failed: format(failed) }),
+    disabled > 0 && t('{{disabled}} đã tắt', { disabled: format(disabled) }),
   ].filter(Boolean);
   const cards = [
-    { label: 'Ghi chú', value: notes, note: 'Mọi học viên dùng được' },
-    { label: 'Ghi chú sẵn sàng', value: ready, note: waiting.join(' · ') || 'Đã xử lý hết' },
+    { label: t('Ghi chú'), value: notes, note: t('Mọi học viên dùng được') },
+    { label: t('Ghi chú sẵn sàng'), value: ready, note: waiting.join(' · ') || t('Đã xử lý hết') },
     {
-      label: 'Lời giải thích câu hỏi',
+      label: t('Lời giải thích câu hỏi'),
       value: explanations,
-      note: 'Tự lấy từ ngân hàng câu hỏi, chỉ dùng cho học viên đã nộp bài có câu đó',
+      note: t('Tự lấy từ ngân hàng câu hỏi, chỉ dùng cho học viên đã nộp bài có câu đó'),
     },
   ];
   return (

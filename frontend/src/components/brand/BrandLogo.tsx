@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import logo from '@/assets/logo.svg';
 import { cn } from '@/lib/utils';
+import { t, useTranslation } from '@/i18n';
 
 interface BrandLogoProps {
   inverse?: boolean; // dùng trên nền tối (footer)
@@ -13,13 +14,14 @@ export function BrandLogo({
   inverse = false,
   compact = false,
   to = '/',
-  subtitle = 'Luyện thi TOEIC cùng AI',
+  subtitle = t('Luyện thi TOEIC cùng AI'),
 }: BrandLogoProps) {
+  const { t } = useTranslation();
   return (
     <Link
       to={to}
       className="flex shrink-0 items-center gap-3"
-      aria-label="Smart English Exam - Trang chủ"
+      aria-label={t('Smart English Exam - Trang chủ')}
     >
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm ring-1 ring-border">
         <img src={logo} alt="" className="size-full object-contain" />

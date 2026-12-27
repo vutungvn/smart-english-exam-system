@@ -4,6 +4,7 @@ import { QuestionMedia } from '@/components/QuestionMedia';
 import { cn } from '@/lib/utils';
 import { countWords } from '../practice-meta';
 import type { AnswerPatch, LocalAnswer } from './use-answer-sync';
+import { useTranslation } from '@/i18n';
 
 interface QuestionCardProps {
   question: PaperQuestion;
@@ -24,6 +25,7 @@ export function QuestionCard({
   onChange,
   active,
 }: QuestionCardProps) {
+  const { t } = useTranslation();
   const flagged = answer?.isFlagged ?? false;
   // Listening Part 1, 2: đề thật chỉ đọc phương án qua audio, không in chữ
   const hideOptionText = skill === 'LISTENING' && part <= 2;
@@ -31,7 +33,7 @@ export function QuestionCard({
   return (
     <article
       id={`q-${question.examQuestionId}`}
-      aria-label={`Câu ${question.number}`}
+      aria-label={t('Câu {{number}}', { number: question.number })}
       className={cn(
         'surface-card scroll-mt-40 p-4 transition-shadow sm:p-6',
         active && 'ring-2 ring-primary/35',
@@ -58,7 +60,7 @@ export function QuestionCard({
           )}
         >
           {flagged ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
-          {flagged ? 'Đã đánh dấu' : 'Đánh dấu'}
+          {flagged ? t('Đã đánh dấu') : t('Đánh dấu')}
         </button>
       </div>
 
@@ -89,12 +91,12 @@ export function QuestionCard({
       ) : question.type === 'SPOKEN_RESPONSE' ? (
         <p className="mt-4 flex items-start gap-2.5 rounded-2xl bg-skill-speaking-soft px-4 py-3 text-sm text-skill-speaking-ink">
           <Mic className="mt-0.5 size-4 shrink-0" />
-          Câu Speaking làm ở phần ghi âm của Part Speaking.
+          {t('Câu Speaking làm ở phần ghi âm của Part Speaking.')}
         </p>
       ) : (
         <div
           role="radiogroup"
-          aria-label={`Phương án câu ${question.number}`}
+          aria-label={t('Phương án câu {{number}}', { number: question.number })}
           className={cn('mt-4 gap-2.5 sm:gap-3', hideOptionText ? 'flex flex-wrap' : 'grid')}
         >
           {question.options.map((option) => {
@@ -105,7 +107,9 @@ export function QuestionCard({
                 type="button"
                 role="radio"
                 aria-checked={selected}
-                aria-label={hideOptionText ? `Phương án ${option.label}` : undefined}
+                aria-label={
+                  hideOptionText ? t('Phương án {{label}}', { label: option.label }) : undefined
+                }
                 // Bấm lại phương án đang chọn thì bỏ chọn
                 onClick={() => onChange({ selectedOptionId: selected ? null : option.id })}
                 className={cn(
@@ -132,7 +136,7 @@ export function QuestionCard({
           })}
           {hideOptionText && (
             <p className="w-full text-xs text-subtle">
-              Nghe audio và chọn phương án (đề không in chữ).
+              {t('Nghe audio và chọn phương án (đề không in chữ).')}
             </p>
           )}
         </div>
@@ -142,6 +146,7 @@ export function QuestionCard({
 }
 
 function WritingAnswer({ value, onChange }: { value: string; onChange: (text: string) => void }) {
+  const { t } = useTranslation();
   const words = countWords(value);
   return (
     <div className="mt-4">
@@ -153,13 +158,15 @@ function WritingAnswer({ value, onChange }: { value: string; onChange: (text: st
         autoCapitalize="off"
         rows={10}
         maxLength={10000}
-        placeholder="Viết câu trả lời của bạn…"
-        aria-label="Câu trả lời"
+        placeholder={t('Viết câu trả lời của bạn…')}
+        aria-label={t('Câu trả lời')}
         className="w-full resize-y rounded-2xl border border-border bg-card px-4 py-3 text-sm leading-relaxed outline-none focus:border-primary focus:ring-3 focus:ring-primary/20"
       />
       <p className="mt-1.5 flex justify-between text-xs text-subtle">
-        <span>Tự lưu khi ngừng gõ · không có kiểm tra chính tả như thi thật</span>
-        <span className="font-semibold text-muted-foreground tabular-nums">{words} từ</span>
+        <span>{t('Tự lưu khi ngừng gõ · không có kiểm tra chính tả như thi thật')}</span>
+        <span className="font-semibold text-muted-foreground tabular-nums">
+          {t('{{words}} từ', { words })}
+        </span>
       </p>
     </div>
   );

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/features/question-bank/components/FilterControls';
 import { cn } from '@/lib/utils';
 import { DASHBOARD_RANGES, formatGeneratedAt, type DashboardRange } from '../dashboard-meta';
+import { useTranslation } from '@/i18n';
 
 interface DashboardToolbarProps {
   range: DashboardRange;
@@ -25,14 +26,15 @@ export function DashboardToolbar({
   refreshing,
   refreshError,
 }: DashboardToolbarProps) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-2 sm:items-end">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <SegmentedControl
-          label="Kỳ xem"
+          label={t('Kỳ xem')}
           value={range}
           onChange={(value) => value && onRangeChange(value)}
-          options={DASHBOARD_RANGES.map((item) => ({ value: item.key, label: item.label }))}
+          options={DASHBOARD_RANGES.map((item) => ({ value: item.key, label: t(item.label) }))}
           className="flex sm:w-96"
         />
         <Button
@@ -43,13 +45,14 @@ export function DashboardToolbar({
           className="h-11 rounded-xl px-3.5 font-semibold"
         >
           <RefreshCw className={cn(refreshing && 'animate-spin')} />
-          Làm mới
+          {t('Làm mới')}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground" aria-live="polite">
         {refreshError
-          ? `Làm mới thất bại: ${toApiError(refreshError).message}`
-          : generatedAt && `Cập nhật lúc ${formatGeneratedAt(generatedAt)}`}
+          ? t('Làm mới thất bại: {{message}}', { message: toApiError(refreshError).message })
+          : generatedAt &&
+            t('Cập nhật lúc {{generatedAt}}', { generatedAt: formatGeneratedAt(generatedAt) })}
       </p>
     </div>
   );

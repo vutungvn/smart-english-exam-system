@@ -4,6 +4,7 @@ import { formatPercent } from '@/features/progress/progress-meta';
 import { cn } from '@/lib/utils';
 import { skillScaled, swSummary, toeicSummary } from '../dashboard-progress';
 import { SKILL_META } from '../skill-meta';
+import { t, useTranslation } from '@/i18n';
 
 const SKILLS: readonly Skill[] = ['LISTENING', 'READING', 'SPEAKING', 'WRITING'];
 
@@ -31,7 +32,7 @@ function cardOf(skill: Skill, trend: ScoreTrend, skills: ProgressSkills): SkillC
       value: `${scaled}`,
       max: '495',
       percent: Math.round((scaled / 495) * 100),
-      note: 'Điểm quy đổi bài TOEIC LR gần nhất',
+      note: t('Điểm quy đổi bài TOEIC LR gần nhất'),
       delta: before === null ? null : scaled - before,
     };
   }
@@ -39,7 +40,9 @@ function cardOf(skill: Skill, trend: ScoreTrend, skills: ProgressSkills): SkillC
   return {
     value: formatPercent(stat?.accuracy),
     percent: stat?.accuracy ?? 0,
-    note: stat ? `Tỉ lệ đúng · ${stat.correct}/${stat.total} câu` : 'Chưa làm câu nào',
+    note: stat
+      ? t('Tỉ lệ đúng · {{correct}}/{{total}} câu', { correct: stat.correct, total: stat.total })
+      : t('Chưa làm câu nào'),
     delta: null,
   };
 }
@@ -53,24 +56,31 @@ function openCardOf(skill: Skill, trend: ScoreTrend, skills: ProgressSkills): Sk
       value: `${scaled}`,
       max: '200',
       percent: Math.round((scaled / 200) * 100),
-      note: 'Điểm quy đổi bài TOEIC SW gần nhất',
+      note: t('Điểm quy đổi bài TOEIC SW gần nhất'),
       delta: before === null ? null : scaled - before,
     };
   }
   const stat = skills.openSkills.find((item) => item.skill === skill);
   if (stat && stat.scored > 0) {
-    const waiting = stat.pending ? ` · ${stat.pending} câu chờ chấm` : '';
+    const waiting = stat.pending
+      ? ` ${t('· {{pending}} câu chờ chấm', { pending: stat.pending })}`
+      : '';
     return {
       value: formatPercent(stat.percent),
       percent: stat.percent ?? 0,
-      note: `Điểm trung bình · ${stat.scored} câu đã chấm${waiting}`,
+      note: t('Điểm trung bình · {{scored}} câu đã chấm{{waiting}}', {
+        scored: stat.scored,
+        waiting,
+      }),
       delta: null,
     };
   }
   return {
     value: '—',
     percent: 0,
-    note: stat?.pending ? `${stat.pending} câu đang chờ AI chấm` : 'Chưa làm câu nào',
+    note: stat?.pending
+      ? t('{{pending}} câu đang chờ AI chấm', { pending: stat.pending })
+      : t('Chưa làm câu nào'),
     delta: null,
   };
 }
@@ -82,6 +92,7 @@ export function SkillScoreCards({
   trend?: ScoreTrend;
   skills?: ProgressSkills;
 }) {
+  const { t } = useTranslation();
   if (!trend || !skills) {
     return (
       <ul aria-busy className="grid grid-cols-2 gap-4 xl:grid-cols-4 xl:gap-6">
@@ -122,10 +133,10 @@ export function SkillScoreCards({
               </p>
               {meta.aiScored && (
                 <span
-                  title="Điểm do AI chấm theo tiêu chí, không phải điểm thi chính thức"
+                  title={t('Điểm do AI chấm theo tiêu chí, không phải điểm thi chính thức')}
                   className="rounded-full bg-card px-2 py-0.5 text-xs font-semibold whitespace-nowrap"
                 >
-                  AI ước lượng
+                  {t('AI ước lượng')}
                 </span>
               )}
             </div>
@@ -147,10 +158,11 @@ export function SkillScoreCards({
 }
 
 function DeltaBadge({ delta }: { delta: number }) {
+  const { t } = useTranslation();
   const Icon = delta > 0 ? ChevronUp : delta < 0 ? ChevronDown : Minus;
   return (
     <span
-      title="So với lần trước"
+      title={t('So với lần trước')}
       className={cn(
         'ml-auto inline-flex items-center gap-0.5 rounded-full bg-card px-2 py-0.5 text-xs font-semibold tabular-nums',
         delta < 0 && 'text-destructive',

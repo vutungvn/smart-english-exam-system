@@ -26,11 +26,13 @@ import {
   useAuditLogFilters,
 } from '../hooks/use-audit-log-filters';
 import { shortId, type AuditExportFormat } from '../labels';
+import { useTranslation } from '@/i18n';
 
 const FORMAT_NAMES: Record<AuditExportFormat, string> = { xlsx: 'Excel', csv: 'CSV' };
 
 // Trang Nhật ký kiểm toán `/admin/audit-logs`: tra cứu thao tác quản trị, xem trước/sau, xuất tệp
 export function AdminAuditLogsPage() {
+  const { t } = useTranslation();
   const { filters, update, quickRange, setQuickRange, hasFilters, clear } = useAuditLogFilters();
   const labels = useAuditLabels();
   // Nhật ký tăng sau mỗi thao tác quản trị ở trang khác: mở trang là tải lại, không dùng cache cũ
@@ -59,7 +61,11 @@ export function AdminAuditLogsPage() {
     setExportError(undefined);
     try {
       await exportLogs(toExportArg(filters, format)).unwrap();
-      setFlash(`Đã tải xuống tệp ${FORMAT_NAMES[format]} theo bộ lọc hiện tại.`);
+      setFlash(
+        t('Đã tải xuống tệp {{fileType}} theo bộ lọc hiện tại.', {
+          fileType: FORMAT_NAMES[format],
+        }),
+      );
     } catch (err) {
       setExportError(toApiError(err).message);
     }
@@ -67,13 +73,15 @@ export function AdminAuditLogsPage() {
 
   return (
     <div className="space-y-6">
-      <title>Nhật ký kiểm toán – Smart English Exam</title>
+      <title>{t('Nhật ký kiểm toán – Smart English Exam')}</title>
       <PageHeader
-        title="Nhật ký kiểm toán"
-        description="Tra cứu các thao tác quản trị: ai làm, lúc nào, từ đâu và dữ liệu thay đổi ra sao."
+        title={t('Nhật ký kiểm toán')}
+        description={t(
+          'Tra cứu các thao tác quản trị: ai làm, lúc nào, từ đâu và dữ liệu thay đổi ra sao.',
+        )}
         actions={
           <ExportMenu
-            label="Xuất nhật ký"
+            label={t('Xuất nhật ký')}
             exporting={exporting}
             disabled={!meta || meta.total === 0}
             onExport={(format) => void handleExport(format)}
@@ -84,9 +92,11 @@ export function AdminAuditLogsPage() {
       <p className="flex items-start gap-2.5 rounded-2xl border border-success/20 bg-success-soft px-4 py-3 text-sm text-foreground">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
         <span>
-          Nhật ký được ghi tự động sau mỗi thao tác quản trị thành công, lưu tối thiểu 6 tháng và{' '}
-          <span className="font-semibold">chỉ được xem</span>: không ai sửa hoặc xóa được, kể cả
-          quản trị viên.
+          {t(
+            'Nhật ký được ghi tự động sau mỗi thao tác quản trị thành công, lưu tối thiểu 6 tháng và',
+          )}{' '}
+          <span className="font-semibold">{t('chỉ được xem')}</span>
+          {t(': không ai sửa hoặc xóa được, kể cả quản trị viên.')}
         </span>
       </p>
 
@@ -104,15 +114,15 @@ export function AdminAuditLogsPage() {
         onClear={clear}
       />
 
-      <section aria-label="Danh sách nhật ký" className="overflow-hidden surface-card">
+      <section aria-label={t('Danh sách nhật ký')} className="overflow-hidden surface-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-foreground">
             <ScrollText className="size-5 text-primary" />
-            Bản ghi nhật ký
+            {t('Bản ghi nhật ký')}
           </h2>
           {meta && (
             <span className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">{meta.total}</span> bản ghi
+              <span className="font-semibold text-foreground">{meta.total}</span> {t('bản ghi')}
             </span>
           )}
         </div>
@@ -122,9 +132,9 @@ export function AdminAuditLogsPage() {
           <div className="flex flex-wrap items-center gap-2 border-b border-border bg-accent/50 px-5 py-2.5 text-sm">
             <Filter className="size-4 text-primary" />
             <span className="text-foreground">
-              Đang xem nhật ký của{' '}
+              {t('Đang xem nhật ký của')}{' '}
               <span className="font-semibold text-foreground">
-                {filters.entity ? labels.entityLabel(filters.entity) : 'đối tượng'}
+                {filters.entity ? labels.entityLabel(filters.entity) : t('đối tượng')}
               </span>{' '}
               <span className="font-mono text-xs text-muted-foreground">
                 #{shortId(filters.entityId)}
@@ -136,7 +146,7 @@ export function AdminAuditLogsPage() {
               className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-primary hover:bg-card"
             >
               <X className="size-3.5" />
-              Xem tất cả
+              {t('Xem tất cả')}
             </button>
           </div>
         )}
@@ -148,22 +158,24 @@ export function AdminAuditLogsPage() {
         ) : logs.length === 0 ? (
           hasFilters ? (
             <EmptyState
-              title="Không có bản ghi phù hợp"
-              description="Thử mở rộng khoảng thời gian hoặc bỏ bớt điều kiện lọc."
+              title={t('Không có bản ghi phù hợp')}
+              description={t('Thử mở rộng khoảng thời gian hoặc bỏ bớt điều kiện lọc.')}
             >
               <button
                 type="button"
                 onClick={clear}
                 className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
-                Xóa bộ lọc
+                {t('Xóa bộ lọc')}
               </button>
             </EmptyState>
           ) : (
             <EmptyState
               icon={ScrollText}
-              title="Chưa có nhật ký nào"
-              description="Các thao tác như khóa tài khoản, sửa thông tin, sửa điểm sẽ được ghi lại ở đây."
+              title={t('Chưa có nhật ký nào')}
+              description={t(
+                'Các thao tác như khóa tài khoản, sửa thông tin, sửa điểm sẽ được ghi lại ở đây.',
+              )}
             />
           )
         ) : (

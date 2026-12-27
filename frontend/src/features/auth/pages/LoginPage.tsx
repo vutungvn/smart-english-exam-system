@@ -23,9 +23,11 @@ import {
   TEACHER_APPLICATION_PATH,
   type RedirectState,
 } from '../home-path';
+import { useTranslation } from '@/i18n';
 
 // Màn Đăng nhập theo Stitch (project "Hệ thống luyện thi tiếng anh")
 export function LoginPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useAppDispatch();
@@ -72,13 +74,13 @@ export function LoginPage() {
   return (
     <>
       <AuthHeader
-        badge="Luyện thi TOEIC 4 kỹ năng"
-        title="Đăng nhập tài khoản"
-        description="Chào mừng bạn trở lại Smart English Exam!"
+        badge={t('Luyện thi TOEIC 4 kỹ năng')}
+        title={t('Đăng nhập tài khoản')}
+        description={t('Chào mừng bạn trở lại Smart English Exam!')}
       >
         <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
           <ShieldCheck className="size-3.5 text-primary" />
-          <span>Tự động vào đúng khu vực theo tài khoản của bạn</span>
+          <span>{t('Tự động vào đúng khu vực theo tài khoản của bạn')}</span>
         </span>
       </AuthHeader>
 
@@ -116,7 +118,7 @@ export function LoginPage() {
 
           <FormField
             id="password"
-            label="Mật khẩu"
+            label={t('Mật khẩu')}
             required
             error={errors.password?.message}
             hint={
@@ -125,7 +127,7 @@ export function LoginPage() {
                 className="inline-flex items-center gap-1 text-xs font-semibold text-primary transition hover:text-brand hover:underline"
               >
                 <KeyRound className="size-3" />
-                Quên mật khẩu?
+                {t('Quên mật khẩu?')}
               </Link>
             }
           >
@@ -133,7 +135,7 @@ export function LoginPage() {
               id="password"
               required
               autoComplete="current-password"
-              placeholder="Nhập mật khẩu"
+              placeholder={t('Nhập mật khẩu')}
               aria-invalid={!!errors.password}
               {...register('password')}
             />
@@ -147,18 +149,18 @@ export function LoginPage() {
                   state={{ email: getValues('email').trim() }}
                   className="text-brand hover:underline"
                 >
-                  Gửi lại email xác minh
+                  {t('Gửi lại email xác minh')}
                 </Link>
               ) : formError.type === 'AUTH_INVALID_CREDENTIALS' ? (
                 <Link to="/forgot-password" className="text-brand hover:underline">
-                  Khôi phục mật khẩu
+                  {t('Khôi phục mật khẩu')}
                 </Link>
               ) : null}
             </FormAlert>
           )}
 
           <SubmitButton loading={isSubmitting} className="mt-2">
-            Đăng nhập ngay
+            {t('Đăng nhập ngay')}
             <ArrowRight className="transition-transform group-hover/button:translate-x-1" />
           </SubmitButton>
         </form>
@@ -166,7 +168,7 @@ export function LoginPage() {
         <div className="flex items-center gap-3 py-1">
           <div className="h-px flex-1 bg-border" />
           <span className="text-[11px] font-bold tracking-wider text-subtle/80 uppercase">
-            Hoặc đăng nhập với
+            {t('Hoặc đăng nhập với')}
           </span>
           <div className="h-px flex-1 bg-border" />
         </div>
@@ -175,12 +177,12 @@ export function LoginPage() {
       </AuthCard>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Chưa có tài khoản?{' '}
+        {t('Chưa có tài khoản?')}{' '}
         <Link
           to="/register"
           className="font-bold text-primary transition hover:text-brand hover:underline"
         >
-          Đăng ký ngay
+          {t('Đăng ký ngay')}
         </Link>
       </p>
     </>

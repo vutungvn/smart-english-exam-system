@@ -3,6 +3,7 @@ import { AppDialog } from '@/components/AppDialog';
 import { FormAlert } from '@/components/form/FormAlert';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -36,6 +37,7 @@ export function ConfirmDialog({
   onConfirm,
   children,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
   return (
     <AppDialog
       open={open}
@@ -52,7 +54,7 @@ export function ConfirmDialog({
             disabled={busy}
             onClick={onClose}
           >
-            {canConfirm ? 'Hủy' : 'Đóng'}
+            {canConfirm ? t('Hủy') : t('Đóng')}
           </Button>
           {canConfirm && (
             <Button
@@ -65,7 +67,7 @@ export function ConfirmDialog({
               )}
             >
               {icon}
-              {busy ? 'Đang xử lý…' : confirmLabel}
+              {busy ? t('Đang xử lý…') : confirmLabel}
             </Button>
           )}
         </>

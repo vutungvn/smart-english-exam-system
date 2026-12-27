@@ -3,92 +3,101 @@ import type { DashboardOverview, DashboardUsersByRole } from '@/api/generated';
 import { cn } from '@/lib/utils';
 import { formatNumber, formatPercent } from '../dashboard-meta';
 import { StatCard, StatCardSkeleton, StatRow } from './StatCard';
+import { msg, useTranslation, type Msg } from '@/i18n';
 
 /**
  * Màu từng vai trò trên thanh tỉ lệ. Thứ tự đoạn cố định để xanh và tím không đứng cạnh nhau
  * (người mù màu đỏ khó phân biệt, đã kiểm tra bằng validate_palette của skill dataviz); hổ phách
  * tương phản thấp với nền trắng nên luôn kèm nhãn và số ở chú thích bên dưới
  */
-const ROLE_SEGMENTS: { role: keyof DashboardUsersByRole; label: string; color: string }[] = [
-  { role: 'STUDENT', label: 'Học viên', color: 'var(--chart-primary)' },
-  { role: 'ADMIN', label: 'Quản trị viên', color: 'var(--warning)' },
-  { role: 'TEACHER', label: 'Giáo viên', color: 'var(--skill-speaking)' },
+const ROLE_SEGMENTS: { role: keyof DashboardUsersByRole; label: Msg; color: string }[] = [
+  { role: 'STUDENT', label: msg('Học viên'), color: 'var(--chart-primary)' },
+  { role: 'ADMIN', label: msg('Quản trị viên'), color: 'var(--warning)' },
+  { role: 'TEACHER', label: msg('Giáo viên'), color: 'var(--skill-speaking)' },
 ];
 
 /** Tỉ lệ lỗi AI vượt mức này thì đánh dấu cảnh báo */
 const AI_FAILURE_WARN = 5;
 
 export function DashboardStatCards({ overview }: { overview: DashboardOverview }) {
+  const { t } = useTranslation();
   const { users, attempts, content, ai, access } = overview;
   const aiWarning = (ai.failureRate ?? 0) > AI_FAILURE_WARN;
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard
-        title="Người dùng"
+        title={t('Người dùng')}
         icon={Users}
         tone="bg-accent text-primary"
         value={formatNumber(users.total)}
-        caption={`+${formatNumber(users.newInRange)} tài khoản mới trong kỳ`}
+        caption={t('+{{newInRange}} tài khoản mới trong kỳ', {
+          newInRange: formatNumber(users.newInRange),
+        })}
       >
         <RoleBar byRole={users.byRole} total={users.total} />
         <StatRow
-          label="Đăng nhập trong kỳ"
-          value={`${formatNumber(access.activeUsers)} người · ${formatNumber(access.logins)} lượt`}
+          label={t('Đăng nhập trong kỳ')}
+          value={t('{{activeUsers}} người · {{logins}} lượt', {
+            activeUsers: formatNumber(access.activeUsers),
+            logins: formatNumber(access.logins),
+          })}
         />
-        {users.locked > 0 && <StatRow label="Đang bị khóa" value={formatNumber(users.locked)} />}
+        {users.locked > 0 && (
+          <StatRow label={t('Đang bị khóa')} value={formatNumber(users.locked)} />
+        )}
       </StatCard>
 
       <StatCard
-        title="Lượt làm bài"
+        title={t('Lượt làm bài')}
         icon={ClipboardCheck}
         tone="bg-success-soft text-success"
         value={formatNumber(attempts.started)}
-        caption="lượt bắt đầu trong kỳ"
+        caption={t('lượt bắt đầu trong kỳ')}
       >
-        <StatRow label="Đã nộp bài" value={formatNumber(attempts.completed)} />
-        <StatRow label="Tỉ lệ hoàn thành" value={formatPercent(attempts.completionRate)} />
+        <StatRow label={t('Đã nộp bài')} value={formatNumber(attempts.completed)} />
+        <StatRow label={t('Tỉ lệ hoàn thành')} value={formatPercent(attempts.completionRate)} />
         <StatRow
-          label="Điểm TB TOEIC LR"
+          label={t('Điểm TB TOEIC LR')}
           value={
-            attempts.averageToeicScore === null ? 'Chưa có' : `${attempts.averageToeicScore}/990`
+            attempts.averageToeicScore === null ? t('Chưa có') : `${attempts.averageToeicScore}/990`
           }
         />
       </StatCard>
 
       <StatCard
-        title="Đề thi & câu hỏi"
+        title={t('Đề thi & câu hỏi')}
         icon={FileText}
         tone="bg-skill-speaking-soft text-skill-speaking"
         value={formatNumber(content.exams.published)}
-        caption="đề thi đang xuất bản"
+        caption={t('đề thi đang xuất bản')}
       >
-        <StatRow label="Đề nháp" value={formatNumber(content.exams.draft)} />
-        <StatRow label="Đề đã gỡ xuất bản" value={formatNumber(content.exams.unpublished)} />
+        <StatRow label={t('Đề nháp')} value={formatNumber(content.exams.draft)} />
+        <StatRow label={t('Đề đã gỡ xuất bản')} value={formatNumber(content.exams.unpublished)} />
         <StatRow
-          label="Câu hỏi đang dùng"
+          label={t('Câu hỏi đang dùng')}
           value={`${formatNumber(content.questions.active)}/${formatNumber(content.questions.total)}`}
         />
       </StatCard>
 
       <StatCard
-        title="Lượt gọi AI"
+        title={t('Lượt gọi AI')}
         icon={Sparkles}
         tone="bg-warning-soft text-on-warning-soft"
         value={formatNumber(ai.calls)}
-        caption="lượt trong kỳ"
+        caption={t('lượt trong kỳ')}
       >
         <StatRow
           label={
             <span className={cn('flex items-center gap-1.5', aiWarning && 'text-destructive')}>
               {aiWarning && <TriangleAlert className="size-3.5" aria-hidden />}
-              {aiWarning ? 'Lỗi (cao)' : 'Lỗi'}
+              {aiWarning ? t('Lỗi (cao)') : t('Lỗi')}
             </span>
           }
           value={`${formatNumber(ai.failed)} (${formatPercent(ai.failureRate)})`}
         />
-        <StatRow label="Token đầu vào" value={formatNumber(ai.inputTokens)} />
-        <StatRow label="Token đầu ra" value={formatNumber(ai.outputTokens)} />
+        <StatRow label={t('Token đầu vào')} value={formatNumber(ai.inputTokens)} />
+        <StatRow label={t('Token đầu ra')} value={formatNumber(ai.outputTokens)} />
       </StatCard>
     </div>
   );
@@ -96,13 +105,16 @@ export function DashboardStatCards({ overview }: { overview: DashboardOverview }
 
 /** Thanh tỉ lệ người dùng theo vai trò, chú thích có nhãn và số (không dựa riêng vào màu) */
 function RoleBar({ byRole, total }: { byRole: DashboardUsersByRole; total: number }) {
+  const { t } = useTranslation();
   const segments = ROLE_SEGMENTS.filter(({ role }) => byRole[role] > 0);
   return (
     <div className="space-y-2">
       {total > 0 && (
         <div
           role="img"
-          aria-label={ROLE_SEGMENTS.map(({ role, label }) => `${label} ${byRole[role]}`).join(', ')}
+          aria-label={ROLE_SEGMENTS.map(({ role, label }) => `${t(label)} ${byRole[role]}`).join(
+            ', ',
+          )}
           // Khoảng hở 2px giữa các đoạn để các màu không dính vào nhau
           className="flex h-2 gap-0.5"
         >
@@ -119,7 +131,7 @@ function RoleBar({ byRole, total }: { byRole: DashboardUsersByRole; total: numbe
         {ROLE_SEGMENTS.map(({ role, label, color }) => (
           <li key={role} className="flex items-center gap-1.5">
             <span className="size-2 rounded-full" style={{ backgroundColor: color }} />
-            {label}
+            {t(label)}
             <span className="font-semibold text-foreground tabular-nums">
               {formatNumber(byRole[role])}
             </span>

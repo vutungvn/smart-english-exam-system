@@ -53,9 +53,11 @@ import {
   isGrading,
   scoreLabel,
 } from '../review/review-meta';
+import { useTranslation } from '@/i18n';
 
 /** Kết quả sau khi nộp (bản gọn); đáp án từng câu ở trang Xem lại (AttemptReviewPage) */
 export function AttemptResultPage() {
+  const { t } = useTranslation();
   const { id = '' } = useParams();
   const [polling, setPolling] = useState(false);
   // Bài Speaking/Writing đang chờ AI chấm: hỏi lại mỗi 5 giây tới khi chấm xong (hoặc chỉ còn câu chấm lỗi)
@@ -81,9 +83,12 @@ export function AttemptResultPage() {
   if (!attempt.result) {
     return (
       <div className="surface-card">
-        <EmptyState title="Bài làm đã hủy" description="Bài này đã hủy nên không có kết quả.">
+        <EmptyState
+          title={t('Bài làm đã hủy')}
+          description={t('Bài này đã hủy nên không có kết quả.')}
+        >
           <ButtonLink to={examHomePath(attempt.exam)} className="h-11 w-auto px-5">
-            {isPracticeSet(attempt.exam) ? 'Về bộ luyện tập' : 'Về đề thi'}
+            {isPracticeSet(attempt.exam) ? t('Về bộ luyện tập') : t('Về đề thi')}
           </ButtonLink>
         </EmptyState>
       </div>
@@ -98,23 +103,23 @@ export function AttemptResultPage() {
     new Date(result.submittedAt).getTime() >= new Date(attempt.expiresAt).getTime() - 2000;
   return (
     <div className="space-y-6">
-      <title>{`Kết quả – ${attempt.exam.title}`}</title>
+      <title>{t('Kết quả – {{title}}', { title: attempt.exam.title })}</title>
       <PageHeader
         breadcrumbs={[
           practice
-            ? { label: 'Bộ luyện tập của tôi', to: AI_PRACTICE_PATH }
-            : { label: 'Luyện đề thi', to: PRACTICE_PATH },
+            ? { label: t('Bộ luyện tập của tôi'), to: AI_PRACTICE_PATH }
+            : { label: t('Luyện đề thi'), to: PRACTICE_PATH },
           { label: attempt.exam.title, to: examHomePath(attempt.exam) },
-          { label: 'Kết quả' },
+          { label: t('Kết quả') },
         ]}
-        title="Kết quả bài làm"
+        title={t('Kết quả bài làm')}
         description={`${attempt.exam.title} · ${attemptScope(attempt)}`}
       />
 
       {autoSubmitted && (
         <p className="flex items-center gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm font-semibold text-on-warning-soft">
           <Timer className="size-4 shrink-0" />
-          Đã hết giờ, hệ thống tự nộp bài với các câu bạn đã trả lời.
+          {t('Đã hết giờ, hệ thống tự nộp bài với các câu bạn đã trả lời.')}
         </p>
       )}
 
@@ -126,8 +131,10 @@ export function AttemptResultPage() {
           {!result.grading && result.pendingOpenCount > 0 && (
             <p className="flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-on-warning-soft">
               <Hourglass className="mt-0.5 size-4 shrink-0" />
-              {result.pendingOpenCount} câu Speaking/Writing đang chờ AI chấm. Điểm tổng sẽ cập nhật
-              khi chấm xong.
+              {t(
+                '{{pendingOpenCount}} câu Speaking/Writing đang chờ AI chấm. Điểm tổng sẽ cập nhật khi chấm xong.',
+                { pendingOpenCount: result.pendingOpenCount },
+              )}
             </p>
           )}
           <ScoreHero result={result} />
@@ -135,10 +142,10 @@ export function AttemptResultPage() {
         </div>
 
         <aside className="surface-card space-y-3 p-5 sm:p-6">
-          <h2 className="mb-4 text-lg font-semibold text-foreground">Tiếp theo</h2>
+          <h2 className="mb-4 text-lg font-semibold text-foreground">{t('Tiếp theo')}</h2>
           <ButtonLink to={attemptReviewPath(attempt.id)}>
             <FileSearch />
-            {hasOpen(result) ? 'Xem lại bài và nhận xét' : 'Xem lại đáp án'}
+            {hasOpen(result) ? t('Xem lại bài và nhận xét') : t('Xem lại đáp án')}
           </ButtonLink>
           {practice ? (
             <RedoPracticeButton
@@ -148,7 +155,7 @@ export function AttemptResultPage() {
           ) : (
             <ButtonLink to={examHomePath(attempt.exam)} variant="secondary">
               <RotateCcw />
-              Làm lại đề
+              {t('Làm lại đề')}
             </ButtonLink>
           )}
           <ButtonLink
@@ -157,7 +164,7 @@ export function AttemptResultPage() {
             className="bg-surface-low"
           >
             <ArrowLeft />
-            {practice ? 'Về bộ luyện tập' : 'Về danh sách đề'}
+            {practice ? t('Về bộ luyện tập') : t('Về danh sách đề')}
           </ButtonLink>
           <div className="border-t border-border/60 pt-3">
             <ButtonLink
@@ -166,7 +173,7 @@ export function AttemptResultPage() {
               className="text-brand hover:text-brand-deep"
             >
               <History />
-              {practice ? 'Lịch sử làm bộ này' : 'Lịch sử làm đề này'}
+              {practice ? t('Lịch sử làm bộ này') : t('Lịch sử làm đề này')}
             </ButtonLink>
           </div>
         </aside>
@@ -176,6 +183,7 @@ export function AttemptResultPage() {
 }
 
 function ScoreHero({ result }: { result: AttemptResult }) {
+  const { t } = useTranslation();
   const score = formatScore(result);
   const choice = hasChoice(result);
   const open = hasOpen(result);
@@ -192,8 +200,8 @@ function ScoreHero({ result }: { result: AttemptResult }) {
     score !== null
       ? scoreLabel(result)
       : choice
-        ? 'Điểm phần trắc nghiệm (tạm tính)'
-        : `${scoreLabel(result)} (đang chấm)`;
+        ? t('Điểm phần trắc nghiệm (tạm tính)')
+        : t('{{result}} (đang chấm)', { result: scoreLabel(result) });
 
   return (
     <div className="space-y-4">
@@ -208,7 +216,9 @@ function ScoreHero({ result }: { result: AttemptResult }) {
               <p className="text-xs font-semibold">
                 {label}
                 <span className="mt-0.5 block font-medium text-white/85 tabular-nums">
-                  Nộp lúc {formatDateTime(result.submittedAt)}
+                  {t('Nộp lúc {{submittedAt}}', {
+                    submittedAt: formatDateTime(result.submittedAt),
+                  })}
                 </span>
               </p>
             </div>
@@ -219,17 +229,20 @@ function ScoreHero({ result }: { result: AttemptResult }) {
             <p className="mt-2 text-sm text-white/90">
               {choiceSummary(result)}
               {result.scoring !== 'PERCENT' &&
-                ' · Quy đổi theo bảng tham khảo, không phải điểm chính thức của ETS'}
+                ` ${t('· Quy đổi theo bảng tham khảo, không phải điểm chính thức của ETS')}`}
             </p>
             {open && (
               <p className="mt-3 inline-flex items-center gap-1.5 rounded-2xl bg-navy/35 px-3 py-1 text-xs font-semibold">
                 <Bot className="size-3.5 shrink-0" />
-                Điểm Speaking/Writing là điểm ước lượng do AI chấm
+                {t('Điểm Speaking/Writing là điểm ước lượng do AI chấm')}
               </p>
             )}
           </div>
           {Number.isFinite(percent) && (
-            <ScoreGauge percent={percent} caption={max ? `Thang ${max}` : 'Đạt được'} />
+            <ScoreGauge
+              percent={percent}
+              caption={max ? t('Thang {{max}}', { max }) : t('Đạt được')}
+            />
           )}
         </div>
       </section>
@@ -238,21 +251,21 @@ function ScoreHero({ result }: { result: AttemptResult }) {
         <dl className="grid grid-cols-3 gap-2.5 sm:gap-4">
           <Stat
             icon={CircleCheck}
-            label="Đúng"
+            label={t('Đúng')}
             value={result.correctCount}
             total={choiceTotal}
             tone="bg-success-soft text-success"
           />
           <Stat
             icon={CircleX}
-            label="Sai"
+            label={t('Sai')}
             value={result.wrongCount}
             total={choiceTotal}
             tone="bg-danger-soft text-on-danger-soft"
           />
           <Stat
             icon={CircleMinus}
-            label="Bỏ trống"
+            label={t('Bỏ trống')}
             value={result.skippedCount}
             total={choiceTotal}
             tone="bg-card text-muted-foreground [&>span]:bg-surface-low"
@@ -296,6 +309,7 @@ function ScoreGauge({ percent, caption }: { percent: number; caption: string }) 
 
 /** Tiến độ AI chấm Speaking/Writing (trang tự hỏi lại server tới khi chấm xong) */
 function GradingCard({ grading, reviewPath }: { grading: GradingProgress; reviewPath: string }) {
+  const { t } = useTranslation();
   const percent = grading.total ? (grading.done / grading.total) * 100 : 0;
   const running = grading.pending > 0;
   // Số câu được AI chấm mỗi ngày của học viên (SPRINT-71): giảm dần khi đang chấm nên hỏi lại cùng nhịp
@@ -319,10 +333,10 @@ function GradingCard({ grading, reviewPath }: { grading: GradingProgress; review
           <TriangleAlert className="size-5" />
         )}
         <h2 className="text-lg font-semibold text-foreground">
-          {running ? 'AI đang chấm bài làm' : 'Còn câu chưa chấm được'}
+          {running ? t('AI đang chấm bài làm') : t('Còn câu chưa chấm được')}
         </h2>
         <span className="ml-auto rounded-full bg-card px-3 py-1 text-xs font-semibold tabular-nums">
-          Đã chấm {grading.done}/{grading.total} câu
+          {t('Đã chấm {{done}}/{{total}} câu', { done: grading.done, total: grading.total })}
         </span>
       </div>
       <div className="h-2.5 overflow-hidden rounded-full bg-card">
@@ -336,34 +350,37 @@ function GradingCard({ grading, reviewPath }: { grading: GradingProgress; review
           <li className="flex items-start gap-2">
             <Hourglass className="mt-0.5 size-4 shrink-0" />
             {ownLimitReached
-              ? `Bạn đã dùng hết ${quota.limit} câu được AI chấm hôm nay, các câu còn lại sẽ được chấm tiếp sau `
-              : 'AI tạm hết lượt hôm nay, các câu còn lại sẽ được chấm tiếp sau '}
+              ? `${t('Bạn đã dùng hết {{limit}} câu được AI chấm hôm nay, các câu còn lại sẽ được chấm tiếp sau', { limit: quota.limit })} `
+              : `${t('AI tạm hết lượt hôm nay, các câu còn lại sẽ được chấm tiếp sau')} `}
             {formatTime(grading.waitingUntil)}.
           </li>
         ) : (
           running && (
             <li className="flex items-start gap-2">
               <CircleCheck className="mt-0.5 size-4 shrink-0" />
-              Trang tự cập nhật, bạn có thể rời trang và quay lại sau.
+              {t('Trang tự cập nhật, bạn có thể rời trang và quay lại sau.')}
             </li>
           )
         )}
         {quota && !ownLimitReached && (
           <li className="flex items-start gap-2">
             <Bot className="mt-0.5 size-4 shrink-0" />
-            Hôm nay bạn còn {quota.remaining}/{quota.limit} câu Speaking/Writing được AI chấm.
+            {t('Hôm nay bạn còn {{remaining}}/{{limit}} câu Speaking/Writing được AI chấm.', {
+              remaining: quota.remaining,
+              limit: quota.limit,
+            })}
           </li>
         )}
         {grading.failed > 0 && (
           <li className="flex flex-wrap items-center gap-2 font-semibold text-on-danger-soft">
             <TriangleAlert className="size-4 shrink-0" />
-            {grading.failed} câu chấm lỗi.
+            {t('{{failed}} câu chấm lỗi.', { failed: grading.failed })}
             <ButtonLink
               to={reviewPath}
               variant="ghost"
               className="h-8 w-auto px-2 text-on-danger-soft"
             >
-              Xem và chấm lại
+              {t('Xem và chấm lại')}
             </ButtonLink>
           </li>
         )}
@@ -410,10 +427,11 @@ function SkillScores({
   skills: SkillScoreItem[];
   scoring: AttemptResult['scoring'];
 }) {
+  const { t } = useTranslation();
   const scaleMax = scoring === 'TOEIC_990' ? 495 : scoring === 'TOEIC_SW' ? 200 : null;
   return (
     <section className="surface-card p-5 sm:p-6">
-      <h2 className="text-lg font-semibold text-foreground">Điểm theo kỹ năng</h2>
+      <h2 className="text-lg font-semibold text-foreground">{t('Điểm theo kỹ năng')}</h2>
       <ul className="mt-4 space-y-4">
         {skills.map((skill) => {
           const open = skill.openCount > 0;
@@ -433,8 +451,13 @@ function SkillScores({
               ? (skill.scaled / scaleMax) * 100
               : rawPercent;
           const detail = [
-            skill.total > 0 && `${skill.correct}/${skill.total} câu đúng`,
-            openDone && `Điểm thô ${skill.openRaw}/${skill.openMax}`,
+            skill.total > 0 &&
+              t('{{correct}}/{{total}} câu đúng', { correct: skill.correct, total: skill.total }),
+            openDone &&
+              t('Điểm thô {{openRaw}}/{{openMax}}', {
+                openRaw: skill.openRaw,
+                openMax: skill.openMax,
+              }),
           ].filter(Boolean);
           return (
             <li key={skill.skill} className={cn('rounded-2xl p-4', meta.soft, meta.ink)}>
@@ -458,7 +481,9 @@ function SkillScores({
                 >
                   {skill.scaled === null ? (
                     <span className="italic">
-                      Đang chờ AI chấm{skill.openPending > 0 && ` ${skill.openPending} câu`}
+                      {t('Đang chờ AI chấm')}
+                      {skill.openPending > 0 &&
+                        ` ${t('{{openPending}} câu', { openPending: skill.openPending })}`}
                     </span>
                   ) : (
                     <>

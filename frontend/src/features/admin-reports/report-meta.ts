@@ -11,11 +11,12 @@ import type {
 } from '@/api/generated';
 import { formatNumber } from '@/features/admin/dashboard-meta';
 import { findPartRule } from '@/features/question-bank/toeic';
+import { msg, t, type Msg } from '@/i18n';
 
-export const REPORT_TABS: { key: ReportTab; label: string; icon: LucideIcon }[] = [
-  { key: 'students', label: 'Hoạt động học viên', icon: Users },
-  { key: 'content', label: 'Sử dụng nội dung', icon: BookOpenCheck },
-  { key: 'ai', label: 'Nội dung AI', icon: Sparkles },
+export const REPORT_TABS: { key: ReportTab; label: Msg; icon: LucideIcon }[] = [
+  { key: 'students', label: msg('Hoạt động học viên'), icon: Users },
+  { key: 'content', label: msg('Sử dụng nội dung'), icon: BookOpenCheck },
+  { key: 'ai', label: msg('Nội dung AI'), icon: Sparkles },
 ];
 export type ReportTab = 'students' | 'content' | 'ai';
 export const REPORT_TAB_KEYS: readonly ReportTab[] = ['students', 'content', 'ai'];
@@ -62,61 +63,67 @@ export function formatSignedPct(value: number | null | undefined): string {
 
 /** 125 → "2 giờ 5 phút"; 45 → "45 phút" */
 export function formatMinutes(minutes: number): string {
-  if (minutes < 60) return `${formatNumber(minutes)} phút`;
+  if (minutes < 60) return t('{{minutes}} phút', { minutes: formatNumber(minutes) });
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return rest ? `${formatNumber(hours)} giờ ${rest} phút` : `${formatNumber(hours)} giờ`;
+  return rest
+    ? t('{{hours}} giờ {{rest}} phút', { hours: formatNumber(hours), rest })
+    : t('{{hours}} giờ', { hours: formatNumber(hours) });
 }
 
-export const SCALE_META: Record<ScoringScale, { label: string; short: string; pill: string }> = {
+export const SCALE_META: Record<ScoringScale, { label: Msg; short: Msg; pill: string }> = {
   TOEIC_990: {
-    label: 'TOEIC Listening & Reading',
-    short: 'LR · 990',
+    label: msg('TOEIC Listening & Reading'),
+    short: msg('LR · 990'),
     pill: 'bg-accent text-brand',
   },
   TOEIC_SW: {
-    label: 'TOEIC Speaking & Writing',
-    short: 'SW',
+    label: msg('TOEIC Speaking & Writing'),
+    short: msg('SW'),
     pill: 'bg-skill-speaking-soft text-skill-speaking-ink',
   },
-  PERCENT: { label: 'Thang %', short: 'Thang %', pill: 'bg-background text-muted-foreground' },
+  PERCENT: {
+    label: msg('Thang %'),
+    short: msg('Thang %'),
+    pill: 'bg-background text-muted-foreground',
+  },
 };
 
-export const EXAM_STATUS_META: Record<ExamStatus, { label: string; pill: string }> = {
-  PUBLISHED: { label: 'Đang xuất bản', pill: 'bg-success-soft text-success' },
-  UNPUBLISHED: { label: 'Đã gỡ', pill: 'bg-background text-muted-foreground' },
-  DRAFT: { label: 'Nháp', pill: 'bg-warning-soft text-on-warning-soft' },
+export const EXAM_STATUS_META: Record<ExamStatus, { label: Msg; pill: string }> = {
+  PUBLISHED: { label: msg('Đang xuất bản'), pill: 'bg-success-soft text-success' },
+  UNPUBLISHED: { label: msg('Đã gỡ'), pill: 'bg-background text-muted-foreground' },
+  DRAFT: { label: msg('Nháp'), pill: 'bg-warning-soft text-on-warning-soft' },
 };
 
-export const ACTIVITY_OPTIONS: { value: StudentActivity; label: string }[] = [
-  { value: 'active', label: 'Có nộp bài' },
-  { value: 'inactive', label: 'Chưa nộp bài' },
-  { value: 'all', label: 'Tất cả' },
+export const ACTIVITY_OPTIONS: { value: StudentActivity; label: Msg }[] = [
+  { value: 'active', label: msg('Có nộp bài') },
+  { value: 'inactive', label: msg('Chưa nộp bài') },
+  { value: 'all', label: msg('Tất cả') },
 ];
 
-export const STUDENT_SORT_OPTIONS: { value: StudentActivitySort; label: string }[] = [
-  { value: 'attempts:desc', label: 'Nộp nhiều bài nhất' },
-  { value: 'attempts:asc', label: 'Nộp ít bài nhất' },
-  { value: 'lastAttemptAt:desc', label: 'Nộp bài gần đây nhất' },
-  { value: 'lrAverage:desc', label: 'Điểm LR cao nhất' },
-  { value: 'studyMinutes:desc', label: 'Làm bài lâu nhất' },
-  { value: 'fullName:asc', label: 'Họ tên A → Z' },
+export const STUDENT_SORT_OPTIONS: { value: StudentActivitySort; label: Msg }[] = [
+  { value: 'attempts:desc', label: msg('Nộp nhiều bài nhất') },
+  { value: 'attempts:asc', label: msg('Nộp ít bài nhất') },
+  { value: 'lastAttemptAt:desc', label: msg('Nộp bài gần đây nhất') },
+  { value: 'lrAverage:desc', label: msg('Điểm LR cao nhất') },
+  { value: 'studyMinutes:desc', label: msg('Làm bài lâu nhất') },
+  { value: 'fullName:asc', label: msg('Họ tên A → Z') },
 ];
 
-export const EXAM_SORT_OPTIONS: { value: ExamUsageSort; label: string }[] = [
-  { value: 'submitted:desc', label: 'Nhiều lượt nộp nhất' },
-  { value: 'started:desc', label: 'Nhiều lượt bắt đầu nhất' },
-  { value: 'completionRate:asc', label: 'Tỉ lệ nộp thấp nhất' },
-  { value: 'averageScore:desc', label: 'Điểm TB cao nhất' },
-  { value: 'publishedAt:desc', label: 'Xuất bản gần đây' },
-  { value: 'title:asc', label: 'Tên đề A → Z' },
+export const EXAM_SORT_OPTIONS: { value: ExamUsageSort; label: Msg }[] = [
+  { value: 'submitted:desc', label: msg('Nhiều lượt nộp nhất') },
+  { value: 'started:desc', label: msg('Nhiều lượt bắt đầu nhất') },
+  { value: 'completionRate:asc', label: msg('Tỉ lệ nộp thấp nhất') },
+  { value: 'averageScore:desc', label: msg('Điểm TB cao nhất') },
+  { value: 'publishedAt:desc', label: msg('Xuất bản gần đây') },
+  { value: 'title:asc', label: msg('Tên đề A → Z') },
 ];
 
-export const QUESTION_SORT_OPTIONS: { value: QuestionUsageSort; label: string }[] = [
-  { value: 'answered:desc', label: 'Nhiều lượt trả lời nhất' },
-  { value: 'scorePercent:asc', label: 'Nhiều học viên sai nhất' },
-  { value: 'scorePercent:desc', label: 'Tỉ lệ đúng cao nhất' },
-  { value: 'code:asc', label: 'Mã câu A → Z' },
+export const QUESTION_SORT_OPTIONS: { value: QuestionUsageSort; label: Msg }[] = [
+  { value: 'answered:desc', label: msg('Nhiều lượt trả lời nhất') },
+  { value: 'scorePercent:asc', label: msg('Nhiều học viên sai nhất') },
+  { value: 'scorePercent:desc', label: msg('Tỉ lệ đúng cao nhất') },
+  { value: 'code:asc', label: msg('Mã câu A → Z') },
 ];
 
 /** Màu thanh tỉ lệ đúng: < 50% đỏ, < 70% vàng, còn lại xanh */

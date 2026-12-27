@@ -27,6 +27,8 @@ import { EmptyState, ErrorState } from '@/features/question-bank/components/List
 import { cn } from '@/lib/utils';
 import { GRADING_PATH, gradingDetailPath, questionLabel, type GradingScope } from '../grading-meta';
 import { useNextCalibration } from '../use-next-calibration';
+import { t, useTranslation } from '@/i18n';
+import { currentLocale } from '@/i18n/format';
 
 type Sample = 'BLIND' | 'ALL';
 
@@ -35,16 +37,19 @@ const AI_COLOR = 'var(--chart-ai)';
 const TEACHER_COLOR = 'var(--chart-teacher)';
 const TOP_PAIRS = 10;
 
-const percent = (value: number) => `${value.toLocaleString('vi-VN')}%`;
+const percent = (value: number) => `${value.toLocaleString(currentLocale())}%`;
 const rowLabel = (row: AgreementRow) =>
   row.skill === null
-    ? 'Tất cả'
+    ? t('Tất cả')
     : `${row.skill === 'SPEAKING' ? 'Speaking' : 'Writing'}${row.part === null ? '' : ` Part ${row.part}`}`;
 
 /** Độ lệch có dấu thành câu dễ hiểu */
 function biasText(bias: number): string {
-  if (bias === 0) return 'Không lệch về phía nào';
-  return `AI chấm ${bias > 0 ? 'cao' : 'thấp'} hơn ${percent(Math.abs(bias))} thang`;
+  if (bias === 0) return t('Không lệch về phía nào');
+  return t('AI chấm {{value}} hơn {{bias}} thang', {
+    value: bias > 0 ? t('cao') : t('thấp'),
+    bias: percent(Math.abs(bias)),
+  });
 }
 
 /**
@@ -52,6 +57,7 @@ function biasText(bias: number): string {
  * chưa thấy điểm AI) để mẫu không bị lệch; số liệu theo kỹ năng, Part, xuất CSV đưa vào báo cáo
  */
 export function AgreementPage() {
+  const { t } = useTranslation();
   const [sample, setSample] = useState<Sample>('BLIND');
   const [scope, setScope] = useState<GradingScope>('ALL');
   const { data, error, isLoading, isFetching, refetch } = useGetAssessmentAgreementQuery(
@@ -63,11 +69,13 @@ export function AgreementPage() {
 
   return (
     <div className="space-y-6">
-      <title>Độ lệch AI chấm – Smart English Exam</title>
+      <title>{t('Độ lệch AI chấm – Smart English Exam')}</title>
       <PageHeader
-        backTo={{ label: 'Chấm lại bài', to: GRADING_PATH }}
-        title="Độ lệch AI chấm"
-        description="So điểm AI với điểm giáo viên trên cùng câu Speaking/Writing. Chấm đối chiếu (không thấy điểm AI) cho số liệu khách quan nhất."
+        backTo={{ label: t('Chấm lại bài'), to: GRADING_PATH }}
+        title={t('Độ lệch AI chấm')}
+        description={t(
+          'So điểm AI với điểm giáo viên trên cùng câu Speaking/Writing. Chấm đối chiếu (không thấy điểm AI) cho số liệu khách quan nhất.',
+        )}
         actions={
           <div className="flex flex-wrap gap-2">
             <Button
@@ -78,7 +86,7 @@ export function AgreementPage() {
               className="h-11 rounded-xl px-4"
             >
               <Download />
-              Xuất CSV
+              {t('Xuất CSV')}
             </Button>
             <Button
               type="button"
@@ -87,7 +95,7 @@ export function AgreementPage() {
               className="h-11 rounded-xl px-4"
             >
               {next.loading ? <Loader2 className="animate-spin" /> : <EyeOff />}
-              Chấm đối chiếu
+              {t('Chấm đối chiếu')}
             </Button>
           </div>
         }
@@ -96,34 +104,35 @@ export function AgreementPage() {
       {next.message && <FormAlert message={next.message} onClose={next.clearMessage} />}
 
       <section
-        aria-label="Bộ lọc"
+        aria-label={t('Bộ lọc')}
         className="flex flex-col gap-3 surface-card p-4 sm:flex-row sm:flex-wrap sm:p-5"
       >
         <SegmentedControl<Sample>
-          label="Mẫu tính"
+          label={t('Mẫu tính')}
           value={sample}
           onChange={(value) => setSample(value ?? 'BLIND')}
           options={[
-            { value: 'BLIND', label: 'Chấm đối chiếu' },
-            { value: 'ALL', label: 'Mọi câu giáo viên đã chấm' },
+            { value: 'BLIND', label: t('Chấm đối chiếu') },
+            { value: 'ALL', label: t('Mọi câu giáo viên đã chấm') },
           ]}
           className="grid grid-cols-1 sm:flex"
         />
         <SegmentedControl<GradingScope>
-          label="Phạm vi đề"
+          label={t('Phạm vi đề')}
           value={scope}
           onChange={(value) => setScope(value ?? 'ALL')}
           options={[
-            { value: 'ALL', label: 'Mọi đề' },
-            { value: 'MINE', label: 'Đề của tôi' },
+            { value: 'ALL', label: t('Mọi đề') },
+            { value: 'MINE', label: t('Đề của tôi') },
           ]}
           className="grid grid-cols-2 sm:flex"
         />
       </section>
       {sample === 'ALL' && (
         <p className="text-sm text-muted-foreground">
-          Gồm cả câu chấm lại vì AI lỗi hoặc học viên khiếu nại (giáo viên đã thấy điểm AI): mẫu
-          thiên về câu AI chấm sai, chỉ nên dùng để tham khảo.
+          {t(
+            'Gồm cả câu chấm lại vì AI lỗi hoặc học viên khiếu nại (giáo viên đã thấy điểm AI): mẫu thiên về câu AI chấm sai, chỉ nên dùng để tham khảo.',
+          )}
         </p>
       )}
 
@@ -141,11 +150,13 @@ export function AgreementPage() {
         <div className="surface-card">
           <EmptyState
             icon={Scale}
-            title="Chưa có câu nào để so"
+            title={t('Chưa có câu nào để so')}
             description={
               sample === 'BLIND'
-                ? 'Bấm "Chấm đối chiếu" để chấm các câu AI đã chấm mà không xem điểm AI. Nên chấm 20–30 câu để số liệu đủ tin cậy.'
-                : 'Chưa có câu nào vừa có điểm AI vừa có điểm giáo viên.'
+                ? t(
+                    'Bấm "Chấm đối chiếu" để chấm các câu AI đã chấm mà không xem điểm AI. Nên chấm 20–30 câu để số liệu đủ tin cậy.',
+                  )
+                : t('Chưa có câu nào vừa có điểm AI vừa có điểm giáo viên.')
             }
           />
         </div>
@@ -162,20 +173,25 @@ export function AgreementPage() {
 }
 
 function Overview({ row }: { row: AgreementRow }) {
+  const { t } = useTranslation();
   const tiles = [
     {
-      label: 'Số câu so sánh',
-      value: row.count.toLocaleString('vi-VN'),
-      hint: 'có cả điểm AI và GV',
+      label: t('Số câu so sánh'),
+      value: row.count.toLocaleString(currentLocale()),
+      hint: t('có cả điểm AI và GV'),
     },
     {
-      label: 'Lệch tuyệt đối TB',
+      label: t('Lệch tuyệt đối TB'),
       value: percent(row.maePercent),
-      hint: `${row.mae.toLocaleString('vi-VN')} điểm mỗi câu`,
+      hint: t('{{mae}} điểm mỗi câu', { mae: row.mae.toLocaleString(currentLocale()) }),
     },
-    { label: 'Độ lệch có dấu', value: percent(row.biasPercent), hint: biasText(row.biasPercent) },
-    { label: 'Khớp tuyệt đối', value: percent(row.exactRate), hint: 'AI cho đúng điểm GV' },
-    { label: 'Lệch ≤ 1 điểm', value: percent(row.withinOneRate), hint: 'chấp nhận được' },
+    {
+      label: t('Độ lệch có dấu'),
+      value: percent(row.biasPercent),
+      hint: biasText(row.biasPercent),
+    },
+    { label: t('Khớp tuyệt đối'), value: percent(row.exactRate), hint: t('AI cho đúng điểm GV') },
+    { label: t('Lệch ≤ 1 điểm'), value: percent(row.withinOneRate), hint: t('chấp nhận được') },
   ];
   return (
     <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -192,6 +208,7 @@ function Overview({ row }: { row: AgreementRow }) {
 
 /** Điểm trung bình AI và giáo viên theo Part (% thang): hai cột cạnh nhau, cùng một trục */
 function PartChart({ rows }: { rows: AgreementRow[] }) {
+  const { t } = useTranslation();
   const chartRows = rows.map((row) => ({
     name: rowLabel(row).replace('Speaking', 'S').replace('Writing', 'W').replace(' Part ', ''),
     label: rowLabel(row),
@@ -200,10 +217,12 @@ function PartChart({ rows }: { rows: AgreementRow[] }) {
     teacher: row.teacherMeanPercent,
   }));
   return (
-    <section aria-label="Điểm trung bình theo Part" className="surface-card p-5">
-      <h2 className="font-bold text-foreground">Điểm trung bình theo Part (% thang)</h2>
+    <section aria-label={t('Điểm trung bình theo Part')} className="surface-card p-5">
+      <h2 className="font-bold text-foreground">{t('Điểm trung bình theo Part (% thang)')}</h2>
       <p className="text-sm text-muted-foreground">
-        Hai cột càng sát nhau thì AI chấm càng gần giáo viên. Số liệu chi tiết ở bảng bên dưới.
+        {t(
+          'Hai cột càng sát nhau thì AI chấm càng gần giáo viên. Số liệu chi tiết ở bảng bên dưới.',
+        )}
       </p>
       <div className="mt-4 h-72">
         <ResponsiveContainer width="100%" height="100%">
@@ -231,7 +250,7 @@ function PartChart({ rows }: { rows: AgreementRow[] }) {
                 return (
                   <div className="rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-lg shadow-navy/10">
                     <p className="font-semibold text-foreground">
-                      {row.label} · {row.count} câu
+                      {t('{{label}} · {{total}} câu', { label: row.label, total: row.count })}
                     </p>
                     <p className="mt-1 flex items-center gap-1.5 text-foreground">
                       <span className="size-2.5 rounded-sm" style={{ background: AI_COLOR }} />
@@ -239,7 +258,7 @@ function PartChart({ rows }: { rows: AgreementRow[] }) {
                     </p>
                     <p className="flex items-center gap-1.5 text-foreground">
                       <span className="size-2.5 rounded-sm" style={{ background: TEACHER_COLOR }} />
-                      Giáo viên:{' '}
+                      {t('Giáo viên:')}{' '}
                       <span className="font-semibold tabular-nums">{percent(row.teacher)}</span>
                     </p>
                   </div>
@@ -256,7 +275,7 @@ function PartChart({ rows }: { rows: AgreementRow[] }) {
             <Bar dataKey="ai" name="AI" fill={AI_COLOR} radius={[4, 4, 0, 0]} maxBarSize={28} />
             <Bar
               dataKey="teacher"
-              name="Giáo viên"
+              name={t('Giáo viên')}
               fill={TEACHER_COLOR}
               radius={[4, 4, 0, 0]}
               maxBarSize={28}
@@ -269,6 +288,7 @@ function PartChart({ rows }: { rows: AgreementRow[] }) {
 }
 
 function AgreementTable({ stats }: { stats: AgreementStats }) {
+  const { t } = useTranslation();
   const rows = [...stats.bySkill, ...stats.byPart].sort(
     (a, b) =>
       (a.skill === 'SPEAKING' ? 0 : 1) - (b.skill === 'SPEAKING' ? 0 : 1) ||
@@ -276,21 +296,21 @@ function AgreementTable({ stats }: { stats: AgreementStats }) {
   );
   const cell = 'px-4 py-2.5 text-right tabular-nums';
   return (
-    <section aria-label="Bảng độ lệch theo Part" className="overflow-hidden surface-card">
+    <section aria-label={t('Bảng độ lệch theo Part')} className="overflow-hidden surface-card">
       <h2 className="border-b border-border px-5 py-4 font-bold text-foreground">
-        Độ lệch theo kỹ năng và Part
+        {t('Độ lệch theo kỹ năng và Part')}
       </h2>
       <div className="overflow-x-auto">
         <table className="w-full min-w-160 text-sm">
           <thead className="bg-surface-low text-xs text-muted-foreground">
             <tr>
-              <th className="px-4 py-2.5 text-left font-semibold">Nhóm</th>
-              <th className={cn(cell, 'font-semibold')}>Số câu</th>
-              <th className={cn(cell, 'font-semibold')}>Lệch TB (điểm)</th>
-              <th className={cn(cell, 'font-semibold')}>Lệch TB (% thang)</th>
-              <th className={cn(cell, 'font-semibold')}>Có dấu (AI − GV)</th>
-              <th className={cn(cell, 'font-semibold')}>Khớp</th>
-              <th className={cn(cell, 'font-semibold')}>Lệch ≤ 1</th>
+              <th className="px-4 py-2.5 text-left font-semibold">{t('Nhóm')}</th>
+              <th className={cn(cell, 'font-semibold')}>{t('Số câu')}</th>
+              <th className={cn(cell, 'font-semibold')}>{t('Lệch TB (điểm)')}</th>
+              <th className={cn(cell, 'font-semibold')}>{t('Lệch TB (% thang)')}</th>
+              <th className={cn(cell, 'font-semibold')}>{t('Có dấu (AI − GV)')}</th>
+              <th className={cn(cell, 'font-semibold')}>{t('Khớp')}</th>
+              <th className={cn(cell, 'font-semibold')}>{t('Lệch ≤ 1')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -301,7 +321,7 @@ function AgreementTable({ stats }: { stats: AgreementStats }) {
               >
                 <td className="px-4 py-2.5 text-foreground">{rowLabel(row)}</td>
                 <td className={cell}>{row.count}</td>
-                <td className={cell}>{row.mae.toLocaleString('vi-VN')}</td>
+                <td className={cell}>{row.mae.toLocaleString(currentLocale())}</td>
                 <td className={cell}>{percent(row.maePercent)}</td>
                 <td className={cell}>
                   {row.biasPercent > 0 ? '+' : ''}
@@ -319,13 +339,16 @@ function AgreementTable({ stats }: { stats: AgreementStats }) {
 }
 
 function PairList({ pairs, total }: { pairs: AgreementPair[]; total: number }) {
+  const { t } = useTranslation();
   return (
-    <section aria-label="Câu lệch nhiều nhất" className="overflow-hidden surface-card">
+    <section aria-label={t('Câu lệch nhiều nhất')} className="overflow-hidden surface-card">
       <div className="border-b border-border px-5 py-4">
-        <h2 className="font-bold text-foreground">Câu lệch nhiều nhất</h2>
+        <h2 className="font-bold text-foreground">{t('Câu lệch nhiều nhất')}</h2>
         <p className="text-sm text-muted-foreground">
-          {pairs.length} / {total} câu, lệch nhiều nhất trước. Xem lại để chỉnh rubric, prompt AI;
-          đủ danh sách trong tệp CSV.
+          {t(
+            '{{pairsCount}} / {{total}} câu, lệch nhiều nhất trước. Xem lại để chỉnh rubric, prompt AI; đủ danh sách trong tệp CSV.',
+            { pairsCount: pairs.length, total },
+          )}
         </p>
       </div>
       <ul className="divide-y divide-border">
@@ -340,7 +363,7 @@ function PairList({ pairs, total }: { pairs: AgreementPair[]; total: number }) {
                 <p className="text-xs text-muted-foreground">
                   {questionLabel(pair.skill, pair.part, pair.questionNumber)}
                   {pair.reviewerName && ` · ${pair.reviewerName}`}
-                  {pair.blindReview && ' · chấm đối chiếu'}
+                  {pair.blindReview && ` ${t('· chấm đối chiếu')}`}
                 </p>
               </div>
               <p className="text-sm tabular-nums">
@@ -360,7 +383,7 @@ function PairList({ pairs, total }: { pairs: AgreementPair[]; total: number }) {
                       : 'bg-background text-foreground',
                   )}
                 >
-                  {pair.diff === 0 ? 'khớp' : `${pair.diff > 0 ? '+' : ''}${pair.diff}`}
+                  {pair.diff === 0 ? t('khớp') : `${pair.diff > 0 ? '+' : ''}${pair.diff}`}
                 </span>
               </p>
             </Link>
@@ -383,15 +406,19 @@ function exportCsv(stats: AgreementStats, sample: Sample) {
   const line = (values: (string | number | boolean | null)[]) => values.map(escape).join(',');
   const summary = [...stats.bySkill, ...stats.byPart, stats.overall];
   const lines = [
-    line([`Mẫu: ${sample === 'BLIND' ? 'chấm đối chiếu' : 'mọi câu giáo viên đã chấm'}`]),
     line([
-      'Nhóm',
-      'Số câu',
-      'MAE (điểm)',
+      t('Mẫu: {{value}}', {
+        value: sample === 'BLIND' ? t('chấm đối chiếu') : t('mọi câu giáo viên đã chấm'),
+      }),
+    ]),
+    line([
+      t('Nhóm'),
+      t('Số câu'),
+      t('MAE (điểm)'),
       'MAE (%)',
-      'Lệch có dấu (%)',
-      'Khớp (%)',
-      'Lệch ≤1 (%)',
+      t('Lệch có dấu (%)'),
+      t('Khớp (%)'),
+      t('Lệch ≤1 (%)'),
       'AI TB (%)',
       'GV TB (%)',
     ]),
@@ -410,17 +437,17 @@ function exportCsv(stats: AgreementStats, sample: Sample) {
     ),
     '',
     line([
-      'Đề',
-      'Kỹ năng',
+      t('Đề'),
+      t('Kỹ năng'),
       'Part',
-      'Câu',
+      t('Câu'),
       'AI',
       'GV',
-      'Thang',
+      t('Thang'),
       'AI − GV',
-      'Chấm đối chiếu',
-      'Giáo viên',
-      'Thời điểm',
+      t('Chấm đối chiếu'),
+      t('Giáo viên'),
+      t('Thời điểm'),
     ]),
     ...stats.pairs.map((pair) =>
       line([

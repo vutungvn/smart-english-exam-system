@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { formatClock } from '../practice-meta';
 import type { WritingStep } from './writing-steps';
+import { useTranslation } from '@/i18n';
 
 /** Dưới 1 phút: đồng hồ của bước chuyển đỏ */
 const WARNING_SECONDS = 60;
@@ -17,30 +18,34 @@ interface WritingStepBarProps {
 
 /** Thanh của bước đang làm (đề Writing thi như thật): câu nào, còn bao lâu, sang bước sau */
 export function WritingStepBar({ step, index, total, remaining, onNext }: WritingStepBarProps) {
+  const { t } = useTranslation();
   const warning = remaining <= WARNING_SECONDS;
   const last = index === total - 1;
   const questions =
     step.firstNumber === step.lastNumber
-      ? `Câu ${step.firstNumber}`
-      : `Câu ${step.firstNumber}–${step.lastNumber}`;
+      ? t('Câu {{firstNumber}}', { firstNumber: step.firstNumber })
+      : t('Câu {{firstNumber}}–{{lastNumber}}', {
+          firstNumber: step.firstNumber,
+          lastNumber: step.lastNumber,
+        });
 
   return (
     <section
-      aria-label="Thời gian của phần đang làm"
+      aria-label={t('Thời gian của phần đang làm')}
       className="flex flex-wrap items-center gap-3 rounded-2xl bg-card shadow-card px-4 py-3"
     >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-foreground">
-          Phần {index + 1}/{total} · {questions}
+          {t('Phần {{index}}/{{total}} · {{questions}}', { index: index + 1, total, questions })}
         </p>
         <p className="flex items-center gap-1 text-xs text-subtle">
           <Lock className="size-3.5" />
-          Hết giờ tự sang phần sau, không quay lại phần trước được
+          {t('Hết giờ tự sang phần sau, không quay lại phần trước được')}
         </p>
       </div>
       <span
         role="timer"
-        aria-label="Thời gian còn lại của phần này"
+        aria-label={t('Thời gian còn lại của phần này')}
         className={cn(
           'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-bold tabular-nums',
           warning ? 'animate-pulse bg-danger-soft text-destructive' : 'bg-accent text-brand',
@@ -55,7 +60,7 @@ export function WritingStepBar({ step, index, total, remaining, onNext }: Writin
         onClick={onNext}
         className="h-9 rounded-xl bg-card px-3 text-sm"
       >
-        {last ? 'Nộp bài' : 'Sang phần tiếp'}
+        {last ? t('Nộp bài') : t('Sang phần tiếp')}
         <ChevronRight />
       </Button>
     </section>

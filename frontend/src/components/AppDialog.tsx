@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Dialog } from 'radix-ui';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 
 // Chiều rộng tối đa; dùng class cố định vì cn() không gộp class Tailwind trùng nhau
 const SIZES = { md: 'max-w-md', lg: 'max-w-2xl', xl: 'max-w-5xl' } as const;
@@ -33,6 +34,7 @@ export function AppDialog({
   size = 'md',
   sheet = false,
 }: AppDialogProps) {
+  const { t } = useTranslation();
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <Dialog.Portal>
@@ -54,7 +56,7 @@ export function AppDialog({
             </div>
             <Dialog.Close
               disabled={busy}
-              aria-label="Đóng"
+              aria-label={t('Đóng')}
               className="-mt-1 -mr-1 rounded-lg p-1.5 text-subtle transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
             >
               <X className="size-4" />

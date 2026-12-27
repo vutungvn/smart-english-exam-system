@@ -18,6 +18,7 @@ import { useAppDispatch } from '@/hooks/hooks';
 import { cn } from '@/lib/utils';
 import { conversationForgotten } from '@/store/slice/ai-chat-slice';
 import { MAX_TITLE_LENGTH, NEW_CHAT_TITLE } from '../chat-meta';
+import { useTranslation } from '@/i18n';
 
 const PAGE_SIZE = 20;
 
@@ -30,6 +31,7 @@ interface ConversationListProps {
 
 /** Các hội thoại đã có tin, mới nhất trước; đổi tên, xóa ngay trong danh sách */
 export function ConversationList({ currentId, onSelect, onCurrentDeleted }: ConversationListProps) {
+  const { t } = useTranslation();
   const [pages, setPages] = useState(1);
   const [renaming, setRenaming] = useState<ChatConversationItem | null>(null);
   const [deleting, setDeleting] = useState<ChatConversationItem | null>(null);
@@ -37,7 +39,7 @@ export function ConversationList({ currentId, onSelect, onCurrentDeleted }: Conv
   if (status?.lockedByExam) {
     return (
       <p className="p-4 text-sm text-muted-foreground">
-        Nộp bài thi xong bạn sẽ xem lại được các hội thoại.
+        {t('Nộp bài thi xong bạn sẽ xem lại được các hội thoại.')}
       </p>
     );
   }
@@ -86,13 +88,14 @@ function ConversationPage({
   onDelete: (item: ChatConversationItem) => void;
   onMore: () => void;
 }) {
+  const { t } = useTranslation();
   const { data, error, isLoading, refetch } = useListChatConversationsQuery(
     { page, limit: PAGE_SIZE },
     { refetchOnMountOrArgChange: true },
   );
   if (isLoading) {
     return (
-      <div role="status" aria-label="Đang tải hội thoại" className="space-y-2 p-1">
+      <div role="status" aria-label={t('Đang tải hội thoại')} className="space-y-2 p-1">
         {[0, 1, 2].map((item) => (
           <div key={item} className="h-14 animate-pulse rounded-2xl bg-border/50" />
         ))}
@@ -106,8 +109,8 @@ function ConversationPage({
     return (
       <EmptyState
         icon={MessagesSquare}
-        title="Chưa có hội thoại"
-        description="Các câu bạn hỏi trợ giảng sẽ được lưu ở đây."
+        title={t('Chưa có hội thoại')}
+        description={t('Các câu bạn hỏi trợ giảng sẽ được lưu ở đây.')}
       />
     );
   }
@@ -131,7 +134,7 @@ function ConversationPage({
           onClick={onMore}
           className="mx-auto mt-2 block min-h-10 rounded-full px-4 text-xs font-semibold text-brand hover:bg-accent"
         >
-          Tải thêm
+          {t('Tải thêm')}
         </button>
       )}
     </>
@@ -154,8 +157,9 @@ function ConversationRow({
   onRename: (item: ChatConversationItem) => void;
   onDelete: (item: ChatConversationItem) => void;
 }) {
+  const { t } = useTranslation();
   const can = useCan();
-  const title = item.title ?? NEW_CHAT_TITLE;
+  const title = item.title ?? t(NEW_CHAT_TITLE);
   const Icon = item.locked ? Lock : item.question ? FileQuestion : MessageCircle;
   return (
     <li
@@ -178,7 +182,7 @@ function ConversationRow({
           <span className="block truncate text-sm font-semibold text-foreground">{title}</span>
           <span className="block text-xs text-subtle">
             {item.locked
-              ? 'Khóa tới khi nộp bài đang luyện'
+              ? t('Khóa tới khi nộp bài đang luyện')
               : timeAgo(item.lastMessageAt ?? item.createdAt)}
           </span>
         </span>
@@ -186,8 +190,8 @@ function ConversationRow({
       {!item.locked && can(PERMISSION.AI_CHAT_UPDATE) && (
         <button
           type="button"
-          aria-label={`Đổi tên ${title}`}
-          title="Đổi tên"
+          aria-label={t('Đổi tên {{title}}', { title })}
+          title={t('Đổi tên')}
           onClick={() => onRename(item)}
           className={iconButtonClass}
         >
@@ -197,8 +201,8 @@ function ConversationRow({
       {!item.locked && can(PERMISSION.AI_CHAT_DELETE) && (
         <button
           type="button"
-          aria-label={`Xóa ${title}`}
-          title="Xóa"
+          aria-label={t('Xóa {{title}}', { title })}
+          title={t('Xóa')}
           onClick={() => onDelete(item)}
           className={iconButtonClass}
         >
@@ -216,6 +220,7 @@ function RenameDialog({
   conversation: ChatConversationItem;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [title, setTitle] = useState(conversation.title ?? '');
   const [rename, { isLoading, error }] = useRenameChatConversationMutation();
   const submit = async (event: FormEvent) => {
@@ -231,8 +236,8 @@ function RenameDialog({
     <AppDialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title="Đổi tên hội thoại"
-      description="Đặt tên dễ nhớ để tìm lại nhanh hơn."
+      title={t('Đổi tên hội thoại')}
+      description={t('Đặt tên dễ nhớ để tìm lại nhanh hơn.')}
       busy={isLoading}
       footer={
         <>
@@ -243,7 +248,7 @@ function RenameDialog({
             onClick={onClose}
             disabled={isLoading}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button
             type="submit"
@@ -251,14 +256,14 @@ function RenameDialog({
             className="h-11 rounded-xl px-4"
             disabled={isLoading || !title.trim()}
           >
-            Lưu
+            {t('Lưu')}
           </Button>
         </>
       }
     >
       <form id="rename-chat" onSubmit={(event) => void submit(event)}>
         <label htmlFor="chat-title" className="text-sm font-semibold text-foreground">
-          Tên hội thoại
+          {t('Tên hội thoại')}
         </label>
         <input
           id="chat-title"
@@ -287,6 +292,7 @@ function DeleteDialog({
   onClose: () => void;
   onDeleted: () => void;
 }) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [remove, { isLoading, error }] = useDeleteChatConversationMutation();
   const confirm = async () => {
@@ -294,7 +300,7 @@ function DeleteDialog({
     // Đã bị xóa ở tab khác thì cũng coi như xong
     if (result.error && toApiError(result.error).code !== 'CHAT_CONVERSATION_NOT_FOUND') return;
     dispatch(conversationForgotten(conversation.id));
-    toast.success('Đã xóa hội thoại');
+    toast.success(t('Đã xóa hội thoại'));
     onDeleted();
     onClose();
   };
@@ -302,8 +308,11 @@ function DeleteDialog({
     <AppDialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title="Xóa hội thoại?"
-      description={`"${conversation.title ?? NEW_CHAT_TITLE}" và mọi tin nhắn sẽ bị xóa hẳn, không khôi phục được. Lượt đã dùng không được trả lại.`}
+      title={t('Xóa hội thoại?')}
+      description={t(
+        '"{{title}}" và mọi tin nhắn sẽ bị xóa hẳn, không khôi phục được. Lượt đã dùng không được trả lại.',
+        { title: conversation.title ?? t(NEW_CHAT_TITLE) },
+      )}
       busy={isLoading}
       footer={
         <>
@@ -314,7 +323,7 @@ function DeleteDialog({
             onClick={onClose}
             disabled={isLoading}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button
             type="button"
@@ -322,7 +331,7 @@ function DeleteDialog({
             onClick={() => void confirm()}
             disabled={isLoading}
           >
-            {isLoading ? 'Đang xóa…' : 'Xóa'}
+            {isLoading ? t('Đang xóa…') : t('Xóa')}
           </Button>
         </>
       }

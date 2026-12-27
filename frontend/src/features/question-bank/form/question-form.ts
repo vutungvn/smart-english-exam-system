@@ -7,6 +7,7 @@ import type {
   Skill,
 } from '@/api/generated';
 import { defaultContent, findPartRule, OPTION_LABELS, type PartRule } from '../toeic';
+import { t } from '@/i18n';
 
 /**
  * Giá trị form giữ dạng chuỗi cho ô số (thời gian, thứ tự) để ô trống không thành NaN;
@@ -44,45 +45,61 @@ export const questionFormSchema = z
     const issue = (path: string[], message: string) =>
       ctx.addIssue({ code: 'custom', path, message });
 
-    if (!values.content.trim()) issue(['content'], 'Nhập nội dung câu hỏi');
+    if (!values.content.trim()) issue(['content'], t('Nhập nội dung câu hỏi'));
     else if (values.content.length > CONTENT_MAX)
-      issue(['content'], `Nội dung câu hỏi tối đa ${CONTENT_MAX} ký tự`);
+      issue(
+        ['content'],
+        t('Nội dung câu hỏi tối đa {{contentMax}} ký tự', { contentMax: CONTENT_MAX }),
+      );
     if (values.explanation.length > EXPLANATION_MAX)
-      issue(['explanation'], `Tối đa ${EXPLANATION_MAX} ký tự`);
+      issue(
+        ['explanation'],
+        t('Tối đa {{explanationMax}} ký tự', { explanationMax: EXPLANATION_MAX }),
+      );
 
-    if (!values.skill) return issue(['skill'], 'Chọn kỹ năng');
+    if (!values.skill) return issue(['skill'], t('Chọn kỹ năng'));
     const rule = findPartRule(values.skill, values.part);
-    if (!rule) return issue(['part'], 'Chọn Part');
-    if (!values.topicId) issue(['topicId'], 'Chọn chủ đề');
+    if (!rule) return issue(['part'], t('Chọn Part'));
+    if (!values.topicId) issue(['topicId'], t('Chọn chủ đề'));
 
     if (rule.type === 'SINGLE_CHOICE') {
       const count = rule.optionCount ?? OPTION_LABELS.length;
       values.options.slice(0, count).forEach((option, index) => {
         const label = OPTION_LABELS[index];
         if (!option.content.trim())
-          issue(['options', String(index), 'content'], `Nhập phương án ${label}`);
+          issue(['options', String(index), 'content'], t('Nhập phương án {{label}}', { label }));
         else if (option.content.length > OPTION_MAX)
-          issue(['options', String(index), 'content'], `Tối đa ${OPTION_MAX} ký tự`);
+          issue(
+            ['options', String(index), 'content'],
+            t('Tối đa {{optionMax}} ký tự', { optionMax: OPTION_MAX }),
+          );
       });
       if (!OPTION_LABELS.slice(0, count).some((label) => label === values.correct)) {
-        issue(['correct'], 'Chọn đáp án đúng');
+        issue(['correct'], t('Chọn đáp án đúng'));
       }
     } else {
-      if (!values.sampleAnswer.trim()) issue(['sampleAnswer'], 'Nhập câu trả lời mẫu');
+      if (!values.sampleAnswer.trim()) issue(['sampleAnswer'], t('Nhập câu trả lời mẫu'));
       else if (values.sampleAnswer.length > SAMPLE_ANSWER_MAX)
-        issue(['sampleAnswer'], `Tối đa ${SAMPLE_ANSWER_MAX} ký tự`);
+        issue(
+          ['sampleAnswer'],
+          t('Tối đa {{sampleAnswerMax}} ký tự', { sampleAnswerMax: SAMPLE_ANSWER_MAX }),
+        );
     }
 
     if (rule.skill === 'SPEAKING') {
-      checkInt(values.prepSeconds, 0, 300, 'Thời gian chuẩn bị', (m) => issue(['prepSeconds'], m));
-      checkInt(values.responseSeconds, 1, 3600, 'Thời gian trả lời', (m) =>
+      checkInt(values.prepSeconds, 0, 300, t('Thời gian chuẩn bị'), (m) =>
+        issue(['prepSeconds'], m),
+      );
+      checkInt(values.responseSeconds, 1, 3600, t('Thời gian trả lời'), (m) =>
         issue(['responseSeconds'], m),
       );
     }
 
     if (rule.group === 'required') {
-      if (!values.groupId) issue(['groupId'], 'Chọn nhóm câu');
-      checkInt(values.orderInGroup, 1, 20, 'Thứ tự trong nhóm', (m) => issue(['orderInGroup'], m));
+      if (!values.groupId) issue(['groupId'], t('Chọn nhóm câu'));
+      checkInt(values.orderInGroup, 1, 20, t('Thứ tự trong nhóm'), (m) =>
+        issue(['orderInGroup'], m),
+      );
     }
   });
 
@@ -93,10 +110,10 @@ function checkInt(
   name: string,
   report: (m: string) => void,
 ) {
-  if (raw.trim() === '') return report(`Nhập ${name.toLowerCase()}`);
+  if (raw.trim() === '') return report(t('Nhập {{name}}', { name: name.toLowerCase() }));
   const n = Number(raw);
-  if (!Number.isInteger(n)) return report(`${name} phải là số nguyên`);
-  if (n < min || n > max) report(`${name} từ ${min} đến ${max}`);
+  if (!Number.isInteger(n)) return report(t('{{name}} phải là số nguyên', { name }));
+  if (n < min || n > max) report(t('{{name}} từ {{min}} đến {{max}}', { name, min, max }));
 }
 
 export type QuestionFormValues = z.infer<typeof questionFormSchema>;

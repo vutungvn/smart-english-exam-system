@@ -4,15 +4,17 @@ import { formatDateTime } from '@/features/profile/format';
 import { cn } from '@/lib/utils';
 import { APPLICATION_STATUS_META } from '../labels';
 import { ApplicationDetails } from './ApplicationDetails';
+import { t, useTranslation } from '@/i18n';
 
 /** Các lần gửi trước lần hiện tại (mới nhất trước); bấm từng lần để xem lại nội dung đã gửi */
 export function ApplicationHistory({
   applications,
-  title = 'Các lần gửi trước',
+  title = t('Các lần gửi trước'),
 }: {
   applications: MyTeacherApplication[];
   title?: string;
 }) {
+  const { t } = useTranslation();
   if (applications.length === 0) return null;
 
   return (
@@ -33,10 +35,12 @@ export function ApplicationHistory({
                       meta.pill,
                     )}
                   >
-                    {meta.label}
+                    {t(meta.label)}
                   </span>
                   <span className="min-w-0 flex-1 truncate text-muted-foreground">
-                    Gửi lúc {formatDateTime(application.submittedAt)}
+                    {t('Gửi lúc {{submittedAt}}', {
+                      submittedAt: formatDateTime(application.submittedAt),
+                    })}
                   </span>
                   <ChevronDown
                     aria-hidden
@@ -46,7 +50,7 @@ export function ApplicationHistory({
                 <div className="flex flex-col gap-3 px-3.5 pb-3.5">
                   {application.rejectReason && (
                     <p className="text-sm text-muted-foreground">
-                      <span className="font-semibold text-foreground">Lý do từ chối: </span>
+                      <span className="font-semibold text-foreground">{t('Lý do từ chối:')} </span>
                       {application.rejectReason}
                     </p>
                   )}

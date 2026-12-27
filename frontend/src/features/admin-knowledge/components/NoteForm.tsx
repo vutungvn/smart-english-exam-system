@@ -19,6 +19,8 @@ import { applyFieldErrors } from '@/lib/form-errors';
 import { cn } from '@/lib/utils';
 import { CATEGORIES, CATEGORY_LABELS } from '../labels';
 import { MAX_CONTENT, noteSchema, toNoteBody, toNoteValues, type NoteValues } from '../schemas';
+import { useTranslation } from '@/i18n';
+import { currentLocale } from '@/i18n/format';
 
 const SERVER_FIELDS = ['title', 'category', 'skill', 'part', 'content', 'isActive'] as const;
 
@@ -32,6 +34,7 @@ interface NoteFormProps {
 }
 
 export function NoteForm({ note, onDirtyChange, onSaved, onReload }: NoteFormProps) {
+  const { t } = useTranslation();
   const [createNote] = useCreateKnowledgeNoteMutation();
   const [updateNote] = useUpdateKnowledgeNoteMutation();
   const [conflict, setConflict] = useState(false);
@@ -60,10 +63,10 @@ export function NoteForm({ note, onDirtyChange, onSaved, onReload }: NoteFormPro
           id: note.id,
           updateKnowledgeNoteDto: { ...body, updatedAt: note.updatedAt },
         }).unwrap();
-        onSaved(`Đã lưu "${body.title}"`);
+        onSaved(t('Đã lưu "{{title}}"', { title: body.title }));
       } else {
         await createNote(body).unwrap();
-        onSaved(`Đã thêm "${body.title}"`);
+        onSaved(t('Đã thêm "{{title}}"', { title: body.title }));
       }
     } catch (cause) {
       const apiError = toApiError(cause);
@@ -77,19 +80,23 @@ export function NoteForm({ note, onDirtyChange, onSaved, onReload }: NoteFormPro
   return (
     <form noValidate onSubmit={handleSubmit(submit)} className="surface-card space-y-5 p-5 sm:p-6">
       {conflict && (
-        <FormAlert message="Ghi chú vừa được sửa ở nơi khác nên chưa lưu. Hãy chép lại phần bạn đang gõ nếu cần, rồi tải bản mới nhất.">
+        <FormAlert
+          message={t(
+            'Ghi chú vừa được sửa ở nơi khác nên chưa lưu. Hãy chép lại phần bạn đang gõ nếu cần, rồi tải bản mới nhất.',
+          )}
+        >
           <button type="button" onClick={onReload} className="text-destructive underline">
-            Tải bản mới nhất
+            {t('Tải bản mới nhất')}
           </button>
         </FormAlert>
       )}
       {errors.root?.server && <FormAlert message={errors.root.server.message ?? ''} />}
 
-      <FormField id="note-title" label="Tiêu đề" required error={errors.title?.message}>
+      <FormField id="note-title" label={t('Tiêu đề')} required error={errors.title?.message}>
         <input
           id="note-title"
           autoComplete="off"
-          placeholder="Ví dụ: Phân biệt despite và although"
+          placeholder={t('Ví dụ: Phân biệt despite và although')}
           aria-invalid={!!errors.title}
           className={inputClass}
           {...register('title')}
@@ -97,16 +104,16 @@ export function NoteForm({ note, onDirtyChange, onSaved, onReload }: NoteFormPro
       </FormField>
 
       <div className="grid gap-5 sm:grid-cols-3">
-        <FormField id="note-category" label="Nhóm" required error={errors.category?.message}>
+        <FormField id="note-category" label={t('Nhóm')} required error={errors.category?.message}>
           <NativeSelect id="note-category" {...register('category')}>
             {CATEGORIES.map((value) => (
               <option key={value} value={value}>
-                {CATEGORY_LABELS[value]}
+                {t(CATEGORY_LABELS[value])}
               </option>
             ))}
           </NativeSelect>
         </FormField>
-        <FormField id="note-skill" label="Kỹ năng" error={errors.skill?.message}>
+        <FormField id="note-skill" label={t('Kỹ năng')} error={errors.skill?.message}>
           <NativeSelect
             id="note-skill"
             {...register('skill', {
@@ -114,7 +121,7 @@ export function NoteForm({ note, onDirtyChange, onSaved, onReload }: NoteFormPro
               onChange: () => setValue('part', '', { shouldDirty: true, shouldValidate: true }),
             })}
           >
-            <option value="">Mọi kỹ năng</option>
+            <option value="">{t('Mọi kỹ năng')}</option>
             {SKILLS.map((value) => (
               <option key={value} value={value}>
                 {SKILL_META[value].label}
@@ -129,7 +136,7 @@ export function NoteForm({ note, onDirtyChange, onSaved, onReload }: NoteFormPro
             aria-invalid={!!errors.part}
             {...register('part')}
           >
-            <option value="">{skill ? 'Mọi Part' : 'Chọn kỹ năng trước'}</option>
+            <option value="">{skill ? t('Mọi Part') : t('Chọn kỹ năng trước')}</option>
             {skill &&
               partsOfSkill(skill).map((rule) => (
                 <option key={rule.part} value={rule.part}>
@@ -142,7 +149,7 @@ export function NoteForm({ note, onDirtyChange, onSaved, onReload }: NoteFormPro
 
       <FormField
         id="note-content"
-        label="Nội dung"
+        label={t('Nội dung')}
         required
         error={errors.content?.message}
         hint={
@@ -152,26 +159,29 @@ export function NoteForm({ note, onDirtyChange, onSaved, onReload }: NoteFormPro
               length > MAX_CONTENT ? 'font-semibold text-destructive' : 'text-subtle',
             )}
           >
-            {length.toLocaleString('vi-VN')}/{MAX_CONTENT.toLocaleString('vi-VN')}
+            {length.toLocaleString(currentLocale())}/{MAX_CONTENT.toLocaleString(currentLocale())}
           </span>
         }
       >
         <textarea
           id="note-content"
-          placeholder="Ý chính, ví dụ, mẹo hoặc bẫy thường gặp"
+          placeholder={t('Ý chính, ví dụ, mẹo hoặc bẫy thường gặp')}
           aria-invalid={!!errors.content}
           className={cn(textareaClass, 'min-h-96')}
           {...register('content')}
         />
         <p className="px-1 text-xs text-muted-foreground">
-          Mỗi ghi chú nên nói về một chủ đề. Cách một dòng trống giữa các ý để hệ thống chia đoạn
-          đúng chỗ; dùng **chữ** để in đậm.
+          {t(
+            'Mỗi ghi chú nên nói về một chủ đề. Cách một dòng trống giữa các ý để hệ thống chia đoạn đúng chỗ; dùng **chữ** để in đậm.',
+          )}
         </p>
       </FormField>
 
       <ToggleSwitch
         label={
-          isActive ? 'Đang bật: chatbot được dùng ghi chú này' : 'Đang tắt: chatbot không dùng'
+          isActive
+            ? t('Đang bật: chatbot được dùng ghi chú này')
+            : t('Đang tắt: chatbot không dùng')
         }
         checked={isActive}
         onChange={(checked) => setValue('isActive', checked, { shouldDirty: true })}
@@ -181,7 +191,7 @@ export function NoteForm({ note, onDirtyChange, onSaved, onReload }: NoteFormPro
       <div className="flex justify-end">
         <SubmitButton loading={isSubmitting} className="h-11 w-full px-6 text-sm sm:w-auto">
           {!isSubmitting && <Save />}
-          {note ? 'Lưu thay đổi' : 'Thêm ghi chú'}
+          {note ? t('Lưu thay đổi') : t('Thêm ghi chú')}
         </SubmitButton>
       </div>
     </form>

@@ -2,6 +2,7 @@ import type { Skill } from '@/api/generated';
 import { cn } from '@/lib/utils';
 import { useSkillCount } from '../hooks/use-question-counts';
 import { SKILL_META, SKILLS } from '../toeic';
+import { useTranslation } from '@/i18n';
 
 interface SkillStatCardsProps {
   selected?: Skill;
@@ -33,6 +34,7 @@ function SkillStatCard({
   active: boolean;
   onClick: () => void;
 }) {
+  const { t } = useTranslation();
   const { total, isLoading } = useSkillCount(skill);
   const meta = SKILL_META[skill];
   const Icon = meta.icon;
@@ -60,7 +62,7 @@ function SkillStatCard({
           ) : (
             <>
               <span className="text-xl font-bold text-foreground">{total ?? 0}</span>
-              <span className="text-xs text-subtle">câu</span>
+              <span className="text-xs text-subtle">{t('câu')}</span>
             </>
           )}
         </span>

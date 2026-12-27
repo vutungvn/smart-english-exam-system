@@ -4,28 +4,29 @@ import type {
   ScoreTrendPoint,
   Skill,
 } from '@/api/generated';
+import { msg, t, type Msg } from '@/i18n';
 
 export const PROGRESS_PATH = '/app/progress';
 export const PROFILE_PATH = '/app/profile';
 
 export type ProgressRange = NonNullable<GetScoreTrendApiArg>;
 
-export const RANGE_LABEL: Record<ProgressRange, string> = {
-  '30d': '30 ngày',
-  '90d': '90 ngày',
-  '1y': '1 năm',
-  all: 'Tất cả',
+export const RANGE_LABEL: Record<ProgressRange, Msg> = {
+  '30d': msg('30 ngày'),
+  '90d': msg('90 ngày'),
+  '1y': msg('1 năm'),
+  all: msg('Tất cả'),
 };
 
 /** Thước đo trên biểu đồ điểm, theo thứ tự trên nút chọn */
 export const TREND_METRICS = ['toeic', 'speaking', 'writing', 'percent'] as const;
 export type TrendMetric = (typeof TREND_METRICS)[number];
 
-export const METRIC_LABEL: Record<TrendMetric, string> = {
-  toeic: 'TOEIC LR',
-  speaking: 'Speaking',
-  writing: 'Writing',
-  percent: 'Tỉ lệ điểm',
+export const METRIC_LABEL: Record<TrendMetric, Msg> = {
+  toeic: msg('TOEIC LR'),
+  speaking: msg('Speaking'),
+  writing: msg('Writing'),
+  percent: msg('Tỉ lệ điểm'),
 };
 
 /** Điểm tối đa của thang */
@@ -111,5 +112,7 @@ export function formatShortDate(iso: string): string {
 
 /** "Làm cả đề" hoặc "Luyện Part 5 · Incomplete Sentences" */
 export function modeLabel(point: Pick<ScoreTrendPoint, 'section'>): string {
-  return point.section ? `Luyện Part ${point.section.part} · ${point.section.name}` : 'Làm cả đề';
+  return point.section
+    ? t('Luyện Part {{part}} · {{name}}', { part: point.section.part, name: point.section.name })
+    : t('Làm cả đề');
 }

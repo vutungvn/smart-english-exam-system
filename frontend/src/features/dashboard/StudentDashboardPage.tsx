@@ -12,6 +12,7 @@ import { InProgressExamCard } from './components/InProgressExamCard';
 import { NewExamsCard } from './components/NewExamsCard';
 import { SkillScoreCards } from './components/SkillScoreCards';
 import { WelcomeCard } from './components/WelcomeCard';
+import { useTranslation } from '@/i18n';
 
 // Cột phải cố định 360px từ xl (≥ 1280px); nhỏ hơn thì các khối xếp dọc
 const ROW = 'grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]';
@@ -22,6 +23,7 @@ const CHART_RANGES: readonly ProgressRange[] = ['30d', '90d', 'all'];
  * biểu đồ, gợi ý luyện tập lấy từ API tiến độ; đề thi mới lấy từ danh sách đề công khai
  */
 export function StudentDashboardPage() {
+  const { t } = useTranslation();
   const user = useAppSelector(selectCurrentUser);
   const [range, setRange] = useState<ProgressRange>('90d');
   // Toàn bộ thời gian: điểm gần nhất, điểm kỹ năng, chủ đề yếu không phụ thuộc khoảng của biểu đồ
@@ -38,7 +40,7 @@ export function StudentDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <title>Trang chủ – Smart English Exam</title>
+      <title>{t('Trang chủ – Smart English Exam')}</title>
       {failed && (
         <p
           role="alert"
@@ -46,7 +48,7 @@ export function StudentDashboardPage() {
         >
           <CloudOff className="size-4 shrink-0" />
           <span className="min-w-0 flex-1">
-            Không tải được số liệu tiến độ. Kiểm tra mạng rồi thử lại.
+            {t('Không tải được số liệu tiến độ. Kiểm tra mạng rồi thử lại.')}
           </span>
           <button
             type="button"
@@ -56,7 +58,7 @@ export function StudentDashboardPage() {
             }}
             className="font-semibold underline-offset-4 hover:underline"
           >
-            Thử lại
+            {t('Thử lại')}
           </button>
         </p>
       )}
@@ -75,15 +77,15 @@ export function StudentDashboardPage() {
       {canResult && (
         <div className={ROW}>
           <ScoreTrendCard
-            title="Tiến độ điểm số"
-            description="Điểm qua các lần nộp bài"
+            title={t('Tiến độ điểm số')}
+            description={t('Điểm qua các lần nộp bài')}
             range={range}
             ranges={CHART_RANGES}
             onRangeChange={setRange}
             fill
           />
           {skills ? (
-            <WeakTopicsCard data={skills} title="Gợi ý luyện tập" limit={3} />
+            <WeakTopicsCard data={skills} title={t('Gợi ý luyện tập')} limit={3} />
           ) : (
             !failed && <div aria-busy className="h-80 animate-pulse surface-card" />
           )}

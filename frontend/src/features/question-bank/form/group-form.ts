@@ -6,6 +6,7 @@ import type {
   UpdateQuestionGroupDto,
 } from '@/api/generated';
 import { findPartRule, GROUP_SKILLS, groupPartsOfSkill, type PartRule } from '../toeic';
+import { t } from '@/i18n';
 
 // Luật khớp backend/src/modules/questions (assertGroupRules, question-group.dto), server vẫn kiểm tra lại
 export const GROUP_CONTENT_MAX = 20000;
@@ -24,17 +25,22 @@ export const groupFormSchema = z
     const issue = (path: string, message: string) =>
       ctx.addIssue({ code: 'custom', path: [path], message });
 
-    if (!values.skill) return issue('skill', 'Chọn kỹ năng');
+    if (!values.skill) return issue('skill', t('Chọn kỹ năng'));
     const rule = findPartRule(values.skill, values.part);
-    if (!rule || rule.group !== 'required') return issue('part', 'Chọn Part');
-    if (!values.topicId) issue('topicId', 'Chọn chủ đề');
+    if (!rule || rule.group !== 'required') return issue('part', t('Chọn Part'));
+    if (!values.topicId) issue('topicId', t('Chọn chủ đề'));
     if (!values.content.trim()) {
       issue(
         'content',
-        rule.groupContent === 'transcript' ? 'Nhập lời thoại' : 'Nhập đoạn văn hoặc bảng thông tin',
+        rule.groupContent === 'transcript'
+          ? t('Nhập lời thoại')
+          : t('Nhập đoạn văn hoặc bảng thông tin'),
       );
     } else if (values.content.length > GROUP_CONTENT_MAX) {
-      issue('content', `Tối đa ${GROUP_CONTENT_MAX} ký tự`);
+      issue(
+        'content',
+        t('Tối đa {{groupContentMax}} ký tự', { groupContentMax: GROUP_CONTENT_MAX }),
+      );
     }
   });
 

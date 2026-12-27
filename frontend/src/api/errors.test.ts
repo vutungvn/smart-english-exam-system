@@ -14,6 +14,7 @@ describe('toApiError', () => {
       status: 401,
       code: 'AUTH_INVALID_CREDENTIALS',
       message: 'Email hoặc mật khẩu không đúng',
+      serverMessage: 'Email hoặc mật khẩu không đúng',
       fieldErrors: [],
     });
   });

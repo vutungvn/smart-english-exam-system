@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router';
+import { LanguageMenu } from '@/components/LanguageMenu';
 import { ThemeMenu } from '@/components/theme/ThemeMenu';
 import { AuthBanner } from './AuthBanner';
 
@@ -16,7 +17,8 @@ export function AuthLayout() {
           className="pointer-events-none absolute -top-12 left-1/2 size-72 -translate-x-1/2 rounded-full bg-primary/15 blur-[32px] lg:hidden"
         />
 
-        <div className="absolute top-3 right-3 z-10">
+        <div className="absolute top-3 right-3 z-10 flex items-center gap-1">
+          <LanguageMenu />
           <ThemeMenu />
         </div>
 

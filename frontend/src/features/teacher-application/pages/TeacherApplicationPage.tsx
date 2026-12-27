@@ -30,12 +30,14 @@ import { ApplicationDetails } from '../components/ApplicationDetails';
 import { ApplicationHistory } from '../components/ApplicationHistory';
 import { ResubmitForm } from '../components/ResubmitForm';
 import { APPLICATION_STATUS_META } from '../labels';
+import { useTranslation } from '@/i18n';
 
 /**
  * Trang duy nhất giáo viên chưa được duyệt vào được (RequireAuth đưa mọi đường dẫn khác về đây).
  * Đã được duyệt (phiên đầy đủ) hoặc vai trò khác thì về trang chủ của mình
  */
 export function TeacherApplicationPage() {
+  const { t } = useTranslation();
   const user = useAppSelector(selectCurrentUser);
   const { logout, isLoggingOut } = useLogout();
 
@@ -46,11 +48,11 @@ export function TeacherApplicationPage() {
     <>
       <AuthHeader
         compact
-        badge="Hồ sơ giáo viên"
-        title="Trạng thái hồ sơ"
+        badge={t('Hồ sơ giáo viên')}
+        title={t('Trạng thái hồ sơ')}
         description={
           <>
-            Xin chào <span className="font-semibold text-foreground">{user.fullName}</span>
+            {t('Xin chào')} <span className="font-semibold text-foreground">{user.fullName}</span>
           </>
         }
       />
@@ -60,7 +62,9 @@ export function TeacherApplicationPage() {
       </AuthCard>
 
       <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground tall:mt-6">
-        <span className="max-w-full truncate">Đang đăng nhập: {user.email}</span>
+        <span className="max-w-full truncate">
+          {t('Đang đăng nhập: {{email}}', { email: user.email })}
+        </span>
         <Button
           variant="link"
           size="sm"
@@ -69,7 +73,7 @@ export function TeacherApplicationPage() {
           className="font-bold"
         >
           <LogOut />
-          Đăng xuất
+          {t('Đăng xuất')}
         </Button>
       </div>
     </>
@@ -77,6 +81,7 @@ export function TeacherApplicationPage() {
 }
 
 function ApplicationContent() {
+  const { t } = useTranslation();
   // Luôn tải lại khi mở trang: kết quả duyệt và URL ký của tệp (hạn ~30 phút) phải mới
   const { data, error, isLoading, isFetching, refetch } = useListMyApplicationsQuery(undefined, {
     refetchOnMountOrArgChange: true,
@@ -90,7 +95,7 @@ function ApplicationContent() {
     return (
       <div role="status" className="flex flex-col items-center gap-3 py-8 text-muted-foreground">
         <LoaderCircle className="size-6 animate-spin text-primary" />
-        <span className="text-sm">Đang tải hồ sơ...</span>
+        <span className="text-sm">{t('Đang tải hồ sơ...')}</span>
       </div>
     );
   }
@@ -102,11 +107,11 @@ function ApplicationContent() {
           <CircleX className="size-6" />
         </span>
         <p className="text-sm text-muted-foreground">
-          {error ? toApiError(error).message : 'Không tải được hồ sơ'}
+          {error ? toApiError(error).message : t('Không tải được hồ sơ')}
         </p>
         <Button variant="outline" size="lg" disabled={isFetching} onClick={() => void refetch()}>
           <RefreshCw className={cn(isFetching && 'animate-spin')} />
-          Thử lại
+          {t('Thử lại')}
         </Button>
       </div>
     );
@@ -118,7 +123,7 @@ function ApplicationContent() {
   if (!current) {
     return (
       <p className="py-6 text-center text-sm text-muted-foreground">
-        Không tìm thấy hồ sơ của bạn. Vui lòng liên hệ quản trị viên để được hỗ trợ.
+        {t('Không tìm thấy hồ sơ của bạn. Vui lòng liên hệ quản trị viên để được hỗ trợ.')}
       </p>
     );
   }
@@ -133,7 +138,7 @@ function ApplicationContent() {
           setEditing(false);
           setNotice({
             tone: 'success',
-            message: 'Đã gửi lại hồ sơ. Quản trị viên sẽ xét lại và báo kết quả qua email.',
+            message: t('Đã gửi lại hồ sơ. Quản trị viên sẽ xét lại và báo kết quả qua email.'),
           });
         }}
         onStale={(message) => {
@@ -177,7 +182,7 @@ function ApplicationContent() {
 
       {current.credentialFiles.length > 0 && (
         <p className="-mt-2 text-[11px] text-muted-foreground">
-          Liên kết xem tệp có hiệu lực khoảng 30 phút. Không mở được thì bấm Tải lại.
+          {t('Liên kết xem tệp có hiệu lực khoảng 30 phút. Không mở được thì bấm Tải lại.')}
         </p>
       )}
 
@@ -191,7 +196,7 @@ function ApplicationContent() {
         className="h-11 rounded-xl"
       >
         <RefreshCw className={cn(isFetching && 'animate-spin')} />
-        Tải lại
+        {t('Tải lại')}
       </Button>
     </>
   );
@@ -204,6 +209,7 @@ function CurrentStatus({
   application: MyTeacherApplication;
   onResubmit: () => void;
 }) {
+  const { t } = useTranslation();
   const meta = APPLICATION_STATUS_META[application.status];
   const Icon = meta.icon;
 
@@ -218,14 +224,14 @@ function CurrentStatus({
         <Icon />
       </span>
       <div className="flex flex-col gap-1.5">
-        <h2 className="text-lg font-bold tracking-tight">{meta.title}</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">{meta.description}</p>
+        <h2 className="text-lg font-bold tracking-tight">{t(meta.title)}</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">{t(meta.description)}</p>
       </div>
 
       {application.status === 'REJECTED' && application.rejectReason && (
         <div className="w-full rounded-xl border border-destructive/20 bg-danger-soft px-4 py-3 text-left">
           <p className="text-[11px] font-bold tracking-wider text-on-danger-soft uppercase">
-            Lý do từ chối
+            {t('Lý do từ chối')}
           </p>
           <p className="mt-1 text-sm break-words whitespace-pre-line text-on-danger-soft">
             {application.rejectReason}
@@ -235,7 +241,7 @@ function CurrentStatus({
 
       {application.status === 'REJECTED' && (
         <SubmitButton type="button" onClick={onResubmit}>
-          Gửi lại hồ sơ
+          {t('Gửi lại hồ sơ')}
           <Send />
         </SubmitButton>
       )}
@@ -250,6 +256,7 @@ function CurrentStatus({
  * đầy đủ. Phiên mới có pendingApproval = false nên trang tự chuyển vào khu giáo viên
  */
 function EnterTeacherArea() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [refresh, { isLoading }] = useRefreshMutation();
   const [message, setMessage] = useState<string | null>(null);
@@ -271,7 +278,7 @@ function EnterTeacherArea() {
     <div className="flex w-full flex-col gap-3">
       {message && <FormAlert message={message} onClose={() => setMessage(null)} />}
       <SubmitButton type="button" loading={isLoading} onClick={() => void enter()}>
-        Vào khu giáo viên
+        {t('Vào khu giáo viên')}
         <ArrowRight className="transition-transform group-hover/button:translate-x-1" />
       </SubmitButton>
     </div>

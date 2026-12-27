@@ -2,9 +2,11 @@ import { ChartNoAxesColumn, CircleCheck, Info, Star, Target } from 'lucide-react
 import type { StudentProfile } from '@/api/generated';
 import { LEVEL_LABELS } from '../format';
 import { SectionCard } from './SectionCard';
+import { useTranslation } from '@/i18n';
 
 // Năng lực do hệ thống tính từ bài thi thử: chỉ xem, học viên không tự sửa
 export function AbilityCard({ student }: { student: StudentProfile }) {
+  const { t } = useTranslation();
   const { currentLevel, currentScore, targetScore } = student;
   const progress =
     currentScore !== null && targetScore
@@ -14,18 +16,18 @@ export function AbilityCard({ student }: { student: StudentProfile }) {
   const rows = [
     {
       icon: Star,
-      label: 'Trình độ',
+      label: t('Trình độ'),
       value: currentLevel ? (
         <span className="rounded-lg border border-border bg-card px-2.5 py-0.5 font-semibold text-foreground">
-          {LEVEL_LABELS[currentLevel]}
+          {t(LEVEL_LABELS[currentLevel])}
         </span>
       ) : (
-        <span className="text-subtle">Chưa xác định</span>
+        <span className="text-subtle">{t('Chưa xác định')}</span>
       ),
     },
     {
       icon: CircleCheck,
-      label: 'Điểm LR gần nhất',
+      label: t('Điểm LR gần nhất'),
       value:
         currentScore !== null ? (
           <span>
@@ -33,16 +35,18 @@ export function AbilityCard({ student }: { student: StudentProfile }) {
             <span className="text-subtle"> / 990</span>
           </span>
         ) : (
-          <span className="text-subtle">Chưa có bài thi</span>
+          <span className="text-subtle">{t('Chưa có bài thi')}</span>
         ),
     },
     {
       icon: Target,
-      label: 'Mục tiêu',
+      label: t('Mục tiêu'),
       value: targetScore ? (
-        <span className="font-bold text-foreground">{targetScore} điểm</span>
+        <span className="font-bold text-foreground">
+          {t('{{targetScore}} điểm', { targetScore })}
+        </span>
       ) : (
-        <span className="text-subtle">Chưa đặt</span>
+        <span className="text-subtle">{t('Chưa đặt')}</span>
       ),
     },
   ];
@@ -50,11 +54,11 @@ export function AbilityCard({ student }: { student: StudentProfile }) {
   return (
     <SectionCard
       icon={ChartNoAxesColumn}
-      title="Năng lực hiện tại"
+      title={t('Năng lực hiện tại')}
       className="flex-1"
       action={
         <span className="rounded-md bg-background px-2 py-0.5 text-xs font-medium text-subtle">
-          Hệ thống
+          {t('Hệ thống')}
         </span>
       }
     >
@@ -78,7 +82,7 @@ export function AbilityCard({ student }: { student: StudentProfile }) {
       {progress !== null && currentScore !== null && targetScore && (
         <div className="mt-5">
           <div className="flex justify-between text-sm">
-            <span className="font-medium text-foreground">Tiến độ đạt mục tiêu</span>
+            <span className="font-medium text-foreground">{t('Tiến độ đạt mục tiêu')}</span>
             <span className="font-bold text-primary">{progress}%</span>
           </div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-accent">
@@ -88,15 +92,17 @@ export function AbilityCard({ student }: { student: StudentProfile }) {
             />
           </div>
           <div className="mt-2 flex justify-between text-xs text-subtle">
-            <span>Hiện tại: {currentScore}đ</span>
-            <span>Còn thiếu: {Math.max(0, targetScore - currentScore)}đ</span>
+            <span>{t('Hiện tại: {{currentScore}}đ', { currentScore })}</span>
+            <span>
+              {t('Còn thiếu: {{value}}đ', { value: Math.max(0, targetScore - currentScore) })}
+            </span>
           </div>
         </div>
       )}
 
       <p className="mt-5 flex items-center gap-1.5 text-xs text-subtle">
         <Info className="size-3.5" />
-        Cập nhật tự động sau mỗi bài thi thử
+        {t('Cập nhật tự động sau mỗi bài thi thử')}
       </p>
     </SectionCard>
   );

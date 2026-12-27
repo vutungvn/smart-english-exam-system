@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CircleCheck, Mic, Play, RotateCw, Square, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { RECORDER_ERROR_MESSAGE, useRecorder } from './use-recorder';
+import { useTranslation } from '@/i18n';
 
 /** Ghi thử tối đa 5 giây */
 const TEST_SECONDS = 5;
@@ -15,6 +16,7 @@ interface MicCheckProps {
  * giọng mình mới bắt đầu (thi thật cũng có bước thử micro), tránh làm cả phần mà micro không thu
  */
 export function MicCheck({ onReady }: MicCheckProps) {
+  const { t } = useTranslation();
   const recorder = useRecorder();
   const [left, setLeft] = useState(0);
   const [sample, setSample] = useState<string>();
@@ -56,18 +58,20 @@ export function MicCheck({ onReady }: MicCheckProps) {
       <div>
         <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
           <Mic className="size-5 text-primary" />
-          Kiểm tra micro
+          {t('Kiểm tra micro')}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Bấm “Ghi thử”, đọc một câu bất kỳ trong {TEST_SECONDS} giây rồi nghe lại. Nghe rõ giọng
-          mình thì bắt đầu phần Speaking.
+          {t(
+            'Bấm “Ghi thử”, đọc một câu bất kỳ trong {{testSeconds}} giây rồi nghe lại. Nghe rõ giọng mình thì bắt đầu phần Speaking.',
+            { testSeconds: TEST_SECONDS },
+          )}
         </p>
       </div>
 
       {recorder.error && (
         <p className="flex items-start gap-2 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-destructive">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-          {RECORDER_ERROR_MESSAGE[recorder.error]}
+          {t(RECORDER_ERROR_MESSAGE[recorder.error])}
         </p>
       )}
 
@@ -80,7 +84,7 @@ export function MicCheck({ onReady }: MicCheckProps) {
             className="h-11 rounded-xl"
           >
             <Square className="fill-current" />
-            Dừng ({left}s)
+            {t('Dừng ({{left}}s)', { left })}
           </Button>
         ) : (
           <Button
@@ -90,13 +94,13 @@ export function MicCheck({ onReady }: MicCheckProps) {
             className="h-11 rounded-xl"
           >
             {sample ? <RotateCw /> : <Mic />}
-            {sample ? 'Ghi lại' : 'Ghi thử'}
+            {sample ? t('Ghi lại') : t('Ghi thử')}
           </Button>
         )}
         {recorder.recording && (
           <span className="inline-flex items-center gap-2 text-sm font-semibold text-destructive">
             <span className="size-2.5 animate-pulse rounded-full bg-destructive" />
-            Đang ghi…
+            {t('Đang ghi…')}
           </span>
         )}
       </div>
@@ -105,7 +109,7 @@ export function MicCheck({ onReady }: MicCheckProps) {
         <div className="space-y-3 rounded-2xl bg-surface-low p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <Play className="size-4 text-primary" />
-            Nghe lại bản ghi thử
+            {t('Nghe lại bản ghi thử')}
           </p>
           <audio controls src={sample} className="w-full" />
           <Button
@@ -117,7 +121,7 @@ export function MicCheck({ onReady }: MicCheckProps) {
             className="h-11 rounded-xl px-5 font-semibold"
           >
             <CircleCheck />
-            Nghe rõ, bắt đầu phần Speaking
+            {t('Nghe rõ, bắt đầu phần Speaking')}
           </Button>
         </div>
       )}

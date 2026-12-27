@@ -6,18 +6,20 @@ import { QUESTION_LIST_PATH } from '@/features/question-bank/paths';
 import { findPartRule, SKILL_META, SKILLS } from '@/features/question-bank/toeic';
 import { cn } from '@/lib/utils';
 import { OverviewCard } from './OverviewCard';
+import { useTranslation } from '@/i18n';
 
 /** Số câu ghép đề được của từng Part so với số câu một đề TOEIC đầy đủ cần */
 export function BankCoverageCard({ bank }: { bank: TeacherBankPart[] }) {
+  const { t } = useTranslation();
   const missing = bank.filter((item) => item.available < item.required).length;
   return (
     <OverviewCard
       id="bank-coverage"
-      title="Độ phủ ngân hàng câu hỏi"
+      title={t('Độ phủ ngân hàng câu hỏi')}
       hint={
         missing > 0
-          ? `${missing} Part chưa đủ câu để ghép một đề đầy đủ`
-          : 'Mọi Part đều đủ câu để ghép ít nhất một đề đầy đủ'
+          ? t('{{missing}} Part chưa đủ câu để ghép một đề đầy đủ', { missing })
+          : t('Mọi Part đều đủ câu để ghép ít nhất một đề đầy đủ')
       }
     >
       <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
@@ -42,13 +44,14 @@ export function BankCoverageCard({ bank }: { bank: TeacherBankPart[] }) {
         ))}
       </div>
       <p className="mt-5 text-xs text-muted-foreground">
-        Tính trên ngân hàng chung của mọi giáo viên, chỉ gồm câu đang dùng và nhóm đủ câu.
+        {t('Tính trên ngân hàng chung của mọi giáo viên, chỉ gồm câu đang dùng và nhóm đủ câu.')}
       </p>
     </OverviewCard>
   );
 }
 
 function PartRow({ item }: { item: TeacherBankPart }) {
+  const { t } = useTranslation();
   const { skill, part, available, required, mine } = item;
   const short = available < required;
   return (
@@ -64,7 +67,7 @@ function PartRow({ item }: { item: TeacherBankPart }) {
             <span className={cn('font-bold', short ? 'text-destructive' : 'text-foreground')}>
               {formatNumber(available)}
             </span>
-            {` câu · cần ${required}`}
+            {` ${t('câu · cần {{required}}', { required })}`}
           </span>
         </span>
         <span aria-hidden className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-border/60">
@@ -77,11 +80,11 @@ function PartRow({ item }: { item: TeacherBankPart }) {
           />
         </span>
         <span className="mt-1 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          {formatNumber(mine)} câu của bạn
+          {t('{{mine}} câu của bạn', { mine: formatNumber(mine) })}
           {short && (
             <span className="flex items-center gap-1 font-semibold text-destructive">
               <TriangleAlert className="size-3" aria-hidden />
-              Thiếu {formatNumber(required - available)}
+              {t('Thiếu {{required}}', { required: formatNumber(required - available) })}
             </span>
           )}
         </span>

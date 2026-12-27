@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { msg, type Msg } from '@/i18n';
 
 export type RecorderError = 'unsupported' | 'denied' | 'no-device' | 'failed';
 
-export const RECORDER_ERROR_MESSAGE: Record<RecorderError, string> = {
-  unsupported:
+export const RECORDER_ERROR_MESSAGE: Record<RecorderError, Msg> = {
+  unsupported: msg(
     'Trình duyệt không hỗ trợ ghi âm. Hãy dùng Chrome, Edge, Firefox hoặc Safari bản mới, mở trang qua https hoặc localhost.',
-  denied:
+  ),
+  denied: msg(
     'Bạn đã chặn quyền dùng micro. Bấm biểu tượng ổ khóa cạnh thanh địa chỉ, cho phép Micro rồi tải lại trang.',
-  'no-device': 'Không tìm thấy micro. Hãy cắm micro hoặc tai nghe có micro rồi thử lại.',
-  failed: 'Không mở được micro (có thể ứng dụng khác đang dùng). Đóng ứng dụng đó rồi thử lại.',
+  ),
+  'no-device': msg('Không tìm thấy micro. Hãy cắm micro hoặc tai nghe có micro rồi thử lại.'),
+  failed: msg(
+    'Không mở được micro (có thể ứng dụng khác đang dùng). Đóng ứng dụng đó rồi thử lại.',
+  ),
 };
 
 /**

@@ -13,9 +13,11 @@ import { EmptyState, ErrorState } from '@/features/question-bank/components/List
 import { NoteForm } from '../components/NoteForm';
 import { NoteStatusBadge } from '../components/NoteStatusBadge';
 import { KNOWLEDGE_PATH, STATUS_META } from '../labels';
+import { useTranslation } from '@/i18n';
 
 /** Trang thêm `/admin/knowledge/new` và sửa `/admin/knowledge/:id` một ghi chú */
 export function AdminKnowledgeNotePage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data, error, isLoading, refetch } = useGetKnowledgeNoteQuery(id ?? skipToken, {
@@ -48,7 +50,7 @@ export function AdminKnowledgeNotePage() {
     if (result.data) setEditing(result.data.data);
   };
 
-  const title = id ? 'Sửa ghi chú' : 'Thêm ghi chú';
+  const title = id ? t('Sửa ghi chú') : t('Thêm ghi chú');
   const note = id ? editing : null;
   const apiError = error ? toApiError(error) : undefined;
 
@@ -56,16 +58,19 @@ export function AdminKnowledgeNotePage() {
     <div className="mx-auto max-w-4xl space-y-6">
       <title>{`${title} – Smart English Exam`}</title>
       <PageHeader
-        backTo={{ label: 'Kho kiến thức', to: KNOWLEDGE_PATH }}
+        backTo={{ label: t('Kho kiến thức'), to: KNOWLEDGE_PATH }}
         title={title}
         description={
           latest ? (
             <span className="flex flex-wrap items-center gap-2 text-sm">
               <NoteStatusBadge status={latest.status} />
-              {STATUS_META[latest.status].hint} · Sửa {formatDateTime(latest.updatedAt)}
+              {t('{{hint}} · Sửa {{updatedAt}}', {
+                hint: t(STATUS_META[latest.status].hint),
+                updatedAt: formatDateTime(latest.updatedAt),
+              })}
             </span>
           ) : (
-            'Chatbot dùng được sau khi lưu khoảng 1 phút.'
+            t('Chatbot dùng được sau khi lưu khoảng 1 phút.')
           )
         }
       />
@@ -77,16 +82,16 @@ export function AdminKnowledgeNotePage() {
           {apiError?.code === 'KNOWLEDGE_NOTE_NOT_FOUND' ? (
             <EmptyState
               icon={FileX}
-              title="Không tìm thấy ghi chú"
-              description="Ghi chú đã bị xóa hoặc đường dẫn không đúng."
+              title={t('Không tìm thấy ghi chú')}
+              description={t('Ghi chú đã bị xóa hoặc đường dẫn không đúng.')}
             >
               <ButtonLink to={KNOWLEDGE_PATH} className="w-auto px-5">
-                Về danh sách
+                {t('Về danh sách')}
               </ButtonLink>
             </EmptyState>
           ) : (
             <ErrorState
-              message={apiError?.message ?? 'Không tải được ghi chú'}
+              message={apiError?.message ?? t('Không tải được ghi chú')}
               onRetry={() => void refetch()}
             />
           )}
@@ -105,8 +110,8 @@ export function AdminKnowledgeNotePage() {
       <AppDialog
         open={blocker.state === 'blocked'}
         onOpenChange={(open) => !open && blocker.reset?.()}
-        title="Rời trang khi chưa lưu?"
-        description="Nội dung ghi chú đang soạn sẽ mất."
+        title={t('Rời trang khi chưa lưu?')}
+        description={t('Nội dung ghi chú đang soạn sẽ mất.')}
         footer={
           <>
             <Button
@@ -115,19 +120,19 @@ export function AdminKnowledgeNotePage() {
               className="h-11 rounded-xl px-4"
               onClick={() => blocker.reset?.()}
             >
-              Ở lại
+              {t('Ở lại')}
             </Button>
             <Button
               type="button"
               className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
               onClick={() => blocker.proceed?.()}
             >
-              Rời trang
+              {t('Rời trang')}
             </Button>
           </>
         }
       >
-        <p className="text-sm text-muted-foreground">Bấm Lưu nếu muốn giữ thay đổi.</p>
+        <p className="text-sm text-muted-foreground">{t('Bấm Lưu nếu muốn giữ thay đổi.')}</p>
       </AppDialog>
     </div>
   );

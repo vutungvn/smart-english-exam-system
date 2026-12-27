@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { MicCheck } from './MicCheck';
 import { playOnce } from './play-once';
 import { RECORDER_ERROR_MESSAGE, useRecorder } from './use-recorder';
+import { msg, useTranslation, type Msg } from '@/i18n';
 
 /** listen: đang phát câu hỏi · prep: đếm ngược chuẩn bị · record: đang ghi · saving: đóng bài nói */
 type Phase = 'listen' | 'prep' | 'record' | 'saving';
@@ -28,11 +29,11 @@ interface SpeakingSectionProps {
   onRunningChange: (running: boolean) => void;
 }
 
-const PHASE_LABEL: Record<Phase, string> = {
-  listen: 'Nghe câu hỏi',
-  prep: 'Chuẩn bị',
-  record: 'Đang ghi âm',
-  saving: 'Đang lưu bài nói',
+const PHASE_LABEL: Record<Phase, Msg> = {
+  listen: msg('Nghe câu hỏi'),
+  prep: msg('Chuẩn bị'),
+  record: msg('Đang ghi âm'),
+  saving: msg('Đang lưu bài nói'),
 };
 
 /**
@@ -48,6 +49,7 @@ export function SpeakingSection({
   onRecorded,
   onRunningChange,
 }: SpeakingSectionProps) {
+  const { t } = useTranslation();
   const steps = useMemo<Step[]>(
     () =>
       section.blocks.flatMap((block) =>
@@ -159,7 +161,11 @@ export function SpeakingSection({
         <div className="flex flex-wrap items-center justify-between gap-3 surface-card px-5 py-4">
           <div>
             <p className="text-xs font-semibold tracking-wider text-subtle uppercase">
-              Câu {question.number} · {index + 1}/{total}
+              {t('Câu {{number}} · {{index}}/{{total}}', {
+                number: question.number,
+                index: index + 1,
+                total,
+              })}
             </p>
             <p
               className={cn(
@@ -171,7 +177,7 @@ export function SpeakingSection({
                 <span className="size-3 animate-pulse rounded-full bg-destructive" />
               )}
               {phase === 'listen' && <Headphones className="size-5 text-primary" />}
-              {PHASE_LABEL[phase]}
+              {t(PHASE_LABEL[phase])}
             </p>
           </div>
           {(phase === 'prep' || phase === 'record') && (
@@ -193,7 +199,7 @@ export function SpeakingSection({
                   className="h-11 rounded-xl"
                 >
                   <Mic />
-                  Nói ngay
+                  {t('Nói ngay')}
                 </Button>
               )}
               {phase === 'record' && (
@@ -204,7 +210,7 @@ export function SpeakingSection({
                   className="h-11 rounded-xl"
                 >
                   <SkipForward />
-                  Trả lời xong
+                  {t('Trả lời xong')}
                 </Button>
               )}
             </div>
@@ -214,14 +220,14 @@ export function SpeakingSection({
         {recorder.error && (
           <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-destructive">
             <TriangleAlert className="size-4 shrink-0" />
-            <span className="flex-1">{RECORDER_ERROR_MESSAGE[recorder.error]}</span>
+            <span className="flex-1">{t(RECORDER_ERROR_MESSAGE[recorder.error])}</span>
             <Button
               type="button"
               variant="outline"
               onClick={() => void beginRecording()}
               className="h-9 rounded-xl bg-card"
             >
-              Thử lại
+              {t('Thử lại')}
             </Button>
           </div>
         )}
@@ -269,24 +275,32 @@ export function SpeakingSection({
           {finished ? (
             <p className="flex items-center gap-2 font-semibold text-success">
               <CircleCheck className="size-5" />
-              Đã ghi âm xong Part {section.part}. Chuyển sang Part tiếp theo để làm tiếp.
+              {t('Đã ghi âm xong Part {{part}}. Chuyển sang Part tiếp theo để làm tiếp.', {
+                part: section.part,
+              })}
             </p>
           ) : (
             <>
               <div className="space-y-1 text-sm text-muted-foreground">
                 <p className="font-semibold text-foreground">
-                  Part {section.part} gồm {steps.length} câu, chạy liên tục như thi thật.
+                  {t('Part {{part}} gồm {{stepsCount}} câu, chạy liên tục như thi thật.', {
+                    part: section.part,
+                    stepsCount: steps.length,
+                  })}
                 </p>
                 <p>
-                  Mỗi câu: nghe câu hỏi (nếu có) → chuẩn bị → hệ thống tự ghi âm → hết giờ tự dừng
-                  và sang câu tiếp. Câu đã ghi âm không làm lại được.
+                  {t(
+                    'Mỗi câu: nghe câu hỏi (nếu có) → chuẩn bị → hệ thống tự ghi âm → hết giờ tự dừng và sang câu tiếp. Câu đã ghi âm không làm lại được.',
+                  )}
                 </p>
-                {done > 0 && <p>Đã ghi {done} câu, bắt đầu lại từ câu chưa ghi.</p>}
+                {done > 0 && (
+                  <p>{t('Đã ghi {{done}} câu, bắt đầu lại từ câu chưa ghi.', { done })}</p>
+                )}
               </div>
               {recorder.error && (
                 <p className="flex items-start gap-2 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-destructive">
                   <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-                  {RECORDER_ERROR_MESSAGE[recorder.error]}
+                  {t(RECORDER_ERROR_MESSAGE[recorder.error])}
                 </p>
               )}
               <Button
@@ -295,7 +309,7 @@ export function SpeakingSection({
                 className="h-11 rounded-xl px-6 font-semibold"
               >
                 <Play />
-                {done > 0 ? 'Làm tiếp' : `Bắt đầu Part ${section.part}`}
+                {done > 0 ? t('Làm tiếp') : t('Bắt đầu Part {{part}}', { part: section.part })}
               </Button>
             </>
           )}
@@ -314,15 +328,18 @@ export function SpeakingSection({
                 {question.number}
               </span>
               <span className="flex-1 text-muted-foreground">
-                Chuẩn bị {question.prepSeconds ?? 0}s · Trả lời {question.responseSeconds ?? 0}s
+                {t('Chuẩn bị {{prepSeconds}}s · Trả lời {{responseSeconds}}s', {
+                  prepSeconds: question.prepSeconds ?? 0,
+                  responseSeconds: question.responseSeconds ?? 0,
+                })}
               </span>
               {ok ? (
                 <span className="inline-flex items-center gap-1 font-semibold text-success">
                   <CircleCheck className="size-4" />
-                  Đã ghi
+                  {t('Đã ghi')}
                 </span>
               ) : (
-                <span className="text-xs text-subtle">Chưa ghi</span>
+                <span className="text-xs text-subtle">{t('Chưa ghi')}</span>
               )}
             </li>
           );

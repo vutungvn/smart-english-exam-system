@@ -9,12 +9,14 @@
       content="Luyện thi TOEIC đủ 4 kỹ năng Listening, Reading, Speaking, Writing cùng trợ lý AI."
     />
     <meta name="theme-color" content="#3b5bdb" />
-    <!-- Đặt giao diện tối trước khi trang vẽ lần đầu để không chớp trắng. Khớp với src/lib/theme.ts -->
+    <!-- Đặt giao diện tối, ngôn ngữ của trang trước khi trang vẽ lần đầu để không chớp trắng. Khớp với src/lib/theme.ts,
+         src/i18n/language.ts -->
     <script>
       (function () {
         var theme = 'light';
         try {
           theme = localStorage.getItem('theme');
+          if (localStorage.getItem('language') === 'en') document.documentElement.lang = 'en';
         } catch (e) {}
         var dark =
           theme === 'dark' ||

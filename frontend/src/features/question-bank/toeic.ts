@@ -1,6 +1,7 @@
 import { BookOpen, Headphones, Mic, PenLine, type LucideIcon } from 'lucide-react';
 import type { Difficulty, QuestionStatus, QuestionType, Skill } from '@/api/generated';
 import type { MediaKind } from '@/lib/media-file';
+import { msg, t, type Msg } from '@/i18n';
 
 /**
  * Bản sao danh mục TOEIC_PARTS của backend (backend/src/modules/questions/toeic-parts.ts).
@@ -195,12 +196,14 @@ export function groupSize(skill: Skill, part: number): { min: number; max: numbe
 
 /** "3 câu" hoặc "2–5 câu" */
 export function groupSizeLabel(size: { min: number; max: number }): string {
-  return size.min === size.max ? `${size.min} câu` : `${size.min}–${size.max} câu`;
+  return size.min === size.max
+    ? t('{{min}} câu', { min: size.min })
+    : t('{{min}}–{{max}} câu', { min: size.min, max: size.max });
 }
 
 interface SkillMeta {
   label: string;
-  subtitle: string;
+  subtitle: Msg;
   icon: LucideIcon;
   /** Pill nhỏ: nền nhạt + chữ đậm theo màu kỹ năng */
   pill: string;
@@ -212,7 +215,7 @@ interface SkillMeta {
 export const SKILL_META: Record<Skill, SkillMeta> = {
   LISTENING: {
     label: 'Listening',
-    subtitle: 'Nghe hiểu',
+    subtitle: msg('Nghe hiểu'),
     icon: Headphones,
     pill: 'bg-skill-listening-soft text-skill-listening-ink',
     dot: 'bg-skill-listening',
@@ -220,7 +223,7 @@ export const SKILL_META: Record<Skill, SkillMeta> = {
   },
   READING: {
     label: 'Reading',
-    subtitle: 'Đọc hiểu',
+    subtitle: msg('Đọc hiểu'),
     icon: BookOpen,
     pill: 'bg-skill-reading-soft text-skill-reading-ink',
     dot: 'bg-skill-reading',
@@ -228,7 +231,7 @@ export const SKILL_META: Record<Skill, SkillMeta> = {
   },
   SPEAKING: {
     label: 'Speaking',
-    subtitle: 'Nói',
+    subtitle: msg('Nói'),
     icon: Mic,
     pill: 'bg-skill-speaking-soft text-skill-speaking-ink',
     dot: 'bg-skill-speaking',
@@ -236,7 +239,7 @@ export const SKILL_META: Record<Skill, SkillMeta> = {
   },
   WRITING: {
     label: 'Writing',
-    subtitle: 'Viết',
+    subtitle: msg('Viết'),
     icon: PenLine,
     pill: 'bg-skill-writing-soft text-skill-writing-ink',
     dot: 'bg-skill-writing',
@@ -244,17 +247,17 @@ export const SKILL_META: Record<Skill, SkillMeta> = {
   },
 };
 
-export const DIFFICULTY_META: Record<Difficulty, { label: string; pill: string }> = {
-  EASY: { label: 'Dễ', pill: 'bg-success-soft text-success' },
-  MEDIUM: { label: 'Trung bình', pill: 'bg-warning-soft text-on-warning-soft' },
-  HARD: { label: 'Khó', pill: 'bg-danger-soft text-on-danger-soft' },
+export const DIFFICULTY_META: Record<Difficulty, { label: Msg; pill: string }> = {
+  EASY: { label: msg('Dễ'), pill: 'bg-success-soft text-success' },
+  MEDIUM: { label: msg('Trung bình'), pill: 'bg-warning-soft text-on-warning-soft' },
+  HARD: { label: msg('Khó'), pill: 'bg-danger-soft text-on-danger-soft' },
 };
 
-export const STATUS_META: Record<QuestionStatus, { label: string; pill: string }> = {
-  DRAFT: { label: 'Nháp', pill: 'bg-background text-muted-foreground' },
-  ACTIVE: { label: 'Đang dùng', pill: 'bg-success-soft text-success' },
+export const STATUS_META: Record<QuestionStatus, { label: Msg; pill: string }> = {
+  DRAFT: { label: msg('Nháp'), pill: 'bg-background text-muted-foreground' },
+  ACTIVE: { label: msg('Đang dùng'), pill: 'bg-success-soft text-success' },
   INACTIVE: {
-    label: 'Ngừng dùng',
+    label: msg('Ngừng dùng'),
     pill: 'bg-background text-muted-foreground line-through decoration-subtle/60',
   },
 };
@@ -274,6 +277,7 @@ export function groupText(group: { passage: string | null; transcript: string | 
 /**
  * Listening Part 1, 2 và Reading Part 6 trong đề thật không in câu hỏi bằng chữ, nhưng backend
  * bắt buộc có content: form điền sẵn một nhãn chuẩn (giáo viên vẫn sửa được).
+ * Không dịch: đây là nội dung câu hỏi được lưu vào ngân hàng, không phải chữ của giao diện.
  * Part 6 ghi số chỗ trống theo thứ tự trong nhóm, khớp dấu [n] ___ trong đoạn văn của nhóm.
  */
 export function defaultContent(
@@ -335,7 +339,7 @@ export function groupMediaOptional(kind: MediaKind): boolean {
 
 /** Tên ô tệp của nhóm câu: dùng chung cho form nhóm và trang chi tiết nhóm */
 export function groupMediaLabel(skill: Skill, part: number, kind: MediaKind): string {
-  if (kind === 'audio') return part === 4 ? 'Âm thanh bài nói' : 'Âm thanh hội thoại';
-  if (skill === 'SPEAKING') return 'Bảng thông tin';
-  return skill === 'READING' ? 'Hình ảnh đoạn văn' : 'Hình ảnh, biểu đồ';
+  if (kind === 'audio') return part === 4 ? t('Âm thanh bài nói') : t('Âm thanh hội thoại');
+  if (skill === 'SPEAKING') return t('Bảng thông tin');
+  return skill === 'READING' ? t('Hình ảnh đoạn văn') : t('Hình ảnh, biểu đồ');
 }

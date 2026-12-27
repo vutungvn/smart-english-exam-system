@@ -3,6 +3,7 @@ import type { PaperSection } from '@/api/generated';
 import { cn } from '@/lib/utils';
 import { isAnswered } from './attempt-progress';
 import type { LocalAnswer } from './use-answer-sync';
+import { msg, useTranslation } from '@/i18n';
 
 interface QuestionNavigatorProps {
   sections: PaperSection[];
@@ -26,6 +27,7 @@ export function QuestionNavigator({
   onJump,
   className,
 }: QuestionNavigatorProps) {
+  const { t } = useTranslation();
   const listRef = useRef<HTMLDivElement>(null);
   const currentRef = useRef<HTMLDivElement>(null);
 
@@ -53,7 +55,11 @@ export function QuestionNavigator({
                     key={question.examQuestionId}
                     type="button"
                     onClick={() => onJump(sectionIndex, question.examQuestionId)}
-                    aria-label={`Câu ${question.number}${done ? ', đã làm' : ''}${flagged ? ', đã đánh dấu' : ''}`}
+                    aria-label={t('Câu {{number}}{{value}}{{value2}}', {
+                      number: question.number,
+                      value: done ? t(', đã làm') : '',
+                      value2: flagged ? t(', đã đánh dấu') : '',
+                    })}
                     className={cn(
                       'relative flex h-11 items-center justify-center rounded-lg border text-xs font-semibold tabular-nums lg:h-9 transition-colors',
                       done
@@ -82,19 +88,20 @@ export function QuestionNavigator({
 }
 
 const LEGEND = [
-  { label: 'Đã làm', swatch: 'bg-primary' },
-  { label: 'Đánh dấu', swatch: 'bg-warning-soft ring-2 ring-warning' },
-  { label: 'Chưa làm', swatch: 'border border-border bg-card' },
+  { label: msg('Đã làm'), swatch: 'bg-primary' },
+  { label: msg('Đánh dấu'), swatch: 'bg-warning-soft ring-2 ring-warning' },
+  { label: msg('Chưa làm'), swatch: 'border border-border bg-card' },
 ];
 
 /** Chú thích màu; để ngoài bảng số câu nên luôn thấy khi cuộn */
 export function NavigatorLegend() {
+  const { t } = useTranslation();
   return (
     <ul className="flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
       {LEGEND.map(({ label, swatch }) => (
-        <li key={label} className="flex items-center gap-1.5">
+        <li key={String(label)} className="flex items-center gap-1.5">
           <span aria-hidden className={cn('size-3.5 rounded', swatch)} />
-          {label}
+          {t(label)}
         </li>
       ))}
     </ul>

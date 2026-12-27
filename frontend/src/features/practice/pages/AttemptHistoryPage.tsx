@@ -24,15 +24,17 @@ import {
   PRACTICE_PATH,
 } from '../practice-meta';
 import { choiceSummary, formatScore } from '../review/review-meta';
+import { msg, useTranslation } from '@/i18n';
 
 const MODE_OPTIONS = [
-  { value: undefined, label: 'Tất cả' },
-  { value: 'FULL', label: 'Làm cả đề' },
-  { value: 'PART', label: 'Luyện theo Part' },
+  { value: undefined, label: msg('Tất cả') },
+  { value: 'FULL', label: msg('Làm cả đề') },
+  { value: 'PART', label: msg('Luyện theo Part') },
 ] as const;
 
 /** `/app/results` (Kết quả & xem lại): các bài đã nộp, mới nhất trước */
 export function AttemptHistoryPage() {
+  const { t } = useTranslation();
   const { filters, update, hasFilters, clear } = useHistoryFilters();
   const { data, error, isLoading, isFetching, refetch } = useListAttemptHistoryQuery(filters);
   const items = data?.data ?? [];
@@ -42,23 +44,25 @@ export function AttemptHistoryPage() {
 
   return (
     <div className="space-y-6">
-      <title>Kết quả & xem lại – Smart English Exam</title>
+      <title>{t('Kết quả & xem lại – Smart English Exam')}</title>
       <PageHeader
-        title="Kết quả & xem lại"
-        description="Các bài bạn đã nộp, mới nhất trước. Mở từng bài để xem điểm hoặc xem lại đáp án, giải thích."
+        title={t('Kết quả & xem lại')}
+        description={t(
+          'Các bài bạn đã nộp, mới nhất trước. Mở từng bài để xem điểm hoặc xem lại đáp án, giải thích.',
+        )}
       />
 
       <div className="flex flex-wrap items-center gap-3">
         <div
           role="radiogroup"
-          aria-label="Kiểu làm bài"
+          aria-label={t('Kiểu làm bài')}
           className="flex gap-1 rounded-2xl bg-card shadow-card p-1"
         >
           {MODE_OPTIONS.map((option) => {
             const active = filters.mode === option.value;
             return (
               <button
-                key={option.label}
+                key={String(option.label)}
                 type="button"
                 role="radio"
                 aria-checked={active}
@@ -68,7 +72,7 @@ export function AttemptHistoryPage() {
                   active ? 'bg-primary text-white' : 'text-muted-foreground hover:bg-accent',
                 )}
               >
-                {option.label}
+                {t(option.label)}
               </button>
             );
           })}
@@ -76,10 +80,12 @@ export function AttemptHistoryPage() {
 
         {filters.examId && (
           <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-accent py-1.5 pr-1.5 pl-3 text-sm font-semibold text-brand">
-            <span className="truncate">Đề: {examTitle ?? 'đề đã chọn'}</span>
+            <span className="truncate">
+              {t('Đề: {{examTitle}}', { examTitle: examTitle ?? t('đề đã chọn') })}
+            </span>
             <button
               type="button"
-              aria-label="Bỏ lọc theo đề"
+              aria-label={t('Bỏ lọc theo đề')}
               onClick={() => update({ examId: undefined })}
               className="rounded-full p-1 hover:bg-card"
             >
@@ -89,15 +95,15 @@ export function AttemptHistoryPage() {
         )}
 
         <label className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
-          Sắp xếp
+          {t('Sắp xếp')}
           <NativeSelect
-            aria-label="Sắp xếp"
+            aria-label={t('Sắp xếp')}
             className="w-36"
             value={filters.sort}
             onChange={(event) => update({ sort: event.target.value as HistorySort })}
           >
-            <option value="submittedAt:desc">Mới nhất</option>
-            <option value="submittedAt:asc">Cũ nhất</option>
+            <option value="submittedAt:desc">{t('Mới nhất')}</option>
+            <option value="submittedAt:asc">{t('Cũ nhất')}</option>
           </NativeSelect>
         </label>
       </div>
@@ -116,25 +122,25 @@ export function AttemptHistoryPage() {
         ) : items.length === 0 ? (
           hasFilters ? (
             <EmptyState
-              title="Không có bài nào khớp bộ lọc"
-              description="Thử đổi kiểu làm bài hoặc bỏ lọc theo đề."
+              title={t('Không có bài nào khớp bộ lọc')}
+              description={t('Thử đổi kiểu làm bài hoặc bỏ lọc theo đề.')}
             >
               <button
                 type="button"
                 onClick={clear}
                 className="text-sm font-semibold text-primary hover:text-brand"
               >
-                Bỏ lọc
+                {t('Bỏ lọc')}
               </button>
             </EmptyState>
           ) : (
             <EmptyState
               icon={ClipboardList}
-              title="Bạn chưa nộp bài nào"
-              description="Làm một đề hoặc luyện một Part, nộp bài xong kết quả sẽ hiện ở đây."
+              title={t('Bạn chưa nộp bài nào')}
+              description={t('Làm một đề hoặc luyện một Part, nộp bài xong kết quả sẽ hiện ở đây.')}
             >
               <ButtonLink to={PRACTICE_PATH} className="h-11 w-auto px-5">
-                Luyện đề ngay
+                {t('Luyện đề ngay')}
               </ButtonLink>
             </EmptyState>
           )
@@ -167,16 +173,17 @@ export function AttemptHistoryPage() {
 }
 
 function HistoryTable({ items }: { items: AttemptHistoryItem[] }) {
+  const { t } = useTranslation();
   return (
     <table className="hidden w-full text-left text-sm md:table">
       <thead className="border-b border-border bg-surface-low text-xs font-semibold text-muted-foreground">
         <tr>
-          <th className="px-5 py-3">Đề thi</th>
-          <th className="px-3 py-3">Ngày nộp</th>
-          <th className="px-3 py-3">Thời gian</th>
-          <th className="px-3 py-3">Kết quả</th>
+          <th className="px-5 py-3">{t('Đề thi')}</th>
+          <th className="px-3 py-3">{t('Ngày nộp')}</th>
+          <th className="px-3 py-3">{t('Thời gian')}</th>
+          <th className="px-3 py-3">{t('Kết quả')}</th>
           <th className="px-5 py-3 text-right">
-            <span className="sr-only">Thao tác</span>
+            <span className="sr-only">{t('Thao tác')}</span>
           </th>
         </tr>
       </thead>
@@ -212,6 +219,7 @@ function HistoryTable({ items }: { items: AttemptHistoryItem[] }) {
 }
 
 function HistoryCard({ item }: { item: AttemptHistoryItem }) {
+  const { t } = useTranslation();
   return (
     <li className="space-y-3 p-4">
       <div className="min-w-0">
@@ -224,7 +232,10 @@ function HistoryCard({ item }: { item: AttemptHistoryItem }) {
         <ModeLabel item={item} />
       </div>
       <p className="text-xs text-subtle">
-        Nộp {formatDateTime(item.submittedAt)} · Làm trong {formatClock(item.durationSeconds)}
+        {t('Nộp {{submittedAt}} · Làm trong {{durationSeconds}}', {
+          submittedAt: formatDateTime(item.submittedAt),
+          durationSeconds: formatClock(item.durationSeconds),
+        })}
       </p>
       <ResultSummary item={item} />
       <Actions item={item} />
@@ -233,43 +244,48 @@ function HistoryCard({ item }: { item: AttemptHistoryItem }) {
 }
 
 function ModeLabel({ item }: { item: AttemptHistoryItem }) {
+  const { t } = useTranslation();
   return (
     <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
       {item.section ? (
         <>
           <SkillPill skill={item.section.skill} />
-          Luyện Part {item.section.part} · {item.section.name}
+          {t('Luyện Part {{part}} · {{name}}', {
+            part: item.section.part,
+            name: item.section.name,
+          })}
         </>
       ) : isPracticeSet(item.exam) ? (
         <span className="rounded-full bg-skill-speaking-soft px-2 py-0.5 font-semibold text-skill-speaking-ink">
-          Luyện tập AI
+          {t('Luyện tập AI')}
         </span>
       ) : (
-        'Làm cả đề'
+        t('Làm cả đề')
       )}
     </p>
   );
 }
 
 function ResultSummary({ item }: { item: AttemptHistoryItem }) {
+  const { t } = useTranslation();
   const score = formatScore(item.result);
   return (
     <div className="space-y-1.5">
       <p className="font-bold text-foreground tabular-nums">
-        {score ?? <span className="text-on-warning-soft">Chờ AI chấm</span>}
+        {score ?? <span className="text-on-warning-soft">{t('Chờ AI chấm')}</span>}
       </p>
       <p className="text-xs text-muted-foreground">{choiceSummary(item.result)}</p>
       <div className="flex flex-wrap gap-1.5">
         {item.result.pendingOpenCount > 0 && (
           <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-semibold text-on-warning-soft">
             <Hourglass className="size-3" />
-            Speaking/Writing chờ chấm
+            {t('Speaking/Writing chờ chấm')}
           </span>
         )}
         {item.autoSubmitted && (
           <span className="inline-flex items-center gap-1 rounded-full bg-background px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
             <Timer className="size-3" />
-            Tự nộp khi hết giờ
+            {t('Tự nộp khi hết giờ')}
           </span>
         )}
       </div>
@@ -278,6 +294,7 @@ function ResultSummary({ item }: { item: AttemptHistoryItem }) {
 }
 
 function Actions({ item }: { item: AttemptHistoryItem }) {
+  const { t } = useTranslation();
   return (
     <div className="flex gap-2 md:flex-col xl:flex-row xl:justify-end">
       <ButtonLink
@@ -285,7 +302,7 @@ function Actions({ item }: { item: AttemptHistoryItem }) {
         className="h-9 flex-1 px-3 text-sm md:w-auto md:flex-none"
       >
         <Eye />
-        Xem lại
+        {t('Xem lại')}
       </ButtonLink>
       <ButtonLink
         to={attemptResultPath(item.id)}
@@ -293,7 +310,7 @@ function Actions({ item }: { item: AttemptHistoryItem }) {
         className="h-9 flex-1 bg-card px-3 text-sm ring-1 ring-border md:w-auto md:flex-none"
       >
         <BarChart3 />
-        Kết quả
+        {t('Kết quả')}
       </ButtonLink>
     </div>
   );

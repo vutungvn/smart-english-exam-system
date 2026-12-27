@@ -9,12 +9,14 @@ import { inputClass } from '@/features/question-bank/form/styles';
 import { cn } from '@/lib/utils';
 import { formatSimilarity, notePath } from '../labels';
 import { NoteText } from './NoteText';
+import { useTranslation } from '@/i18n';
 
 const MIN_LENGTH = 2;
 const MAX_LENGTH = 1000;
 
 /** Ô thử tìm kiếm: xem chatbot sẽ lấy ghi chú nào cho một câu hỏi, không gọi AI trả lời */
 export function SearchTryCard() {
+  const { t } = useTranslation();
   const [question, setQuestion] = useState('');
   const [search, { data, error, isLoading }] = useSearchKnowledgeMutation();
   const result = data?.data;
@@ -29,20 +31,21 @@ export function SearchTryCard() {
     <section className="surface-card p-5">
       <h2 className="flex items-center gap-2 font-bold text-foreground">
         <SearchCheck className="size-5 text-primary" />
-        Thử tìm kiếm
+        {t('Thử tìm kiếm')}
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Gõ câu hỏi như học viên để xem chatbot sẽ lấy ghi chú nào. Mỗi lần thử tốn 1 lượt tạo
-        vector.
+        {t(
+          'Gõ câu hỏi như học viên để xem chatbot sẽ lấy ghi chú nào. Mỗi lần thử tốn 1 lượt tạo vector.',
+        )}
       </p>
 
       <form onSubmit={submit} className="mt-4 flex flex-col gap-3 sm:flex-row">
         <input
-          aria-label="Câu hỏi thử"
+          aria-label={t('Câu hỏi thử')}
           value={question}
           maxLength={MAX_LENGTH}
           onChange={(event) => setQuestion(event.target.value)}
-          placeholder="Ví dụ: Khi nào dùng despite và although?"
+          placeholder={t('Ví dụ: Khi nào dùng despite và although?')}
           className={cn(inputClass, 'sm:flex-1')}
         />
         <Button
@@ -50,7 +53,7 @@ export function SearchTryCard() {
           disabled={text.length < MIN_LENGTH || isLoading}
           className="h-11 rounded-xl px-5 font-semibold"
         >
-          {isLoading ? 'Đang tìm…' : 'Tìm thử'}
+          {isLoading ? t('Đang tìm…') : t('Tìm thử')}
         </Button>
       </form>
 
@@ -58,8 +61,9 @@ export function SearchTryCard() {
         {error && <FormAlert message={toApiError(error).message} />}
         {!error && result && !result.hits.some((hit) => hit.relevant) && (
           <p className="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-on-warning-soft">
-            Chưa có ghi chú phù hợp, chatbot sẽ trả lời bằng kiến thức chung. Nếu câu này hay được
-            hỏi, hãy thêm một ghi chú.
+            {t(
+              'Chưa có ghi chú phù hợp, chatbot sẽ trả lời bằng kiến thức chung. Nếu câu này hay được hỏi, hãy thêm một ghi chú.',
+            )}
           </p>
         )}
         {!error && result && result.hits.length > 0 && (
@@ -91,12 +95,12 @@ export function SearchTryCard() {
                   </div>
                   {!hit.relevant && (
                     <p className="text-xs font-medium text-muted-foreground">
-                      Dưới ngưỡng, chatbot không dùng
+                      {t('Dưới ngưỡng, chatbot không dùng')}
                     </p>
                   )}
                   <details className="mt-2">
                     <summary className="cursor-pointer text-xs font-semibold text-primary">
-                      Xem đoạn khớp
+                      {t('Xem đoạn khớp')}
                     </summary>
                     <NoteText text={hit.content} className="mt-2 text-muted-foreground" />
                   </details>
@@ -104,8 +108,9 @@ export function SearchTryCard() {
               ))}
             </ol>
             <p className="text-xs text-subtle">
-              Ngưỡng liên quan: {formatSimilarity(result.minSimilarity)}. Chỉ tìm trong ghi chú đang
-              sẵn sàng.
+              {t('Ngưỡng liên quan: {{minSimilarity}}. Chỉ tìm trong ghi chú đang sẵn sàng.', {
+                minSimilarity: formatSimilarity(result.minSimilarity),
+              })}
             </p>
           </>
         )}

@@ -19,6 +19,7 @@ import {
 } from '../schemas';
 import { SaveFeedback } from './SaveFeedback';
 import { SectionCard } from './SectionCard';
+import { useTranslation } from '@/i18n';
 
 const QUICK_PICKS = [550, 650, 750, 850, 950];
 const DEFAULT_TARGET = 750; // gợi ý khi học viên chưa đặt mục tiêu
@@ -30,6 +31,7 @@ const clamp = (value: number) => Math.min(TARGET_SCORE_MAX, Math.max(TARGET_SCOR
  * cả ba cùng điều khiển một giá trị trong form.
  */
 export function TargetScoreCard({ targetScore }: { targetScore: number | null }) {
+  const { t } = useTranslation();
   const [updateProfile] = useUpdateProfileMutation();
   const { saved, markSaved, clearSaved } = useSavedFlag();
   const {
@@ -73,11 +75,18 @@ export function TargetScoreCard({ targetScore }: { targetScore: number | null })
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <SectionCard
         icon={Target}
-        title="Mục tiêu điểm TOEIC"
-        description={`Tổng điểm Listening + Reading bạn muốn đạt (${TARGET_SCORE_MIN}–${TARGET_SCORE_MAX}, bước ${TARGET_SCORE_STEP} điểm)`}
+        title={t('Mục tiêu điểm TOEIC')}
+        description={t(
+          'Tổng điểm Listening + Reading bạn muốn đạt ({{targetScoreMin}}–{{targetScoreMax}}, bước {{targetScoreStep}} điểm)',
+          {
+            targetScoreMin: TARGET_SCORE_MIN,
+            targetScoreMax: TARGET_SCORE_MAX,
+            targetScoreStep: TARGET_SCORE_STEP,
+          },
+        )}
         footer={
           <>
-            <SaveFeedback show={saved} message="Đã lưu mục tiêu" />
+            <SaveFeedback show={saved} message={t('Đã lưu mục tiêu')} />
             <Button
               type="button"
               variant="outline"
@@ -85,7 +94,7 @@ export function TargetScoreCard({ targetScore }: { targetScore: number | null })
               disabled={!isDirty || isSubmitting}
               onClick={() => reset()}
             >
-              Hủy
+              {t('Hủy')}
             </Button>
             <SubmitButton
               loading={isSubmitting}
@@ -93,7 +102,7 @@ export function TargetScoreCard({ targetScore }: { targetScore: number | null })
               className="h-11 w-auto px-5 text-sm"
             >
               <Save />
-              Lưu mục tiêu
+              {t('Lưu mục tiêu')}
             </SubmitButton>
           </>
         }
@@ -101,12 +110,12 @@ export function TargetScoreCard({ targetScore }: { targetScore: number | null })
         <div className="flex flex-col gap-4 rounded-2xl bg-surface-low p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <label htmlFor="targetScore" className="text-sm font-semibold text-foreground">
-              Điểm mục tiêu đang đặt
+              {t('Điểm mục tiêu đang đặt')}
             </label>
             <p className="mt-0.5 text-xs text-balance text-subtle">
               {targetScore === null
-                ? 'Bạn chưa đặt mục tiêu, gợi ý 750 điểm'
-                : 'Hệ thống gợi ý lộ trình và đề thi phù hợp với mục tiêu này'}
+                ? t('Bạn chưa đặt mục tiêu, gợi ý 750 điểm')
+                : t('Hệ thống gợi ý lộ trình và đề thi phù hợp với mục tiêu này')}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -114,7 +123,7 @@ export function TargetScoreCard({ targetScore }: { targetScore: number | null })
               type="button"
               variant="outline"
               size="icon"
-              aria-label="Giảm 5 điểm"
+              aria-label={t('Giảm 5 điểm')}
               className="size-10 rounded-xl"
               disabled={validValue <= TARGET_SCORE_MIN}
               onClick={() => change(validValue - TARGET_SCORE_STEP)}
@@ -133,13 +142,13 @@ export function TargetScoreCard({ targetScore }: { targetScore: number | null })
                 className="w-16 bg-transparent text-right text-2xl font-extrabold text-primary outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 {...register('targetScore', { valueAsNumber: true })}
               />
-              <span className="text-sm font-medium text-muted-foreground">điểm</span>
+              <span className="text-sm font-medium text-muted-foreground">{t('điểm')}</span>
             </div>
             <Button
               type="button"
               variant="outline"
               size="icon"
-              aria-label="Tăng 5 điểm"
+              aria-label={t('Tăng 5 điểm')}
               className="size-10 rounded-xl"
               disabled={validValue >= TARGET_SCORE_MAX}
               onClick={() => change(validValue + TARGET_SCORE_STEP)}
@@ -150,7 +159,7 @@ export function TargetScoreCard({ targetScore }: { targetScore: number | null })
         </div>
         <FieldError message={errors.targetScore?.message} />
 
-        <p className="mt-5 text-sm font-semibold text-foreground">Mốc điểm phổ biến:</p>
+        <p className="mt-5 text-sm font-semibold text-foreground">{t('Mốc điểm phổ biến:')}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {QUICK_PICKS.map((pick) => {
             const active = value === pick;
@@ -168,7 +177,7 @@ export function TargetScoreCard({ targetScore }: { targetScore: number | null })
                 )}
               >
                 {active && <Check className="size-3.5" />}
-                {pick} điểm
+                {t('{{pick}} điểm', { pick })}
               </button>
             );
           })}
@@ -176,15 +185,18 @@ export function TargetScoreCard({ targetScore }: { targetScore: number | null })
 
         <div className="mt-6">
           <div className="flex justify-between text-xs text-subtle">
-            <span>{TARGET_SCORE_MIN} điểm</span>
+            <span>{t('{{targetScoreMin}} điểm', { targetScoreMin: TARGET_SCORE_MIN })}</span>
             <span className="font-semibold text-primary">
-              {validValue} / {TARGET_SCORE_MAX} điểm
+              {t('{{validValue}} / {{targetScoreMax}} điểm', {
+                validValue,
+                targetScoreMax: TARGET_SCORE_MAX,
+              })}
             </span>
-            <span>{TARGET_SCORE_MAX} điểm</span>
+            <span>{t('{{targetScoreMax}} điểm', { targetScoreMax: TARGET_SCORE_MAX })}</span>
           </div>
           <input
             type="range"
-            aria-label="Kéo để chọn điểm mục tiêu"
+            aria-label={t('Kéo để chọn điểm mục tiêu')}
             min={TARGET_SCORE_MIN}
             max={TARGET_SCORE_MAX}
             step={TARGET_SCORE_STEP}

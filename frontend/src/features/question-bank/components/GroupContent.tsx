@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { PASSAGE_BLANK } from '../blanks';
+import { msg, useTranslation } from '@/i18n';
 
 // Dòng thoại "M: ...", "W2: ..." theo cách viết transcript TOEIC (M: nam, W: nữ)
 const SPEAKER_LINE = /^\s*([MW])(\d?)\s*:\s*(.*)$/;
 
 const SPEAKER_STYLE = {
-  M: { label: 'Nam', badge: 'bg-primary/10 text-brand' },
-  W: { label: 'Nữ', badge: 'bg-danger-soft text-on-danger-soft' },
+  M: { label: msg('Nam'), badge: 'bg-primary/10 text-brand' },
+  W: { label: msg('Nữ'), badge: 'bg-danger-soft text-on-danger-soft' },
 } as const;
 
 /**
@@ -15,6 +16,7 @@ const SPEAKER_STYLE = {
  * Không tự đặt tên người nói (dữ liệu chỉ là văn bản thường).
  */
 export function TranscriptView({ text, className }: { text: string; className?: string }) {
+  const { t } = useTranslation();
   const lines = text.split(/\r?\n/).filter((line) => line.trim());
 
   return (
@@ -33,7 +35,7 @@ export function TranscriptView({ text, className }: { text: string; className?: 
         return (
           <div key={index} className="flex gap-3">
             <span
-              title={`${style.label}${number ? ` ${number}` : ''}`}
+              title={`${t(style.label)}${number ? ` ${number}` : ''}`}
               className={cn(
                 'flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
                 style.badge,

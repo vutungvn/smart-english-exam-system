@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import type { ChatSource } from '@/api/generated';
 import { reviewQuestionPath } from '@/features/practice/practice-meta';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 
 const rowClass = 'flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-xs';
 
@@ -18,6 +19,7 @@ export function MessageSources({
   /** Chuyển trang: bản toàn màn hình trên điện thoại cần đóng lại */
   onLeave?: () => void;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const listId = useId();
   return (
@@ -29,7 +31,7 @@ export function MessageSources({
         onClick={() => setOpen(!open)}
         className="inline-flex min-h-8 items-center gap-1 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground"
       >
-        Nguồn ({sources.length})
+        {t('Nguồn ({{sourcesCount}})', { sourcesCount: sources.length })}
         <ChevronDown
           aria-hidden
           className={cn('size-3.5 transition-transform', open && 'rotate-180')}
@@ -57,6 +59,7 @@ function SourceRow({
   onOpenNote: (id: string) => void;
   onLeave?: () => void;
 }) {
+  const { t } = useTranslation();
   const Icon = source.source === 'NOTE' ? BookOpen : FileQuestion;
   const content = (
     <>
@@ -86,7 +89,7 @@ function SourceRow({
   return (
     <p className={cn(rowClass, 'text-subtle')}>
       {content}
-      <span className="shrink-0 italic">Không còn</span>
+      <span className="shrink-0 italic">{t('Không còn')}</span>
     </p>
   );
 }

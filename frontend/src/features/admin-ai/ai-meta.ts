@@ -1,20 +1,22 @@
 import type { AiErrorType, AiModelRole } from '@/api/generated';
 import { formatNumber } from '@/features/admin/dashboard-meta';
+import { msg, t, type Msg } from '@/i18n';
+import { localDateTimeFormat, localNumberFormat } from '@/i18n/format';
 
 /**
  * Các tính năng dùng AI, màu dùng chung cho biểu đồ và khối "Hôm nay". Giải thích đáp án, phân tích
  * năng lực và trợ giảng dùng chung phần không giữ cho chấm Speaking/Writing nên đứng trước
  */
 export const AI_FEATURES = [
-  { key: 'explanation', label: 'Giải thích đáp án', color: 'var(--chart-primary)' },
-  { key: 'analysis', label: 'Phân tích năng lực', color: 'var(--skill-listening)' },
-  { key: 'chat', label: 'Trợ giảng AI', color: 'var(--ai-chat)' },
-  { key: 'swGrading', label: 'Chấm Speaking/Writing', color: 'var(--skill-speaking)' },
+  { key: 'explanation', label: msg('Giải thích đáp án'), color: 'var(--chart-primary)' },
+  { key: 'analysis', label: msg('Phân tích năng lực'), color: 'var(--skill-listening)' },
+  { key: 'chat', label: msg('Trợ giảng AI'), color: 'var(--ai-chat)' },
+  { key: 'swGrading', label: msg('Chấm Speaking/Writing'), color: 'var(--skill-speaking)' },
 ] as const;
 /** Tạo vector cho kho kiến thức: hạn mức riêng, tính theo số đoạn nên không nằm trong AI_FEATURES */
 export const EMBEDDING_FEATURE = {
   key: 'embedding',
-  label: 'Tạo vector kho kiến thức',
+  label: msg('Tạo vector kho kiến thức'),
   color: 'var(--skill-writing)',
 } as const;
 
@@ -23,30 +25,33 @@ export const CHART_FEATURES = [...AI_FEATURES, EMBEDDING_FEATURE] as const;
 
 export type AiFeatureKey = (typeof AI_FEATURES)[number]['key'];
 
-export const AI_ERROR_LABELS: Record<AiErrorType, { label: string; hint: string }> = {
+export const AI_ERROR_LABELS: Record<AiErrorType, { label: Msg; hint: Msg }> = {
   RATE_LIMITED: {
-    label: 'Hết lượt Google (429)',
-    hint: 'Model hết lượt theo phút hoặc theo ngày, hệ thống chuyển sang model dự phòng',
+    label: msg('Hết lượt Google (429)'),
+    hint: msg('Model hết lượt theo phút hoặc theo ngày, hệ thống chuyển sang model dự phòng'),
   },
-  SERVER_ERROR: { label: 'Máy chủ AI lỗi, quá tải (5xx)', hint: 'Lỗi tạm thời, đã thử lại' },
-  TIMEOUT: { label: 'Quá thời gian chờ', hint: 'AI không trả lời kịp, đã thử lại' },
+  SERVER_ERROR: {
+    label: msg('Máy chủ AI lỗi, quá tải (5xx)'),
+    hint: msg('Lỗi tạm thời, đã thử lại'),
+  },
+  TIMEOUT: { label: msg('Quá thời gian chờ'), hint: msg('AI không trả lời kịp, đã thử lại') },
   INVALID_OUTPUT: {
-    label: 'Kết quả sai cấu trúc',
-    hint: 'AI trả lời không đúng mẫu nên bị bỏ, đã thử lại',
+    label: msg('Kết quả sai cấu trúc'),
+    hint: msg('AI trả lời không đúng mẫu nên bị bỏ, đã thử lại'),
   },
-  OTHER: { label: 'Lỗi khác', hint: 'Key sai hoặc yêu cầu bị từ chối' },
+  OTHER: { label: msg('Lỗi khác'), hint: msg('Key sai hoặc yêu cầu bị từ chối') },
 };
 
-export const AI_MODEL_ROLE_LABELS: Record<AiModelRole, { label: string; tone: string }> = {
-  PRIMARY: { label: 'Model chính', tone: 'bg-accent text-brand' },
-  FALLBACK: { label: 'Dự phòng', tone: 'bg-warning-soft text-on-warning-soft' },
-  OTHER: { label: 'Không còn dùng', tone: 'bg-background text-muted-foreground' },
+export const AI_MODEL_ROLE_LABELS: Record<AiModelRole, { label: Msg; tone: string }> = {
+  PRIMARY: { label: msg('Model chính'), tone: 'bg-accent text-brand' },
+  FALLBACK: { label: msg('Dự phòng'), tone: 'bg-warning-soft text-on-warning-soft' },
+  OTHER: { label: msg('Không còn dùng'), tone: 'bg-background text-muted-foreground' },
 };
 
 /** Ngưỡng cảnh báo khối "Hôm nay": đã dùng từ 80% tổng lượt */
 export const TODAY_WARNING_RATIO = 0.8;
 
-const compactFormat = new Intl.NumberFormat('vi-VN', {
+const compactFormat = localNumberFormat({
   notation: 'compact',
   maximumFractionDigits: 1,
 });
@@ -60,10 +65,10 @@ export function formatTokens(value: number): string {
 export function formatLatency(ms: number | null): string {
   if (ms === null) return '—';
   if (ms < 1000) return `${formatNumber(ms)} ms`;
-  return `${formatNumber(Math.round(ms / 100) / 10)} giây`;
+  return t('{{ms}} giây', { ms: formatNumber(Math.round(ms / 100) / 10) });
 }
 
-const timeFormat = new Intl.DateTimeFormat('vi-VN', {
+const timeFormat = localDateTimeFormat({
   hour: '2-digit',
   minute: '2-digit',
   hourCycle: 'h23',

@@ -8,12 +8,14 @@ import {
   type PracticeSetItem,
 } from '@/api/generated';
 import { attemptPath } from '@/features/practice/practice-meta';
+import { useTranslation } from '@/i18n';
 
 /**
  * Thao tác trên một bộ luyện tập: làm tiếp, làm lại (bài mới, cùng bộ câu), bỏ bộ đang làm dở.
  * Lỗi giữ lại để hiện ở chỗ bấm
  */
 export function usePracticeSetActions() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [startAttempt, startState] = useStartAttemptMutation();
   const [discardSet, discardState] = useDiscardPracticeSetMutation();
@@ -42,8 +44,8 @@ export function usePracticeSetActions() {
       const res = await discardSet(setId).unwrap();
       toast.success(
         res.data.removed
-          ? 'Đã bỏ bộ luyện tập'
-          : 'Đã hủy bài làm lại, kết quả các lần nộp trước vẫn được giữ',
+          ? t('Đã bỏ bộ luyện tập')
+          : t('Đã hủy bài làm lại, kết quả các lần nộp trước vẫn được giữ'),
       );
       return true;
     } catch (cause) {

@@ -31,16 +31,18 @@ import { SkillPill } from '@/features/question-bank/components/Pills';
 import { cn } from '@/lib/utils';
 import { attemptPath, formatClock, PRACTICE_PATH, resultsPath, SCALE_META } from '../practice-meta';
 import { VoiceConsentDialog } from '../speaking/VoiceConsentDialog';
+import { msg, useTranslation } from '@/i18n';
 
 const NOTES = [
-  'Câu trả lời tự lưu sau mỗi lần chọn hoặc ngừng gõ.',
-  'Mất mạng vẫn làm tiếp được, có mạng lại sẽ tự đồng bộ.',
-  'Làm cả đề có đếm giờ, hết giờ hệ thống tự nộp bài.',
-  'Luyện theo Part không đếm giờ và không tính vào số lượt.',
-  'Câu Speaking, Writing được AI chấm sau khi nộp.',
+  msg('Câu trả lời tự lưu sau mỗi lần chọn hoặc ngừng gõ.'),
+  msg('Mất mạng vẫn làm tiếp được, có mạng lại sẽ tự đồng bộ.'),
+  msg('Làm cả đề có đếm giờ, hết giờ hệ thống tự nộp bài.'),
+  msg('Luyện theo Part không đếm giờ và không tính vào số lượt.'),
+  msg('Câu Speaking, Writing được AI chấm sau khi nộp.'),
 ];
 
 export function PracticeExamDetailPage() {
+  const { t } = useTranslation();
   const { id = '' } = useParams();
   const { data, error, isLoading, refetch } = useGetPublishedExamQuery(id);
 
@@ -53,11 +55,11 @@ export function PracticeExamDetailPage() {
       <div className="surface-card">
         {apiError.code === 'EXAM_NOT_FOUND' ? (
           <EmptyState
-            title="Không tìm thấy đề"
-            description="Đề không tồn tại hoặc đã ngừng mở cho học viên."
+            title={t('Không tìm thấy đề')}
+            description={t('Đề không tồn tại hoặc đã ngừng mở cho học viên.')}
           >
             <ButtonLink to={PRACTICE_PATH} className="h-11 w-auto px-5">
-              Về danh sách đề
+              {t('Về danh sách đề')}
             </ButtonLink>
           </EmptyState>
         ) : (
@@ -70,6 +72,7 @@ export function PracticeExamDetailPage() {
 }
 
 function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [startAttempt, { isLoading: starting, originalArgs }] = useStartAttemptMutation();
   const [cancelAttempt, { isLoading: cancelling }] = useCancelAttemptMutation();
@@ -125,15 +128,15 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
 
   return (
     <div className="space-y-6">
-      <title>{`${exam.title} – Luyện đề thi`}</title>
+      <title>{t('{{title}} – Luyện đề thi', { title: exam.title })}</title>
       <PageHeader
-        breadcrumbs={[{ label: 'Luyện đề thi', to: PRACTICE_PATH }, { label: exam.title }]}
+        breadcrumbs={[{ label: t('Luyện đề thi'), to: PRACTICE_PATH }, { label: exam.title }]}
         title={exam.title}
         description={
           <span className="mt-1 block space-y-2">
             <span className="flex flex-wrap items-center gap-1.5">
               <span className={cn('rounded-full px-2.5 py-1 text-xs font-semibold', scale.pill)}>
-                {scale.label}
+                {t(scale.label)}
               </span>
               {exam.skills.map((skill) => (
                 <SkillPill key={skill} skill={skill} />
@@ -154,10 +157,13 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
               <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary">
                 <Layers className="size-4" />
               </span>
-              Cấu trúc đề
+              {t('Cấu trúc đề')}
             </h2>
             <span className="rounded-full bg-background px-3 py-1 text-xs font-semibold text-muted-foreground">
-              {exam.skills.length} kỹ năng · {exam.sectionCount} Part
+              {t('{{skillsCount}} kỹ năng · {{sectionCount}} Part', {
+                skillsCount: exam.skills.length,
+                sectionCount: exam.sectionCount,
+              })}
             </span>
           </div>
 
@@ -165,10 +171,10 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
             {exam.sections.map((section) => {
               const speaking = section.skill === 'SPEAKING';
               const kind = speaking
-                ? 'ghi âm'
+                ? t('ghi âm')
                 : section.skill === 'WRITING'
-                  ? 'tự luận gõ văn bản'
-                  : 'trắc nghiệm';
+                  ? t('tự luận gõ văn bản')
+                  : t('trắc nghiệm');
               const dto: StartAttemptDto = { mode: 'PART', sectionId: section.id };
               const isCurrent = inProgress?.mode === 'PART' && inProgress.sectionId === section.id;
               return (
@@ -183,7 +189,10 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
                         Part {section.part} · {section.name}
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        {section.questionCount} câu · {kind}
+                        {t('{{questionCount}} câu · {{kind}}', {
+                          questionCount: section.questionCount,
+                          kind,
+                        })}
                       </p>
                     </div>
                   </div>
@@ -192,7 +201,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
                       {isCurrent ? (
                         <ButtonLink to={attemptPath(inProgress.id)} className="h-9 w-auto px-4">
                           <CirclePlay />
-                          Làm tiếp Part này
+                          {t('Làm tiếp Part này')}
                         </ButtonLink>
                       ) : (
                         <Button
@@ -203,11 +212,11 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
                           className="h-9 rounded-xl bg-card px-4 font-semibold"
                         >
                           {busyFor(dto) ? <Loader2 className="animate-spin" /> : <CirclePlay />}
-                          Luyện Part này
+                          {t('Luyện Part này')}
                         </Button>
                       )}
                       <span className="text-xs text-subtle">
-                        {speaking ? 'Cần micro · không tính giờ' : 'Không tính giờ'}
+                        {speaking ? t('Cần micro · không tính giờ') : t('Không tính giờ')}
                       </span>
                     </div>
                   )}
@@ -219,22 +228,31 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-low px-5 py-3 text-sm sm:px-6">
             <p className="flex items-center gap-2 font-bold text-foreground">
               <CircleCheck className="size-4 text-success" />
-              {exam.sectionCount} Part · Tổng {exam.questionCount} câu
+              {t('{{sectionCount}} Part · Tổng {{questionCount}} câu', {
+                sectionCount: exam.sectionCount,
+                questionCount: exam.questionCount,
+              })}
             </p>
             <p className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-              {sum(counts.choice) > 0 && <span>{sum(counts.choice)} trắc nghiệm</span>}
-              {sum(counts.writing) > 0 && <span>{sum(counts.writing)} tự luận</span>}
-              {sum(counts.speaking) > 0 && <span>{sum(counts.speaking)} nói</span>}
+              {sum(counts.choice) > 0 && (
+                <span>{t('{{choice}} trắc nghiệm', { choice: sum(counts.choice) })}</span>
+              )}
+              {sum(counts.writing) > 0 && (
+                <span>{t('{{writing}} tự luận', { writing: sum(counts.writing) })}</span>
+              )}
+              {sum(counts.speaking) > 0 && (
+                <span>{t('{{speaking}} nói', { speaking: sum(counts.speaking) })}</span>
+              )}
             </p>
           </div>
           {!exam.allowPartPractice && (
             <p className="border-t border-border px-5 py-3 text-xs text-subtle sm:px-6">
-              Đề này chỉ cho làm cả đề, không luyện riêng từng Part.
+              {t('Đề này chỉ cho làm cả đề, không luyện riêng từng Part.')}
             </p>
           )}
           {exam.shuffleQuestions && (
             <p className="border-t border-border px-5 py-3 text-xs text-subtle sm:px-6">
-              Thứ tự câu trong mỗi Part được xáo riêng cho từng lượt làm bài.
+              {t('Thứ tự câu trong mỗi Part được xáo riêng cho từng lượt làm bài.')}
             </p>
           )}
         </section>
@@ -248,19 +266,23 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
               <p className="flex items-start gap-2 font-bold">
                 <TriangleAlert className="mt-0.5 size-5 shrink-0" />
                 {inProgress.mode === 'FULL'
-                  ? 'Bạn đang làm dở bài làm cả đề'
-                  : `Bạn đang làm dở bài luyện Part ${inProgressSection?.part ?? ''}`}
+                  ? t('Bạn đang làm dở bài làm cả đề')
+                  : t('Bạn đang làm dở bài luyện Part {{part}}', {
+                      part: inProgressSection?.part ?? '',
+                    })}
               </p>
               <p className="mt-1 text-sm">
-                {inProgress.remainingSeconds !== null
-                  ? `Còn ${formatClock(inProgress.remainingSeconds)}. `
-                  : ''}
-                Hãy làm tiếp, hoặc hủy bài đó để bắt đầu bài khác.
+                {t('{{value}}Hãy làm tiếp, hoặc hủy bài đó để bắt đầu bài khác.', {
+                  value:
+                    inProgress.remainingSeconds !== null
+                      ? `${t('Còn {{remainingSeconds}}.', { remainingSeconds: formatClock(inProgress.remainingSeconds) })} `
+                      : '',
+                })}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <ButtonLink to={attemptPath(inProgress.id)} className="h-9 w-auto px-4">
                   <CirclePlay />
-                  Làm tiếp
+                  {t('Làm tiếp')}
                 </ButtonLink>
                 <Button
                   type="button"
@@ -269,7 +291,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
                   className="h-9 rounded-xl bg-card px-4 font-semibold"
                 >
                   <Trash2 />
-                  Hủy bài đó
+                  {t('Hủy bài đó')}
                 </Button>
               </div>
             </section>
@@ -280,29 +302,35 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
               <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary">
                 <Clock className="size-4" />
               </span>
-              Làm cả đề
+              {t('Làm cả đề')}
             </h2>
             <p className="mt-4 text-xs font-semibold tracking-wider text-subtle uppercase">
-              Thời gian làm bài
+              {t('Thời gian làm bài')}
             </p>
             <p className="text-4xl font-bold text-foreground">
-              {exam.durationMinutes} <span className="text-xl font-semibold">phút</span>
+              {exam.durationMinutes} <span className="text-xl font-semibold">{t('phút')}</span>
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              Đồng hồ tính ở máy chủ: tải lại trang hay mất mạng vẫn đúng giờ. Hết giờ hệ thống tự
-              nộp bài.
+              {t(
+                'Đồng hồ tính ở máy chủ: tải lại trang hay mất mạng vẫn đúng giờ. Hết giờ hệ thống tự nộp bài.',
+              )}
             </p>
 
             <div className="mt-4 rounded-2xl bg-surface-low px-4 py-3 text-sm">
               {exam.maxAttempts === null ? (
-                <p className="text-foreground">Không giới hạn số lượt làm cả đề</p>
+                <p className="text-foreground">{t('Không giới hạn số lượt làm cả đề')}</p>
               ) : (
                 <>
                   <p className="flex justify-between gap-2 text-foreground">
                     <span>
-                      Đã làm {exam.attemptsUsed}/{exam.maxAttempts} lượt
+                      {t('Đã làm {{attemptsUsed}}/{{maxAttempts}} lượt', {
+                        attemptsUsed: exam.attemptsUsed,
+                        maxAttempts: exam.maxAttempts,
+                      })}
                     </span>
-                    <span className="font-semibold text-brand">Còn {exam.attemptsLeft} lượt</span>
+                    <span className="font-semibold text-brand">
+                      {t('Còn')} {exam.attemptsLeft} {t('lượt', { context: 'attempt' })}
+                    </span>
                   </p>
                   <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
                     <div
@@ -317,7 +345,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
             {inProgress?.mode === 'FULL' ? (
               <ButtonLink to={attemptPath(inProgress.id)} className="mt-4 h-11">
                 <CirclePlay />
-                Làm tiếp bài làm cả đề
+                {t('Làm tiếp bài làm cả đề')}
               </ButtonLink>
             ) : (
               <Button
@@ -328,10 +356,10 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
               >
                 {busyFor({ mode: 'FULL' }) ? <Loader2 className="animate-spin" /> : <Rocket />}
                 {!canStart
-                  ? 'Bạn không có quyền làm bài mới'
+                  ? t('Bạn không có quyền làm bài mới')
                   : canStartFull
-                    ? 'Bắt đầu làm cả đề'
-                    : 'Đã hết lượt làm cả đề'}
+                    ? t('Bắt đầu làm cả đề')
+                    : t('Đã hết lượt làm cả đề')}
               </Button>
             )}
             <Link
@@ -339,7 +367,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
               className="mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-primary hover:text-brand"
             >
               <History className="size-4" />
-              Lịch sử làm đề này
+              {t('Lịch sử làm đề này')}
             </Link>
           </section>
 
@@ -348,13 +376,13 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
               <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary">
                 <ShieldCheck className="size-4" />
               </span>
-              Lưu ý
+              {t('Lưu ý')}
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               {NOTES.map((note) => (
-                <li key={note} className="flex gap-2">
+                <li key={String(note)} className="flex gap-2">
                   <CircleCheck className="mt-0.5 size-4 shrink-0 text-success" />
-                  {note}
+                  {t(note)}
                 </li>
               ))}
             </ul>
@@ -366,8 +394,10 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
         open={confirmCancel}
         onOpenChange={setConfirmCancel}
         busy={cancelling}
-        title="Hủy bài đang làm dở?"
-        description="Bài bị hủy không tính vào số lượt và không chấm điểm. Bạn có thể bắt đầu bài mới ngay sau đó."
+        title={t('Hủy bài đang làm dở?')}
+        description={t(
+          'Bài bị hủy không tính vào số lượt và không chấm điểm. Bạn có thể bắt đầu bài mới ngay sau đó.',
+        )}
         footer={
           <>
             <Button
@@ -377,7 +407,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
               onClick={() => setConfirmCancel(false)}
               className="h-11 rounded-xl px-4"
             >
-              Giữ lại
+              {t('Giữ lại')}
             </Button>
             <Button
               type="button"
@@ -386,15 +416,18 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
               className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
             >
               <Trash2 />
-              {cancelling ? 'Đang hủy…' : 'Hủy bài'}
+              {cancelling ? t('Đang hủy…') : t('Hủy bài')}
             </Button>
           </>
         }
       >
         <p className="text-sm text-muted-foreground">
           {inProgress?.mode === 'FULL'
-            ? 'Bài làm cả đề'
-            : `Bài luyện Part ${inProgressSection?.part ?? ''} · ${inProgressSection?.name ?? ''}`}
+            ? t('Bài làm cả đề')
+            : t('Bài luyện Part {{part}} · {{name}}', {
+                part: inProgressSection?.part ?? '',
+                name: inProgressSection?.name ?? '',
+              })}
         </p>
       </AppDialog>
 

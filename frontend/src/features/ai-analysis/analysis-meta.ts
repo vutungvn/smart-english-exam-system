@@ -11,6 +11,8 @@ import type {
 } from '@/api/generated';
 import { SKILL_META } from '@/features/dashboard/skill-meta';
 import { formatPercent } from '@/features/progress/progress-meta';
+import { msg, t, type Msg } from '@/i18n';
+import { localDateTimeFormat } from '@/i18n/format';
 
 export const ANALYSIS_PATH = '/app/ai-analysis';
 
@@ -82,15 +84,15 @@ export interface AnalyzeAction {
   disabled: boolean;
 }
 
-const ACTION_LABEL: Record<AnalyzeActionKind, string> = {
-  HIDDEN: '',
-  PENDING: 'Đang phân tích…',
-  NOT_ENOUGH_DATA: 'Phân tích năng lực',
-  NO_QUOTA: 'Phân tích năng lực',
-  FIRST: 'Phân tích năng lực',
-  UP_TO_DATE: 'Phân tích lại',
-  RETRY_AI: 'Thử lại với AI',
-  STATS_CHANGED: 'Phân tích lại',
+const ACTION_LABEL: Record<AnalyzeActionKind, Msg> = {
+  HIDDEN: msg(''),
+  PENDING: msg('Đang phân tích…'),
+  NOT_ENOUGH_DATA: msg('Phân tích năng lực'),
+  NO_QUOTA: msg('Phân tích năng lực'),
+  FIRST: msg('Phân tích năng lực'),
+  UP_TO_DATE: msg('Phân tích lại'),
+  RETRY_AI: msg('Thử lại với AI'),
+  STATS_CHANGED: msg('Phân tích lại'),
 };
 
 /**
@@ -105,7 +107,7 @@ export function analyzeAction(input: {
   const { canCreate, latest, enoughData } = input;
   const make = (kind: AnalyzeActionKind, disabled = false): AnalyzeAction => ({
     kind,
-    label: ACTION_LABEL[kind],
+    label: t(ACTION_LABEL[kind]),
     disabled,
   });
   if (!canCreate) return make('HIDDEN', true);
@@ -127,17 +129,19 @@ export function analyzeAction(input: {
 // Nguồn nội dung
 // ---------------------------------------------------------------
 
-export const FALLBACK_LABEL: Record<AiAnalysisFallback, string> = {
-  AI_ERROR: 'AI đang bận hoặc trả lời chưa đúng mẫu',
-  AI_BUDGET_EXHAUSTED: 'Hệ thống tạm hết lượt AI hôm nay',
-  USER_QUOTA_EXCEEDED: 'Bạn đã hết lượt phân tích bằng AI hôm nay',
+export const FALLBACK_LABEL: Record<AiAnalysisFallback, Msg> = {
+  AI_ERROR: msg('AI đang bận hoặc trả lời chưa đúng mẫu'),
+  AI_BUDGET_EXHAUSTED: msg('Hệ thống tạm hết lượt AI hôm nay'),
+  USER_QUOTA_EXCEEDED: msg('Bạn đã hết lượt phân tích bằng AI hôm nay'),
 };
 
 /** "Nhận xét bởi AI" hoặc "Lời khuyên theo quy tắc · <lý do>" */
 export function sourceLabel(analysis: Pick<AiAnalysisView, 'source' | 'fallbackReason'>): string {
-  if (analysis.source === 'AI') return 'Nhận xét bởi AI';
+  if (analysis.source === 'AI') return t('Nhận xét bởi AI');
   const reason = analysis.fallbackReason ? FALLBACK_LABEL[analysis.fallbackReason] : null;
-  return reason ? `Lời khuyên theo quy tắc · ${reason}` : 'Lời khuyên theo quy tắc';
+  return reason
+    ? t('Lời khuyên theo quy tắc · {{reason}}', { reason: t(reason) })
+    : t('Lời khuyên theo quy tắc');
 }
 
 // ---------------------------------------------------------------
@@ -151,6 +155,7 @@ export interface RadarPoint {
   value: number | null;
   /** "Chưa làm", "Ít dữ liệu" hoặc null */
   note: string | null;
+  lowData: boolean;
 }
 
 export function radarPoints(skills: readonly AbilitySkill[]): RadarPoint[] {
@@ -159,21 +164,30 @@ export function radarPoints(skills: readonly AbilitySkill[]): RadarPoint[] {
     label: SKILL_META[skill.skill].label,
     value: skill.dataStatus === 'NONE' ? null : skill.rate,
     note:
-      skill.dataStatus === 'NONE' ? 'Chưa làm' : skill.dataStatus === 'LOW' ? 'Ít dữ liệu' : null,
+      skill.dataStatus === 'NONE'
+        ? t('Chưa làm')
+        : skill.dataStatus === 'LOW'
+          ? t('Ít dữ liệu')
+          : null,
+    lowData: skill.dataStatus === 'LOW',
   }));
 }
 
 /** "Đúng 62.5%" (trắc nghiệm) hoặc "Đạt 40% điểm" (Speaking/Writing) */
 export function rateText(skill: Skill, rate: number | null): string {
-  return isChoiceSkill(skill) ? `Đúng ${formatPercent(rate)}` : `Đạt ${formatPercent(rate)} điểm`;
+  return isChoiceSkill(skill)
+    ? t('Đúng {{rate}}', { rate: formatPercent(rate) })
+    : t('Đạt {{rate}} điểm', { rate: formatPercent(rate) });
 }
 
 /** "tăng 12 điểm %" khi có xu hướng rõ; null khi ổn định hoặc thiếu mẫu */
 export function trendText(trend: AbilityTrend): string | null {
   if (trend.delta === null) return null;
   const delta = formatPercent(Math.abs(trend.delta)).replace('%', '');
-  if (trend.direction === 'IMPROVING') return `tăng ${delta} điểm % trong 30 ngày gần đây`;
-  if (trend.direction === 'DECLINING') return `giảm ${delta} điểm % trong 30 ngày gần đây`;
+  if (trend.direction === 'IMPROVING')
+    return t('tăng {{delta}} điểm % trong 30 ngày gần đây', { delta });
+  if (trend.direction === 'DECLINING')
+    return t('giảm {{delta}} điểm % trong 30 ngày gần đây', { delta });
   return null;
 }
 
@@ -184,16 +198,16 @@ export function trendText(trend: AbilityTrend): string | null {
 /** "Reading · Part 5, 6", "Writing · Part 3" hoặc "Speaking · Tiêu chí" */
 export function itemScope(item: Pick<AbilityItemView, 'kind' | 'skill' | 'part' | 'parts'>) {
   const skill = SKILL_META[item.skill].label;
-  if (item.kind === 'CRITERION') return `${skill} · Tiêu chí`;
+  if (item.kind === 'CRITERION') return t('{{skill}} · Tiêu chí', { skill });
   const parts = item.kind === 'OPEN_PART' && item.part !== null ? [item.part] : item.parts;
   return parts.length ? `${skill} · Part ${parts.join(', ')}` : skill;
 }
 
-export const ASSESSMENT_LABEL: Record<AbilityAssessment, { label: string; tone: string }> = {
-  WEAK: { label: 'Yếu', tone: 'bg-danger-soft text-destructive' },
-  STRONG: { label: 'Mạnh', tone: 'bg-success-soft text-success' },
-  OK: { label: 'Ổn', tone: 'bg-background text-muted-foreground' },
-  INSUFFICIENT_DATA: { label: 'Chưa đủ mẫu', tone: 'bg-background text-subtle' },
+export const ASSESSMENT_LABEL: Record<AbilityAssessment, { label: Msg; tone: string }> = {
+  WEAK: { label: msg('Yếu'), tone: 'bg-danger-soft text-destructive' },
+  STRONG: { label: msg('Mạnh'), tone: 'bg-success-soft text-success' },
+  OK: { label: msg('Ổn'), tone: 'bg-background text-muted-foreground' },
+  INSUFFICIENT_DATA: { label: msg('Chưa đủ mẫu'), tone: 'bg-background text-subtle' },
 };
 
 // ---------------------------------------------------------------
@@ -225,14 +239,14 @@ export function firstSentence(text: string, max = 200): string {
 // Thời gian (giờ Việt Nam)
 // ---------------------------------------------------------------
 
-const timeFormat = new Intl.DateTimeFormat('vi-VN', {
+const timeFormat = localDateTimeFormat({
   hour: '2-digit',
   minute: '2-digit',
   hourCycle: 'h23',
   timeZone: 'Asia/Ho_Chi_Minh',
 });
 
-const dateTimeFormat = new Intl.DateTimeFormat('vi-VN', {
+const dateTimeFormat = localDateTimeFormat({
   day: '2-digit',
   month: '2-digit',
   year: 'numeric',

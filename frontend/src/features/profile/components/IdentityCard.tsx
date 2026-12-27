@@ -5,9 +5,11 @@ import { GoogleIcon } from '@/components/icons/GoogleIcon';
 import { ROLE_LABELS } from '@/lib/user-display';
 import { formatDate, formatDateTime } from '../format';
 import { AvatarEditor } from './AvatarEditor';
+import { useTranslation } from '@/i18n';
 
 // Thẻ danh tính: dải gradient thương hiệu, avatar (bấm để đổi ảnh) đè lên mép dưới dải
 export function IdentityCard({ profile }: { profile: MeProfile }) {
+  const { t } = useTranslation();
   return (
     <section className="overflow-hidden surface-card">
       <div className="relative h-24 overflow-hidden bg-linear-to-br from-brand to-brand-deep">
@@ -22,18 +24,18 @@ export function IdentityCard({ profile }: { profile: MeProfile }) {
           {profile.emailVerifiedAt && (
             <span className="inline-flex items-center gap-1 rounded-full bg-skill-listening/12 px-2 py-0.5 text-xs font-semibold text-success">
               <Check className="size-3" />
-              Đã xác minh
+              {t('Đã xác minh')}
             </span>
           )}
         </p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-brand">
-            {ROLE_LABELS[profile.role]}
+            {t(ROLE_LABELS[profile.role])}
           </span>
           {profile.googleLinked && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground">
               <GoogleIcon className="size-3.5" />
-              Đã liên kết Google
+              {t('Đã liên kết Google')}
             </span>
           )}
         </div>
@@ -41,12 +43,12 @@ export function IdentityCard({ profile }: { profile: MeProfile }) {
         <ul className="mt-5 w-full space-y-2 border-t border-border pt-5 text-left text-sm text-muted-foreground">
           <li className="flex items-center gap-2">
             <CalendarDays className="size-4 shrink-0" />
-            Tham gia từ{' '}
+            {t('Tham gia từ')}{' '}
             <span className="font-semibold text-foreground">{formatDate(profile.createdAt)}</span>
           </li>
           <li className="flex items-center gap-2">
             <Clock className="size-4 shrink-0" />
-            Đăng nhập gần nhất{' '}
+            {t('Đăng nhập gần nhất')}{' '}
             <span className="font-semibold text-foreground">
               {profile.lastLoginAt ? formatDateTime(profile.lastLoginAt) : '—'}
             </span>

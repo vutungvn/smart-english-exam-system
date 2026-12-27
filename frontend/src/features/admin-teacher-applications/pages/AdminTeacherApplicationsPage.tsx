@@ -10,9 +10,11 @@ import { EmptyState, ErrorState } from '@/features/question-bank/components/List
 import { ApplicationTable, ApplicationTableSkeleton } from '../components/ApplicationTable';
 import { PAGE_SIZES, toListArg, useApplicationFilters } from '../hooks/use-application-filters';
 import { QUEUE_OPTIONS } from '../labels';
+import { useTranslation } from '@/i18n';
 
 // Trang Duyệt giáo viên `/admin/teacher-applications`: hàng chờ duyệt và các hồ sơ đã xét
 export function AdminTeacherApplicationsPage() {
+  const { t } = useTranslation();
   const { filters, update } = useApplicationFilters();
   const { data, error, isLoading, isFetching, refetch } = useListTeacherApplicationsQuery(
     toListArg(filters),
@@ -34,16 +36,18 @@ export function AdminTeacherApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      <title>Duyệt giáo viên – Smart English Exam</title>
+      <title>{t('Duyệt giáo viên – Smart English Exam')}</title>
       <PageHeader
-        title="Duyệt giáo viên"
-        description="Xem hồ sơ giáo viên tự đăng ký, duyệt để mở khu giáo viên hoặc từ chối kèm lý do."
+        title={t('Duyệt giáo viên')}
+        description={t(
+          'Xem hồ sơ giáo viên tự đăng ký, duyệt để mở khu giáo viên hoặc từ chối kèm lý do.',
+        )}
       />
 
-      <section aria-label="Bộ lọc hồ sơ" className="surface-card p-4 sm:p-5">
+      <section aria-label={t('Bộ lọc hồ sơ')} className="surface-card p-4 sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
           <SegmentedControl
-            label="Danh sách"
+            label={t('Danh sách')}
             value={filters.queue}
             onChange={(queue) => update({ queue: queue ?? 'PENDING' })}
             options={QUEUE_OPTIONS.map((option) => ({
@@ -51,13 +55,13 @@ export function AdminTeacherApplicationsPage() {
               label:
                 option.value === 'PENDING' && pendingTotal ? (
                   <span className="inline-flex items-center gap-1.5">
-                    {option.label}
+                    {t(option.label)}
                     <span className="rounded-full bg-primary px-1.5 text-[11px] leading-4.5 font-bold text-white tabular-nums">
                       {pendingTotal}
                     </span>
                   </span>
                 ) : (
-                  option.label
+                  t(option.label)
                 ),
             }))}
             className="flex lg:w-72"
@@ -65,13 +69,13 @@ export function AdminTeacherApplicationsPage() {
           <SearchInput
             value={filters.q}
             onSearch={(q) => update({ q })}
-            placeholder="Tìm theo họ tên hoặc email giáo viên…"
+            placeholder={t('Tìm theo họ tên hoặc email giáo viên…')}
             className="lg:flex-1"
           />
         </div>
       </section>
 
-      <section aria-label="Danh sách hồ sơ" className="overflow-hidden surface-card">
+      <section aria-label={t('Danh sách hồ sơ')} className="overflow-hidden surface-card">
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-foreground">
             {pending ? (
@@ -79,18 +83,18 @@ export function AdminTeacherApplicationsPage() {
             ) : (
               <ClipboardCheck className="size-5 text-primary" />
             )}
-            {pending ? 'Hồ sơ chờ duyệt' : 'Hồ sơ đã xét'}
+            {pending ? t('Hồ sơ chờ duyệt') : t('Hồ sơ đã xét')}
           </h2>
           {meta && (
             <span className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">{meta.total}</span> hồ sơ
+              <span className="font-semibold text-foreground">{meta.total}</span> {t('hồ sơ')}
             </span>
           )}
         </div>
 
         {pending && (
           <p className="border-b border-border bg-surface-low px-5 py-2.5 text-xs text-muted-foreground">
-            Hồ sơ gửi sớm nhất ở trên cùng. Giáo viên chưa xác minh email chưa hiện ở đây.
+            {t('Hồ sơ gửi sớm nhất ở trên cùng. Giáo viên chưa xác minh email chưa hiện ở đây.')}
           </p>
         )}
 
@@ -101,28 +105,30 @@ export function AdminTeacherApplicationsPage() {
         ) : applications.length === 0 ? (
           filters.q ? (
             <EmptyState
-              title="Không có hồ sơ phù hợp"
-              description="Thử đổi từ khóa tìm kiếm hoặc chuyển sang danh sách còn lại."
+              title={t('Không có hồ sơ phù hợp')}
+              description={t('Thử đổi từ khóa tìm kiếm hoặc chuyển sang danh sách còn lại.')}
             >
               <button
                 type="button"
                 onClick={() => update({ q: undefined })}
                 className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
-                Xóa từ khóa
+                {t('Xóa từ khóa')}
               </button>
             </EmptyState>
           ) : pending ? (
             <EmptyState
               icon={Inbox}
-              title="Không có hồ sơ nào đang chờ duyệt"
-              description="Khi giáo viên đăng ký và xác minh email, hồ sơ sẽ hiện ở đây và bạn nhận được thông báo."
+              title={t('Không có hồ sơ nào đang chờ duyệt')}
+              description={t(
+                'Khi giáo viên đăng ký và xác minh email, hồ sơ sẽ hiện ở đây và bạn nhận được thông báo.',
+              )}
             />
           ) : (
             <EmptyState
               icon={ClipboardCheck}
-              title="Chưa xét hồ sơ nào"
-              description="Hồ sơ đã duyệt hoặc đã từ chối sẽ hiện ở đây."
+              title={t('Chưa xét hồ sơ nào')}
+              description={t('Hồ sơ đã duyệt hoặc đã từ chối sẽ hiện ở đây.')}
             />
           )
         ) : (

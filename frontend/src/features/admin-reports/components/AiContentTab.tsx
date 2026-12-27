@@ -39,11 +39,12 @@ import {
   ReportCard,
   type Column,
 } from './ReportUi';
+import { msg, useTranslation } from '@/i18n';
 
 const GRADING_COLUMNS: Column<AiGradingPart>[] = [
   {
     key: 'part',
-    header: 'Part',
+    header: msg('Part'),
     className: 'max-w-60',
     cell: (row) => (
       <span className="font-semibold text-foreground">{partName(row.skill, row.part)}</span>
@@ -51,13 +52,13 @@ const GRADING_COLUMNS: Column<AiGradingPart>[] = [
   },
   {
     key: 'assessed',
-    header: 'AI nhận chấm',
+    header: msg('AI nhận chấm'),
     numeric: true,
     cell: (row) => formatNumber(row.assessed),
   },
   {
     key: 'status',
-    header: 'Xong / chờ / lỗi',
+    header: msg('Xong / chờ / lỗi'),
     numeric: true,
     cell: (row) => (
       <>
@@ -67,24 +68,29 @@ const GRADING_COLUMNS: Column<AiGradingPart>[] = [
       </>
     ),
   },
-  { key: 'failure', header: 'Tỉ lệ lỗi', numeric: true, cell: (row) => formatPct(row.failureRate) },
+  {
+    key: 'failure',
+    header: msg('Tỉ lệ lỗi'),
+    numeric: true,
+    cell: (row) => formatPct(row.failureRate),
+  },
   {
     key: 'regrade',
-    header: 'Chấm lại / phúc khảo',
+    header: msg('Chấm lại / phúc khảo'),
     numeric: true,
     cell: (row) => `${row.regrades} / ${row.reviewRequests}`,
   },
-  { key: 'teacher', header: 'GV chấm đè', numeric: true, cell: (row) => row.teacherGraded },
+  { key: 'teacher', header: msg('GV chấm đè'), numeric: true, cell: (row) => row.teacherGraded },
   {
     key: 'aiMean',
-    header: 'Điểm AI TB',
+    header: msg('Điểm AI TB'),
     numeric: true,
     cell: (row) => formatPct(row.aiMeanPercent),
   },
-  { key: 'pairs', header: 'Cặp đối chiếu', numeric: true, cell: (row) => row.blindPairs },
+  { key: 'pairs', header: msg('Cặp đối chiếu'), numeric: true, cell: (row) => row.blindPairs },
   {
     key: 'mae',
-    header: 'Độ lệch TB',
+    header: msg('Độ lệch TB'),
     numeric: true,
     cell: (row) => (
       <span className="font-semibold text-foreground">{formatPct(row.maePercent)}</span>
@@ -92,13 +98,13 @@ const GRADING_COLUMNS: Column<AiGradingPart>[] = [
   },
   {
     key: 'bias',
-    header: 'AI cao/thấp hơn',
+    header: msg('AI cao/thấp hơn'),
     numeric: true,
     cell: (row) => formatSignedPct(row.biasPercent),
   },
   {
     key: 'within',
-    header: 'Lệch ≤ 1 điểm',
+    header: msg('Lệch ≤ 1 điểm'),
     numeric: true,
     cell: (row) => formatPct(row.withinOneRate),
   },
@@ -107,31 +113,31 @@ const GRADING_COLUMNS: Column<AiGradingPart>[] = [
 const EXPLANATION_COLUMNS: Column<AiExplanationPart>[] = [
   {
     key: 'part',
-    header: 'Part',
+    header: msg('Part'),
     cell: (row) => (
       <span className="font-semibold text-foreground">{partName(row.skill, row.part)}</span>
     ),
   },
   {
     key: 'questions',
-    header: 'Câu đang dùng',
+    header: msg('Câu đang dùng'),
     numeric: true,
     cell: (row) => formatNumber(row.questions),
   },
   {
     key: 'with',
-    header: 'Đã có giải thích',
+    header: msg('Đã có giải thích'),
     numeric: true,
     cell: (row) => formatNumber(row.withExplanation),
   },
   {
     key: 'coverage',
-    header: 'Độ phủ',
+    header: msg('Độ phủ'),
     cell: (row) => <PercentBar value={row.coverage} tone="bg-primary" />,
   },
   {
     key: 'generated',
-    header: 'Sinh mới trong kỳ',
+    header: msg('Sinh mới trong kỳ'),
     numeric: true,
     cell: (row) => formatNumber(row.generatedInRange),
   },
@@ -146,10 +152,11 @@ interface AiContentTabProps {
  * lệch bao nhiêu so với giáo viên. Lượt gọi, token, chi phí ở trang Thống kê AI
  */
 export function AiContentTab({ arg }: AiContentTabProps) {
+  const { t } = useTranslation();
   const report = useGetAiContentReportQuery(arg);
   const [table, setTable] = useState<AiContentTable>('grading');
   const [exportReport, { isLoading: exporting }] = useExportAiContentMutation();
-  const feedback = useExportFeedback('báo cáo nội dung AI');
+  const feedback = useExportFeedback(t('báo cáo nội dung AI'));
 
   const stats = report.data?.data;
 
@@ -168,7 +175,7 @@ export function AiContentTab({ arg }: AiContentTabProps) {
     return (
       <section className="surface-card">
         <ErrorState
-          message={report.error ? toApiError(report.error).message : 'Không tải được số liệu'}
+          message={report.error ? toApiError(report.error).message : t('Không tải được số liệu')}
           onRetry={() => void report.refetch()}
         />
       </section>
@@ -189,9 +196,9 @@ export function AiContentTab({ arg }: AiContentTabProps) {
       <p className="flex items-start gap-2 rounded-2xl border border-border bg-surface-low px-4 py-3 text-sm text-foreground">
         <Info className="mt-0.5 size-4 shrink-0 text-primary" />
         <span>
-          Báo cáo đo chất lượng nội dung AI tạo ra. Lượt gọi, token và hạn mức xem ở trang{' '}
+          {t('Báo cáo đo chất lượng nội dung AI tạo ra. Lượt gọi, token và hạn mức xem ở trang')}{' '}
           <Link to="/admin/ai-usage" className="font-semibold text-primary hover:text-brand">
-            Thống kê AI
+            {t('Thống kê AI')}
           </Link>
           .
         </span>
@@ -199,46 +206,62 @@ export function AiContentTab({ arg }: AiContentTabProps) {
 
       <div className={KPI_GRID}>
         <KpiTile
-          label="Độ phủ giải thích AI"
+          label={t('Độ phủ giải thích AI')}
           value={formatPct(explanation.coverage)}
-          hint={`${formatNumber(explanation.withExplanation)} / ${formatNumber(explanation.questions)} câu trắc nghiệm · ${formatNumber(explanation.generatedInRange)} sinh mới trong kỳ`}
+          hint={t(
+            '{{withExplanation}} / {{questions}} câu trắc nghiệm · {{generatedInRange}} sinh mới trong kỳ',
+            {
+              withExplanation: formatNumber(explanation.withExplanation),
+              questions: formatNumber(explanation.questions),
+              generatedInRange: formatNumber(explanation.generatedInRange),
+            },
+          )}
           icon={BookOpenText}
         />
         <KpiTile
-          label="Câu Speaking/Writing AI chấm"
+          label={t('Câu Speaking/Writing AI chấm')}
           value={formatNumber(grading.assessed)}
-          hint={`${formatNumber(grading.done)} xong · ${formatNumber(grading.pending)} đang chờ`}
+          hint={t('{{done}} xong · {{pending}} đang chờ', {
+            done: formatNumber(grading.done),
+            pending: formatNumber(grading.pending),
+          })}
           icon={Sparkles}
           tone="bg-skill-speaking-soft text-skill-speaking-ink"
         />
         <KpiTile
-          label="Tỉ lệ AI chấm lỗi"
+          label={t('Tỉ lệ AI chấm lỗi')}
           value={formatPct(grading.failureRate)}
-          hint={`${formatNumber(grading.failed)} câu lỗi sau khi đã thử lại`}
+          hint={t('{{failed}} câu lỗi sau khi đã thử lại', {
+            failed: formatNumber(grading.failed),
+          })}
           icon={CircleAlert}
           tone="bg-danger-soft text-on-danger-soft"
         />
         <KpiTile
-          label="Chấm lại / phúc khảo"
+          label={t('Chấm lại / phúc khảo')}
           value={`${formatNumber(grading.regrades)} / ${formatNumber(grading.reviewRequests)}`}
-          hint="Học viên bấm chấm lại / gửi giáo viên phúc khảo"
+          hint={t('Học viên bấm chấm lại / gửi giáo viên phúc khảo')}
           icon={RefreshCcw}
           tone="bg-warning-soft text-on-warning-soft"
         />
         <KpiTile
-          label="Giáo viên chấm đè"
+          label={t('Giáo viên chấm đè')}
           value={formatNumber(grading.teacherGraded)}
-          hint={`${formatNumber(grading.blindPairs)} câu chấm đối chiếu (chưa thấy điểm AI)`}
+          hint={t('{{blindPairs}} câu chấm đối chiếu (chưa thấy điểm AI)', {
+            blindPairs: formatNumber(grading.blindPairs),
+          })}
           icon={UserCheck}
           tone="bg-success-soft text-success"
         />
         <KpiTile
-          label="Độ lệch AI so với giáo viên"
+          label={t('Độ lệch AI so với giáo viên')}
           value={formatPct(grading.maePercent)}
           hint={
             hasPairs
-              ? `% thang · có dấu ${formatSignedPct(grading.biasPercent)} (dương: AI chấm cao hơn)`
-              : 'Chưa có câu chấm đối chiếu trong kỳ'
+              ? t('% thang · có dấu {{biasPercent}} (dương: AI chấm cao hơn)', {
+                  biasPercent: formatSignedPct(grading.biasPercent),
+                })
+              : t('Chưa có câu chấm đối chiếu trong kỳ')
           }
           icon={Scale}
           tone="bg-accent text-brand-deep"
@@ -247,14 +270,16 @@ export function AiContentTab({ arg }: AiContentTabProps) {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <ReportCard
-          title="Kết quả AI chấm theo Part"
-          description="Số câu Speaking/Writing AI nhận chấm trong kỳ"
+          title={t('Kết quả AI chấm theo Part')}
+          description={t('Số câu Speaking/Writing AI nhận chấm trong kỳ')}
         >
           {stats.gradingByPart.length === 0 ? (
             <ChartEmpty
               icon={BarChart3}
-              title="Chưa có bài Speaking/Writing trong kỳ"
-              description="Học viên nộp bài Speaking/Writing thì AI chấm và số liệu hiện ở đây."
+              title={t('Chưa có bài Speaking/Writing trong kỳ')}
+              description={t(
+                'Học viên nộp bài Speaking/Writing thì AI chấm và số liệu hiện ở đây.',
+              )}
             />
           ) : (
             <GradingStatusChart rows={stats.gradingByPart} />
@@ -262,14 +287,16 @@ export function AiContentTab({ arg }: AiContentTabProps) {
         </ReportCard>
 
         <ReportCard
-          title="Điểm AI so với giáo viên"
-          description="Điểm TB (% thang) trên cùng các câu giáo viên chấm đối chiếu"
+          title={t('Điểm AI so với giáo viên')}
+          description={t('Điểm TB (% thang) trên cùng các câu giáo viên chấm đối chiếu')}
         >
           {!hasPairs ? (
             <ChartEmpty
               icon={Scale}
-              title="Chưa có câu chấm đối chiếu"
-              description="Giáo viên chấm đối chiếu ở trang Chấm bài (chấm khi chưa thấy điểm AI) để đo độ lệch."
+              title={t('Chưa có câu chấm đối chiếu')}
+              description={t(
+                'Giáo viên chấm đối chiếu ở trang Chấm bài (chấm khi chưa thấy điểm AI) để đo độ lệch.',
+              )}
             />
           ) : (
             <AgreementChart rows={stats.gradingByPart} />
@@ -278,16 +305,18 @@ export function AiContentTab({ arg }: AiContentTabProps) {
       </div>
 
       <ReportCard
-        title="Chi tiết theo Part"
+        title={t('Chi tiết theo Part')}
         description={
           table === 'grading'
-            ? 'Độ lệch, tỉ lệ lệch ≤ 1 điểm tính trên cặp chấm đối chiếu; % là phần trăm thang điểm của Part'
-            : 'Giải thích AI của câu trắc nghiệm đang dùng, dùng chung cho mọi học viên'
+            ? t(
+                'Độ lệch, tỉ lệ lệch ≤ 1 điểm tính trên cặp chấm đối chiếu; % là phần trăm thang điểm của Part',
+              )
+            : t('Giải thích AI của câu trắc nghiệm đang dùng, dùng chung cho mọi học viên')
         }
         actions={
           <ExportMenu
-            label="Xuất báo cáo"
-            note="Excel: tóm tắt và cả hai bảng. CSV: bảng đang xem."
+            label={t('Xuất báo cáo')}
+            note={t('Excel: tóm tắt và cả hai bảng. CSV: bảng đang xem.')}
             exporting={exporting}
             onExport={handleExport}
           />
@@ -296,12 +325,12 @@ export function AiContentTab({ arg }: AiContentTabProps) {
       >
         <div className="border-b border-border px-5 pb-4 sm:px-6">
           <SegmentedControl
-            label="Bảng"
+            label={t('Bảng')}
             value={table}
             onChange={(value) => value && setTable(value)}
             options={[
-              { value: 'grading', label: 'Chấm Speaking/Writing' },
-              { value: 'explanations', label: 'Giải thích đáp án' },
+              { value: 'grading', label: t('Chấm Speaking/Writing') },
+              { value: 'explanations', label: t('Giải thích đáp án') },
             ]}
             className="grid grid-cols-1 sm:flex sm:w-md"
           />
@@ -309,11 +338,11 @@ export function AiContentTab({ arg }: AiContentTabProps) {
         {table === 'grading' ? (
           stats.gradingByPart.length === 0 ? (
             <p className="px-5 py-8 text-center text-sm text-muted-foreground sm:px-6">
-              Chưa có câu Speaking/Writing nào được AI chấm trong kỳ này.
+              {t('Chưa có câu Speaking/Writing nào được AI chấm trong kỳ này.')}
             </p>
           ) : (
             <DataTable
-              caption="Kết quả AI chấm Speaking/Writing theo Part"
+              caption={t('Kết quả AI chấm Speaking/Writing theo Part')}
               columns={GRADING_COLUMNS}
               rows={stats.gradingByPart}
               rowKey={(row) => `${row.skill}-${row.part}`}
@@ -322,11 +351,11 @@ export function AiContentTab({ arg }: AiContentTabProps) {
           )
         ) : stats.explanationsByPart.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-muted-foreground sm:px-6">
-            Ngân hàng chưa có câu trắc nghiệm đang dùng.
+            {t('Ngân hàng chưa có câu trắc nghiệm đang dùng.')}
           </p>
         ) : (
           <DataTable
-            caption="Độ phủ giải thích AI theo Part"
+            caption={t('Độ phủ giải thích AI theo Part')}
             columns={EXPLANATION_COLUMNS}
             rows={stats.explanationsByPart}
             rowKey={(row) => `${row.skill}-${row.part}`}

@@ -1,9 +1,10 @@
 import type { RoleCode } from '@/api/generated';
+import { msg, type Msg } from '@/i18n';
 
-export const ROLE_LABELS: Record<RoleCode, string> = {
-  STUDENT: 'Học viên',
-  TEACHER: 'Giáo viên',
-  ADMIN: 'Quản trị viên',
+export const ROLE_LABELS: Record<RoleCode, Msg> = {
+  STUDENT: msg('Học viên'),
+  TEACHER: msg('Giáo viên'),
+  ADMIN: msg('Quản trị viên'),
 };
 
 // Chữ cái đầu của 2 từ cuối trong họ tên, dùng cho avatar: "Nguyễn Minh Anh" → "MA"

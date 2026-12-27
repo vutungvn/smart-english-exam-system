@@ -8,15 +8,17 @@ import { useAppDispatch, useAppSelector } from '@/hooks/hooks';
 import { parseTheme, saveTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { themeChanged } from '@/store/slice/theme-slice';
+import { msg, useTranslation } from '@/i18n';
 
 const THEMES = [
-  { value: 'light', label: 'Sáng', icon: Sun, available: true },
-  { value: 'dark', label: 'Tối', icon: Moon, available: true },
-  { value: 'system', label: 'Theo hệ thống', icon: Monitor, available: true },
+  { value: 'light', label: msg('Sáng'), icon: Sun, available: true },
+  { value: 'dark', label: msg('Tối'), icon: Moon, available: true },
+  { value: 'system', label: msg('Theo hệ thống'), icon: Monitor, available: true },
 ] satisfies PreferenceOption[];
 
 /** Nút chọn giao diện Sáng / Tối / Theo hệ thống, dùng ở mọi thanh trên */
 export function ThemeMenu({ className }: { className?: string }) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const preference = useAppSelector((state) => state.theme.preference);
   const { label, icon: Icon } = THEMES.find((theme) => theme.value === preference) ?? THEMES[0];
@@ -29,14 +31,14 @@ export function ThemeMenu({ className }: { className?: string }) {
 
   return (
     <PreferenceMenu
-      label="Giao diện"
+      label={t('Giao diện')}
       options={THEMES}
       value={preference}
       onChange={change}
       trigger={
         <button
           type="button"
-          aria-label={`Giao diện: ${label}`}
+          aria-label={t('Giao diện: {{label}}', { label: t(label) })}
           className={cn(preferenceTriggerClass, 'w-11 shrink-0', className)}
         >
           <Icon className="size-5" />

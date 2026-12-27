@@ -22,6 +22,7 @@ import { applyFieldErrors } from '@/lib/form-errors';
 import { cn } from '@/lib/utils';
 import { formatCount } from '../labels';
 import { ConfirmDialog } from './ConfirmDialog';
+import { translateMessage, useTranslation } from '@/i18n';
 
 const topicSchema = z
   .object({
@@ -69,6 +70,7 @@ export function TopicFormDialog({
   onClose,
   onDone,
 }: TopicFormDialogProps) {
+  const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
 
   return (
@@ -77,8 +79,10 @@ export function TopicFormDialog({
       onOpenChange={(open) => !open && onClose()}
       busy={busy}
       size="lg"
-      title={topic ? 'Sửa chủ đề' : 'Thêm chủ đề'}
-      description="Chủ đề phân loại câu hỏi và là đơn vị thống kê điểm mạnh, điểm yếu của học viên."
+      title={topic ? t('Sửa chủ đề') : t('Thêm chủ đề')}
+      description={t(
+        'Chủ đề phân loại câu hỏi và là đơn vị thống kê điểm mạnh, điểm yếu của học viên.',
+      )}
       footer={
         <>
           <Button
@@ -88,11 +92,11 @@ export function TopicFormDialog({
             disabled={busy}
             onClick={onClose}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <SubmitButton form="topic-form" loading={busy} className="h-11 w-auto px-5 text-sm">
             {!busy && <Save />}
-            {topic ? 'Lưu thay đổi' : 'Thêm chủ đề'}
+            {topic ? t('Lưu thay đổi') : t('Thêm chủ đề')}
           </SubmitButton>
         </>
       }
@@ -125,6 +129,7 @@ function TopicForm({
   onBusy: (busy: boolean) => void;
   onDone: (message: string) => void;
 }) {
+  const { t } = useTranslation();
   const [createTopic] = useCreateTopicMutation();
   const [updateTopic] = useUpdateTopicMutation();
   const [conflict, setConflict] = useState(false);
@@ -161,10 +166,10 @@ function TopicForm({
           topicId: topic.id,
           updateTopicDto: { ...body, updatedAt: topic.updatedAt },
         }).unwrap();
-        onDone(`Đã lưu chủ đề "${body.name}"`);
+        onDone(t('Đã lưu chủ đề "{{name}}"', { name: body.name }));
       } else {
         await createTopic({ id: subjectId, createTopicDto: body }).unwrap();
-        onDone(`Đã thêm chủ đề "${body.name}"`);
+        onDone(t('Đã thêm chủ đề "{{name}}"', { name: body.name }));
       }
     } catch (cause) {
       const apiError = toApiError(cause);
@@ -184,22 +189,26 @@ function TopicForm({
   return (
     <form id="topic-form" noValidate onSubmit={handleSubmit(submit)} className="space-y-5">
       {conflict && (
-        <FormAlert message="Chủ đề vừa được sửa ở nơi khác. Đóng hộp thoại rồi mở lại để sửa trên bản mới nhất." />
+        <FormAlert
+          message={t(
+            'Chủ đề vừa được sửa ở nơi khác. Đóng hộp thoại rồi mở lại để sửa trên bản mới nhất.',
+          )}
+        />
       )}
       {errors.root?.server && <FormAlert message={errors.root.server.message ?? ''} />}
       {topic && inUse > 0 && (
         <p className="rounded-2xl bg-accent px-4 py-3 text-sm text-foreground">
-          Chủ đề đang có <strong>{formatCount(topic.questionCount)}</strong> câu hỏi,{' '}
-          <strong>{formatCount(topic.groupCount)}</strong> nhóm câu: không đổi được kỹ năng, không
-          bỏ được Part còn câu hỏi dùng.
+          {t('Chủ đề đang có')} <strong>{formatCount(topic.questionCount)}</strong> {t('câu hỏi,')}{' '}
+          <strong>{formatCount(topic.groupCount)}</strong>{' '}
+          {t('nhóm câu: không đổi được kỹ năng, không bỏ được Part còn câu hỏi dùng.')}
         </p>
       )}
 
-      <FormField id="topic-name" label="Tên chủ đề" required error={errors.name?.message}>
+      <FormField id="topic-name" label={t('Tên chủ đề')} required error={errors.name?.message}>
         <input
           id="topic-name"
           autoComplete="off"
-          placeholder="Ví dụ: P5/P6 – Câu điều kiện"
+          placeholder={t('Ví dụ: P5/P6 – Câu điều kiện')}
           aria-invalid={!!errors.name}
           className={inputClass}
           {...register('name')}
@@ -208,17 +217,19 @@ function TopicForm({
       {renamed && (
         <p className="-mt-3 flex items-start gap-2 text-xs text-on-warning-soft">
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-          Tệp nhập câu hỏi ghi chủ đề bằng tên: các tệp đã soạn theo tên cũ sẽ báo lỗi khi nhập.
+          {t(
+            'Tệp nhập câu hỏi ghi chủ đề bằng tên: các tệp đã soạn theo tên cũ sẽ báo lỗi khi nhập.',
+          )}
         </p>
       )}
 
       <div className="space-y-1.5">
         <span className="text-xs font-semibold text-foreground">
-          Kỹ năng <span className="text-destructive">*</span>
+          {t('Kỹ năng')} <span className="text-destructive">*</span>
         </span>
         <div
           role="radiogroup"
-          aria-label="Kỹ năng"
+          aria-label={t('Kỹ năng')}
           className="grid grid-cols-2 gap-2 sm:grid-cols-4"
         >
           {SKILLS.map((value) => {
@@ -232,7 +243,7 @@ function TopicForm({
                 role="radio"
                 aria-checked={skill === value}
                 disabled={locked}
-                title={locked ? 'Chủ đề đang có câu hỏi, không đổi được kỹ năng' : undefined}
+                title={locked ? t('Chủ đề đang có câu hỏi, không đổi được kỹ năng') : undefined}
                 onClick={() => {
                   setValue('skill', value, { shouldDirty: true });
                   // Part của kỹ năng cũ không dùng được cho kỹ năng mới
@@ -259,7 +270,7 @@ function TopicForm({
         render={({ field }) => (
           <fieldset className="space-y-1.5">
             <legend className="text-xs font-semibold text-foreground">
-              Part dùng được <span className="text-destructive">*</span>
+              {t('Part dùng được')} <span className="text-destructive">*</span>
             </legend>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {partRules.map((rule) => {
@@ -296,17 +307,17 @@ function TopicForm({
             </div>
             {errors.parts && (
               <p role="alert" className="px-1 text-xs font-medium text-destructive">
-                {errors.parts.message}
+                {translateMessage(errors.parts.message ?? '')}
               </p>
             )}
           </fieldset>
         )}
       />
 
-      <FormField id="topic-description" label="Mô tả" error={errors.description?.message}>
+      <FormField id="topic-description" label={t('Mô tả')} error={errors.description?.message}>
         <textarea
           id="topic-description"
-          placeholder="Không bắt buộc: dạng câu, kiến thức chủ đề này bao quát"
+          placeholder={t('Không bắt buộc: dạng câu, kiến thức chủ đề này bao quát')}
           aria-invalid={!!errors.description}
           className={cn(textareaClass, 'min-h-20')}
           {...register('description')}
@@ -330,6 +341,7 @@ export function DeleteTopicDialog({
   onClose: () => void;
   onDone: (message: string) => void;
 }) {
+  const { t } = useTranslation();
   const [deleteTopic, { isLoading }] = useDeleteTopicMutation();
   const [error, setError] = useState<string>();
   const inUse = topic ? topic.questionCount + topic.groupCount > 0 : false;
@@ -344,7 +356,7 @@ export function DeleteTopicDialog({
     setError(undefined);
     try {
       await deleteTopic({ id: subjectId, topicId: topic.id }).unwrap();
-      onDone(`Đã xóa chủ đề "${topic.name}"`);
+      onDone(t('Đã xóa chủ đề "{{name}}"', { name: topic.name }));
     } catch (cause) {
       setError(toApiError(cause).message);
     }
@@ -353,9 +365,9 @@ export function DeleteTopicDialog({
   return (
     <ConfirmDialog
       open={topic !== null}
-      title={inUse ? 'Không xóa được chủ đề' : 'Xóa chủ đề?'}
+      title={inUse ? t('Không xóa được chủ đề') : t('Xóa chủ đề?')}
       description={topic?.name ?? ''}
-      confirmLabel="Xóa chủ đề"
+      confirmLabel={t('Xóa chủ đề')}
       icon={<Trash2 />}
       tone="danger"
       busy={isLoading}
@@ -366,13 +378,19 @@ export function DeleteTopicDialog({
     >
       {inUse && topic ? (
         <p>
-          Chủ đề đang có {formatCount(topic.questionCount)} câu hỏi, {formatCount(topic.groupCount)}{' '}
-          nhóm câu. Chuyển các câu sang chủ đề khác trước khi xóa.
+          {t(
+            'Chủ đề đang có {{questionCount}} câu hỏi, {{groupCount}} nhóm câu. Chuyển các câu sang chủ đề khác trước khi xóa.',
+            {
+              questionCount: formatCount(topic.questionCount),
+              groupCount: formatCount(topic.groupCount),
+            },
+          )}
         </p>
       ) : (
         <p>
-          Không khôi phục lại được. Nếu chủ đề còn câu hỏi đã xóa trong ngân hàng, hệ thống vẫn chặn
-          xóa.
+          {t(
+            'Không khôi phục lại được. Nếu chủ đề còn câu hỏi đã xóa trong ngân hàng, hệ thống vẫn chặn xóa.',
+          )}
         </p>
       )}
     </ConfirmDialog>

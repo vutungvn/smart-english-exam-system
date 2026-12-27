@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { toApiError } from '@/api/errors';
 import type { ExportFormat } from '@/api/generated';
 import { FORMAT_NAMES } from '../report-meta';
+import { useTranslation } from '@/i18n';
 
 /** Thông báo sau khi xuất tệp: thành công thì báo đã tải, lỗi (quá nhiều dòng…) thì hiện lý do */
 export function useExportFeedback(what: string) {
+  const { t } = useTranslation();
   const [flash, setFlash] = useState<string>();
   const [error, setError] = useState<string>();
 
@@ -13,7 +15,12 @@ export function useExportFeedback(what: string) {
     setError(undefined);
     try {
       await task();
-      setFlash(`Đã tải xuống ${what} dạng ${FORMAT_NAMES[format]} theo kỳ và bộ lọc hiện tại.`);
+      setFlash(
+        t('Đã tải xuống {{what}} dạng {{fileType}} theo kỳ và bộ lọc hiện tại.', {
+          what,
+          fileType: FORMAT_NAMES[format],
+        }),
+      );
     } catch (err) {
       setError(toApiError(err).message);
     }

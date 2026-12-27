@@ -6,6 +6,7 @@ import { formatDateTime } from '@/features/profile/format';
 import { cn } from '@/lib/utils';
 import { CATEGORY_LABELS, notePath, scopeLabel } from '../labels';
 import { NoteStatusBadge } from './NoteStatusBadge';
+import { useTranslation } from '@/i18n';
 
 export type NoteAction = 'toggle' | 'retry' | 'delete';
 
@@ -19,6 +20,7 @@ interface NoteListProps {
 }
 
 export function NoteList({ notes, fetching, onAction }: NoteListProps) {
+  const { t } = useTranslation();
   return (
     <ul
       aria-busy={fetching}
@@ -38,8 +40,11 @@ export function NoteList({ notes, fetching, onAction }: NoteListProps) {
               {note.title}
             </Link>
             <p className="mt-1 text-xs text-muted-foreground">
-              {CATEGORY_LABELS[note.category]} · {scopeLabel(note.skill, note.part)}
-              <span className="max-sm:hidden"> · Sửa {formatDateTime(note.updatedAt)}</span>
+              {t(CATEGORY_LABELS[note.category])} · {scopeLabel(note.skill, note.part)}
+              <span className="max-sm:hidden">
+                {' '}
+                {t('· Sửa {{updatedAt}}', { updatedAt: formatDateTime(note.updatedAt) })}
+              </span>
             </p>
             <div className="mt-2 sm:hidden">
               <NoteStatusBadge status={note.status} />
@@ -64,11 +69,12 @@ function NoteMenu({
   note: KnowledgeNoteItem;
   onAction: NoteListProps['onAction'];
 }) {
+  const { t } = useTranslation();
   const ToggleIcon = note.isActive ? EyeOff : Eye;
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        aria-label={`Thao tác với ${note.title}`}
+        aria-label={t('Thao tác với {{title}}', { title: note.title })}
         className="flex size-10 items-center justify-center rounded-lg text-subtle transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent"
       >
         <MoreVertical className="size-4" />
@@ -83,18 +89,18 @@ function NoteMenu({
           <DropdownMenu.Item asChild>
             <Link to={notePath(note.id)} className={menuItem}>
               <Pencil className="size-4 text-subtle" />
-              Xem, sửa
+              {t('Xem, sửa')}
             </Link>
           </DropdownMenu.Item>
           {note.status === 'FAILED' && (
             <DropdownMenu.Item onSelect={() => onAction('retry', note)} className={menuItem}>
               <RotateCw className="size-4 text-subtle" />
-              Thử lại
+              {t('Thử lại')}
             </DropdownMenu.Item>
           )}
           <DropdownMenu.Item onSelect={() => onAction('toggle', note)} className={menuItem}>
             <ToggleIcon className="size-4 text-subtle" />
-            {note.isActive ? 'Tắt' : 'Bật lại'}
+            {note.isActive ? t('Tắt') : t('Bật lại')}
           </DropdownMenu.Item>
           <DropdownMenu.Separator className="my-1 h-px bg-border" />
           <DropdownMenu.Item
@@ -102,7 +108,7 @@ function NoteMenu({
             className={cn(menuItem, 'text-destructive data-highlighted:bg-danger-soft')}
           >
             <Trash2 className="size-4" />
-            Xóa
+            {t('Xóa')}
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

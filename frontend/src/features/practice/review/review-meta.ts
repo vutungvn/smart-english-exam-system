@@ -1,42 +1,43 @@
 import type { AttemptResult, ReviewOutcome, ReviewQuestion } from '@/api/generated';
+import { msg, t, type Msg } from '@/i18n';
 
 /** Màu, nhãn của kết quả từng câu ở màn xem lại */
 export const OUTCOME_META: Record<
   ReviewOutcome,
-  { label: string; badge: string; cell: string; number: string }
+  { label: Msg; badge: string; cell: string; number: string }
 > = {
   CORRECT: {
-    label: 'Đúng',
+    label: msg('Đúng'),
     badge: 'bg-success-soft text-success',
     cell: 'border-skill-listening bg-skill-listening text-white dark:bg-success',
     number: 'bg-skill-listening text-white dark:bg-success',
   },
   WRONG: {
-    label: 'Sai',
+    label: msg('Sai'),
     badge: 'bg-danger-soft text-destructive',
     cell: 'border-destructive bg-destructive text-white',
     number: 'bg-destructive text-white',
   },
   SKIPPED: {
-    label: 'Bỏ trống',
+    label: msg('Bỏ trống'),
     badge: 'bg-background text-muted-foreground',
     cell: 'border-border bg-card text-muted-foreground',
     number: 'bg-border text-foreground',
   },
   PENDING: {
-    label: 'Chờ AI chấm',
+    label: msg('Chờ AI chấm'),
     badge: 'bg-warning-soft text-on-warning-soft',
     cell: 'border-warning bg-warning/20 text-on-warning-soft',
     number: 'bg-warning text-navy',
   },
   SCORED: {
-    label: 'Đã chấm',
+    label: msg('Đã chấm'),
     badge: 'bg-accent text-brand-deep',
     cell: 'border-primary bg-primary text-white',
     number: 'bg-primary text-white',
   },
   FAILED: {
-    label: 'Chấm lỗi',
+    label: msg('Chấm lỗi'),
     badge: 'bg-danger-soft text-on-danger-soft',
     cell: 'border-destructive/60 bg-danger-soft text-on-danger-soft',
     number: 'bg-destructive text-white',
@@ -66,13 +67,13 @@ export function questionCell(question: ReviewQuestion): string {
 
 export type ReviewFilter = 'ALL' | 'WRONG' | 'SKIPPED' | 'FLAGGED' | 'PENDING' | 'FAILED';
 
-export const REVIEW_FILTERS: readonly { value: ReviewFilter; label: string }[] = [
-  { value: 'ALL', label: 'Tất cả' },
-  { value: 'WRONG', label: 'Sai' },
-  { value: 'SKIPPED', label: 'Bỏ trống' },
-  { value: 'FLAGGED', label: 'Đã đánh dấu' },
-  { value: 'PENDING', label: 'Chờ chấm' },
-  { value: 'FAILED', label: 'Chấm lỗi' },
+export const REVIEW_FILTERS: readonly { value: ReviewFilter; label: Msg }[] = [
+  { value: 'ALL', label: msg('Tất cả') },
+  { value: 'WRONG', label: msg('Sai') },
+  { value: 'SKIPPED', label: msg('Bỏ trống') },
+  { value: 'FLAGGED', label: msg('Đã đánh dấu') },
+  { value: 'PENDING', label: msg('Chờ chấm') },
+  { value: 'FAILED', label: msg('Chấm lỗi') },
 ];
 
 export function matchesFilter(question: ReviewQuestion, filter: ReviewFilter): boolean {
@@ -111,14 +112,14 @@ export function formatScore(result: AttemptResult): string | null {
 
 /** Nhãn của điểm: "Điểm TOEIC Writing", "Điểm TOEIC", "Tỉ lệ điểm đạt" */
 export function scoreLabel(result: AttemptResult): string {
-  if (result.scoring === 'TOEIC_990') return 'Điểm TOEIC Listening & Reading';
+  if (result.scoring === 'TOEIC_990') return t('Điểm TOEIC Listening & Reading');
   if (result.scoring === 'TOEIC_SW') {
     const skills = result.skillScores
       .filter((skill) => skill.openCount > 0)
       .map((skill) => (skill.skill === 'SPEAKING' ? 'Speaking' : 'Writing'));
-    return `Điểm TOEIC ${skills.join(' & ')}`;
+    return t('Điểm TOEIC {{skills}}', { skills: skills.join(' & ') });
   }
-  return hasOpen(result) ? 'Tỉ lệ điểm đạt' : 'Tỉ lệ câu đúng';
+  return hasOpen(result) ? t('Tỉ lệ điểm đạt') : t('Tỉ lệ câu đúng');
 }
 
 /** Số câu trắc nghiệm đúng / tổng câu trắc nghiệm; bài chỉ có câu mở thì là điểm thô */
@@ -129,10 +130,13 @@ export function choiceSummary(result: AttemptResult): string {
       ? open.reduce((sum, skill) => sum + (skill.openRaw ?? 0), 0)
       : null;
     const max = open.reduce((sum, skill) => sum + skill.openMax, 0);
-    return raw === null ? 'Đang chấm bài' : `Điểm thô ${raw}/${max}`;
+    return raw === null ? t('Đang chấm bài') : t('Điểm thô {{raw}}/{{max}}', { raw, max });
   }
   const total = result.correctCount + result.wrongCount + result.skippedCount;
-  return `${result.correctCount}/${total} câu đúng (trắc nghiệm)`;
+  return t('{{correctCount}}/{{total}} câu đúng (trắc nghiệm)', {
+    correctCount: result.correctCount,
+    total,
+  });
 }
 
 /** Bài đang chờ AI chấm: các trang kết quả hỏi lại server định kỳ */

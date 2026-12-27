@@ -16,9 +16,11 @@ import { useSavedFlag } from '../hooks/use-saved-flag';
 import { personalInfoSchema, type PersonalInfoValues } from '../schemas';
 import { SaveFeedback } from './SaveFeedback';
 import { SectionCard } from './SectionCard';
+import { useTranslation } from '@/i18n';
 
 // Chỉ sửa được họ tên; email là định danh đăng nhập nên không đổi
 export function PersonalInfoCard({ profile }: { profile: MeProfile }) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [updateProfile] = useUpdateProfileMutation();
   const { saved, markSaved, clearSaved } = useSavedFlag();
@@ -54,11 +56,11 @@ export function PersonalInfoCard({ profile }: { profile: MeProfile }) {
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <SectionCard
         icon={UserRound}
-        title="Thông tin cá nhân"
-        description="Cập nhật thông tin hiển thị cơ bản của bạn trên nền tảng"
+        title={t('Thông tin cá nhân')}
+        description={t('Cập nhật thông tin hiển thị cơ bản của bạn trên nền tảng')}
         footer={
           <>
-            <SaveFeedback show={saved} message="Đã lưu thông tin" />
+            <SaveFeedback show={saved} message={t('Đã lưu thông tin')} />
             <Button
               type="button"
               variant="outline"
@@ -66,7 +68,7 @@ export function PersonalInfoCard({ profile }: { profile: MeProfile }) {
               disabled={!isDirty || isSubmitting}
               onClick={() => reset()}
             >
-              Hủy
+              {t('Hủy')}
             </Button>
             <SubmitButton
               loading={isSubmitting}
@@ -74,13 +76,13 @@ export function PersonalInfoCard({ profile }: { profile: MeProfile }) {
               className="h-11 w-auto px-5 text-sm"
             >
               <Save />
-              Lưu thông tin
+              {t('Lưu thông tin')}
             </SubmitButton>
           </>
         }
       >
         <div className="space-y-5">
-          <FormField id="fullName" label="Họ và tên" required error={errors.fullName?.message}>
+          <FormField id="fullName" label={t('Họ và tên')} required error={errors.fullName?.message}>
             <IconInput
               id="fullName"
               required
@@ -90,11 +92,11 @@ export function PersonalInfoCard({ profile }: { profile: MeProfile }) {
               {...register('fullName')}
             />
             <p className="px-1 text-xs text-subtle">
-              2–100 ký tự. Tên hiển thị trong hệ thống và báo cáo học tập.
+              {t('2–100 ký tự. Tên hiển thị trong hệ thống và báo cáo học tập.')}
             </p>
           </FormField>
 
-          <FormField id="email" label="Địa chỉ email">
+          <FormField id="email" label={t('Địa chỉ email')}>
             <IconInput
               id="email"
               type="email"
@@ -105,15 +107,15 @@ export function PersonalInfoCard({ profile }: { profile: MeProfile }) {
             />
             <p className="flex items-center gap-1 px-1 text-xs text-subtle">
               <Info className="size-3.5" />
-              Email dùng để đăng nhập, không thể thay đổi
+              {t('Email dùng để đăng nhập, không thể thay đổi')}
             </p>
           </FormField>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold text-foreground">Vai trò hệ thống</span>
+            <span className="text-xs font-semibold text-foreground">{t('Vai trò hệ thống')}</span>
             <span className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-primary/20 bg-accent px-3 py-1.5 text-sm font-semibold text-brand">
               <GraduationCap className="size-4" />
-              {ROLE_LABELS[profile.role]}
+              {t(ROLE_LABELS[profile.role])}
             </span>
           </div>
 

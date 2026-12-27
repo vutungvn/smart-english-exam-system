@@ -13,6 +13,7 @@ import { GoogleIcon } from '@/components/icons/GoogleIcon';
 import { SectionCard } from '@/features/profile/components/SectionCard';
 import { formatDateTime, LEVEL_LABELS } from '@/features/profile/format';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 
 /** Một dòng nhãn – giá trị; màn hẹp xếp chồng, từ sm nằm ngang */
 function InfoRow({ label, children }: { label: string; children: ReactNode }) {
@@ -48,36 +49,39 @@ function Chip({
 }
 
 export function AccountInfoCard({ user }: { user: AdminUserDetail }) {
+  const { t } = useTranslation();
   return (
-    <SectionCard icon={UserRound} title="Thông tin tài khoản">
+    <SectionCard icon={UserRound} title={t('Thông tin tài khoản')}>
       <dl className="-my-3 divide-y divide-border">
-        <InfoRow label="Ngày tạo">{formatDateTime(user.createdAt)}</InfoRow>
-        <InfoRow label="Xác minh email">
+        <InfoRow label={t('Ngày tạo')}>{formatDateTime(user.createdAt)}</InfoRow>
+        <InfoRow label={t('Xác minh email')}>
           {user.emailVerifiedAt ? (
             <Chip tone="success">
               <CircleCheck className="size-3.5" />
-              Đã xác minh · {formatDateTime(user.emailVerifiedAt)}
+              {t('Đã xác minh · {{emailVerifiedAt}}', {
+                emailVerifiedAt: formatDateTime(user.emailVerifiedAt),
+              })}
             </Chip>
           ) : (
             <Chip tone="warning">
               <CircleAlert className="size-3.5" />
-              Chưa xác minh
+              {t('Chưa xác minh')}
             </Chip>
           )}
         </InfoRow>
-        <InfoRow label="Đồng ý điều khoản">
+        <InfoRow label={t('Đồng ý điều khoản')}>
           {user.termsAcceptedAt ? (
             formatDateTime(user.termsAcceptedAt)
           ) : (
-            <span className={muted}>Chưa ghi nhận</span>
+            <span className={muted}>{t('Chưa ghi nhận')}</span>
           )}
         </InfoRow>
-        <InfoRow label="Phương thức đăng nhập">
+        <InfoRow label={t('Phương thức đăng nhập')}>
           <span className="inline-flex flex-wrap gap-1.5 sm:justify-end">
             {user.hasPassword && (
               <Chip tone="neutral">
                 <KeyRound className="size-3.5" />
-                Mật khẩu
+                {t('Mật khẩu')}
               </Chip>
             )}
             {user.googleLinked && (
@@ -88,16 +92,16 @@ export function AccountInfoCard({ user }: { user: AdminUserDetail }) {
             )}
           </span>
         </InfoRow>
-        <InfoRow label="Đăng nhập gần nhất">
+        <InfoRow label={t('Đăng nhập gần nhất')}>
           {user.lastLoginAt ? (
             formatDateTime(user.lastLoginAt)
           ) : (
-            <span className={muted}>Chưa đăng nhập</span>
+            <span className={muted}>{t('Chưa đăng nhập')}</span>
           )}
         </InfoRow>
         {user.mustChangePassword && (
-          <InfoRow label="Mật khẩu">
-            <Chip tone="warning">Phải đổi khi đăng nhập</Chip>
+          <InfoRow label={t('Mật khẩu')}>
+            <Chip tone="warning">{t('Phải đổi khi đăng nhập')}</Chip>
           </InfoRow>
         )}
       </dl>
@@ -107,21 +111,22 @@ export function AccountInfoCard({ user }: { user: AdminUserDetail }) {
 
 /** Hồ sơ riêng theo vai trò: học viên (trình độ, điểm) hoặc giáo viên (đơn vị, chuyên môn) */
 export function RoleProfileCard({ user }: { user: AdminUserDetail }) {
+  const { t } = useTranslation();
   if (user.teacher) {
     const { teacher } = user;
     return (
-      <SectionCard icon={Briefcase} title="Hồ sơ giáo viên">
+      <SectionCard icon={Briefcase} title={t('Hồ sơ giáo viên')}>
         <dl className="-my-3 divide-y divide-border">
-          <InfoRow label="Đơn vị công tác">{teacher.organization}</InfoRow>
-          <InfoRow label="Chuyên môn">{teacher.specialization}</InfoRow>
-          <InfoRow label="Duyệt hồ sơ">
+          <InfoRow label={t('Đơn vị công tác')}>{teacher.organization}</InfoRow>
+          <InfoRow label={t('Chuyên môn')}>{teacher.specialization}</InfoRow>
+          <InfoRow label={t('Duyệt hồ sơ')}>
             {teacher.isApproved ? (
               <Chip tone="success">
                 <BadgeCheck className="size-3.5" />
-                Đã duyệt
+                {t('Đã duyệt')}
               </Chip>
             ) : (
-              <Chip tone="warning">Chưa duyệt</Chip>
+              <Chip tone="warning">{t('Chưa duyệt')}</Chip>
             )}
           </InfoRow>
         </dl>
@@ -131,27 +136,29 @@ export function RoleProfileCard({ user }: { user: AdminUserDetail }) {
 
   const student = user.student;
   return (
-    <SectionCard icon={GraduationCap} title="Hồ sơ học viên">
+    <SectionCard icon={GraduationCap} title={t('Hồ sơ học viên')}>
       <div className="grid grid-cols-2 gap-3">
-        <ScoreTile label="Điểm hiện tại" value={student?.currentScore} />
-        <ScoreTile label="Mục tiêu" value={student?.targetScore} highlight />
+        <ScoreTile label={t('Điểm hiện tại')} value={student?.currentScore} />
+        <ScoreTile label={t('Mục tiêu')} value={student?.targetScore} highlight />
       </div>
       <dl className="mt-3 divide-y divide-border">
-        <InfoRow label="Trình độ">
+        <InfoRow label={t('Trình độ')}>
           {student?.currentLevel ? (
-            LEVEL_LABELS[student.currentLevel]
+            t(LEVEL_LABELS[student.currentLevel])
           ) : (
-            <span className={muted}>Chưa làm bài đánh giá</span>
+            <span className={muted}>{t('Chưa làm bài đánh giá')}</span>
           )}
         </InfoRow>
-        <InfoRow label="Đồng ý ghi âm (Speaking)">
+        <InfoRow label={t('Đồng ý ghi âm (Speaking)')}>
           {student?.voiceConsentAt ? (
             <Chip tone="success">
               <CircleCheck className="size-3.5" />
-              Đã đồng ý · {formatDateTime(student.voiceConsentAt)}
+              {t('Đã đồng ý · {{voiceConsentAt}}', {
+                voiceConsentAt: formatDateTime(student.voiceConsentAt),
+              })}
             </Chip>
           ) : (
-            <span className={muted}>Chưa đồng ý</span>
+            <span className={muted}>{t('Chưa đồng ý')}</span>
           )}
         </InfoRow>
       </dl>

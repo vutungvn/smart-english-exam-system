@@ -19,6 +19,7 @@ import {
   ToggleSubjectDialog,
 } from '../components/SubjectDialogs';
 import { formatCount, subjectPath, type FlashState } from '../labels';
+import { useTranslation } from '@/i18n';
 
 type Action = { kind: 'toggle' | 'delete'; subject: AdminSubjectItem };
 
@@ -27,6 +28,7 @@ const menuItem =
 
 /** Trang Chương trình thi & chủ đề `/admin/subjects` (SPRINT-69): danh sách chương trình thi */
 export function AdminSubjectsPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { data, error, isLoading, isFetching, refetch } = useListAdminSubjectsQuery(undefined, {
@@ -47,14 +49,16 @@ export function AdminSubjectsPage() {
 
   return (
     <div className="space-y-6">
-      <title>Chương trình thi & chủ đề – Smart English Exam</title>
+      <title>{t('Chương trình thi & chủ đề – Smart English Exam')}</title>
       <PageHeader
-        title="Chương trình thi & chủ đề"
-        description="Chương trình thi (TOEIC, IELTS…) và chủ đề dùng để phân loại câu hỏi, thống kê điểm yếu."
+        title={t('Chương trình thi & chủ đề')}
+        description={t(
+          'Chương trình thi (TOEIC, IELTS…) và chủ đề dùng để phân loại câu hỏi, thống kê điểm yếu.',
+        )}
         actions={
           <Button className="h-11 rounded-xl px-4 font-semibold" onClick={() => setEditing(null)}>
             <Plus />
-            Thêm chương trình
+            {t('Thêm chương trình')}
           </Button>
         }
       />
@@ -65,11 +69,12 @@ export function AdminSubjectsPage() {
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-foreground">
             <BookOpen className="size-5 text-primary" />
-            Chương trình thi
+            {t('Chương trình thi')}
           </h2>
           {data && (
             <span className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">{subjects.length}</span> chương trình
+              <span className="font-semibold text-foreground">{subjects.length}</span>{' '}
+              {t('chương trình')}
             </span>
           )}
         </div>
@@ -88,8 +93,8 @@ export function AdminSubjectsPage() {
         ) : subjects.length === 0 ? (
           <EmptyState
             icon={BookOpen}
-            title="Chưa có chương trình thi"
-            description="Thêm chương trình đầu tiên để giáo viên soạn câu hỏi, đề thi."
+            title={t('Chưa có chương trình thi')}
+            description={t('Thêm chương trình đầu tiên để giáo viên soạn câu hỏi, đề thi.')}
           />
         ) : (
           <ul
@@ -119,9 +124,9 @@ export function AdminSubjectsPage() {
                 <dl className="grid grid-cols-3 gap-4 text-sm sm:w-80">
                   {(
                     [
-                      ['Chủ đề', subject.topicCount],
-                      ['Đề thi', subject.examCount],
-                      ['Câu hỏi', subject.questionCount],
+                      [t('Chủ đề'), subject.topicCount],
+                      [t('Đề thi'), subject.examCount],
+                      [t('Câu hỏi'), subject.questionCount],
                     ] as const
                   ).map(([label, value]) => (
                     <div key={label}>
@@ -183,10 +188,11 @@ export function SubjectMenu({
   onToggle: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        aria-label={`Thao tác với ${subject.code}`}
+        aria-label={t('Thao tác với {{code}}', { code: subject.code })}
         className="rounded-lg p-2 text-subtle transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent"
       >
         <MoreVertical className="size-4" />
@@ -201,12 +207,12 @@ export function SubjectMenu({
           {onView && (
             <DropdownMenu.Item onSelect={onView} className={cn(menuItem, 'text-foreground')}>
               <Eye className="size-4 text-subtle" />
-              Xem chủ đề
+              {t('Xem chủ đề')}
             </DropdownMenu.Item>
           )}
           <DropdownMenu.Item onSelect={onEdit} className={cn(menuItem, 'text-foreground')}>
             <Pencil className="size-4 text-subtle" />
-            Sửa tên
+            {t('Sửa tên')}
           </DropdownMenu.Item>
           <DropdownMenu.Item
             onSelect={onToggle}
@@ -218,7 +224,7 @@ export function SubjectMenu({
             ) : (
               <Eye className="size-4 text-subtle" />
             )}
-            {subject.isActive ? 'Ẩn chương trình' : 'Dùng lại'}
+            {subject.isActive ? t('Ẩn chương trình') : t('Dùng lại')}
           </DropdownMenu.Item>
           <DropdownMenu.Separator className="my-1 h-px bg-border" />
           <DropdownMenu.Item
@@ -227,7 +233,7 @@ export function SubjectMenu({
             className={cn(menuItem, 'text-destructive data-highlighted:bg-danger-soft')}
           >
             <Trash2 className="size-4" />
-            Xóa chương trình
+            {t('Xóa chương trình')}
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

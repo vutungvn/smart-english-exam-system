@@ -6,8 +6,9 @@ import { panelOpened, selectAiChat } from '@/store/slice/ai-chat-slice';
 import { selectCurrentUser } from '@/store/slice/auth-slice';
 import { AssistantRobot } from './AssistantRobot';
 import { TYPE_SPEED, TypedText } from './TypedText';
+import { msg, useTranslation } from '@/i18n';
 
-const INTRO = 'Mình là trợ giảng AI của Smart English Exam. Kẹt câu nào cứ hỏi mình nhé!';
+const INTRO = msg('Mình là trợ giảng AI của Smart English Exam. Kẹt câu nào cứ hỏi mình nhé!');
 const TYPE_START = 250; // chờ bong bóng hiện ra rồi mới chạy chữ
 const WIDTH = 208; // nút "Hỏi trợ giảng AI", khớp w-52
 const HEIGHT = 56; // khớp h-14
@@ -123,6 +124,7 @@ interface DragState {
  * Nút X chỉ đóng lời chào, robot vẫn ở lại; rê chuột vào robot thì lời chào hiện lại, rời chuột thì ẩn.
  */
 export function AiAssistantFab() {
+  const { t } = useTranslation();
   const user = useAppSelector(selectCurrentUser);
   const { panelOpen } = useAppSelector(selectAiChat);
   const dispatch = useAppDispatch();
@@ -225,7 +227,7 @@ export function AiAssistantFab() {
   const greeting = !greetingClosed || hovered;
   const onLeft = isNearLeft(position.x);
   const name = givenName(user?.fullName);
-  const hello = name ? `Chào ${name}!` : 'Chào bạn!';
+  const hello = name ? t('Chào {{name}}!', { name }) : t('Chào bạn!');
 
   return (
     // Khung không nhận chuột: khoảng trống quanh robot vẫn bấm được nội dung phía dưới
@@ -256,12 +258,12 @@ export function AiAssistantFab() {
               <TypedText text={hello} delay={TYPE_START} />
             </p>
             <p className="mt-0.5 text-sm leading-relaxed text-foreground">
-              <TypedText text={INTRO} delay={TYPE_START + hello.length * TYPE_SPEED + 150} />
+              <TypedText text={t(INTRO)} delay={TYPE_START + hello.length * TYPE_SPEED + 150} />
             </p>
             <button
               type="button"
               onClick={closeGreeting}
-              aria-label="Đóng lời chào"
+              aria-label={t('Đóng lời chào')}
               className="absolute -top-4 -right-3 grid size-9 place-items-center rounded-full border bg-card text-muted-foreground shadow-card-hover transition-colors hover:text-foreground focus-visible:ring-4 focus-visible:ring-primary/30 focus-visible:outline-none"
             >
               <X aria-hidden className="size-4" />
@@ -285,14 +287,14 @@ export function AiAssistantFab() {
       <button
         {...buttonProps}
         ref={mainButton}
-        title="Hỏi trợ giảng AI (nhấn giữ để kéo)"
+        title={t('Hỏi trợ giảng AI (nhấn giữ để kéo)')}
         className={cn(
           buttonClass,
           'flex size-full items-center justify-center gap-2.5 rounded-full border bg-card font-semibold text-foreground shadow-card-hover transition hover:border-skill-speaking/40 hover:shadow-xl focus-visible:ring-4 focus-visible:ring-primary/30 focus-visible:outline-none',
         )}
       >
         <Sparkles aria-hidden className="size-5 text-skill-speaking" />
-        Hỏi trợ giảng AI
+        {t('Hỏi trợ giảng AI')}
       </button>
     </div>
   );

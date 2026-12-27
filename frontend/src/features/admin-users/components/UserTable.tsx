@@ -7,6 +7,7 @@ import { formatDate, formatDateTime } from '@/features/profile/format';
 import { cn } from '@/lib/utils';
 import { RoleBadge, StatusBadge } from './UserBadges';
 import { userPath } from '../labels';
+import { useTranslation } from '@/i18n';
 
 export interface UserRowActions {
   onEdit: (user: AdminUserListItem) => void;
@@ -30,15 +31,17 @@ const menuItem =
   'flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm outline-none select-none data-highlighted:bg-accent';
 
 function LastLogin({ value }: { value: string | null }) {
+  const { t } = useTranslation();
   return value ? (
     <span className="tabular-nums">{formatDateTime(value)}</span>
   ) : (
-    <span className="text-subtle italic">Chưa đăng nhập</span>
+    <span className="text-subtle italic">{t('Chưa đăng nhập')}</span>
   );
 }
 
 /** Màn từ md: bảng; màn hẹp hơn: danh sách thẻ (bảng 6 cột không đọc được ở 375px) */
 export function UserTable({ users, fetching, ...actions }: UserTableProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   return (
@@ -48,22 +51,22 @@ export function UserTable({ users, fetching, ...actions }: UserTableProps) {
           <thead>
             <tr className="border-y border-border bg-surface-low text-xs font-semibold whitespace-nowrap text-muted-foreground">
               <th scope="col" className="py-3 pr-4 pl-6">
-                Người dùng
+                {t('Người dùng')}
               </th>
               <th scope="col" className="px-4 py-3">
-                Vai trò
+                {t('Vai trò')}
               </th>
               <th scope="col" className="px-4 py-3">
-                Trạng thái
+                {t('Trạng thái')}
               </th>
               <th scope="col" className="px-4 py-3">
-                Đăng nhập gần nhất
+                {t('Đăng nhập gần nhất')}
               </th>
               <th scope="col" className="px-4 py-3">
-                Ngày tạo
+                {t('Ngày tạo')}
               </th>
               <th scope="col" className="w-14 py-3 pr-6 pl-2">
-                <span className="sr-only">Thao tác</span>
+                <span className="sr-only">{t('Thao tác')}</span>
               </th>
             </tr>
           </thead>
@@ -144,7 +147,7 @@ export function UserTable({ users, fetching, ...actions }: UserTableProps) {
                 <StatusBadge status={user.status} />
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                Đăng nhập: <LastLogin value={user.lastLoginAt} />
+                {t('Đăng nhập:')} <LastLogin value={user.lastLoginAt} />
               </p>
             </div>
             <div className="relative z-10 -mt-1 -mr-1">
@@ -164,11 +167,12 @@ function RowMenu({
   onLock,
   onUnlock,
 }: UserRowActions & { user: AdminUserListItem; onView: () => void }) {
+  const { t } = useTranslation();
   const locked = user.status === 'LOCKED';
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        aria-label={`Thao tác với ${user.fullName}`}
+        aria-label={t('Thao tác với {{fullName}}', { fullName: user.fullName })}
         className="rounded-xl p-2.5 text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent"
       >
         <MoreHorizontal className="size-4" />
@@ -182,14 +186,14 @@ function RowMenu({
         >
           <DropdownMenu.Item onSelect={onView} className={cn(menuItem, 'text-foreground')}>
             <Eye className="size-4 text-subtle" />
-            Xem chi tiết
+            {t('Xem chi tiết')}
           </DropdownMenu.Item>
           <DropdownMenu.Item
             onSelect={() => onEdit(user)}
             className={cn(menuItem, 'text-foreground')}
           >
             <Pencil className="size-4 text-subtle" />
-            Chỉnh sửa
+            {t('Chỉnh sửa')}
           </DropdownMenu.Item>
           <DropdownMenu.Separator className="my-1 h-px bg-border" />
           {locked ? (
@@ -198,7 +202,7 @@ function RowMenu({
               className={cn(menuItem, 'text-primary')}
             >
               <LockOpen className="size-4" />
-              Mở khóa
+              {t('Mở khóa')}
             </DropdownMenu.Item>
           ) : (
             <DropdownMenu.Item
@@ -206,7 +210,7 @@ function RowMenu({
               className={cn(menuItem, 'text-destructive data-highlighted:bg-danger-soft')}
             >
               <Lock className="size-4" />
-              Khóa tài khoản
+              {t('Khóa tài khoản')}
             </DropdownMenu.Item>
           )}
         </DropdownMenu.Content>

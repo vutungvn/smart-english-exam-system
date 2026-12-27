@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { NativeSelect } from './form/NativeSelect';
+import { useTranslation } from '@/i18n';
 
 interface PaginationProps {
   page: number;
@@ -35,32 +36,33 @@ export function Pagination({
   onPageChange,
   onLimitChange,
 }: PaginationProps) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p className="text-sm text-muted-foreground">
-        Trang <span className="font-semibold text-foreground">{page}</span> /{' '}
+        {t('Trang')} <span className="font-semibold text-foreground">{page}</span> /{' '}
         {Math.max(1, totalPages)}
       </p>
 
       <div className="flex flex-wrap items-center gap-3">
         <NativeSelect
           soft
-          aria-label="Số dòng mỗi trang"
+          aria-label={t('Số dòng mỗi trang')}
           value={limit}
           onChange={(event) => onLimitChange(Number(event.target.value))}
           className="w-34"
         >
           {pageSizes.map((size) => (
             <option key={size} value={size}>
-              {size} / trang
+              {t('{{size}} / trang', { size })}
             </option>
           ))}
         </NativeSelect>
 
-        <nav aria-label="Phân trang" className="flex items-center gap-1.5">
+        <nav aria-label={t('Phân trang')} className="flex items-center gap-1.5">
           <button
             type="button"
-            aria-label="Trang trước"
+            aria-label={t('Trang trước')}
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
             className={cn(pageButton, 'bg-surface-low text-foreground hover:bg-accent')}
@@ -91,7 +93,7 @@ export function Pagination({
           )}
           <button
             type="button"
-            aria-label="Trang sau"
+            aria-label={t('Trang sau')}
             disabled={page >= totalPages}
             onClick={() => onPageChange(page + 1)}
             className={cn(pageButton, 'bg-surface-low text-foreground hover:bg-accent')}

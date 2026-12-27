@@ -6,18 +6,20 @@ import { questionPath } from '@/features/question-bank/paths';
 import { SKILL_META } from '@/features/question-bank/toeic';
 import { cn } from '@/lib/utils';
 import { OverviewCard, OverviewEmpty } from './OverviewCard';
+import { useTranslation } from '@/i18n';
 
 /** Câu trắc nghiệm có tỉ lệ sai cao nhất trong các đề của giáo viên */
 export function MostWrongCard({ questions }: { questions: TeacherWrongQuestion[] }) {
+  const { t } = useTranslation();
   return (
     <OverviewCard
       id="most-wrong"
-      title="Câu nhiều học viên sai"
-      hint="Câu trắc nghiệm có từ 5 lượt trả lời trong kỳ, không tính bỏ trống"
+      title={t('Câu nhiều học viên sai')}
+      hint={t('Câu trắc nghiệm có từ 5 lượt trả lời trong kỳ, không tính bỏ trống')}
     >
       {questions.length === 0 ? (
         <OverviewEmpty icon={CircleHelp}>
-          Chưa có câu nào đủ lượt trả lời để thống kê trong kỳ này.
+          {t('Chưa có câu nào đủ lượt trả lời để thống kê trong kỳ này.')}
         </OverviewEmpty>
       ) : (
         <ul className="mt-3 divide-y divide-border">
@@ -46,7 +48,10 @@ export function MostWrongCard({ questions }: { questions: TeacherWrongQuestion[]
                       {formatPercent(item.wrongPercent)}
                     </span>
                     <span className="block text-xs text-muted-foreground tabular-nums">
-                      sai {formatNumber(item.wrong)}/{formatNumber(item.answered)}
+                      {t('sai {{wrong}}/{{answered}}', {
+                        wrong: formatNumber(item.wrong),
+                        answered: formatNumber(item.answered),
+                      })}
                     </span>
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-subtle" />

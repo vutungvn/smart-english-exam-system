@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 
 /** Audio đang phát trên trang: phát cái mới thì dừng cái cũ (ví dụ audio nhóm và audio câu cùng màn) */
 let playing: HTMLAudioElement | null = null;
@@ -23,6 +24,7 @@ interface AudioPlayerProps {
  * menu chuột phải trên trình phát. Chỉ có Phát/Tạm dừng, tua, bật/tắt tiếng như máy nghe đề thi.
  */
 export function AudioPlayer({ src, className }: AudioPlayerProps) {
+  const { t } = useTranslation();
   const audioRef = useRef<HTMLAudioElement>(null);
   const [paused, setPaused] = useState(true);
   const [current, setCurrent] = useState(0);
@@ -68,7 +70,7 @@ export function AudioPlayer({ src, className }: AudioPlayerProps) {
   return (
     <div
       role="group"
-      aria-label="Trình phát âm thanh"
+      aria-label={t('Trình phát âm thanh')}
       onContextMenu={(event) => event.preventDefault()}
       className={cn(
         'flex h-13.5 w-full items-center gap-3 rounded-full bg-background px-2 select-none',
@@ -91,7 +93,7 @@ export function AudioPlayer({ src, className }: AudioPlayerProps) {
       <button
         type="button"
         onClick={toggle}
-        aria-label={paused ? 'Phát' : 'Tạm dừng'}
+        aria-label={paused ? t('Phát') : t('Tạm dừng')}
         className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-sm transition-colors outline-none hover:bg-brand focus-visible:ring-3 focus-visible:ring-primary/30"
       >
         {paused ? (
@@ -109,8 +111,11 @@ export function AudioPlayer({ src, className }: AudioPlayerProps) {
         value={Math.min(current, duration || 0)}
         disabled={!duration}
         onChange={(event) => seek(Number(event.target.value))}
-        aria-label="Vị trí phát"
-        aria-valuetext={`${formatTime(current)} trên ${formatTime(duration)}`}
+        aria-label={t('Vị trí phát')}
+        aria-valuetext={t('{{current}} trên {{duration}}', {
+          current: formatTime(current),
+          duration: formatTime(duration),
+        })}
         style={{
           // Phần đã phát tô màu chính, phần còn lại xám
           background: `linear-gradient(to right, var(--primary) ${progress}%, var(--navy-muted) ${progress}%)`,
@@ -125,7 +130,7 @@ export function AudioPlayer({ src, className }: AudioPlayerProps) {
       <button
         type="button"
         onClick={toggleMute}
-        aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
+        aria-label={muted ? t('Bật tiếng') : t('Tắt tiếng')}
         className="mr-1 flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-card focus-visible:ring-3 focus-visible:ring-primary/30"
       >
         {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}

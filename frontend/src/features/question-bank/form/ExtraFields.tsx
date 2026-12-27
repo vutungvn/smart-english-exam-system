@@ -14,11 +14,16 @@ import { groupText, type PartRule } from '../toeic';
 import { Counter } from './AnswerFields';
 import { EXPLANATION_MAX, type QuestionFormValues } from './question-form';
 import { inputClass, textareaClass } from './styles';
+import { t, useTranslation } from '@/i18n';
 
 function groupLabel(group: QuestionGroupSummary): string {
   const text = groupText(group).replace(/\s+/g, ' ');
   const excerpt = text.length > 40 ? `${text.slice(0, 40)}…` : text;
-  return `${group.topic.name}${excerpt ? ` – ${excerpt}` : ''} (${group.questionCount} câu)`;
+  return t('{{name}}{{value}} ({{questionCount}} câu)', {
+    name: group.topic.name,
+    value: excerpt ? ` – ${excerpt}` : '',
+    questionCount: group.questionCount,
+  });
 }
 
 const MAX_ORDER = 20; // khớp @Max(20) của orderInGroup ở backend
@@ -40,6 +45,7 @@ interface GroupFieldsProps {
 
 // Part nhóm (L3, L4, R6, R7, S4): chọn nhóm của mình cùng kỹ năng/Part và vị trí trong nhóm
 export function GroupFields({ rule, editing, questionId }: GroupFieldsProps) {
+  const { t } = useTranslation();
   const {
     register,
     setValue,
@@ -56,7 +62,7 @@ export function GroupFields({ rule, editing, questionId }: GroupFieldsProps) {
   const groupId = useWatch<QuestionFormValues, 'groupId'>({ name: 'groupId' });
   // Xem câu của giáo viên khác: nhóm của họ không có trong danh sách nhóm của mình
   const foreignGroup = groupId && !isLoading && !groups.some((g) => g.id === groupId);
-  const contentName = rule.groupContent === 'transcript' ? 'lời thoại' : 'đoạn văn';
+  const contentName = rule.groupContent === 'transcript' ? t('lời thoại') : t('đoạn văn');
 
   // Vị trí đã có câu lấy từ chi tiết nhóm: "số câu + 1" sai khi nhóm từng bị xóa câu ở giữa
   // (có 1, 2, 3, xóa 2 → còn 2 câu nhưng vị trí 3 vẫn đã có câu)
@@ -102,7 +108,7 @@ export function GroupFields({ rule, editing, questionId }: GroupFieldsProps) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_160px]">
-        <FormField id="groupId" label="Nhóm câu" required error={errors.groupId?.message}>
+        <FormField id="groupId" label={t('Nhóm câu')} required error={errors.groupId?.message}>
           <NativeSelect
             id="groupId"
             disabled={isLoading}
@@ -116,12 +122,12 @@ export function GroupFields({ rule, editing, questionId }: GroupFieldsProps) {
           >
             <option value="">
               {isLoading
-                ? 'Đang tải nhóm…'
+                ? t('Đang tải nhóm…')
                 : groups.length
-                  ? 'Chọn nhóm câu'
-                  : 'Chưa có nhóm phù hợp'}
+                  ? t('Chọn nhóm câu')
+                  : t('Chưa có nhóm phù hợp')}
             </option>
-            {foreignGroup && <option value={groupId}>Nhóm của tác giả câu hỏi</option>}
+            {foreignGroup && <option value={groupId}>{t('Nhóm của tác giả câu hỏi')}</option>}
             {groups.map((group) => (
               <option key={group.id} value={group.id}>
                 {groupLabel(group)}
@@ -131,7 +137,7 @@ export function GroupFields({ rule, editing, questionId }: GroupFieldsProps) {
         </FormField>
         <FormField
           id="orderInGroup"
-          label="Thứ tự trong nhóm"
+          label={t('Thứ tự trong nhóm')}
           required
           error={errors.orderInGroup?.message}
         >
@@ -151,11 +157,11 @@ export function GroupFields({ rule, editing, questionId }: GroupFieldsProps) {
       {loadedGroup && (
         <p className="text-xs text-subtle">
           {usedOrders.length
-            ? `Vị trí đã có câu: ${usedOrders.join(', ')}. `
-            : 'Nhóm chưa có câu nào. '}
+            ? `${t('Vị trí đã có câu: {{usedOrders}}.', { usedOrders: usedOrders.join(', ') })} `
+            : `${t('Nhóm chưa có câu nào.')} `}
           {suggestedOrder
-            ? `Vị trí trống đầu tiên: ${suggestedOrder}.`
-            : `Nhóm đã dùng hết ${MAX_ORDER} vị trí.`}
+            ? t('Vị trí trống đầu tiên: {{suggestedOrder}}.', { suggestedOrder })
+            : t('Nhóm đã dùng hết {{maxOrder}} vị trí.', { maxOrder: MAX_ORDER })}
         </p>
       )}
 
@@ -164,14 +170,14 @@ export function GroupFields({ rule, editing, questionId }: GroupFieldsProps) {
           to={groupPath(groupId)}
           className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-brand"
         >
-          Xem nội dung nhóm
+          {t('Xem nội dung nhóm')}
           <ArrowUpRight className="size-4" />
         </Link>
       )}
 
       {isError ? (
         <p className="text-xs text-destructive">
-          Không tải được danh sách nhóm, vui lòng tải lại trang.
+          {t('Không tải được danh sách nhóm, vui lòng tải lại trang.')}
         </p>
       ) : (
         !isLoading &&
@@ -179,14 +185,16 @@ export function GroupFields({ rule, editing, questionId }: GroupFieldsProps) {
           <p className="flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-on-warning-soft">
             <Layers className="mt-0.5 size-4 shrink-0" />
             <span className="min-w-0 flex-1">
-              Bạn chưa có nhóm câu nào cho Part {rule.part}. Mỗi nhóm chứa {contentName} dùng chung
-              cho các câu hỏi.{' '}
+              {t(
+                'Bạn chưa có nhóm câu nào cho Part {{part}}. Mỗi nhóm chứa {{contentName}} dùng chung cho các câu hỏi.',
+                { part: rule.part, contentName },
+              )}{' '}
               <Link
                 to={newGroupPath({ skill: rule.skill, part: rule.part })}
                 className="inline-flex items-center gap-0.5 font-semibold underline-offset-4 hover:underline"
               >
                 <Plus className="size-3.5" />
-                Tạo nhóm câu
+                {t('Tạo nhóm câu')}
               </Link>
             </span>
           </p>
@@ -197,6 +205,7 @@ export function GroupFields({ rule, editing, questionId }: GroupFieldsProps) {
 }
 
 export function ExplanationField({ rule }: { rule?: PartRule }) {
+  const { t } = useTranslation();
   const {
     register,
     formState: { errors },
@@ -207,7 +216,7 @@ export function ExplanationField({ rule }: { rule?: PartRule }) {
   return (
     <FormField
       id="explanation"
-      label={choice ? 'Giải thích đáp án' : 'Gợi ý cách làm'}
+      label={choice ? t('Giải thích đáp án') : t('Gợi ý cách làm')}
       error={errors.explanation?.message}
       hint={<Counter value={explanation.length} max={EXPLANATION_MAX} />}
     >
@@ -216,8 +225,8 @@ export function ExplanationField({ rule }: { rule?: PartRule }) {
         rows={3}
         placeholder={
           choice
-            ? 'Vì sao đáp án đúng, vì sao các phương án khác sai (học viên xem sau khi nộp bài)'
-            : 'Dàn ý, từ vựng, cấu trúc nên dùng (học viên xem sau khi nộp bài)'
+            ? t('Vì sao đáp án đúng, vì sao các phương án khác sai (học viên xem sau khi nộp bài)')
+            : t('Dàn ý, từ vựng, cấu trúc nên dùng (học viên xem sau khi nộp bài)')
         }
         aria-invalid={!!errors.explanation}
         className={textareaClass}

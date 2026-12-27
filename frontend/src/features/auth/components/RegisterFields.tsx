@@ -7,12 +7,14 @@ import { PasswordInput } from '@/components/form/PasswordInput';
 import { cn } from '@/lib/utils';
 import type { RegisterValues } from '../schemas';
 import { PasswordStrength } from './PasswordStrength';
+import { useTranslation } from '@/i18n';
 
 /**
  * Họ tên, email, mật khẩu, xác nhận mật khẩu: dùng chung cho form đăng ký học viên và giáo viên.
  * Đặt trong <FormProvider>; form giáo viên có thêm trường nhưng vẫn chứa đủ các trường này
  */
 export function AccountFields() {
+  const { t } = useTranslation();
   const {
     register,
     control,
@@ -28,13 +30,13 @@ export function AccountFields() {
 
   return (
     <>
-      <FormField id="fullName" label="Họ và tên" required error={errors.fullName?.message}>
+      <FormField id="fullName" label={t('Họ và tên')} required error={errors.fullName?.message}>
         <IconInput
           id="fullName"
           required
           icon={<UserRound />}
           autoComplete="name"
-          placeholder="Nguyễn Văn A"
+          placeholder={t('Nguyễn Văn A')}
           className="not-tall:h-10"
           aria-invalid={!!errors.fullName}
           {...register('fullName')}
@@ -46,7 +48,11 @@ export function AccountFields() {
         label="Email"
         required
         error={errors.email?.message}
-        hint={<span className="text-[11px] font-medium text-success">Nhận liên kết xác minh</span>}
+        hint={
+          <span className="text-[11px] font-medium text-success">
+            {t('Nhận liên kết xác minh')}
+          </span>
+        }
       >
         <IconInput
           id="email"
@@ -62,12 +68,12 @@ export function AccountFields() {
         />
       </FormField>
 
-      <FormField id="password" label="Mật khẩu" required error={errors.password?.message}>
+      <FormField id="password" label={t('Mật khẩu')} required error={errors.password?.message}>
         <PasswordInput
           id="password"
           required
           autoComplete="new-password"
-          placeholder="Tạo mật khẩu"
+          placeholder={t('Tạo mật khẩu')}
           className="not-tall:h-10"
           aria-invalid={!!errors.password}
           {...register('password', {
@@ -82,7 +88,7 @@ export function AccountFields() {
 
       <FormField
         id="confirmPassword"
-        label="Xác nhận mật khẩu"
+        label={t('Xác nhận mật khẩu')}
         required
         error={errors.confirmPassword?.message}
       >
@@ -92,7 +98,7 @@ export function AccountFields() {
           required
           icon={passwordsMatch ? <CircleCheck className="text-success" /> : <LockKeyhole />}
           autoComplete="new-password"
-          placeholder="Nhập lại mật khẩu"
+          placeholder={t('Nhập lại mật khẩu')}
           aria-describedby="confirmPassword-status"
           aria-invalid={!!errors.confirmPassword}
           className={cn(
@@ -103,7 +109,7 @@ export function AccountFields() {
           {...register('confirmPassword')}
         />
         <span id="confirmPassword-status" aria-live="polite" className="sr-only">
-          {passwordsMatch ? 'Mật khẩu trùng khớp' : ''}
+          {passwordsMatch ? t('Mật khẩu trùng khớp') : ''}
         </span>
       </FormField>
     </>
@@ -111,6 +117,7 @@ export function AccountFields() {
 }
 
 export function TermsField() {
+  const { t } = useTranslation();
   const {
     register,
     formState: { errors },
@@ -127,8 +134,12 @@ export function TermsField() {
           {...register('acceptTerms')}
         />
         <span>
-          Tôi đồng ý với <span className="font-semibold text-primary">Điều khoản sử dụng</span> và{' '}
-          <span className="font-semibold text-primary">Chính sách xử lý dữ liệu cá nhân</span>.
+          {t('Tôi đồng ý với')}{' '}
+          <span className="font-semibold text-primary">{t('Điều khoản sử dụng')}</span> {t('và')}{' '}
+          <span className="font-semibold text-primary">
+            {t('Chính sách xử lý dữ liệu cá nhân')}
+          </span>
+          .
         </span>
       </label>
       <FieldError message={errors.acceptTerms?.message} />

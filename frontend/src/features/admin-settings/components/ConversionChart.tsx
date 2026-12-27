@@ -8,6 +8,7 @@ import {
   YAxis,
 } from 'recharts';
 import type { ConversionPointDto, SettingConversionRule } from '@/api/generated';
+import { useTranslation } from '@/i18n';
 
 interface ConversionChartProps {
   points: ConversionPointDto[];
@@ -33,22 +34,25 @@ export function ConversionChart({
   label,
   color,
 }: ConversionChartProps) {
+  const { t } = useTranslation();
   const scoreTicks = axisTicks(rule.maxScore);
   const changed = JSON.stringify(points) !== JSON.stringify(defaults);
 
   return (
     <figure className="rounded-2xl border border-border p-4">
       <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <span className="text-sm font-semibold text-foreground">Xem trước {label}</span>
+        <span className="text-sm font-semibold text-foreground">
+          {t('Xem trước {{label}}', { label })}
+        </span>
         <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-0 w-5 border-t-2" style={{ borderColor: color }} />
-            Đang sửa
+            {t('Đang sửa')}
           </span>
           {changed && (
             <span className="inline-flex items-center gap-1.5">
               <span className="h-0 w-5 border-t-2 border-dashed border-subtle" />
-              Mặc định
+              {t('Mặc định')}
             </span>
           )}
         </span>
@@ -57,7 +61,10 @@ export function ConversionChart({
       {/* Dữ liệu của biểu đồ chính là bảng mốc bên cạnh nên trình đọc màn hình không cần bản riêng */}
       <div
         role="img"
-        aria-label={`Biểu đồ quy đổi ${label}: ${points.length} mốc, từ ${rule.minScore} đến ${rule.maxScore} điểm`}
+        aria-label={t(
+          'Biểu đồ quy đổi {{label}}: {{pointsCount}} mốc, từ {{minScore}} đến {{maxScore}} điểm',
+          { label, pointsCount: points.length, minScore: rule.minScore, maxScore: rule.maxScore },
+        )}
         className="mt-3 h-64"
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -95,7 +102,7 @@ export function ConversionChart({
                       {rawLabel}: {point.raw}
                     </p>
                     <p className="mt-0.5 text-sm font-bold text-foreground tabular-nums">
-                      {point.score} điểm
+                      {t('{{score}} điểm', { score: point.score })}
                     </p>
                   </div>
                 );

@@ -8,6 +8,7 @@ import {
   CREDENTIAL_HINT,
   CREDENTIAL_LIMITS,
 } from '../credential-files';
+import { translateMessage, useTranslation } from '@/i18n';
 
 interface CredentialFilesInputProps {
   id: string;
@@ -31,6 +32,7 @@ export function CredentialFilesInput({
   disabled,
   maxFiles = CREDENTIAL_LIMITS.maxFiles,
 }: CredentialFilesInputProps) {
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const full = value.length >= maxFiles;
@@ -91,15 +93,17 @@ export function CredentialFilesInput({
           </span>
           <span className="min-w-0">
             <span className="block text-sm font-semibold text-foreground">
-              Chọn hoặc kéo thả tệp vào đây
+              {t('Chọn hoặc kéo thả tệp vào đây')}
             </span>
-            <span className="block text-[11px] text-muted-foreground">{CREDENTIAL_HINT}</span>
+            <span className="block text-[11px] text-muted-foreground">
+              {translateMessage(CREDENTIAL_HINT)}
+            </span>
           </span>
         </button>
       )}
 
       {value.length > 0 && (
-        <ul className="flex flex-col gap-1.5" aria-label="Tệp minh chứng đã chọn">
+        <ul className="flex flex-col gap-1.5" aria-label={t('Tệp minh chứng đã chọn')}>
           {value.map((file, index) => {
             const Icon = file.type.startsWith('image/') ? FileImage : FileText;
             return (
@@ -123,7 +127,7 @@ export function CredentialFilesInput({
                     onChange(value.filter((_, i) => i !== index));
                     onPickError(null);
                   }}
-                  aria-label={`Bỏ tệp ${file.name}`}
+                  aria-label={t('Bỏ tệp {{name}}', { name: file.name })}
                   className="rounded-md p-1 text-subtle hover:bg-card hover:text-foreground disabled:opacity-40"
                 >
                   <X className="size-4" />
@@ -136,7 +140,9 @@ export function CredentialFilesInput({
 
       {full && (
         <p className="text-[11px] text-muted-foreground">
-          Đã đủ {CREDENTIAL_LIMITS.maxFiles} tệp. Bỏ bớt một tệp nếu muốn chọn tệp khác.
+          {t('Đã đủ {{maxFiles}} tệp. Bỏ bớt một tệp nếu muốn chọn tệp khác.', {
+            maxFiles: CREDENTIAL_LIMITS.maxFiles,
+          })}
         </p>
       )}
     </div>

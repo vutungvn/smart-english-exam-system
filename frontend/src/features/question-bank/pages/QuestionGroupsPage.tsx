@@ -37,8 +37,10 @@ import { useToeicTopics } from '../hooks/use-toeic-topics';
 import { newGroupPath } from '../paths';
 import { GROUP_SKILLS, groupPartsOfSkill, partLabel, SKILL_META, STATUS_META } from '../toeic';
 import type { QuestionBankLocationState } from './QuestionBankPage';
+import { useTranslation } from '@/i18n';
 
 export function QuestionGroupsPage() {
+  const { t } = useTranslation();
   const user = useAppSelector(selectCurrentUser);
   const location = useLocation();
   const navigate = useNavigate();
@@ -102,8 +104,10 @@ export function QuestionGroupsPage() {
       setOutcome(
         toOutcome(
           result,
-          'nhóm',
-          result.deletedQuestions > 0 ? ` và ${result.deletedQuestions} câu hỏi trong nhóm` : '',
+          t('nhóm'),
+          result.deletedQuestions > 0
+            ? ` ${t('và {{deletedQuestions}} câu hỏi trong nhóm', { deletedQuestions: result.deletedQuestions })}`
+            : '',
         ),
       );
     } catch (err) {
@@ -113,15 +117,17 @@ export function QuestionGroupsPage() {
 
   return (
     <div className="space-y-6">
-      <title>Nhóm câu hỏi – Smart English Exam</title>
+      <title>{t('Nhóm câu hỏi – Smart English Exam')}</title>
       <PageHeader
-        title="Nhóm câu hỏi"
-        description="Đoạn hội thoại, bài nói, đoạn văn dùng chung cho nhiều câu hỏi (Listening Part 3–4, Reading Part 6–7, Speaking Part 4)."
+        title={t('Nhóm câu hỏi')}
+        description={t(
+          'Đoạn hội thoại, bài nói, đoạn văn dùng chung cho nhiều câu hỏi (Listening Part 3–4, Reading Part 6–7, Speaking Part 4).',
+        )}
         actions={
           canCreate && (
             <ButtonLink to={createPath} className="h-11 w-auto px-4">
               <Plus />
-              Tạo nhóm câu
+              {t('Tạo nhóm câu')}
             </ButtonLink>
           )
         }
@@ -146,25 +152,30 @@ export function QuestionGroupsPage() {
       ) : groups.length === 0 ? (
         <div className="surface-card">
           {hasFilters || filters.mine ? (
-            <EmptyState title="Không có nhóm phù hợp" description="Thử bỏ bớt điều kiện lọc.">
+            <EmptyState
+              title={t('Không có nhóm phù hợp')}
+              description={t('Thử bỏ bớt điều kiện lọc.')}
+            >
               <button
                 type="button"
                 onClick={clear}
                 className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
-                Xóa bộ lọc
+                {t('Xóa bộ lọc')}
               </button>
             </EmptyState>
           ) : (
             <EmptyState
               icon={Layers}
-              title="Chưa có nhóm câu nào"
-              description="Tạo nhóm cho đoạn hội thoại, bài nói hoặc đoạn văn, rồi thêm các câu hỏi dùng chung nội dung đó."
+              title={t('Chưa có nhóm câu nào')}
+              description={t(
+                'Tạo nhóm cho đoạn hội thoại, bài nói hoặc đoạn văn, rồi thêm các câu hỏi dùng chung nội dung đó.',
+              )}
             >
               {canCreate && (
                 <ButtonLink to={createPath} className="h-11 w-auto px-5">
                   <Plus />
-                  Tạo nhóm câu
+                  {t('Tạo nhóm câu')}
                 </ButtonLink>
               )}
             </EmptyState>
@@ -177,11 +188,13 @@ export function QuestionGroupsPage() {
               <SelectCheckbox
                 checked={allMineSelected}
                 indeterminate={selection.count > 0}
-                label="Chọn tất cả nhóm của bạn trong trang"
+                label={t('Chọn tất cả nhóm của bạn trong trang')}
                 onChange={(checked) => selection.setMany(myIds, checked)}
               />
               <span className="text-muted-foreground">
-                Chọn tất cả nhóm của bạn trong trang ({myIds.length})
+                {t('Chọn tất cả nhóm của bạn trong trang ({{myIdsCount}})', {
+                  myIdsCount: myIds.length,
+                })}
               </span>
             </div>
           )}
@@ -221,7 +234,7 @@ export function QuestionGroupsPage() {
 
       <BulkActionBar
         count={selection.count}
-        noun="nhóm"
+        noun={t('nhóm')}
         onClear={selection.clear}
         onDelete={openBulk}
       />
@@ -229,8 +242,10 @@ export function QuestionGroupsPage() {
       <BulkDeleteDialog
         open={bulkOpen}
         count={selection.count}
-        noun="nhóm câu"
-        description="Nhóm bị xóa không còn trong danh sách. Nhóm có câu đang nằm trong đề đã xuất bản sẽ được bỏ qua."
+        noun={t('nhóm câu')}
+        description={t(
+          'Nhóm bị xóa không còn trong danh sách. Nhóm có câu đang nằm trong đề đã xuất bản sẽ được bỏ qua.',
+        )}
         busy={bulkDeleting}
         error={bulkError}
         onClose={() => setBulkOpen(false)}
@@ -245,10 +260,12 @@ export function QuestionGroupsPage() {
           />
           <span className="text-sm">
             <span className="block font-semibold text-foreground">
-              Xóa cả các câu trong nhóm (tổng {selectedQuestions} câu)
+              {t('Xóa cả các câu trong nhóm (tổng {{selectedQuestions}} câu)', {
+                selectedQuestions,
+              })}
             </span>
             <span className="text-muted-foreground">
-              Bỏ tích thì chỉ xóa được nhóm chưa có câu, nhóm còn câu sẽ được bỏ qua.
+              {t('Bỏ tích thì chỉ xóa được nhóm chưa có câu, nhóm còn câu sẽ được bỏ qua.')}
             </span>
           </span>
         </label>
@@ -265,7 +282,7 @@ export function QuestionGroupsPage() {
         onClose={() => setPendingDelete(null)}
         onDeleted={() => {
           setPendingDelete(null);
-          setFlash('Đã xóa nhóm câu');
+          setFlash(t('Đã xóa nhóm câu'));
         }}
       />
     </div>
@@ -280,17 +297,18 @@ interface GroupFilterCardProps {
 }
 
 function GroupFilterCard({ filters, hasFilters, onChange, onClear }: GroupFilterCardProps) {
+  const { t } = useTranslation();
   const { topics, isLoading: topicsLoading } = useToeicTopics(filters.skill, filters.part);
 
   return (
-    <section aria-label="Bộ lọc nhóm câu" className="space-y-4 surface-card p-4 sm:p-5">
+    <section aria-label={t('Bộ lọc nhóm câu')} className="space-y-4 surface-card p-4 sm:p-5">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <SegmentedControl<Skill>
-          label="Kỹ năng"
+          label={t('Kỹ năng')}
           value={filters.skill}
           onChange={(skill) => onChange({ skill })}
           options={[
-            { label: <SkillCountLabel label="Tất cả" mine={filters.mine} /> },
+            { label: <SkillCountLabel label={t('Tất cả')} mine={filters.mine} /> },
             ...GROUP_SKILLS.map((skill) => ({
               value: skill,
               label: (
@@ -305,7 +323,7 @@ function GroupFilterCard({ filters, hasFilters, onChange, onClear }: GroupFilter
           className="grid grid-cols-2 sm:flex"
         />
         <ToggleSwitch
-          label="Chỉ nhóm của tôi"
+          label={t('Chỉ nhóm của tôi')}
           checked={filters.mine}
           onChange={(mine) => onChange({ mine })}
         />
@@ -317,7 +335,7 @@ function GroupFilterCard({ filters, hasFilters, onChange, onClear }: GroupFilter
           value={filters.part ? String(filters.part) : ''}
           disabled={!filters.skill}
           onChange={(value) => onChange({ part: value ? Number(value) : undefined })}
-          placeholder={filters.skill ? 'Tất cả Part' : 'Chọn kỹ năng trước'}
+          placeholder={filters.skill ? t('Tất cả Part') : t('Chọn kỹ năng trước')}
         >
           {filters.skill &&
             groupPartsOfSkill(filters.skill).map((rule) => (
@@ -327,12 +345,16 @@ function GroupFilterCard({ filters, hasFilters, onChange, onClear }: GroupFilter
             ))}
         </FilterSelect>
         <FilterSelect
-          label="Chủ đề"
+          label={t('Chủ đề')}
           value={filters.topicId ?? ''}
           disabled={!filters.skill || topicsLoading}
           onChange={(value) => onChange({ topicId: value || undefined })}
           placeholder={
-            !filters.skill ? 'Chọn kỹ năng trước' : topicsLoading ? 'Đang tải…' : 'Tất cả chủ đề'
+            !filters.skill
+              ? t('Chọn kỹ năng trước')
+              : topicsLoading
+                ? t('Đang tải…')
+                : t('Tất cả chủ đề')
           }
         >
           {topics.map((topic) => (
@@ -342,14 +364,14 @@ function GroupFilterCard({ filters, hasFilters, onChange, onClear }: GroupFilter
           ))}
         </FilterSelect>
         <FilterSelect
-          label="Trạng thái"
+          label={t('Trạng thái')}
           value={filters.status ?? ''}
           onChange={(value) => onChange({ status: (value || undefined) as QuestionStatus })}
-          placeholder="Mọi trạng thái"
+          placeholder={t('Mọi trạng thái')}
         >
           {(Object.keys(STATUS_META) as QuestionStatus[]).map((key) => (
             <option key={key} value={key}>
-              {STATUS_META[key].label}
+              {t(STATUS_META[key].label)}
             </option>
           ))}
         </FilterSelect>
@@ -359,7 +381,7 @@ function GroupFilterCard({ filters, hasFilters, onChange, onClear }: GroupFilter
           disabled={!hasFilters}
           className="h-11 rounded-xl px-4 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-destructive disabled:pointer-events-none disabled:opacity-40"
         >
-          Xóa bộ lọc
+          {t('Xóa bộ lọc')}
         </button>
       </div>
     </section>

@@ -12,6 +12,7 @@ import {
 import { cn } from '@/lib/utils';
 import { quotaOf, sectionTitle } from '../exam-meta';
 import type { ExamQuestionItem, ExamSectionItem, ScoringScale } from '@/api/generated';
+import { t, useTranslation } from '@/i18n';
 
 interface SectionPanelProps {
   section: ExamSectionItem;
@@ -47,13 +48,16 @@ function partHint(section: ExamSectionItem): string {
   const size = groupSize(section.skill, section.part);
   const kind =
     rule.type === 'SINGLE_CHOICE'
-      ? `${rule.optionCount} phương án`
+      ? t('{{optionCount}} phương án', { optionCount: rule.optionCount })
       : rule.type === 'SPOKEN_RESPONSE'
-        ? 'trả lời nói'
-        : 'trả lời viết';
+        ? t('trả lời nói')
+        : t('trả lời viết');
   return rule.group === 'required'
-    ? `Nhóm câu · mỗi nhóm ${size ? groupSizeLabel(size) : 'nhiều câu'} · ${kind}`
-    : `Câu đơn · ${kind}`;
+    ? t('Nhóm câu · mỗi nhóm {{value}} · {{kind}}', {
+        value: size ? groupSizeLabel(size) : t('nhiều câu'),
+        kind,
+      })
+    : t('Câu đơn · {{kind}}', { kind });
 }
 
 export function SectionPanel({
@@ -65,6 +69,7 @@ export function SectionPanel({
   onRemoveQuestion,
   onRemoveSection,
 }: SectionPanelProps) {
+  const { t } = useTranslation();
   const expected = quotaOf(scale, section.skill, section.part);
   const ok = expected === null || section.questionCount === expected;
   const grouped = findPartRule(section.skill, section.part)?.group === 'required';
@@ -91,8 +96,11 @@ export function SectionPanel({
           )}
         >
           {expected === null
-            ? `${section.questionCount} câu`
-            : `${section.questionCount}/${expected} câu`}
+            ? t('{{questionCount}} câu', { questionCount: section.questionCount })
+            : t('{{questionCount}}/{{expected}} câu', {
+                questionCount: section.questionCount,
+                expected,
+              })}
         </span>
         <span className="text-sm text-muted-foreground">{partHint(section)}</span>
         {!readOnly && (
@@ -104,14 +112,14 @@ export function SectionPanel({
               className="h-11 flex-1 rounded-xl px-4 font-semibold sm:flex-none"
             >
               <Plus />
-              {grouped ? 'Thêm nhóm từ ngân hàng' : 'Thêm câu từ ngân hàng'}
+              {grouped ? t('Thêm nhóm từ ngân hàng') : t('Thêm câu từ ngân hàng')}
             </Button>
             <Button
               type="button"
               variant="ghost"
               disabled={busy}
-              aria-label={`Xóa ${sectionTitle(section.skill, section.part)}`}
-              title="Xóa Part"
+              aria-label={t('Xóa {{skill}}', { skill: sectionTitle(section.skill, section.part) })}
+              title={t('Xóa Part')}
               onClick={onRemoveSection}
               className="size-10 rounded-xl text-subtle hover:bg-danger-soft hover:text-destructive"
             >
@@ -126,16 +134,16 @@ export function SectionPanel({
           <span className="flex size-12 items-center justify-center rounded-2xl bg-accent text-primary">
             <FilePlus2 className="size-6" />
           </span>
-          <p className="mt-3 font-semibold text-foreground">Part chưa có câu hỏi</p>
+          <p className="mt-3 font-semibold text-foreground">{t('Part chưa có câu hỏi')}</p>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
             {expected
-              ? `Đề chuẩn TOEIC cần ${expected} câu cho Part này.`
-              : 'Chọn câu từ ngân hàng câu hỏi.'}
+              ? t('Đề chuẩn TOEIC cần {{expected}} câu cho Part này.', { expected })
+              : t('Chọn câu từ ngân hàng câu hỏi.')}
           </p>
           {!readOnly && (
             <Button className="mt-4 h-11 rounded-xl px-4" onClick={onAddQuestions}>
               <Plus />
-              {grouped ? 'Thêm nhóm đầu tiên' : 'Thêm câu đầu tiên'}
+              {grouped ? t('Thêm nhóm đầu tiên') : t('Thêm câu đầu tiên')}
             </Button>
           )}
         </div>
@@ -165,20 +173,24 @@ export function SectionPanel({
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <span className="flex min-w-0 flex-1 items-center gap-2 text-sm font-semibold text-foreground">
                     <Layers className="size-4 shrink-0 text-primary" />
-                    <span className="truncate">Nhóm · {block.items[0].question.topic.name}</span>
-                    <span className="shrink-0 font-normal text-subtle">· {count} câu</span>
+                    <span className="truncate">
+                      {t('Nhóm · {{name}}', { name: block.items[0].question.topic.name })}
+                    </span>
+                    <span className="shrink-0 font-normal text-subtle">
+                      {t('· {{total}} câu', { total: count })}
+                    </span>
                   </span>
                   {size && badSize && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-on-warning-soft">
                       <CircleAlert className="size-3.5" />
-                      Chuẩn {groupSizeLabel(size)}
+                      {t('Chuẩn {{size}}', { size: groupSizeLabel(size) })}
                     </span>
                   )}
                   <Link
                     to={groupPath(block.groupId)}
                     className="text-xs font-semibold text-primary hover:text-brand"
                   >
-                    Xem nhóm
+                    {t('Xem nhóm')}
                   </Link>
                   {!readOnly && (
                     <button
@@ -188,7 +200,7 @@ export function SectionPanel({
                       className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-danger-soft hover:text-destructive disabled:opacity-50"
                     >
                       <X className="size-3.5" />
-                      Gỡ nhóm
+                      {t('Gỡ nhóm')}
                     </button>
                   )}
                 </div>
@@ -221,6 +233,7 @@ function QuestionRow({
   compact?: boolean;
   onRemove?: () => void;
 }) {
+  const { t } = useTranslation();
   const { question } = item;
   const inactive = question.status !== 'ACTIVE';
 
@@ -247,15 +260,15 @@ function QuestionRow({
         {inactive && (
           <p className="mt-2 flex items-center gap-1 text-xs font-semibold text-destructive">
             <CircleAlert className="size-3.5" />
-            Chưa ở trạng thái Đang dùng, cần đổi trước khi xuất bản
+            {t('Chưa ở trạng thái Đang dùng, cần đổi trước khi xuất bản')}
           </p>
         )}
       </div>
       <div className="flex shrink-0 items-center gap-0.5">
         <Link
           to={questionPath(question.id)}
-          aria-label={`Mở câu ${number}`}
-          title="Mở câu hỏi"
+          aria-label={t('Mở câu {{number}}', { number })}
+          title={t('Mở câu hỏi')}
           className="rounded-lg p-2 text-subtle transition-colors hover:bg-accent hover:text-brand"
         >
           <ExternalLink className="size-4" />
@@ -263,8 +276,8 @@ function QuestionRow({
         {!readOnly && onRemove && (
           <button
             type="button"
-            aria-label={`Gỡ câu ${number} khỏi đề`}
-            title="Gỡ khỏi đề"
+            aria-label={t('Gỡ câu {{number}} khỏi đề', { number })}
+            title={t('Gỡ khỏi đề')}
             disabled={busy}
             onClick={onRemove}
             className="rounded-lg p-2 text-subtle transition-colors hover:bg-danger-soft hover:text-destructive disabled:opacity-50"

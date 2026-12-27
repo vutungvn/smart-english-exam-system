@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { DropdownMenu } from 'radix-ui';
 import { Check, type LucideIcon } from 'lucide-react';
+import { useTranslation, type Msg } from '@/i18n';
 
 export interface PreferenceOption {
   value: string;
-  label: string;
+  label: Msg;
   icon?: LucideIcon;
   hint?: string;
   available: boolean;
@@ -23,6 +24,7 @@ interface PreferenceMenuProps {
 
 /** Menu chọn một giá trị; lựa chọn chưa làm (`available: false`) bị khóa kèm nhãn "Sắp có" */
 export function PreferenceMenu({ label, options, value, onChange, trigger }: PreferenceMenuProps) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
@@ -52,14 +54,14 @@ export function PreferenceMenu({ label, options, value, onChange, trigger }: Pre
                   ) : (
                     <span className="w-5 text-[11px] font-bold text-subtle">{hint}</span>
                   )}
-                  <span className="flex-1">{optionLabel}</span>
+                  <span className="flex-1">{t(optionLabel)}</span>
                   {available ? (
                     <DropdownMenu.ItemIndicator>
                       <Check className="size-4 text-primary" />
                     </DropdownMenu.ItemIndicator>
                   ) : (
                     <span className="rounded-md bg-background px-1.5 py-0.5 text-[10px] font-semibold text-subtle">
-                      Sắp có
+                      {t('Sắp có')}
                     </span>
                   )}
                 </DropdownMenu.RadioItem>

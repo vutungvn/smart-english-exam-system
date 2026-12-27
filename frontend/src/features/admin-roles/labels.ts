@@ -1,4 +1,5 @@
 import type { PermissionModuleRow, RoleCode } from '@/api/generated';
+import { msg, t } from '@/i18n';
 
 export const ROLE_TONES: Record<RoleCode, string> = {
   STUDENT: 'bg-accent text-brand',
@@ -51,9 +52,14 @@ export function diffCodes(
 export function codeLabel(rows: PermissionModuleRow[], code: string): string {
   for (const row of rows) {
     const cell = row.cells.find((item) => item.code === code);
-    if (cell) return `${row.label}: ${ACTION_LABELS[cell.action]}`;
+    if (cell) return `${t(row.label)}: ${t(ACTION_LABELS[cell.action])}`;
   }
   return code;
 }
 
-const ACTION_LABELS = { VIEW: 'Xem', CREATE: 'Thêm', UPDATE: 'Sửa', DELETE: 'Xóa' } as const;
+const ACTION_LABELS = {
+  VIEW: msg('Xem'),
+  CREATE: msg('Thêm'),
+  UPDATE: msg('Sửa'),
+  DELETE: msg('Xóa'),
+} as const;

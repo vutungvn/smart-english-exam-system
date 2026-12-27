@@ -5,6 +5,7 @@ import { useDeleteQuestionMutation } from '@/api/generated';
 import { AppDialog } from '@/components/AppDialog';
 import { FormAlert } from '@/components/form/FormAlert';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/i18n';
 
 interface DeleteQuestionDialogProps {
   /** Câu đang chờ xác nhận xóa; null thì đóng hộp thoại */
@@ -15,6 +16,7 @@ interface DeleteQuestionDialogProps {
 
 // Xóa mềm ở backend: đề thi, bài làm cũ vẫn giữ tham chiếu tới câu này
 export function DeleteQuestionDialog({ question, onClose, onDeleted }: DeleteQuestionDialogProps) {
+  const { t } = useTranslation();
   const [deleteQuestion, { isLoading }] = useDeleteQuestionMutation();
   const [error, setError] = useState<string>();
 
@@ -37,7 +39,9 @@ export function DeleteQuestionDialog({ question, onClose, onDeleted }: DeleteQue
         return;
       }
       setError(
-        apiError.code === 'FORBIDDEN' ? 'Bạn chỉ xóa được câu hỏi do mình tạo' : apiError.message,
+        apiError.code === 'FORBIDDEN'
+          ? t('Bạn chỉ xóa được câu hỏi do mình tạo')
+          : apiError.message,
       );
     }
   };
@@ -46,8 +50,10 @@ export function DeleteQuestionDialog({ question, onClose, onDeleted }: DeleteQue
     <AppDialog
       open={question !== null}
       onOpenChange={(open) => !open && close()}
-      title="Xóa câu hỏi?"
-      description="Câu hỏi sẽ không còn hiện trong ngân hàng và không chọn được khi tạo đề mới. Đề thi đã dùng câu này vẫn giữ nguyên."
+      title={t('Xóa câu hỏi?')}
+      description={t(
+        'Câu hỏi sẽ không còn hiện trong ngân hàng và không chọn được khi tạo đề mới. Đề thi đã dùng câu này vẫn giữ nguyên.',
+      )}
       busy={isLoading}
       footer={
         <>
@@ -58,7 +64,7 @@ export function DeleteQuestionDialog({ question, onClose, onDeleted }: DeleteQue
             disabled={isLoading}
             onClick={close}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button
             type="button"
@@ -67,7 +73,7 @@ export function DeleteQuestionDialog({ question, onClose, onDeleted }: DeleteQue
             onClick={() => void confirm()}
           >
             <Trash2 />
-            {isLoading ? 'Đang xóa…' : 'Xóa câu hỏi'}
+            {isLoading ? t('Đang xóa…') : t('Xóa câu hỏi')}
           </Button>
         </>
       }

@@ -22,6 +22,7 @@ import type {
 } from '@/api/generated';
 import { bucketLabel, formatBucket, formatNumber } from '@/features/admin/dashboard-meta';
 import { formatPct, partName, partShort } from '../report-meta';
+import { msg, useTranslation } from '@/i18n';
 
 const AXIS_TICK = { fill: 'var(--subtle)', fontSize: 12 };
 const GRID = <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />;
@@ -99,8 +100,8 @@ function LegendList({ items }: { items: { label: string; color: string }[] }) {
 // ---------------------------------------------------------------- Hoạt động học viên
 
 const ACTIVITY_SERIES = [
-  { key: 'attempts', label: 'Lượt nộp bài', color: 'var(--chart-primary)' },
-  { key: 'activeStudents', label: 'Học viên nộp bài', color: 'var(--skill-speaking)' },
+  { key: 'attempts', label: msg('Lượt nộp bài'), color: 'var(--chart-primary)' },
+  { key: 'activeStudents', label: msg('Học viên nộp bài'), color: 'var(--skill-speaking)' },
 ] as const;
 
 /** Cột: lượt nộp bài; đường: số học viên nộp bài trong từng mốc */
@@ -111,20 +112,24 @@ export function ActivityTrendChart({
   points: StudentActivityPoint[];
   by: DashboardGranularity;
 }) {
+  const { t } = useTranslation();
   const total = points.reduce((sum, point) => sum + point.attempts, 0);
   return (
     <>
-      <LegendList items={[...ACTIVITY_SERIES]} />
+      <LegendList items={ACTIVITY_SERIES.map((item) => ({ ...item, label: t(item.label) }))} />
       <ChartFrame
-        label={`Biểu đồ lượt nộp bài theo ${by === 'day' ? 'ngày' : 'tuần'} qua ${points.length} mốc, tổng ${total} lượt`}
+        label={t(
+          'Biểu đồ lượt nộp bài theo {{value}} qua {{pointsCount}} mốc, tổng {{total}} lượt',
+          { value: by === 'day' ? t('ngày') : t('tuần'), pointsCount: points.length, total },
+        )}
         table={
           <table>
-            <caption>Lượt nộp bài và số học viên nộp bài theo từng mốc</caption>
+            <caption>{t('Lượt nộp bài và số học viên nộp bài theo từng mốc')}</caption>
             <thead>
               <tr>
-                <th>{by === 'day' ? 'Ngày' : 'Tuần'}</th>
-                <th>Lượt nộp bài</th>
-                <th>Học viên nộp bài</th>
+                <th>{by === 'day' ? t('Ngày') : t('Tuần')}</th>
+                <th>{t('Lượt nộp bài')}</th>
+                <th>{t('Học viên nộp bài')}</th>
               </tr>
             </thead>
             <tbody>
@@ -168,7 +173,7 @@ export function ActivityTrendChart({
                   title={bucketLabel(point.bucket, by)}
                   items={ACTIVITY_SERIES.map(({ key, label, color }) => ({
                     color,
-                    label,
+                    label: t(label),
                     value: formatNumber(point[key]),
                   }))}
                 />
@@ -207,24 +212,25 @@ function shortTitle(title: string, max = 22): string {
 
 /** Thanh ngang: lượt bắt đầu (nhạt) và lượt nộp (đậm) của 10 đề nhiều lượt nhất */
 export function TopExamsChart({ exams }: { exams: ExamUsageBrief[] }) {
+  const { t } = useTranslation();
   const series = [
-    { key: 'started', label: 'Lượt bắt đầu', color: 'var(--navy-muted)' },
-    { key: 'submitted', label: 'Lượt nộp', color: 'var(--chart-primary)' },
+    { key: 'started', label: t('Lượt bắt đầu'), color: 'var(--navy-muted)' },
+    { key: 'submitted', label: t('Lượt nộp'), color: 'var(--chart-primary)' },
   ] as const;
   return (
     <>
       <LegendList items={[...series]} />
       <ChartFrame
-        label={`Biểu đồ ${exams.length} đề có nhiều lượt nộp nhất`}
+        label={t('Biểu đồ {{examsCount}} đề có nhiều lượt nộp nhất', { examsCount: exams.length })}
         height={exams.length > 5 ? 'h-96' : 'h-64'}
         table={
           <table>
-            <caption>Đề có nhiều lượt nộp nhất</caption>
+            <caption>{t('Đề có nhiều lượt nộp nhất')}</caption>
             <thead>
               <tr>
-                <th>Đề</th>
-                <th>Lượt bắt đầu</th>
-                <th>Lượt nộp</th>
+                <th>{t('Đề')}</th>
+                <th>{t('Lượt bắt đầu')}</th>
+                <th>{t('Lượt nộp')}</th>
               </tr>
             </thead>
             <tbody>
@@ -297,6 +303,7 @@ export function TopExamsChart({ exams }: { exams: ExamUsageBrief[] }) {
 
 /** Tỉ lệ đúng (LR) hoặc điểm TB % thang (SW) theo từng Part, màu theo kỹ năng */
 export function PartScoreChart({ rows }: { rows: PartUsage[] }) {
+  const { t } = useTranslation();
   const data = rows.map((row) => ({ ...row, label: partShort(row.skill, row.part) }));
   return (
     <>
@@ -309,15 +316,15 @@ export function PartScoreChart({ rows }: { rows: PartUsage[] }) {
           }))}
       />
       <ChartFrame
-        label={`Biểu đồ tỉ lệ đúng theo ${rows.length} Part`}
+        label={t('Biểu đồ tỉ lệ đúng theo {{rowsCount}} Part', { rowsCount: rows.length })}
         table={
           <table>
-            <caption>Tỉ lệ đúng hoặc điểm trung bình theo Part</caption>
+            <caption>{t('Tỉ lệ đúng hoặc điểm trung bình theo Part')}</caption>
             <thead>
               <tr>
                 <th>Part</th>
-                <th>Lượt trả lời</th>
-                <th>Tỉ lệ đúng / điểm TB</th>
+                <th>{t('Lượt trả lời')}</th>
+                <th>{t('Tỉ lệ đúng / điểm TB')}</th>
               </tr>
             </thead>
             <tbody>
@@ -355,12 +362,12 @@ export function PartScoreChart({ rows }: { rows: PartUsage[] }) {
                   items={[
                     {
                       color: SKILL_COLORS[row.skill],
-                      label: open ? 'Điểm TB (% thang)' : 'Tỉ lệ đúng',
+                      label: open ? t('Điểm TB (% thang)') : t('Tỉ lệ đúng'),
                       value: formatPct(row.scorePercent),
                     },
                     {
                       color: 'transparent',
-                      label: 'Lượt trả lời',
+                      label: t('Lượt trả lời'),
                       value: formatNumber(row.answered),
                     },
                   ]}
@@ -387,27 +394,28 @@ export function PartScoreChart({ rows }: { rows: PartUsage[] }) {
 // ---------------------------------------------------------------- Nội dung AI
 
 const GRADING_SERIES = [
-  { key: 'done', label: 'Chấm xong', color: 'var(--chart-success)' },
-  { key: 'pending', label: 'Đang chờ', color: 'var(--skill-writing)' },
-  { key: 'failed', label: 'Chấm lỗi', color: 'var(--destructive)' },
+  { key: 'done', label: msg('Chấm xong'), color: 'var(--chart-success)' },
+  { key: 'pending', label: msg('Đang chờ'), color: 'var(--skill-writing)' },
+  { key: 'failed', label: msg('Chấm lỗi'), color: 'var(--destructive)' },
 ] as const;
 
 /** Cột chồng theo Part: số câu AI chấm xong, đang chờ, lỗi */
 export function GradingStatusChart({ rows }: { rows: AiGradingPart[] }) {
+  const { t } = useTranslation();
   const data = rows.map((row) => ({ ...row, label: partShort(row.skill, row.part) }));
   return (
     <>
-      <LegendList items={[...GRADING_SERIES]} />
+      <LegendList items={GRADING_SERIES.map((item) => ({ ...item, label: t(item.label) }))} />
       <ChartFrame
-        label={`Biểu đồ kết quả AI chấm theo ${rows.length} Part`}
+        label={t('Biểu đồ kết quả AI chấm theo {{rowsCount}} Part', { rowsCount: rows.length })}
         table={
           <table>
-            <caption>Kết quả AI chấm theo Part</caption>
+            <caption>{t('Kết quả AI chấm theo Part')}</caption>
             <thead>
               <tr>
                 <th>Part</th>
                 {GRADING_SERIES.map(({ key, label }) => (
-                  <th key={key}>{label}</th>
+                  <th key={key}>{t(label)}</th>
                 ))}
               </tr>
             </thead>
@@ -444,7 +452,7 @@ export function GradingStatusChart({ rows }: { rows: AiGradingPart[] }) {
                   title={partName(row.skill, row.part)}
                   items={GRADING_SERIES.map(({ key, label, color }) => ({
                     color,
-                    label,
+                    label: t(label),
                     value: formatNumber(row[key]),
                   }))}
                 />
@@ -469,28 +477,31 @@ export function GradingStatusChart({ rows }: { rows: AiGradingPart[] }) {
 }
 
 const AGREEMENT_SERIES = [
-  { key: 'pairAiMeanPercent', label: 'AI chấm', color: 'var(--skill-speaking)' },
-  { key: 'teacherMeanPercent', label: 'Giáo viên chấm', color: 'var(--chart-success)' },
+  { key: 'pairAiMeanPercent', label: msg('AI chấm'), color: 'var(--skill-speaking)' },
+  { key: 'teacherMeanPercent', label: msg('Giáo viên chấm'), color: 'var(--chart-success)' },
 ] as const;
 
 /** Cột đôi theo Part: điểm TB của AI và của giáo viên trên cùng các cặp chấm đối chiếu */
 export function AgreementChart({ rows }: { rows: AiGradingPart[] }) {
+  const { t } = useTranslation();
   const data = rows
     .filter((row) => row.blindPairs > 0)
     .map((row) => ({ ...row, label: partShort(row.skill, row.part) }));
   return (
     <ChartFrame
-      label={`Biểu đồ so sánh điểm AI và giáo viên trên ${data.length} Part có chấm đối chiếu`}
+      label={t('Biểu đồ so sánh điểm AI và giáo viên trên {{dataCount}} Part có chấm đối chiếu', {
+        dataCount: data.length,
+      })}
       table={
         <table>
-          <caption>Điểm trung bình AI và giáo viên (% thang) theo Part</caption>
+          <caption>{t('Điểm trung bình AI và giáo viên (% thang) theo Part')}</caption>
           <thead>
             <tr>
               <th>Part</th>
-              <th>Cặp đối chiếu</th>
+              <th>{t('Cặp đối chiếu')}</th>
               <th>AI</th>
-              <th>Giáo viên</th>
-              <th>Độ lệch TB</th>
+              <th>{t('Giáo viên')}</th>
+              <th>{t('Độ lệch TB')}</th>
             </tr>
           </thead>
           <tbody>
@@ -526,7 +537,7 @@ export function AgreementChart({ rows }: { rows: AiGradingPart[] }) {
           wrapperStyle={{ fontSize: 12, paddingBottom: 8 }}
           formatter={(value: string) => (
             <span className="text-muted-foreground">
-              {AGREEMENT_SERIES.find((item) => item.key === value)?.label ?? value}
+              {t(AGREEMENT_SERIES.find((item) => item.key === value)?.label ?? value)}
             </span>
           )}
         />
@@ -537,14 +548,21 @@ export function AgreementChart({ rows }: { rows: AiGradingPart[] }) {
             if (!active || !row) return null;
             return (
               <TooltipBox
-                title={`${partName(row.skill, row.part)} · ${row.blindPairs} cặp`}
+                title={t('{{skill}} · {{blindPairs}} cặp', {
+                  skill: partName(row.skill, row.part),
+                  blindPairs: row.blindPairs,
+                })}
                 items={[
                   ...AGREEMENT_SERIES.map(({ key, label, color }) => ({
                     color,
-                    label,
+                    label: t(label),
                     value: formatPct(row[key]),
                   })),
-                  { color: 'transparent', label: 'Độ lệch TB', value: formatPct(row.maePercent) },
+                  {
+                    color: 'transparent',
+                    label: t('Độ lệch TB'),
+                    value: formatPct(row.maePercent),
+                  },
                 ]}
               />
             );

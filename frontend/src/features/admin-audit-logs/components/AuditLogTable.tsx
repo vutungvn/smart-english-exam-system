@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { useAuditLabels } from '../hooks/use-audit-labels';
 import { formatAuditTime, shortId } from '../labels';
 import { ActionBadge, ActorCell, AuditRoleBadge } from './AuditBadges';
+import { useTranslation } from '@/i18n';
 
 interface AuditLogTableProps {
   logs: AuditLogListItem[];
@@ -41,6 +42,7 @@ function EntityCell({ log }: { log: AuditLogListItem }) {
  * trước/sau khi thay đổi
  */
 export function AuditLogTable({ logs, fetching, onOpen }: AuditLogTableProps) {
+  const { t } = useTranslation();
   const { entityLabel } = useAuditLabels();
   return (
     <div aria-busy={fetching} className={cn('transition-opacity', fetching && 'opacity-60')}>
@@ -49,25 +51,25 @@ export function AuditLogTable({ logs, fetching, onOpen }: AuditLogTableProps) {
           <thead>
             <tr className="border-b border-border bg-surface-low text-xs font-semibold whitespace-nowrap text-muted-foreground">
               <th scope="col" className="py-3 pr-4 pl-5">
-                Thời điểm
+                {t('Thời điểm')}
               </th>
               <th scope="col" className="px-4 py-3">
-                Người thực hiện
+                {t('Người thực hiện')}
               </th>
               <th scope="col" className="px-4 py-3">
-                Vai trò
+                {t('Vai trò')}
               </th>
               <th scope="col" className="px-4 py-3">
-                Hành động
+                {t('Hành động')}
               </th>
               <th scope="col" className="px-4 py-3">
-                Đối tượng
+                {t('Đối tượng')}
               </th>
               <th scope="col" className="px-4 py-3">
-                Địa chỉ IP
+                {t('Địa chỉ IP')}
               </th>
               <th scope="col" className="w-12 py-3 pr-5 pl-2">
-                <span className="sr-only">Xem chi tiết</span>
+                <span className="sr-only">{t('Xem chi tiết')}</span>
               </th>
             </tr>
           </thead>
@@ -108,7 +110,10 @@ export function AuditLogTable({ logs, fetching, onOpen }: AuditLogTableProps) {
                       event.stopPropagation();
                       onOpen(log);
                     }}
-                    aria-label={`Xem chi tiết: ${log.action}, ${formatAuditTime(log.createdAt).time}`}
+                    aria-label={t('Xem chi tiết: {{action}}, {{time}}', {
+                      action: log.action,
+                      time: formatAuditTime(log.createdAt).time,
+                    })}
                     className="rounded-lg p-2 text-subtle transition-colors outline-none group-hover:text-primary hover:bg-accent focus-visible:ring-3 focus-visible:ring-primary/30"
                   >
                     <ChevronRight className="size-4" />

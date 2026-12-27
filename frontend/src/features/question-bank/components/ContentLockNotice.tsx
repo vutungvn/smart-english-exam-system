@@ -1,5 +1,6 @@
 import { Lock } from 'lucide-react';
 import type { ContentLock } from '@/api/generated';
+import { useTranslation } from '@/i18n';
 
 interface ContentLockNoticeProps {
   lock: ContentLock;
@@ -11,12 +12,13 @@ interface ContentLockNoticeProps {
 
 /** Câu, nhóm đang được làm bài (D29): giải thích vì sao một số ô bị khóa và cách sửa */
 export function ContentLockNotice({ lock, target, transcript = false }: ContentLockNoticeProps) {
+  const { t } = useTranslation();
   const editable =
     target === 'question'
-      ? 'giải thích, câu trả lời mẫu, chủ đề, độ khó, trạng thái'
-      : `${transcript ? 'lời thoại, ' : ''}chủ đề, trạng thái`;
+      ? t('giải thích, câu trả lời mẫu, chủ đề, độ khó, trạng thái')
+      : t('{{value}}chủ đề, trạng thái', { value: transcript ? `${t('lời thoại,')} ` : '' });
   const exams = lock.exams.map((exam) => `«${exam.title}»`).join(', ');
-  const noun = target === 'question' ? 'Câu hỏi' : 'Nhóm câu';
+  const noun = target === 'question' ? t('Câu hỏi') : t('Nhóm câu');
   return (
     <div
       role="status"
@@ -26,17 +28,22 @@ export function ContentLockNotice({ lock, target, transcript = false }: ContentL
       <div className="min-w-0 space-y-1">
         <p className="font-semibold">
           {lock.reason === 'PUBLISHED_EXAM'
-            ? `${noun} đang nằm trong đề đã xuất bản ${exams}.`
-            : `Đang có học viên làm đề ${exams} có ${target === 'question' ? 'câu' : 'nhóm'} này.`}
+            ? t('{{noun}} đang nằm trong đề đã xuất bản {{exams}}.', { noun, exams })
+            : t('Đang có học viên làm đề {{exams}} có {{value}} này.', {
+                exams,
+                value: target === 'question' ? t('câu') : t('nhóm'),
+              })}
         </p>
         <p>
-          Để bài làm của học viên không bị đổi giữa chừng, chỉ sửa được {editable}; các ô mờ bị
-          khóa.
+          {t(
+            'Để bài làm của học viên không bị đổi giữa chừng, chỉ sửa được {{editable}}; các ô mờ bị khóa.',
+            { editable },
+          )}
         </p>
         <p className="text-on-warning-soft">
           {lock.reason === 'PUBLISHED_EXAM'
-            ? 'Muốn sửa nội dung: gỡ xuất bản đề, chờ các bài đang làm nộp xong rồi sửa.'
-            : 'Các bài này tự nộp khi hết giờ; sau đó sửa được bình thường.'}
+            ? t('Muốn sửa nội dung: gỡ xuất bản đề, chờ các bài đang làm nộp xong rồi sửa.')
+            : t('Các bài này tự nộp khi hết giờ; sau đó sửa được bình thường.')}
         </p>
       </div>
     </div>

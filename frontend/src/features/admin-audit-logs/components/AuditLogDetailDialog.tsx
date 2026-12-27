@@ -25,6 +25,7 @@ import {
   valueLabel,
 } from '../labels';
 import { ActionBadge, ActorCell, AuditRoleBadge } from './AuditBadges';
+import { useTranslation } from '@/i18n';
 
 type AuditSnapshot = Record<string, unknown>;
 
@@ -58,10 +59,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /** Hiện một giá trị trong nhật ký: mã enum đổi sang chữ, object thành danh sách "trường: giá trị" */
 function Value({ value, field }: { value: unknown; field?: string }) {
+  const { t } = useTranslation();
   if (value === null || value === undefined || value === '') {
-    return <span className="text-subtle italic">Không có</span>;
+    return <span className="text-subtle italic">{t('Không có')}</span>;
   }
-  if (typeof value === 'boolean') return <>{value ? 'Có' : 'Không'}</>;
+  if (typeof value === 'boolean') return <>{value ? t('Có') : t('Không')}</>;
   if (typeof value === 'number') return <span className="tabular-nums">{value}</span>;
   if (typeof value === 'string') return <>{valueLabel(value, field)}</>;
   if (Array.isArray(value)) return <>{value.map(String).join(', ')}</>;
@@ -73,8 +75,8 @@ function Value({ value, field }: { value: unknown; field?: string }) {
             key={key}
             className="rounded-md bg-background px-1.5 py-0.5 text-xs text-foreground"
           >
-            {fieldLabel(key)}:{' '}
-            <span className="font-semibold">{valueLabel(String(item), key)}</span>
+            {t(fieldLabel(key))}:{' '}
+            <span className="font-semibold">{t(valueLabel(String(item), key))}</span>
           </span>
         ))}
       </span>
@@ -110,6 +112,7 @@ function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactN
 }
 
 function ChangesTable({ log }: { log: AuditLogDetail }) {
+  const { t } = useTranslation();
   const [changedOnly, setChangedOnly] = useState(false);
   const rows = diffRows(log.before, log.after);
   const changedCount = rows.filter((row) => row.changed).length;
@@ -118,10 +121,10 @@ function ChangesTable({ log }: { log: AuditLogDetail }) {
   if (rows.length === 0) {
     return (
       <>
-        <SectionTitle>Dữ liệu trước và sau khi thay đổi</SectionTitle>
+        <SectionTitle>{t('Dữ liệu trước và sau khi thay đổi')}</SectionTitle>
         <p className="flex items-center gap-2 rounded-2xl bg-surface-low px-4 py-3 text-sm text-muted-foreground">
           <Info className="size-4 shrink-0" />
-          Thao tác này không thay đổi dữ liệu.
+          {t('Thao tác này không thay đổi dữ liệu.')}
         </p>
       </>
     );
@@ -133,12 +136,12 @@ function ChangesTable({ log }: { log: AuditLogDetail }) {
         aside={
           <div className="flex items-center gap-3">
             <span className="text-xs text-muted-foreground">
-              <span className="font-semibold text-foreground">{changedCount}</span>/{rows.length}{' '}
-              trường thay đổi
+              <span className="font-semibold text-foreground">{changedCount}</span>
+              {t('/{{rowsCount}} trường thay đổi', { rowsCount: rows.length })}
             </span>
             {changedCount < rows.length && (
               <ToggleSwitch
-                label="Chỉ trường thay đổi"
+                label={t('Chỉ trường thay đổi')}
                 checked={changedOnly}
                 onChange={setChangedOnly}
                 className="h-8 text-xs"
@@ -147,21 +150,21 @@ function ChangesTable({ log }: { log: AuditLogDetail }) {
           </div>
         }
       >
-        Dữ liệu trước và sau khi thay đổi
+        {t('Dữ liệu trước và sau khi thay đổi')}
       </SectionTitle>
 
       {!log.before && (
         <p className="mb-3 text-xs text-muted-foreground">
-          Không có dữ liệu trước: đây là lần thao tác đầu tiên trên đối tượng này.
+          {t('Không có dữ liệu trước: đây là lần thao tác đầu tiên trên đối tượng này.')}
         </p>
       )}
 
       <div className="overflow-hidden rounded-2xl border border-border">
         {/* Tiêu đề cột chỉ hiện từ sm; màn hẹp mỗi trường xếp dọc "Trước → Sau" */}
         <div className="hidden grid-cols-[9rem_1fr_1fr] gap-4 border-b border-border bg-surface-low px-4 py-2.5 text-xs font-semibold tracking-wider text-subtle uppercase sm:grid">
-          <span>Trường</span>
-          <span>Trước</span>
-          <span>Sau</span>
+          <span>{t('Trường')}</span>
+          <span>{t('Trước')}</span>
+          <span>{t('Sau')}</span>
         </div>
         <ul className="divide-y divide-border">
           {visible.map((row) => (
@@ -176,13 +179,15 @@ function ChangesTable({ log }: { log: AuditLogDetail }) {
                 {row.changed && (
                   <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />
                 )}
-                {fieldLabel(row.key)}
-                {row.changed && <span className="sr-only">(đã thay đổi)</span>}
+                {t(fieldLabel(row.key))}
+                {row.changed && <span className="sr-only">{t('(đã thay đổi)')}</span>}
               </span>
               <span
                 className={cn('min-w-0 wrap-break-word', row.changed && 'text-muted-foreground')}
               >
-                <span className="mr-1.5 text-xs font-semibold text-subtle sm:hidden">Trước:</span>
+                <span className="mr-1.5 text-xs font-semibold text-subtle sm:hidden">
+                  {t('Trước:')}
+                </span>
                 <Value value={row.before} field={row.key} />
               </span>
               <span
@@ -191,7 +196,7 @@ function ChangesTable({ log }: { log: AuditLogDetail }) {
                   row.changed && 'font-medium text-foreground',
                 )}
               >
-                <span className="text-xs font-semibold text-subtle sm:hidden">Sau:</span>
+                <span className="text-xs font-semibold text-subtle sm:hidden">{t('Sau')}</span>
                 {row.changed && (
                   <ArrowRight
                     aria-hidden
@@ -212,22 +217,23 @@ function ChangesTable({ log }: { log: AuditLogDetail }) {
 
 /** Chi tiết một bản ghi nhật ký: ai, lúc nào, ở đâu, làm gì, dữ liệu trước/sau. Chỉ xem */
 export function AuditLogDetailDialog({ log, onClose }: AuditLogDetailDialogProps) {
+  const { t } = useTranslation();
   const { actionLabel } = useAuditLabels();
   return (
     <AppDialog
       open={log !== null}
       onOpenChange={(open) => !open && onClose()}
-      title="Chi tiết nhật ký"
+      title={t('Chi tiết nhật ký')}
       description={log ? actionLabel(log.action) : ''}
       size="lg"
       footer={
         <>
           <p className="mr-auto flex items-center gap-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="size-4 text-success" />
-            Nhật ký chỉ được xem, không sửa hoặc xóa.
+            {t('Nhật ký chỉ được xem, không sửa hoặc xóa.')}
           </p>
           <Button variant="outline" className="h-11 rounded-xl px-5" onClick={onClose}>
-            Đóng
+            {t('Đóng')}
           </Button>
         </>
       }
@@ -238,6 +244,7 @@ export function AuditLogDetailDialog({ log, onClose }: AuditLogDetailDialogProps
 }
 
 function DetailBody({ log }: { log: AuditLogListItem }) {
+  const { t } = useTranslation();
   const { entityLabel } = useAuditLabels();
   const { data, error, isLoading, isFetching, refetch } = useGetAuditLogQuery(log.id);
   const detail = data?.data;
@@ -253,27 +260,27 @@ function DetailBody({ log }: { log: AuditLogListItem }) {
       </div>
 
       <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-        <InfoItem label="Người thực hiện" wide>
+        <InfoItem label={t('Người thực hiện')} wide>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <ActorCell actor={log.actor} />
             {log.actor && <AuditRoleBadge role={log.actor.role} />}
           </div>
         </InfoItem>
-        <InfoItem label="Đối tượng">
+        <InfoItem label={t('Đối tượng')}>
           <p>{entityLabel(log.entity)}</p>
           {log.entityId ? (
             <p className="mt-0.5 font-mono text-xs break-all text-muted-foreground">
               {log.entityId}
             </p>
           ) : (
-            <p className="mt-0.5 text-xs text-subtle italic">Không gắn với bản ghi cụ thể</p>
+            <p className="mt-0.5 text-xs text-subtle italic">{t('Không gắn với bản ghi cụ thể')}</p>
           )}
           {log.entity === 'user' && log.entityId && (
             <Link
               to={userPath(log.entityId)}
               className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-brand"
             >
-              Xem người dùng
+              {t('Xem người dùng')}
               <ExternalLink className="size-3" />
             </Link>
           )}
@@ -282,22 +289,22 @@ function DetailBody({ log }: { log: AuditLogListItem }) {
               to={teacherApplicationPath(log.entityId)}
               className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-brand"
             >
-              Xem hồ sơ
+              {t('Xem hồ sơ')}
               <ExternalLink className="size-3" />
             </Link>
           )}
         </InfoItem>
-        <InfoItem label="Địa chỉ IP">
+        <InfoItem label={t('Địa chỉ IP')}>
           <span className="font-mono">{log.ipAddress ?? '—'}</span>
         </InfoItem>
-        <InfoItem label="Thiết bị">
+        <InfoItem label={t('Thiết bị')}>
           {detail ? (
             <Device userAgent={detail.userAgent} />
           ) : (
             <span className="block h-5 w-32 animate-pulse rounded bg-border/60" />
           )}
         </InfoItem>
-        <InfoItem label="Mã bản ghi">
+        <InfoItem label={t('Mã bản ghi')}>
           <span className="font-mono text-xs break-all text-muted-foreground">{log.id}</span>
         </InfoItem>
       </dl>
@@ -312,7 +319,11 @@ function DetailBody({ log }: { log: AuditLogListItem }) {
           role="alert"
           className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-on-danger-soft"
         >
-          <span>Không tải được dữ liệu thay đổi: {toApiError(error).message}</span>
+          <span>
+            {t('Không tải được dữ liệu thay đổi: {{message}}', {
+              message: toApiError(error).message,
+            })}
+          </span>
           <Button
             variant="outline"
             className="h-9 rounded-xl bg-card px-3"
@@ -320,7 +331,7 @@ function DetailBody({ log }: { log: AuditLogListItem }) {
             onClick={() => void refetch()}
           >
             <RotateCw />
-            Thử lại
+            {t('Thử lại')}
           </Button>
         </div>
       ) : (
@@ -331,6 +342,7 @@ function DetailBody({ log }: { log: AuditLogListItem }) {
 }
 
 function Device({ userAgent }: { userAgent: string | null }) {
+  useTranslation(); // describeUserAgent dịch nhãn, cần vẽ lại khi đổi ngôn ngữ
   const device = describeUserAgent(userAgent);
   const Icon = device.mobile ? Smartphone : Monitor;
   return (
@@ -342,19 +354,20 @@ function Device({ userAgent }: { userAgent: string | null }) {
 }
 
 function DetailSections({ detail }: { detail: AuditLogDetail }) {
+  const { t } = useTranslation();
   const meta = detail.meta ? Object.entries(detail.meta) : [];
   return (
     <>
       {meta.length > 0 && (
         <section>
-          <SectionTitle>Thông tin thêm</SectionTitle>
+          <SectionTitle>{t('Thông tin thêm')}</SectionTitle>
           <dl className="space-y-2.5 rounded-2xl border border-border px-4 py-3">
             {meta.map(([key, value]) => (
               <div
                 key={key}
                 className="grid grid-cols-1 gap-1 text-sm sm:grid-cols-[9rem_1fr] sm:gap-4"
               >
-                <dt className="font-semibold text-foreground">{fieldLabel(key)}</dt>
+                <dt className="font-semibold text-foreground">{t(fieldLabel(key))}</dt>
                 <dd
                   className={cn(
                     'min-w-0 wrap-break-word',

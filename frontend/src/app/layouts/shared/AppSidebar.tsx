@@ -5,10 +5,11 @@ import { BrandLogo } from '@/components/brand/BrandLogo';
 import { useCan, type PermissionCode } from '@/features/auth/permissions';
 import { cn } from '@/lib/utils';
 import type { SidebarSlotProps } from './AppShell';
+import { useTranslation, type Msg } from '@/i18n';
 
 export interface SidebarItem {
   to: string;
-  label: string;
+  label: Msg;
   icon: LucideIcon;
   end?: boolean; // chỉ sáng khi đúng đường dẫn (mục trang chủ)
   badge?: string;
@@ -45,7 +46,7 @@ interface AppSidebarProps extends SidebarSlotProps {
   ariaLabel: string;
   sections: SidebarSection[];
   /** Tiêu đề nhỏ của từng nhóm theo cùng thứ tự `sections`; nhóm không có tiêu đề để undefined */
-  sectionTitles?: (string | undefined)[];
+  sectionTitles?: (Msg | undefined)[];
   footer?: ReactNode;
 }
 
@@ -68,6 +69,7 @@ export function AppSidebar({
   onNavigate,
   onClose,
 }: AppSidebarProps) {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const can = useCan();
   // Ẩn mục không có quyền; giữ chỗ nhóm rỗng để sectionTitles vẫn khớp chỉ số
@@ -83,7 +85,7 @@ export function AppSidebar({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng menu"
+            aria-label={t('Đóng menu')}
             className="flex size-11 items-center justify-center rounded-lg text-navy-muted hover:bg-navy-surface hover:text-white"
           >
             <X className="size-5" />
@@ -105,7 +107,7 @@ export function AppSidebar({
             >
               {title && (
                 <p className="mb-2 px-4 text-xs font-semibold tracking-wider text-navy-muted uppercase">
-                  {title}
+                  {t(title)}
                 </p>
               )}
               <ul className="space-y-1">
@@ -138,17 +140,18 @@ function SidebarLink({
   active: boolean;
   onNavigate?: () => void;
 }) {
+  const { t } = useTranslation();
   const Icon = item.icon;
 
   if (item.comingSoon) {
     return (
       <span aria-disabled className={cn(itemClass, 'cursor-not-allowed text-navy-muted/60')}>
         <Icon className="size-5 shrink-0" />
-        <span className="flex-1">{item.label}</span>
+        <span className="flex-1">{t(item.label)}</span>
         <span
           className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', BADGE_TONES.muted)}
         >
-          Sắp có
+          {t('Sắp có')}
         </span>
       </span>
     );
@@ -166,7 +169,7 @@ function SidebarLink({
       )}
     >
       <Icon className="size-5 shrink-0" />
-      <span className="flex-1">{item.label}</span>
+      <span className="flex-1">{t(item.label)}</span>
       {item.badge && (
         <span
           className={cn(

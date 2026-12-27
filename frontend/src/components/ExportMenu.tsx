@@ -3,25 +3,26 @@ import { ChevronDown, Download, FileSpreadsheet, FileText, Loader2 } from 'lucid
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { ExportFormat } from '@/api/generated';
+import { msg, t, useTranslation, type Msg } from '@/i18n';
 
 const EXPORT_MAX_ROWS = '10.000';
 
 const FORMATS: {
   value: ExportFormat;
   label: string;
-  hint: string;
+  hint: Msg;
   icon: typeof FileText;
 }[] = [
   {
     value: 'xlsx',
     label: 'Excel (.xlsx)',
-    hint: 'Mở bằng Excel, có lọc theo cột',
+    hint: msg('Mở bằng Excel, có lọc theo cột'),
     icon: FileSpreadsheet,
   },
   {
     value: 'csv',
     label: 'CSV (.csv)',
-    hint: 'Dạng văn bản, nhập vào công cụ khác',
+    hint: msg('Dạng văn bản, nhập vào công cụ khác'),
     icon: FileText,
   },
 ];
@@ -45,18 +46,21 @@ interface ExportMenuProps {
  * Server xuất đồng bộ (D9) và giới hạn số dòng mỗi lần
  */
 export function ExportMenu({
-  label = 'Xuất tệp',
-  note = `Theo bộ lọc hiện tại, tối đa ${EXPORT_MAX_ROWS} dòng`,
+  label = t('Xuất tệp'),
+  note = t('Theo bộ lọc hiện tại, tối đa {{exportMaxRows}} dòng', {
+    exportMaxRows: EXPORT_MAX_ROWS,
+  }),
   exporting = false,
   disabled = false,
   onExport,
 }: ExportMenuProps) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild disabled={disabled || exporting}>
         <Button className="h-11 rounded-xl bg-card px-4 font-semibold text-foreground shadow-card hover:bg-accent">
           {exporting ? <Loader2 className="animate-spin" /> : <Download />}
-          {exporting ? 'Đang xuất…' : label}
+          {exporting ? t('Đang xuất…') : label}
           <ChevronDown className="-mr-1 opacity-80" />
         </Button>
       </DropdownMenu.Trigger>
@@ -79,7 +83,7 @@ export function ExportMenu({
               <Icon className="mt-0.5 size-4 shrink-0 text-primary" />
               <span>
                 <span className="block font-semibold">{label}</span>
-                <span className="block text-xs text-muted-foreground">{hint}</span>
+                <span className="block text-xs text-muted-foreground">{t(hint)}</span>
               </span>
             </DropdownMenu.Item>
           ))}

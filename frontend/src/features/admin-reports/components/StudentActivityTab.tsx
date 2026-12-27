@@ -46,6 +46,7 @@ import {
   TableSkeleton,
   type Column,
 } from './ReportUi';
+import { msg, t, useTranslation } from '@/i18n';
 
 interface TableFilters {
   q?: string;
@@ -60,7 +61,7 @@ const INITIAL: TableFilters = { activity: 'active', sort: 'attempts:desc', page:
 const COLUMNS: Column<StudentActivityRow>[] = [
   {
     key: 'student',
-    header: 'Học viên',
+    header: msg('Học viên'),
     className: 'max-w-64',
     cell: (row) => (
       <div className="min-w-0">
@@ -74,24 +75,32 @@ const COLUMNS: Column<StudentActivityRow>[] = [
       </div>
     ),
   },
-  { key: 'status', header: 'Trạng thái', cell: (row) => <StatusBadge status={row.status} /> },
+  { key: 'status', header: msg('Trạng thái'), cell: (row) => <StatusBadge status={row.status} /> },
   {
     key: 'attempts',
-    header: 'Lượt nộp',
+    header: msg('Lượt nộp'),
     numeric: true,
     cell: (row) => (
-      <span title={`Cả đề: ${row.fullAttempts} · Luyện Part: ${row.partAttempts}`}>
+      <span
+        title={t('Cả đề: {{fullAttempts}} · Luyện Part: {{partAttempts}}', {
+          fullAttempts: row.fullAttempts,
+          partAttempts: row.partAttempts,
+        })}
+      >
         <span className="font-semibold text-foreground">{row.attempts}</span>
         <span className="block text-xs text-muted-foreground">
-          {row.fullAttempts} đề · {row.partAttempts} Part
+          {t('{{fullAttempts}} đề · {{partAttempts}} Part', {
+            fullAttempts: row.fullAttempts,
+            partAttempts: row.partAttempts,
+          })}
         </span>
       </span>
     ),
   },
-  { key: 'exams', header: 'Số đề', numeric: true, cell: (row) => row.exams },
+  { key: 'exams', header: msg('Số đề'), numeric: true, cell: (row) => row.exams },
   {
     key: 'lr',
-    header: 'LR TB / cao nhất',
+    header: msg('LR TB / cao nhất'),
     numeric: true,
     cell: (row) =>
       row.lrAverage === null ? (
@@ -105,32 +114,34 @@ const COLUMNS: Column<StudentActivityRow>[] = [
   },
   {
     key: 'speaking',
-    header: 'Speaking TB',
+    header: msg('Speaking TB'),
     numeric: true,
     cell: (row) => formatValue(row.speakingAverage),
   },
   {
     key: 'writing',
-    header: 'Writing TB',
+    header: msg('Writing TB'),
     numeric: true,
     cell: (row) => formatValue(row.writingAverage),
   },
   {
     key: 'minutes',
-    header: 'Thời gian làm bài',
+    header: msg('Thời gian làm bài'),
     numeric: true,
     cell: (row) => (row.studyMinutes ? formatMinutes(row.studyMinutes) : '—'),
   },
   {
     key: 'last',
-    header: 'Nộp gần nhất',
+    header: msg('Nộp gần nhất'),
     className: 'whitespace-nowrap',
     cell: (row) =>
       row.lastAttemptAt ? (
         <span className="tabular-nums">{formatDateTime(row.lastAttemptAt)}</span>
       ) : (
         <span className="text-subtle italic">
-          {row.lastLoginAt ? `Đăng nhập ${formatDate(row.lastLoginAt)}` : 'Chưa nộp bài'}
+          {row.lastLoginAt
+            ? t('Đăng nhập {{lastLoginAt}}', { lastLoginAt: formatDate(row.lastLoginAt) })
+            : t('Chưa nộp bài')}
         </span>
       ),
   },
@@ -144,6 +155,7 @@ interface StudentActivityTabProps {
 
 /** Tab Hoạt động học viên: chỉ số tổng, biểu đồ lượt nộp bài, bảng từng học viên */
 export function StudentActivityTab({ arg, by, onByChange }: StudentActivityTabProps) {
+  const { t } = useTranslation();
   const [filters, setFilters] = useState<TableFilters>(INITIAL);
   const update = (patch: Partial<TableFilters>) =>
     setFilters((current) => ({ ...current, page: 1, ...patch }));
@@ -151,7 +163,7 @@ export function StudentActivityTab({ arg, by, onByChange }: StudentActivityTabPr
   const report = useGetStudentActivityReportQuery({ ...arg, granularity: by });
   const list = useListStudentActivityQuery({ ...arg, ...filters, q: filters.q || undefined });
   const [exportReport, { isLoading: exporting }] = useExportStudentActivityMutation();
-  const feedback = useExportFeedback('báo cáo hoạt động học viên');
+  const feedback = useExportFeedback(t('báo cáo hoạt động học viên'));
 
   const meta = list.data?.meta;
   // Đang ở trang cuối mà kỳ/bộ lọc mới có ít trang hơn: lùi về trang có dữ liệu (chỉnh state ngay
@@ -187,7 +199,7 @@ export function StudentActivityTab({ arg, by, onByChange }: StudentActivityTabPr
       ) : !summary ? (
         <section className="surface-card">
           <ErrorState
-            message={report.error ? toApiError(report.error).message : 'Không tải được số liệu'}
+            message={report.error ? toApiError(report.error).message : t('Không tải được số liệu')}
             onRetry={() => void report.refetch()}
           />
         </section>
@@ -197,43 +209,47 @@ export function StudentActivityTab({ arg, by, onByChange }: StudentActivityTabPr
           className={cn(KPI_GRID, 'transition-opacity', report.isFetching && 'opacity-60')}
         >
           <KpiTile
-            label="Học viên có nộp bài"
+            label={t('Học viên có nộp bài')}
             value={formatNumber(summary.activeStudents)}
-            hint={`trên ${formatNumber(summary.totalStudents)} học viên`}
+            hint={t('trên {{totalStudents}} học viên', {
+              totalStudents: formatNumber(summary.totalStudents),
+            })}
             icon={Users}
           />
           <KpiTile
-            label="Học viên có đăng nhập"
+            label={t('Học viên có đăng nhập')}
             value={formatNumber(summary.loggedInStudents)}
-            hint="Đăng nhập ít nhất một lần trong kỳ"
+            hint={t('Đăng nhập ít nhất một lần trong kỳ')}
             icon={LogIn}
             tone="bg-success-soft text-success"
           />
           <KpiTile
-            label="Học viên mới"
+            label={t('Học viên mới')}
             value={formatNumber(summary.newStudents)}
-            hint="Đăng ký trong kỳ"
+            hint={t('Đăng ký trong kỳ')}
             icon={UserPlus}
             tone="bg-skill-speaking-soft text-skill-speaking-ink"
           />
           <KpiTile
-            label="Lượt nộp bài"
+            label={t('Lượt nộp bài')}
             value={formatNumber(summary.submittedAttempts)}
-            hint={`TB ${formatValue(summary.attemptsPerActiveStudent)} lượt mỗi học viên`}
+            hint={t('TB {{attemptsPerActiveStudent}} lượt mỗi học viên', {
+              attemptsPerActiveStudent: formatValue(summary.attemptsPerActiveStudent),
+            })}
             icon={Send}
             tone="bg-accent text-brand-deep"
           />
           <KpiTile
-            label="Tổng thời gian làm bài"
+            label={t('Tổng thời gian làm bài')}
             value={formatMinutes(summary.studyMinutes)}
-            hint="Các lượt đã nộp"
+            hint={t('Các lượt đã nộp')}
             icon={Clock}
             tone="bg-warning-soft text-on-warning-soft"
           />
           <KpiTile
-            label="Điểm TB TOEIC LR"
+            label={t('Điểm TB TOEIC LR')}
             value={formatValue(summary.lrAverage)}
-            hint="Thang 990, lượt làm cả đề"
+            hint={t('Thang 990, lượt làm cả đề')}
             icon={Target}
             tone="bg-danger-soft text-on-danger-soft"
           />
@@ -241,14 +257,16 @@ export function StudentActivityTab({ arg, by, onByChange }: StudentActivityTabPr
       )}
 
       <ReportCard
-        title={`Lượt nộp bài theo ${by === 'day' ? 'ngày' : 'tuần'}`}
-        description="Cột: lượt nộp bài · đường: số học viên có nộp bài trong mốc. Ngày theo giờ Việt Nam."
+        title={t('Lượt nộp bài theo {{value}}', { value: by === 'day' ? t('ngày') : t('tuần') })}
+        description={t(
+          'Cột: lượt nộp bài · đường: số học viên có nộp bài trong mốc. Ngày theo giờ Việt Nam.',
+        )}
         actions={
           <SegmentedControl
-            label="Gom theo"
+            label={t('Gom theo')}
             value={by}
             onChange={(value) => value && onByChange(value)}
-            options={GRANULARITIES}
+            options={GRANULARITIES.map(({ value, label }) => ({ value, label: t(label) }))}
             className="flex w-32"
           />
         }
@@ -258,14 +276,14 @@ export function StudentActivityTab({ arg, by, onByChange }: StudentActivityTabPr
         ) : !stats ? (
           <ChartEmpty
             icon={BarChart3}
-            title="Không tải được biểu đồ"
-            description="Thử tải lại trang."
+            title={t('Không tải được biểu đồ')}
+            description={t('Thử tải lại trang.')}
           />
         ) : stats.summary.submittedAttempts === 0 ? (
           <ChartEmpty
             icon={BarChart3}
-            title="Chưa có lượt nộp bài trong kỳ này"
-            description="Học viên nộp bài thì số liệu sẽ hiện ở đây. Thử chọn kỳ dài hơn."
+            title={t('Chưa có lượt nộp bài trong kỳ này')}
+            description={t('Học viên nộp bài thì số liệu sẽ hiện ở đây. Thử chọn kỳ dài hơn.')}
           />
         ) : (
           <div className={cn('transition-opacity', report.isFetching && 'opacity-60')}>
@@ -275,20 +293,21 @@ export function StudentActivityTab({ arg, by, onByChange }: StudentActivityTabPr
       </ReportCard>
 
       <ReportCard
-        title="Chi tiết theo học viên"
+        title={t('Chi tiết theo học viên')}
         description={
           meta ? (
             <>
-              <span className="font-semibold text-foreground">{meta.total}</span> học viên phù hợp
+              <span className="font-semibold text-foreground">{meta.total}</span>{' '}
+              {t('học viên phù hợp')}
             </>
           ) : (
-            'Lượt nộp bài, điểm và thời gian làm bài của từng học viên trong kỳ'
+            t('Lượt nộp bài, điểm và thời gian làm bài của từng học viên trong kỳ')
           )
         }
         actions={
           <ExportMenu
-            label="Xuất báo cáo"
-            note="Excel: tóm tắt, bảng học viên, số liệu biểu đồ. CSV: bảng học viên."
+            label={t('Xuất báo cáo')}
+            note={t('Excel: tóm tắt, bảng học viên, số liệu biểu đồ. CSV: bảng học viên.')}
             exporting={exporting}
             disabled={!summary}
             onExport={handleExport}
@@ -300,25 +319,25 @@ export function StudentActivityTab({ arg, by, onByChange }: StudentActivityTabPr
           <SearchInput
             value={filters.q}
             onSearch={(q) => update({ q })}
-            placeholder="Tìm theo họ tên hoặc email…"
+            placeholder={t('Tìm theo họ tên hoặc email…')}
             className="lg:flex-1"
           />
           <SegmentedControl
-            label="Lọc học viên"
+            label={t('Lọc học viên')}
             value={filters.activity}
             onChange={(activity) => activity && update({ activity })}
-            options={ACTIVITY_OPTIONS}
+            options={ACTIVITY_OPTIONS.map(({ value, label }) => ({ value, label: t(label) }))}
             className="flex lg:w-96"
           />
           <div className="lg:w-56">
             <FilterSelect
-              label="Sắp xếp"
+              label={t('Sắp xếp')}
               value={filters.sort}
               onChange={(value) => update({ sort: value as StudentActivitySort })}
             >
               {STUDENT_SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {t(option.label)}
                 </option>
               ))}
             </FilterSelect>
@@ -335,11 +354,13 @@ export function StudentActivityTab({ arg, by, onByChange }: StudentActivityTabPr
         ) : rows.length === 0 ? (
           <EmptyState
             icon={Users}
-            title={hasFilters ? 'Không có học viên phù hợp' : 'Chưa có học viên nộp bài trong kỳ'}
+            title={
+              hasFilters ? t('Không có học viên phù hợp') : t('Chưa có học viên nộp bài trong kỳ')
+            }
             description={
               hasFilters
-                ? 'Thử đổi từ khóa, chọn "Tất cả" hoặc chọn kỳ dài hơn.'
-                : 'Chọn "Tất cả" để xem cả học viên chưa nộp bài, hoặc chọn kỳ dài hơn.'
+                ? t('Thử đổi từ khóa, chọn "Tất cả" hoặc chọn kỳ dài hơn.')
+                : t('Chọn "Tất cả" để xem cả học viên chưa nộp bài, hoặc chọn kỳ dài hơn.')
             }
           >
             {hasFilters && (
@@ -348,13 +369,13 @@ export function StudentActivityTab({ arg, by, onByChange }: StudentActivityTabPr
                 onClick={() => setFilters(INITIAL)}
                 className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
-                Xóa bộ lọc
+                {t('Xóa bộ lọc')}
               </button>
             )}
           </EmptyState>
         ) : (
           <DataTable
-            caption="Hoạt động của từng học viên trong kỳ"
+            caption={t('Hoạt động của từng học viên trong kỳ')}
             columns={COLUMNS}
             rows={rows}
             rowKey={(row) => row.userId}

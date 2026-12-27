@@ -20,12 +20,14 @@ import { AccountInfoCard, RoleProfileCard } from '../components/DetailCards';
 import { LoginHistoryCard } from '../components/LoginHistoryCard';
 import { RoleBadge, StatusBadge } from '../components/UserBadges';
 import { EditUserDialog, LockUserDialog, UnlockUserDialog } from '../components/UserDialogs';
+import { useTranslation } from '@/i18n';
 
 const LIST_PATH = adminPath('users');
 const outlineButton = 'h-11 rounded-xl bg-card px-4';
 
 // Trang chi tiết người dùng `/admin/users/:id`: thông tin, hồ sơ theo vai trò, lịch sử đăng nhập
 export function AdminUserDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const { data, error, isLoading, refetch } = useGetAdminUserQuery(id ?? skipToken);
   const user = data?.data;
@@ -33,8 +35,8 @@ export function AdminUserDetailPage() {
   const [flash, setFlash] = useState<string>();
 
   const breadcrumbs = [
-    { label: 'Người dùng', to: LIST_PATH },
-    { label: user?.fullName ?? 'Chi tiết' },
+    { label: t('Người dùng'), to: LIST_PATH },
+    { label: user?.fullName ?? t('Chi tiết') },
   ];
 
   if (isLoading) return <DetailSkeleton />;
@@ -45,11 +47,11 @@ export function AdminUserDetailPage() {
       apiError?.code === 'USER_NOT_FOUND' || apiError?.code === 'ADMIN_ACCOUNT_PROTECTED';
     return (
       <div className="space-y-6">
-        <title>Người dùng – Smart English Exam</title>
+        <title>{t('Người dùng – Smart English Exam')}</title>
         <PageHeader
           breadcrumbs={breadcrumbs}
-          title="Chi tiết người dùng"
-          description="Thông tin tài khoản và lịch sử đăng nhập"
+          title={t('Chi tiết người dùng')}
+          description={t('Thông tin tài khoản và lịch sử đăng nhập')}
         />
         <section className="surface-card">
           {notFound ? (
@@ -57,22 +59,22 @@ export function AdminUserDetailPage() {
               icon={apiError.code === 'ADMIN_ACCOUNT_PROTECTED' ? ShieldAlert : UserX}
               title={
                 apiError.code === 'ADMIN_ACCOUNT_PROTECTED'
-                  ? 'Không xem được tài khoản quản trị'
-                  : 'Không tìm thấy người dùng'
+                  ? t('Không xem được tài khoản quản trị')
+                  : t('Không tìm thấy người dùng')
               }
               description={
                 apiError.code === 'ADMIN_ACCOUNT_PROTECTED'
-                  ? 'Trang này chỉ quản lý tài khoản học viên và giáo viên.'
-                  : 'Tài khoản không tồn tại hoặc đường dẫn không đúng.'
+                  ? t('Trang này chỉ quản lý tài khoản học viên và giáo viên.')
+                  : t('Tài khoản không tồn tại hoặc đường dẫn không đúng.')
               }
             >
               <ButtonLink to={LIST_PATH} className="h-11 w-auto px-5">
-                Về danh sách người dùng
+                {t('Về danh sách người dùng')}
               </ButtonLink>
             </EmptyState>
           ) : (
             <ErrorState
-              message={apiError?.message ?? 'Không tải được dữ liệu'}
+              message={apiError?.message ?? t('Không tải được dữ liệu')}
               onRetry={() => void refetch()}
             />
           )}
@@ -89,19 +91,21 @@ export function AdminUserDetailPage() {
 
   return (
     <div className="space-y-6">
-      <title>{`${user.fullName} – Người dùng – Smart English Exam`}</title>
+      <title>
+        {t('{{fullName}} – Người dùng – Smart English Exam', { fullName: user.fullName })}
+      </title>
       <PageHeader
         breadcrumbs={breadcrumbs}
-        backTo={{ label: 'Danh sách người dùng', to: LIST_PATH }}
-        title="Chi tiết người dùng"
-        description="Thông tin tài khoản, hồ sơ và lịch sử đăng nhập"
+        backTo={{ label: t('Danh sách người dùng'), to: LIST_PATH }}
+        title={t('Chi tiết người dùng')}
+        description={t('Thông tin tài khoản, hồ sơ và lịch sử đăng nhập')}
         actions={
           <Link
             to={entityLogsPath('user', user.id)}
             className={cn(buttonVariants({ variant: 'outline' }), outlineButton, 'font-semibold')}
           >
             <History />
-            Nhật ký thao tác
+            {t('Nhật ký thao tác')}
           </Link>
         }
       />
@@ -134,12 +138,12 @@ export function AdminUserDetailPage() {
           <div className="grid grid-cols-2 gap-3 sm:flex sm:shrink-0">
             <Button variant="outline" className={outlineButton} onClick={() => setDialog('edit')}>
               <Pencil />
-              Sửa thông tin
+              {t('Sửa thông tin')}
             </Button>
             {locked ? (
               <Button className="h-11 rounded-xl px-4" onClick={() => setDialog('unlock')}>
                 <LockOpen />
-                Mở khóa
+                {t('Mở khóa')}
               </Button>
             ) : (
               <Button
@@ -148,7 +152,7 @@ export function AdminUserDetailPage() {
                 onClick={() => setDialog('lock')}
               >
                 <Lock />
-                Khóa tài khoản
+                {t('Khóa tài khoản')}
               </Button>
             )}
           </div>
@@ -161,8 +165,10 @@ export function AdminUserDetailPage() {
           >
             <Lock className="mt-0.5 size-4 shrink-0" />
             <p>
-              <span className="font-semibold">Tài khoản đang bị khóa.</span> Người dùng không đăng
-              nhập được cho tới khi được mở khóa. Lý do khóa được ghi trong nhật ký kiểm toán.
+              <span className="font-semibold">{t('Tài khoản đang bị khóa.')}</span>{' '}
+              {t(
+                'Người dùng không đăng nhập được cho tới khi được mở khóa. Lý do khóa được ghi trong nhật ký kiểm toán.',
+              )}
             </p>
           </div>
         )}

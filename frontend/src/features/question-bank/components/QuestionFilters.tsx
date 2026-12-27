@@ -13,6 +13,7 @@ import {
   SKILLS,
   STATUS_META,
 } from '../toeic';
+import { msg, useTranslation, type Msg } from '@/i18n';
 
 interface QuestionFiltersProps {
   filters: Filters;
@@ -21,13 +22,13 @@ interface QuestionFiltersProps {
   onClear: () => void;
 }
 
-const SORT_LABELS: Record<QuestionSort, string> = {
-  'createdAt:desc': 'Mới tạo nhất',
-  'createdAt:asc': 'Cũ nhất',
-  'updatedAt:desc': 'Mới cập nhật',
-  'updatedAt:asc': 'Lâu chưa cập nhật',
-  'part:asc': 'Theo Part tăng dần',
-  'part:desc': 'Theo Part giảm dần',
+const SORT_LABELS: Record<QuestionSort, Msg> = {
+  'createdAt:desc': msg('Mới tạo nhất'),
+  'createdAt:asc': msg('Cũ nhất'),
+  'updatedAt:desc': msg('Mới cập nhật'),
+  'updatedAt:asc': msg('Lâu chưa cập nhật'),
+  'part:asc': msg('Theo Part tăng dần'),
+  'part:desc': msg('Theo Part giảm dần'),
 };
 const SORT_OPTIONS: QuestionSort[] = [
   'createdAt:desc',
@@ -37,21 +38,22 @@ const SORT_OPTIONS: QuestionSort[] = [
 ];
 
 export function QuestionFilters({ filters, hasFilters, onChange, onClear }: QuestionFiltersProps) {
+  const { t } = useTranslation();
   const { topics, isLoading: topicsLoading } = useToeicTopics(filters.skill, filters.part);
 
   return (
-    <section aria-label="Bộ lọc câu hỏi" className="space-y-4 surface-card p-4 sm:p-5">
+    <section aria-label={t('Bộ lọc câu hỏi')} className="space-y-4 surface-card p-4 sm:p-5">
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <SearchBox value={filters.q} onSearch={(q) => onChange({ q })} />
 
         {/* Kỹ năng dạng nút bấm: chỉ 4 lựa chọn, thấy hết không cần mở danh sách.
             Màn hẹp không đủ chỗ: lọc kỹ năng bằng 4 thẻ số liệu phía trên */}
         <SegmentedControl
-          label="Kỹ năng"
+          label={t('Kỹ năng')}
           value={filters.skill}
           onChange={(skill) => onChange({ skill })}
           options={[
-            { label: 'Tất cả' },
+            { label: t('Tất cả') },
             ...SKILLS.map((skill) => ({ value: skill, label: SKILL_META[skill].label })),
           ]}
           className="hidden sm:flex"
@@ -64,7 +66,7 @@ export function QuestionFilters({ filters, hasFilters, onChange, onClear }: Ques
           value={filters.part ? String(filters.part) : ''}
           disabled={!filters.skill}
           onChange={(value) => onChange({ part: value ? Number(value) : undefined })}
-          placeholder={filters.skill ? 'Tất cả Part' : 'Chọn kỹ năng trước'}
+          placeholder={filters.skill ? t('Tất cả Part') : t('Chọn kỹ năng trước')}
         >
           {filters.skill &&
             partsOfSkill(filters.skill).map((rule) => (
@@ -75,12 +77,16 @@ export function QuestionFilters({ filters, hasFilters, onChange, onClear }: Ques
         </FilterSelect>
 
         <FilterSelect
-          label="Chủ đề"
+          label={t('Chủ đề')}
           value={filters.topicId ?? ''}
           disabled={!filters.skill || topicsLoading}
           onChange={(value) => onChange({ topicId: value || undefined })}
           placeholder={
-            !filters.skill ? 'Chọn kỹ năng trước' : topicsLoading ? 'Đang tải…' : 'Tất cả chủ đề'
+            !filters.skill
+              ? t('Chọn kỹ năng trước')
+              : topicsLoading
+                ? t('Đang tải…')
+                : t('Tất cả chủ đề')
           }
         >
           {topics.map((topic) => (
@@ -91,45 +97,45 @@ export function QuestionFilters({ filters, hasFilters, onChange, onClear }: Ques
         </FilterSelect>
 
         <FilterSelect
-          label="Độ khó"
+          label={t('Độ khó')}
           value={filters.difficulty ?? ''}
           onChange={(value) => onChange({ difficulty: (value || undefined) as Difficulty })}
-          placeholder="Mọi độ khó"
+          placeholder={t('Mọi độ khó')}
         >
           {(Object.keys(DIFFICULTY_META) as Difficulty[]).map((key) => (
             <option key={key} value={key}>
-              {DIFFICULTY_META[key].label}
+              {t(DIFFICULTY_META[key].label)}
             </option>
           ))}
         </FilterSelect>
 
         <FilterSelect
-          label="Trạng thái"
+          label={t('Trạng thái')}
           value={filters.status ?? ''}
           onChange={(value) => onChange({ status: (value || undefined) as QuestionStatus })}
-          placeholder="Mọi trạng thái"
+          placeholder={t('Mọi trạng thái')}
         >
           {(Object.keys(STATUS_META) as QuestionStatus[]).map((key) => (
             <option key={key} value={key}>
-              {STATUS_META[key].label}
+              {t(STATUS_META[key].label)}
             </option>
           ))}
         </FilterSelect>
 
         <FilterSelect
-          label="Sắp xếp"
+          label={t('Sắp xếp')}
           value={filters.sort}
           onChange={(value) => onChange({ sort: value as QuestionSort })}
         >
           {SORT_OPTIONS.map((sort) => (
             <option key={sort} value={sort}>
-              {SORT_LABELS[sort]}
+              {t(SORT_LABELS[sort])}
             </option>
           ))}
         </FilterSelect>
 
         <ToggleSwitch
-          label="Chỉ câu của tôi"
+          label={t('Chỉ câu của tôi')}
           checked={filters.mine}
           onChange={(mine) => onChange({ mine })}
           className="col-span-2 self-end lg:col-span-1"
@@ -159,6 +165,7 @@ function SearchBox({
   value?: string;
   onSearch: (q: string | undefined) => void;
 }) {
+  const { t } = useTranslation();
   const [text, setText] = useState(value ?? '');
   const [synced, setSynced] = useState(value);
 
@@ -183,14 +190,14 @@ function SearchBox({
         value={text}
         maxLength={200}
         onChange={(event) => setText(event.target.value)}
-        placeholder="Tìm theo nội dung câu hỏi…"
-        aria-label="Tìm theo nội dung câu hỏi"
+        placeholder={t('Tìm theo nội dung câu hỏi…')}
+        aria-label={t('Tìm theo nội dung câu hỏi')}
         className="h-11 w-full rounded-xl border border-transparent bg-surface-low pr-9 pl-10 text-sm outline-none transition-colors placeholder:text-subtle hover:border-primary/40 focus-visible:border-primary focus-visible:bg-card focus-visible:ring-3 focus-visible:ring-primary/20 [&::-webkit-search-cancel-button]:hidden"
       />
       {text && (
         <button
           type="button"
-          aria-label="Xóa từ khóa"
+          aria-label={t('Xóa từ khóa')}
           onClick={() => setText('')}
           className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-subtle hover:bg-accent hover:text-foreground"
         >
@@ -212,6 +219,7 @@ function ActiveChips({
   onChange: (patch: Partial<Filters>) => void;
   onClear: () => void;
 }) {
+  const { t } = useTranslation();
   const rule =
     filters.skill && filters.part ? findPartRule(filters.skill, filters.part) : undefined;
   const chips: { key: string; label: string; remove: Partial<Filters> }[] = [];
@@ -224,30 +232,30 @@ function ActiveChips({
     });
   if (rule) chips.push({ key: 'part', label: `Part ${rule.part}`, remove: { part: undefined } });
   if (filters.topicId)
-    chips.push({ key: 'topic', label: topicName ?? 'Chủ đề', remove: { topicId: undefined } });
+    chips.push({ key: 'topic', label: topicName ?? t('Chủ đề'), remove: { topicId: undefined } });
   if (filters.difficulty)
     chips.push({
       key: 'difficulty',
-      label: DIFFICULTY_META[filters.difficulty].label,
+      label: t(DIFFICULTY_META[filters.difficulty].label),
       remove: { difficulty: undefined },
     });
   if (filters.status)
     chips.push({
       key: 'status',
-      label: STATUS_META[filters.status].label,
+      label: t(STATUS_META[filters.status].label),
       remove: { status: undefined },
     });
-  if (filters.mine) chips.push({ key: 'mine', label: 'Câu của tôi', remove: { mine: false } });
+  if (filters.mine) chips.push({ key: 'mine', label: t('Câu của tôi'), remove: { mine: false } });
 
   return (
     <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
-      <span className="text-xs font-semibold text-subtle">Đang lọc:</span>
+      <span className="text-xs font-semibold text-subtle">{t('Đang lọc:')}</span>
       {chips.map((chip) => (
         <button
           key={chip.key}
           type="button"
           onClick={() => onChange(chip.remove)}
-          aria-label={`Bỏ lọc ${chip.label}`}
+          aria-label={t('Bỏ lọc {{label}}', { label: chip.label })}
           className="inline-flex items-center gap-1 rounded-full bg-accent py-1 pr-2 pl-3 text-xs font-semibold text-brand transition-colors hover:bg-primary/15"
         >
           {chip.label}
@@ -259,7 +267,7 @@ function ActiveChips({
         onClick={onClear}
         className="ml-auto text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-destructive hover:underline"
       >
-        Xóa bộ lọc
+        {t('Xóa bộ lọc')}
       </button>
     </div>
   );

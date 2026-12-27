@@ -11,6 +11,7 @@ import {
   usedPercent,
   type AiFeatureKey,
 } from '../ai-meta';
+import { useTranslation } from '@/i18n';
 
 /** Số liệu hôm nay luôn là số thực (không lưu tạm): hỏi lại mỗi phút khi đang mở trang */
 const POLL_MS = 60_000;
@@ -20,6 +21,7 @@ const POLL_MS = 60_000;
  * Đếm theo hạn mức (mỗi yêu cầu thành công một lượt), ngày theo giờ Thái Bình Dương như Gemini
  */
 export function AiTodayCard() {
+  const { t } = useTranslation();
   const { data, error, isLoading, refetch } = useGetAiTodayQuery(undefined, {
     pollingInterval: POLL_MS,
     refetchOnMountOrArgChange: true,
@@ -31,16 +33,16 @@ export function AiTodayCard() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="ai-today-title" className="text-lg font-bold text-foreground">
-            Hôm nay
+            {t('Hôm nay')}
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Lượt đã dùng so với hạn mức, mỗi yêu cầu thành công tính một lượt
+            {t('Lượt đã dùng so với hạn mức, mỗi yêu cầu thành công tính một lượt')}
           </p>
         </div>
         {today && (
           <p className="flex items-center gap-1.5 rounded-full bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
             <CalendarClock className="size-3.5" />
-            Làm mới lúc {formatResetTime(today.resetAt)}
+            {t('Làm mới lúc {{resetAt}}', { resetAt: formatResetTime(today.resetAt) })}
           </p>
         )}
       </div>
@@ -55,7 +57,7 @@ export function AiTodayCard() {
             onClick={() => void refetch()}
             className="font-semibold text-primary hover:text-brand"
           >
-            Thử lại
+            {t('Thử lại')}
           </button>
         </div>
       ) : (
@@ -66,13 +68,16 @@ export function AiTodayCard() {
 }
 
 function TodayBody({ today }: { today: AiTodayStats }) {
+  const { t } = useTranslation();
   const percent = usedPercent(today.used, today.budget);
   const over = today.used >= today.budget;
   const warning = !over && today.used >= today.budget * TODAY_WARNING_RATIO;
   const explanationStopped = today.used >= today.explanationCap;
   const sharedDetail = explanationStopped
-    ? 'Đang tạm dừng: tổng lượt đã chạm mức dành cho giải thích, phân tích và trợ giảng'
-    : `Dừng khi tổng lượt đạt ${formatNumber(today.explanationCap)}`;
+    ? t('Đang tạm dừng: tổng lượt đã chạm mức dành cho giải thích, phân tích và trợ giảng')
+    : t('Dừng khi tổng lượt đạt {{explanationCap}}', {
+        explanationCap: formatNumber(today.explanationCap),
+      });
 
   return (
     <div className="mt-5 space-y-5">
@@ -82,7 +87,7 @@ function TodayBody({ today }: { today: AiTodayStats }) {
             {formatNumber(today.used)}
             <span className="text-lg font-semibold text-muted-foreground">
               {' '}
-              / {formatNumber(today.budget)} lượt
+              {t('/ {{budget}} lượt', { budget: formatNumber(today.budget) })}
             </span>
           </p>
           <span
@@ -100,7 +105,7 @@ function TodayBody({ today }: { today: AiTodayStats }) {
         </div>
         <div
           role="meter"
-          aria-label="Tổng lượt AI đã dùng hôm nay"
+          aria-label={t('Tổng lượt AI đã dùng hôm nay')}
           aria-valuemin={0}
           aria-valuemax={today.budget}
           aria-valuenow={Math.min(today.used, today.budget)}
@@ -126,8 +131,10 @@ function TodayBody({ today }: { today: AiTodayStats }) {
           />
         </div>
         <p className="mt-2 text-xs text-subtle">
-          Vạch xám: giải thích đáp án, phân tích năng lực và trợ giảng tạm dừng khi tổng lượt chạm{' '}
-          {formatNumber(today.explanationCap)}, phần sau vạch giữ cho chấm Speaking/Writing.
+          {t(
+            'Vạch xám: giải thích đáp án, phân tích năng lực và trợ giảng tạm dừng khi tổng lượt chạm {{explanationCap}}, phần sau vạch giữ cho chấm Speaking/Writing.',
+            { explanationCap: formatNumber(today.explanationCap) },
+          )}
         </p>
       </div>
 
@@ -142,9 +149,9 @@ function TodayBody({ today }: { today: AiTodayStats }) {
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           {over
             ? today.used > today.budget
-              ? 'Số lượt đã dùng vượt hạn mức mới. AI tạm dừng tới giờ làm mới.'
-              : 'Đã dùng hết lượt AI hôm nay. Bài Speaking/Writing chờ chấm sang ngày mới.'
-            : 'Đã dùng từ 80% lượt AI hôm nay.'}
+              ? t('Số lượt đã dùng vượt hạn mức mới. AI tạm dừng tới giờ làm mới.')
+              : t('Đã dùng hết lượt AI hôm nay. Bài Speaking/Writing chờ chấm sang ngày mới.')
+            : t('Đã dùng từ 80% lượt AI hôm nay.')}
         </p>
       )}
 
@@ -152,12 +159,14 @@ function TodayBody({ today }: { today: AiTodayStats }) {
         {AI_FEATURES.map(({ key, label, color }) => (
           <FeatureStat
             key={key}
-            label={label}
+            label={t(label)}
             color={color}
             used={featureUsed(today, key)}
             detail={
               key === 'swGrading'
-                ? `Giữ riêng ${formatNumber(today.swGradingReserved)} lượt, được dùng cả phần còn trống`
+                ? t('Giữ riêng {{swGradingReserved}} lượt, được dùng cả phần còn trống', {
+                    swGradingReserved: formatNumber(today.swGradingReserved),
+                  })
                 : sharedDetail
             }
           />
@@ -171,22 +180,25 @@ function TodayBody({ today }: { today: AiTodayStats }) {
 
 /** Kho kiến thức của trợ giảng AI: model và hạn mức riêng, không cộng vào tổng lượt ở trên */
 function EmbeddingUsage({ used, limit }: { used: number; limit: number }) {
+  const { t } = useTranslation();
   const { label, color } = EMBEDDING_FEATURE;
   return (
     <div className="border-t border-border pt-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <span aria-hidden className="size-2.5 rounded-full" style={{ background: color }} />
-          {label}
+          {t(label)}
         </p>
         <p className="text-sm font-semibold text-foreground tabular-nums">
           {formatNumber(used)}{' '}
-          <span className="font-medium text-muted-foreground">/ {formatNumber(limit)} đoạn</span>
+          <span className="font-medium text-muted-foreground">
+            {t('/ {{limit}} đoạn', { limit: formatNumber(limit) })}
+          </span>
         </p>
       </div>
       <div
         role="meter"
-        aria-label="Số đoạn đã tạo vector hôm nay"
+        aria-label={t('Số đoạn đã tạo vector hôm nay')}
         aria-valuemin={0}
         aria-valuemax={limit}
         aria-valuenow={Math.min(used, limit)}
@@ -199,8 +211,8 @@ function EmbeddingUsage({ used, limit }: { used: number; limit: number }) {
       </div>
       <p className="mt-2 text-xs text-subtle">
         {used >= limit
-          ? 'Đã hết lượt hôm nay. Phần còn lại tự làm tiếp sau giờ làm mới.'
-          : 'Hạn mức riêng, không tính vào tổng lượt ở trên.'}
+          ? t('Đã hết lượt hôm nay. Phần còn lại tự làm tiếp sau giờ làm mới.')
+          : t('Hạn mức riêng, không tính vào tổng lượt ở trên.')}
       </p>
     </div>
   );
@@ -227,6 +239,7 @@ function FeatureStat({
   used: number;
   detail: string;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="rounded-2xl border border-border px-4 py-3">
       <dt className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -234,7 +247,8 @@ function FeatureStat({
         {label}
       </dt>
       <dd className="mt-1 text-xl font-bold text-foreground tabular-nums">
-        {formatNumber(used)} <span className="text-sm font-medium text-muted-foreground">lượt</span>
+        {formatNumber(used)}{' '}
+        <span className="text-sm font-medium text-muted-foreground">{t('lượt')}</span>
       </dd>
       <dd className="mt-0.5 text-xs text-subtle">{detail}</dd>
     </div>

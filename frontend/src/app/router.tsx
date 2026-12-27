@@ -19,6 +19,7 @@ import { PERMISSION, type PermissionCode } from '@/features/auth/permissions';
 import { StudentLayout } from './layouts/student/StudentLayout';
 import { TeacherLayout } from './layouts/teacher/TeacherLayout';
 import { AdminLayout } from './layouts/admin/AdminLayout';
+import { t } from '@/i18n';
 
 /**
  * Tải chậm một trang: mỗi trang thành một chunk riêng, chỉ tải khi vào route đó, để bundle chính
@@ -468,7 +469,7 @@ export const router = createBrowserRouter([
                 path,
                 element: (
                   <ComingSoonPage
-                    title={adminNavItem(path)?.label ?? 'Quản trị'}
+                    title={t(adminNavItem(path)?.label ?? t('Quản trị'))}
                     backTo={ADMIN_HOME}
                   />
                 ),

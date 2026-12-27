@@ -19,6 +19,7 @@ import { suggestionsFor } from '../chat-meta';
 import { ChatComposer } from './ChatComposer';
 import { MessageBubble, OutgoingBubble } from './MessageBubble';
 import { NoteView } from './NoteView';
+import { useTranslation } from '@/i18n';
 
 /** Chữ tới qua Socket.IO; hỏi lại thưa để không bị kẹt nếu lỡ sự kiện kết thúc, dày hơn khi mất kết nối */
 const STREAM_POLL_MS = 6000;
@@ -45,15 +46,18 @@ export function ConversationView(props: ConversationViewProps) {
 }
 
 function LockedState({ byExam }: { byExam: boolean }) {
+  const { t } = useTranslation();
   return (
     <div role="status" className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto">
       <EmptyState
         icon={Lock}
-        title={byExam ? 'Trợ giảng tạm khóa khi thi' : 'Hội thoại tạm khóa'}
+        title={byExam ? t('Trợ giảng tạm khóa khi thi') : t('Hội thoại tạm khóa')}
         description={
           byExam
-            ? 'Bạn đang có bài thi tính giờ. Nộp bài xong, trợ giảng tự mở lại và các hội thoại vẫn còn nguyên.'
-            : 'Câu này nằm trong bài bạn đang luyện. Nộp bài xong là xem và hỏi tiếp được.'
+            ? t(
+                'Bạn đang có bài thi tính giờ. Nộp bài xong, trợ giảng tự mở lại và các hội thoại vẫn còn nguyên.',
+              )
+            : t('Câu này nằm trong bài bạn đang luyện. Nộp bài xong là xem và hỏi tiếp được.')
         }
       />
     </div>
@@ -61,6 +65,7 @@ function LockedState({ byExam }: { byExam: boolean }) {
 }
 
 function Conversation({ conversationId, onSelect, onLeave }: ConversationViewProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const can = useCan();
   const { outbox, connectionLost } = useAppSelector(selectAiChat);
@@ -101,18 +106,18 @@ function Conversation({ conversationId, onSelect, onLeave }: ConversationViewPro
   const missing = errorCode === 'CHAT_CONVERSATION_NOT_FOUND';
   useEffect(() => {
     if (!missing) return;
-    toast.info('Hội thoại này không còn', { id: 'chat-missing' });
+    toast.info(t('Hội thoại này không còn'), { id: 'chat-missing' });
     onSelect(null);
-  }, [missing, onSelect]);
+  }, [missing, onSelect, t]);
 
   const [noteId, setNoteId] = useState<string | null>(null);
   // Trình đọc màn hình chỉ được báo lúc bắt đầu và lúc xong, không đọc từng đoạn chữ
   const [sawReply, setSawReply] = useState(false);
   if (streaming && !sawReply) setSawReply(true);
   const announcement = streaming
-    ? 'Trợ giảng đang trả lời'
+    ? t('Trợ giảng đang trả lời')
     : sawReply
-      ? 'Trợ giảng đã trả lời xong'
+      ? t('Trợ giảng đã trả lời xong')
       : '';
 
   const { box, away, onScroll, pin } = useAutoScroll({
@@ -127,7 +132,7 @@ function Conversation({ conversationId, onSelect, onLeave }: ConversationViewPro
     if (!conversationId || loadingOlder) return;
     setLoadingOlder(true);
     const loaded = await dispatch(loadOlderMessages(conversationId));
-    if (!loaded) toast.error('Không tải được tin cũ, vui lòng thử lại');
+    if (!loaded) toast.error(t('Không tải được tin cũ, vui lòng thử lại'));
     setLoadingOlder(false);
   };
 
@@ -160,7 +165,7 @@ function Conversation({ conversationId, onSelect, onLeave }: ConversationViewPro
     return (
       <div role="status" className="grid min-h-0 flex-1 place-items-center">
         <LoaderCircle className="size-6 animate-spin text-primary" />
-        <span className="sr-only">Đang tải hội thoại</span>
+        <span className="sr-only">{t('Đang tải hội thoại')}</span>
       </div>
     );
   }
@@ -186,7 +191,7 @@ function Conversation({ conversationId, onSelect, onLeave }: ConversationViewPro
           onClick={onLeave}
           className="flex shrink-0 items-center gap-1 border-b bg-accent/60 px-4 py-2 text-xs font-semibold text-brand hover:bg-accent"
         >
-          Đang hỏi về Câu {conversation.questionNumber}
+          {t('Đang hỏi về Câu {{questionNumber}}', { questionNumber: conversation.questionNumber })}
           <ArrowUpRight aria-hidden className="size-3.5" />
         </Link>
       )}
@@ -196,7 +201,7 @@ function Conversation({ conversationId, onSelect, onLeave }: ConversationViewPro
           className="flex shrink-0 items-center gap-1.5 bg-warning-soft px-4 py-1.5 text-xs font-medium text-on-warning-soft"
         >
           <WifiOff aria-hidden className="size-3.5" />
-          Đang kết nối lại…
+          {t('Đang kết nối lại…')}
         </p>
       )}
 
@@ -206,7 +211,7 @@ function Conversation({ conversationId, onSelect, onLeave }: ConversationViewPro
           onScroll={onScroll}
           role="log"
           aria-live="off"
-          aria-label="Tin nhắn"
+          aria-label={t('Tin nhắn')}
           tabIndex={0}
           className="h-full space-y-4 overflow-y-auto overscroll-contain p-4 [overflow-anchor:none] scrollbar-thin focus-visible:outline-none"
         >
@@ -217,24 +222,24 @@ function Conversation({ conversationId, onSelect, onLeave }: ConversationViewPro
               onClick={() => void loadOlder()}
               className="mx-auto block min-h-9 rounded-full border px-4 text-xs font-semibold text-muted-foreground hover:bg-accent disabled:opacity-60"
             >
-              {loadingOlder ? 'Đang tải…' : 'Xem tin cũ hơn'}
+              {loadingOlder ? t('Đang tải…') : t('Xem tin cũ hơn')}
             </button>
           )}
           {empty && (
             <div className="flex min-h-full flex-col items-center justify-center py-2 text-center">
               <AssistantRobot className="h-28 w-auto tiny:hidden" />
               <p className="mt-3 font-bold text-foreground">
-                {canAsk ? 'Mình giúp gì được cho bạn?' : 'Chưa có tin nhắn nào'}
+                {canAsk ? t('Mình giúp gì được cho bạn?') : t('Chưa có tin nhắn nào')}
               </p>
               <p className="mt-1 max-w-72 text-sm text-muted-foreground">
                 {!canAsk
-                  ? 'Tài khoản của bạn hiện chỉ xem được các hội thoại cũ.'
+                  ? t('Tài khoản của bạn hiện chỉ xem được các hội thoại cũ.')
                   : question
-                    ? 'Mình đã xem đề và bài làm của bạn ở câu này.'
-                    : 'Hỏi về từ vựng, ngữ pháp hoặc cách làm bài TOEIC.'}
+                    ? t('Mình đã xem đề và bài làm của bạn ở câu này.')
+                    : t('Hỏi về từ vựng, ngữ pháp hoặc cách làm bài TOEIC.')}
               </p>
               {canAsk && (
-                <ul aria-label="Câu hỏi gợi ý" className="mt-4 w-full max-w-sm space-y-2">
+                <ul aria-label={t('Câu hỏi gợi ý')} className="mt-4 w-full max-w-sm space-y-2">
                   {suggestionsFor(conversation).map((text) => (
                     <li key={text}>
                       <button
@@ -275,7 +280,7 @@ function Conversation({ conversationId, onSelect, onLeave }: ConversationViewPro
             className="absolute bottom-3 left-1/2 inline-flex min-h-9 -translate-x-1/2 items-center gap-1.5 rounded-full border bg-card px-3.5 text-xs font-semibold text-foreground shadow-card-hover hover:bg-accent"
           >
             <ArrowDown aria-hidden className="size-3.5" />
-            Xuống cuối
+            {t('Xuống cuối')}
           </button>
         )}
       </div>

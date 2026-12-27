@@ -1,4 +1,5 @@
 import type { BulkSkippedItem } from '@/api/generated';
+import { t } from '@/i18n';
 
 export interface BulkOutcome {
   /** "Đã xóa 45 câu hỏi" */
@@ -15,6 +16,8 @@ export function toOutcome(
   extra = '',
 ): BulkOutcome {
   const message =
-    result.deleted > 0 ? `Đã xóa ${result.deleted} ${noun}${extra}` : `Không xóa được ${noun} nào`;
+    result.deleted > 0
+      ? t('Đã xóa {{deleted}} {{noun}}{{extra}}', { deleted: result.deleted, noun, extra })
+      : t('Không xóa được {{noun}} nào', { noun });
   return { message, skipped: result.skipped, nothingDeleted: result.deleted === 0 };
 }

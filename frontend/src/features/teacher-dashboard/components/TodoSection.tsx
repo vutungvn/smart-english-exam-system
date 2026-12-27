@@ -4,6 +4,7 @@ import type { TeacherDashboardOverview } from '@/api/generated';
 import { formatNumber } from '@/features/admin/dashboard-meta';
 import { EXAM_LIST_PATH } from '@/features/exams/paths';
 import { GRADING_PATH } from '@/features/grading/grading-meta';
+import { useTranslation } from '@/i18n';
 
 interface TodoItem {
   to: string;
@@ -14,6 +15,7 @@ interface TodoItem {
 
 /** Việc đang chờ giáo viên xử lý; không còn việc nào thì ẩn cả khối */
 export function TodoSection({ overview }: { overview: TeacherDashboardOverview }) {
+  const { t } = useTranslation();
   const waiting = overview.grading?.waiting ?? 0;
   const drafts = overview.exam?.exams.draft ?? 0;
   const items: TodoItem[] = [
@@ -22,8 +24,10 @@ export function TodoSection({ overview }: { overview: TeacherDashboardOverview }
           {
             to: GRADING_PATH,
             icon: ClipboardCheck,
-            title: `${formatNumber(waiting)} câu Speaking/Writing chờ chấm`,
-            hint: 'AI chấm lỗi hoặc học viên yêu cầu, tính cả đề của giáo viên khác',
+            title: t('{{waiting}} câu Speaking/Writing chờ chấm', {
+              waiting: formatNumber(waiting),
+            }),
+            hint: t('AI chấm lỗi hoặc học viên yêu cầu, tính cả đề của giáo viên khác'),
           },
         ]
       : []),
@@ -32,8 +36,8 @@ export function TodoSection({ overview }: { overview: TeacherDashboardOverview }
           {
             to: `${EXAM_LIST_PATH}?status=DRAFT`,
             icon: FilePen,
-            title: `${formatNumber(drafts)} đề thi còn là bản nháp`,
-            hint: 'Hoàn thiện và xuất bản để học viên làm được',
+            title: t('{{drafts}} đề thi còn là bản nháp', { drafts: formatNumber(drafts) }),
+            hint: t('Hoàn thiện và xuất bản để học viên làm được'),
           },
         ]
       : []),
@@ -41,7 +45,7 @@ export function TodoSection({ overview }: { overview: TeacherDashboardOverview }
   if (items.length === 0) return null;
 
   return (
-    <section aria-label="Việc cần làm">
+    <section aria-label={t('Việc cần làm')}>
       <ul className="grid grid-cols-1 gap-4 lg:auto-cols-fr lg:grid-flow-col">
         {items.map(({ to, icon: Icon, title, hint }) => (
           <li key={to}>

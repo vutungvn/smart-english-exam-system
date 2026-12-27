@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronDown, CircleAlert, CircleCheck, X } from 'lucide-react';
 import type { BulkOutcome } from './bulk-outcome';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 
 /** Kết quả xóa nhiều: số đã xóa, và danh sách mục bị bỏ qua kèm lý do (mở/đóng được) */
 export function BulkResultBanner({
@@ -11,6 +12,7 @@ export function BulkResultBanner({
   outcome: BulkOutcome;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const warn = outcome.nothingDeleted;
   const Icon = warn ? CircleAlert : CircleCheck;
@@ -36,7 +38,9 @@ export function BulkResultBanner({
               onClick={() => setOpen(!open)}
               className="mt-1 inline-flex items-center gap-1 font-medium underline underline-offset-2 hover:no-underline"
             >
-              Bỏ qua {outcome.skipped.length} mục, xem lý do
+              {t('Bỏ qua {{skippedCount}} mục, xem lý do', {
+                skippedCount: outcome.skipped.length,
+              })}
               <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} />
             </button>
           )}
@@ -44,7 +48,7 @@ export function BulkResultBanner({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Đóng thông báo"
+          aria-label={t('Đóng thông báo')}
           className="rounded-md p-1 hover:bg-foreground/10"
         >
           <X className="size-4" />
@@ -56,7 +60,7 @@ export function BulkResultBanner({
           {outcome.skipped.map((item) => (
             <li key={item.id} className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
               <span className="font-semibold break-all text-foreground sm:max-w-64 sm:truncate">
-                {item.label ?? 'Không xác định'}
+                {item.label ?? t('Không xác định')}
               </span>
               <span className="text-muted-foreground">{item.message}</span>
             </li>

@@ -15,6 +15,7 @@ import { applyFieldErrors } from '@/lib/form-errors';
 import { cn } from '@/lib/utils';
 import { EXAM_TYPE_META, SCALES, type ExamFormValues } from '../exam-meta';
 import type { ScoringScale } from '@/api/generated';
+import { t, translateMessage, useTranslation } from '@/i18n';
 
 // Luật khớp CreateExamDto ở backend; ô số giữ dạng chuỗi để ô trống không thành NaN
 const schema = z
@@ -30,17 +31,17 @@ const schema = z
   .superRefine((values, ctx) => {
     const issue = (path: string, message: string) =>
       ctx.addIssue({ code: 'custom', path: [path], message });
-    if (!values.title.trim()) issue('title', 'Nhập tên đề');
-    else if (values.title.trim().length > 255) issue('title', 'Tên đề tối đa 255 ký tự');
-    if (values.description.length > 2000) issue('description', 'Mô tả tối đa 2000 ký tự');
+    if (!values.title.trim()) issue('title', t('Nhập tên đề'));
+    else if (values.title.trim().length > 255) issue('title', t('Tên đề tối đa 255 ký tự'));
+    if (values.description.length > 2000) issue('description', t('Mô tả tối đa 2000 ký tự'));
     const minutes = Number(values.durationMinutes);
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 300) {
-      issue('durationMinutes', 'Thời gian từ 1 đến 300 phút');
+      issue('durationMinutes', t('Thời gian từ 1 đến 300 phút'));
     }
     if (values.maxAttempts.trim()) {
       const attempts = Number(values.maxAttempts);
       if (!Number.isInteger(attempts) || attempts < 1 || attempts > 100) {
-        issue('maxAttempts', 'Số lần làm từ 1 đến 100, để trống nếu không giới hạn');
+        issue('maxAttempts', t('Số lần làm từ 1 đến 100, để trống nếu không giới hạn'));
       }
     }
   });
@@ -95,6 +96,7 @@ export function ExamFormDialog({
   onSubmit,
   onReload,
 }: ExamFormDialogProps) {
+  const { t } = useTranslation();
   const editing = !!initial;
   const [conflict, setConflict] = useState(false);
   const [reloading, setReloading] = useState(false);
@@ -163,11 +165,11 @@ export function ExamFormDialog({
       onOpenChange={onOpenChange}
       size="lg"
       busy={isSubmitting}
-      title={editing ? 'Sửa thông tin đề' : 'Tạo đề thi'}
+      title={editing ? t('Sửa thông tin đề') : t('Tạo đề thi')}
       description={
         editing
-          ? 'Đổi tên, thời gian và cấu hình làm bài. Nội dung đề sửa ở màn soạn đề.'
-          : 'Chọn loại đề, sau đó thêm các Part và câu hỏi ở màn soạn đề.'
+          ? t('Đổi tên, thời gian và cấu hình làm bài. Nội dung đề sửa ở màn soạn đề.')
+          : t('Chọn loại đề, sau đó thêm các Part và câu hỏi ở màn soạn đề.')
       }
       footer={
         <>
@@ -178,21 +180,25 @@ export function ExamFormDialog({
             disabled={isSubmitting}
             onClick={() => onOpenChange(false)}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <SubmitButton
             form="exam-form"
             loading={isSubmitting}
             className="h-11 w-auto px-5 text-sm"
           >
-            {editing ? 'Lưu thông tin' : 'Tạo và soạn đề'}
+            {editing ? t('Lưu thông tin') : t('Tạo và soạn đề')}
           </SubmitButton>
         </>
       }
     >
       <form id="exam-form" noValidate onSubmit={handleSubmit(submit)} className="space-y-5">
         {conflict && (
-          <FormAlert message="Đề vừa được cập nhật ở nơi khác (tab hoặc thiết bị khác). Tải bản mới nhất rồi sửa lại; thay đổi chưa lưu ở đây sẽ mất.">
+          <FormAlert
+            message={t(
+              'Đề vừa được cập nhật ở nơi khác (tab hoặc thiết bị khác). Tải bản mới nhất rồi sửa lại; thay đổi chưa lưu ở đây sẽ mất.',
+            )}
+          >
             <button
               type="button"
               disabled={reloading}
@@ -200,15 +206,15 @@ export function ExamFormDialog({
               className="inline-flex items-center gap-1 underline-offset-4 hover:underline disabled:opacity-50"
             >
               <RotateCw className={cn('size-3.5', reloading && 'animate-spin')} />
-              Tải bản mới nhất
+              {t('Tải bản mới nhất')}
             </button>
           </FormAlert>
         )}
 
-        <FormField id="exam-title" label="Tên đề" required error={errors.title?.message}>
+        <FormField id="exam-title" label={t('Tên đề')} required error={errors.title?.message}>
           <input
             id="exam-title"
-            placeholder="Ví dụ: TOEIC LR – Đề số 2"
+            placeholder={t('Ví dụ: TOEIC LR – Đề số 2')}
             aria-invalid={!!errors.title}
             className={inputClass}
             {...register('title')}
@@ -217,11 +223,11 @@ export function ExamFormDialog({
 
         <div className="space-y-2">
           <p className="text-xs font-semibold text-foreground">
-            Loại đề <span className="text-destructive">*</span>
+            {t('Loại đề')} <span className="text-destructive">*</span>
           </p>
           <div
             role="radiogroup"
-            aria-label="Loại đề"
+            aria-label={t('Loại đề')}
             className="grid grid-cols-1 gap-3 sm:grid-cols-3"
           >
             {SCALES.map((item) => {
@@ -253,9 +259,9 @@ export function ExamFormDialog({
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-foreground">
-                      {meta.title}
+                      {t(meta.title)}
                     </span>
-                    <span className="mt-0.5 block text-xs text-subtle">{meta.hint}</span>
+                    <span className="mt-0.5 block text-xs text-subtle">{t(meta.hint)}</span>
                   </span>
                 </button>
               );
@@ -264,7 +270,7 @@ export function ExamFormDialog({
           {lockScale && (
             <p className="flex items-center gap-1.5 text-xs text-subtle">
               <Lock className="size-3.5" />
-              Đề đã có phần thi nên không đổi được loại đề.
+              {t('Đề đã có phần thi nên không đổi được loại đề.')}
             </p>
           )}
         </div>
@@ -272,7 +278,7 @@ export function ExamFormDialog({
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <FormField
             id="exam-duration"
-            label="Thời gian làm bài (phút)"
+            label={t('Thời gian làm bài (phút)')}
             required
             error={errors.durationMinutes?.message}
           >
@@ -289,7 +295,7 @@ export function ExamFormDialog({
           </FormField>
           <FormField
             id="exam-attempts"
-            label="Số lần làm tối đa"
+            label={t('Số lần làm tối đa')}
             error={errors.maxAttempts?.message}
           >
             <input
@@ -298,7 +304,7 @@ export function ExamFormDialog({
               inputMode="numeric"
               min={1}
               max={100}
-              placeholder="Không giới hạn"
+              placeholder={t('Không giới hạn')}
               aria-invalid={!!errors.maxAttempts}
               className={inputClass}
               {...register('maxAttempts')}
@@ -307,14 +313,14 @@ export function ExamFormDialog({
         </div>
 
         <ToggleSwitch
-          label="Cho học viên luyện riêng từng Part"
+          label={t('Cho học viên luyện riêng từng Part')}
           checked={allowPartPractice}
           onChange={(checked) => setValue('allowPartPractice', checked, { shouldDirty: true })}
         />
 
         <div className="space-y-1.5">
           <ToggleSwitch
-            label="Đảo thứ tự câu cho mỗi học viên"
+            label={t('Đảo thứ tự câu cho mỗi học viên')}
             checked={shuffleQuestions}
             disabled={lockShuffle}
             onChange={(checked) => setValue('shuffleQuestions', checked, { shouldDirty: true })}
@@ -322,19 +328,23 @@ export function ExamFormDialog({
           <p className="flex items-start gap-1.5 text-xs text-subtle">
             {lockShuffle && <Lock className="mt-0.5 size-3.5 shrink-0" />}
             {lockShuffle
-              ? 'Đề đang xuất bản: gỡ xuất bản trước khi đổi cài đặt này.'
-              : 'Mỗi lượt làm bài có thứ tự câu riêng trong từng Part (nhóm câu đi cùng nhau, thứ tự Part và phương án giữ nguyên) để hạn chế chép bài.'}
+              ? t('Đề đang xuất bản: gỡ xuất bản trước khi đổi cài đặt này.')
+              : t(
+                  'Mỗi lượt làm bài có thứ tự câu riêng trong từng Part (nhóm câu đi cùng nhau, thứ tự Part và phương án giữ nguyên) để hạn chế chép bài.',
+                )}
           </p>
           {errors.shuffleQuestions?.message && (
-            <p className="text-xs text-destructive">{errors.shuffleQuestions.message}</p>
+            <p className="text-xs text-destructive">
+              {translateMessage(errors.shuffleQuestions.message)}
+            </p>
           )}
         </div>
 
-        <FormField id="exam-description" label="Mô tả" error={errors.description?.message}>
+        <FormField id="exam-description" label={t('Mô tả')} error={errors.description?.message}>
           <textarea
             id="exam-description"
             rows={3}
-            placeholder="Ghi chú ngắn cho học viên: nội dung, mục tiêu của đề (không bắt buộc)"
+            placeholder={t('Ghi chú ngắn cho học viên: nội dung, mục tiêu của đề (không bắt buộc)')}
             className={textareaClass}
             {...register('description')}
           />

@@ -15,6 +15,8 @@ import { ErrorState, SuccessBanner } from '@/features/question-bank/components/L
 import { useAppDispatch } from '@/hooks/hooks';
 import { cn } from '@/lib/utils';
 import { codeLabel, diffCodes, toggleCode } from '../labels';
+import { useTranslation } from '@/i18n';
+import { currentLocale } from '@/i18n/format';
 
 /** Bản đang sửa: các quyền được tích và phiên bản ma trận lúc bắt đầu sửa (gửi kèm khi lưu) */
 interface Draft {
@@ -31,6 +33,7 @@ const grantedOf = (matrix: RolePermissionMatrix) =>
 
 /** Ma trận quyền của một vai trò: tích/bỏ, hoàn tác, lưu có xác nhận, báo xung đột phiên bản */
 export function RoleMatrixCard({ roleId }: { roleId: string }) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const { data, error, isLoading, refetch } = useGetRolePermissionsQuery(roleId, {
     refetchOnMountOrArgChange: true,
@@ -52,7 +55,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
     return (
       <section className="surface-card">
         <ErrorState
-          message={error ? toApiError(error).message : 'Không tải được ma trận quyền'}
+          message={error ? toApiError(error).message : t('Không tải được ma trận quyền')}
           onRetry={() => void refetch()}
         />
       </section>
@@ -101,7 +104,10 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
       dispatch(api.util.upsertQueryData('getRolePermissions', roleId, result));
       setDraft(null);
       setFlash(
-        `Đã lưu quyền của ${role.name}. Thao tác bị tắt bị chặn ngay; menu của người dùng cập nhật khi họ tải lại trang.`,
+        t(
+          'Đã lưu quyền của {{name}}. Thao tác bị tắt bị chặn ngay; menu của người dùng cập nhật khi họ tải lại trang.',
+          { name: t(role.name) },
+        ),
       );
     } catch (cause) {
       const apiError = toApiError(cause);
@@ -122,12 +128,14 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
       <header className="flex flex-col gap-1 border-b border-border p-5 sm:p-6">
         <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
           <ShieldCheck className="size-5 text-primary" />
-          Ma trận quyền: {role.name}
+          {t('Ma trận quyền: {{name}}', { name: t(role.name) })}
         </h2>
         <p className="text-sm text-muted-foreground">
           {role.fixed
-            ? 'Quản trị viên luôn có đủ quyền quản trị; ma trận này chỉ để xem.'
-            : 'Tích để cho phép. Bật Thêm, Sửa hoặc Xóa sẽ tự bật Xem; tắt Xem sẽ tắt cả phân hệ. Quyền chỉ áp dụng trên dữ liệu người dùng được phép (ví dụ giáo viên vẫn chỉ sửa câu hỏi của mình).'}
+            ? t('Quản trị viên luôn có đủ quyền quản trị; ma trận này chỉ để xem.')
+            : t(
+                'Tích để cho phép. Bật Thêm, Sửa hoặc Xóa sẽ tự bật Xem; tắt Xem sẽ tắt cả phân hệ. Quyền chỉ áp dụng trên dữ liệu người dùng được phép (ví dụ giáo viên vẫn chỉ sửa câu hỏi của mình).',
+              )}
         </p>
       </header>
 
@@ -136,15 +144,19 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
           <div className="flex items-start gap-2.5 rounded-xl bg-surface-low p-3 text-xs font-medium text-foreground">
             <Lock className="mt-0.5 size-4 shrink-0" />
             <p>
-              Hệ thống chỉ có một quản trị viên. Khóa quyền của vai trò này để không ai tự khóa mình
-              khỏi trang quản trị. Các phân hệ có nhãn “Cốt lõi” là quyền không bao giờ cấp cho vai
-              trò khác.
+              {t(
+                'Hệ thống chỉ có một quản trị viên. Khóa quyền của vai trò này để không ai tự khóa mình khỏi trang quản trị. Các phân hệ có nhãn “Cốt lõi” là quyền không bao giờ cấp cho vai trò khác.',
+              )}
             </p>
           </div>
         )}
         {flash && <SuccessBanner message={flash} onClose={() => setFlash(undefined)} />}
         {conflict && (
-          <FormAlert message="Ma trận quyền đã được sửa ở nơi khác. Tải bản mới nhất rồi sửa lại; thay đổi chưa lưu ở đây sẽ mất.">
+          <FormAlert
+            message={t(
+              'Ma trận quyền đã được sửa ở nơi khác. Tải bản mới nhất rồi sửa lại; thay đổi chưa lưu ở đây sẽ mất.',
+            )}
+          >
             <button
               type="button"
               disabled={reloading}
@@ -152,7 +164,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
               className="inline-flex items-center gap-1 underline-offset-4 hover:underline disabled:opacity-60"
             >
               <RotateCw className={cn('size-3.5', reloading && 'animate-spin')} />
-              {reloading ? 'Đang tải…' : 'Tải bản mới nhất'}
+              {reloading ? t('Đang tải…') : t('Tải bản mới nhất')}
             </button>
           </FormAlert>
         )}
@@ -163,11 +175,11 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
             <thead className="bg-surface-low text-xs font-semibold text-subtle">
               <tr>
                 <th scope="col" className="px-4 py-3 text-left">
-                  Phân hệ
+                  {t('Phân hệ')}
                 </th>
                 {matrix.actions.map((column) => (
                   <th key={column.action} scope="col" className="w-20 px-2 py-3 text-center">
-                    {column.label}
+                    {t(column.label)}
                   </th>
                 ))}
               </tr>
@@ -177,15 +189,15 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
                 <tr key={row.module}>
                   <th scope="row" className="px-4 py-3 text-left font-normal">
                     <span className="flex flex-wrap items-center gap-2 font-semibold text-foreground">
-                      {row.label}
+                      {t(row.label)}
                       {row.core && (
                         <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-semibold text-on-warning-soft">
-                          Cốt lõi
+                          {t('Cốt lõi')}
                         </span>
                       )}
                     </span>
                     <span className="mt-0.5 block text-xs text-muted-foreground">
-                      {row.description}
+                      {t(row.description)}
                     </span>
                   </th>
                   {row.cells.map((cell) => {
@@ -195,7 +207,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
                         <td
                           key={cell.action}
                           className="px-2 py-3 text-center text-subtle"
-                          title="Không áp dụng cho phân hệ này"
+                          title={t('Không áp dụng cho phân hệ này')}
                         >
                           –
                         </td>
@@ -234,12 +246,14 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
           <p className="text-sm text-muted-foreground sm:mr-auto">
             {dirty ? (
               <>
-                Chưa lưu: bật{' '}
-                <span className="font-semibold text-success">{diff.granted.length}</span>, tắt{' '}
-                <span className="font-semibold text-destructive">{diff.revoked.length}</span> quyền
+                {t('Chưa lưu: bật')}{' '}
+                <span className="font-semibold text-success">{diff.granted.length}</span>
+                {t(', tắt')}{' '}
+                <span className="font-semibold text-destructive">{diff.revoked.length}</span>{' '}
+                {t('quyền')}
               </>
             ) : (
-              'Chưa có thay đổi'
+              t('Chưa có thay đổi')
             )}
           </p>
           <Button
@@ -250,7 +264,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
             onClick={discard}
           >
             <Undo2 />
-            Hoàn tác
+            {t('Hoàn tác')}
           </Button>
           <Button
             type="button"
@@ -259,7 +273,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
             onClick={() => setConfirmOpen(true)}
           >
             <Save />
-            Lưu thay đổi
+            {t('Lưu thay đổi')}
           </Button>
         </footer>
       )}
@@ -268,8 +282,10 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
         open={confirmOpen}
         onOpenChange={(open) => !open && setConfirmOpen(false)}
         busy={saving}
-        title={`Lưu quyền của ${role.name}?`}
-        description={`Áp dụng ngay cho ${role.userCount.toLocaleString('vi-VN')} người dùng thuộc vai trò này.`}
+        title={t('Lưu quyền của {{name}}?', { name: t(role.name) })}
+        description={t('Áp dụng ngay cho {{userCount}} người dùng thuộc vai trò này.', {
+          userCount: role.userCount.toLocaleString(currentLocale()),
+        })}
         footer={
           <>
             <Button
@@ -279,7 +295,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
               disabled={saving}
               onClick={() => setConfirmOpen(false)}
             >
-              Hủy
+              {t('Hủy')}
             </Button>
             <Button
               type="button"
@@ -288,7 +304,7 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
               onClick={() => void save()}
             >
               <Save />
-              {saving ? 'Đang lưu…' : 'Lưu và áp dụng'}
+              {saving ? t('Đang lưu…') : t('Lưu và áp dụng')}
             </Button>
           </>
         }
@@ -298,22 +314,30 @@ export function RoleMatrixCard({ roleId }: { roleId: string }) {
             <div className="flex items-start gap-2.5 rounded-xl bg-danger-soft p-3 text-xs font-medium text-on-danger-soft">
               <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
               <p>
-                Bạn đang tắt toàn bộ quyền của {role.name}. Người dùng thuộc vai trò này sẽ không
-                dùng được chức năng nào ngoài hồ sơ cá nhân.
+                {t(
+                  'Bạn đang tắt toàn bộ quyền của {{name}}. Người dùng thuộc vai trò này sẽ không dùng được chức năng nào ngoài hồ sơ cá nhân.',
+                  { name: t(role.name) },
+                )}
               </p>
             </div>
           )}
-          <ChangeList title="Bật" tone="text-success" codes={diff.granted} rows={matrix.modules} />
           <ChangeList
-            title="Tắt"
+            title={t('Bật')}
+            tone="text-success"
+            codes={diff.granted}
+            rows={matrix.modules}
+          />
+          <ChangeList
+            title={t('Tắt')}
             tone="text-destructive"
             codes={diff.revoked}
             rows={matrix.modules}
           />
           <p className="flex items-start gap-2 text-xs text-muted-foreground">
             <Info className="mt-0.5 size-3.5 shrink-0" />
-            Thao tác bị tắt bị chặn từ lượt bấm kế tiếp; menu, nút của người dùng cập nhật khi họ
-            tải lại trang.
+            {t(
+              'Thao tác bị tắt bị chặn từ lượt bấm kế tiếp; menu, nút của người dùng cập nhật khi họ tải lại trang.',
+            )}
           </p>
         </div>
       </AppDialog>
@@ -332,11 +356,12 @@ function ChangeList({
   codes: string[];
   rows: PermissionModuleRow[];
 }) {
+  const { t } = useTranslation();
   if (codes.length === 0) return null;
   return (
     <div>
       <p className={cn('font-semibold', tone)}>
-        {title} {codes.length} quyền
+        {t('{{title}} {{codesCount}} quyền', { title, codesCount: codes.length })}
       </p>
       <ul className="mt-1 list-disc space-y-0.5 pl-5 text-muted-foreground">
         {codes.map((code) => (

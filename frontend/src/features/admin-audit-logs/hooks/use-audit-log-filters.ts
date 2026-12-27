@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 import type { ExportAuditLogsDto, ListAuditLogsApiArg } from '@/api/generated';
 import { SORT_OPTIONS, todayVn, type AuditExportFormat, type AuditLogSort } from '../labels';
+import { msg } from '@/i18n';
 
 export interface AuditLogFilters {
   /** Tìm người thực hiện theo họ tên, email */
@@ -26,9 +27,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Khoảng thời gian chọn nhanh: số ngày tính cả hôm nay */
 export const QUICK_RANGES = [
-  { key: 'today', label: 'Hôm nay', days: 1 },
-  { key: '7d', label: '7 ngày', days: 7 },
-  { key: '30d', label: '30 ngày', days: 30 },
+  { key: 'today', label: msg('Hôm nay'), days: 1 },
+  { key: '7d', label: msg('7 ngày'), days: 7 },
+  { key: '30d', label: msg('30 ngày'), days: 30 },
 ] as const;
 export type QuickRange = (typeof QUICK_RANGES)[number]['key'];
 

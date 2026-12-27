@@ -14,20 +14,19 @@ import { CREDENTIAL_LIMITS } from '@/features/auth/credential-files';
 import { formatFileSize } from '@/features/profile/avatar';
 import { applyFieldErrors } from '@/lib/form-errors';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 
 /** Khớp ResubmitApplicationDto (2–255 ký tự sau khi cắt khoảng trắng) */
-const profileField = (label: string) =>
-  z
-    .string()
-    .trim()
-    .min(1, `Vui lòng nhập ${label.toLowerCase()}`)
-    .min(2, `${label} dài từ 2 đến 255 ký tự`)
-    .max(255, `${label} dài từ 2 đến 255 ký tự`);
+const profileField = (required: string, length: string) =>
+  z.string().trim().min(1, required).min(2, length).max(255, length);
 
 const schema = z
   .object({
-    organization: profileField('Đơn vị công tác'),
-    specialization: profileField('Chuyên môn'),
+    organization: profileField(
+      'Vui lòng nhập đơn vị công tác',
+      'Đơn vị công tác dài từ 2 đến 255 ký tự',
+    ),
+    specialization: profileField('Vui lòng nhập chuyên môn', 'Chuyên môn dài từ 2 đến 255 ký tự'),
     keepFileIds: z.array(z.string()),
     credentials: z.array(z.instanceof(File)),
   })
@@ -53,6 +52,7 @@ interface ResubmitFormProps {
 
 /** Gửi lại hồ sơ sau khi bị từ chối: sửa đơn vị, chuyên môn; giữ/bỏ tệp cũ, thêm tệp mới */
 export function ResubmitForm({ rejected, onCancel, onDone, onStale }: ResubmitFormProps) {
+  const { t } = useTranslation();
   const [resubmit] = useResubmitApplicationMutation();
   const {
     register,
@@ -102,7 +102,9 @@ export function ResubmitForm({ rejected, onCancel, onDone, onStale }: ResubmitFo
       if (apiError.code === 'PAYLOAD_TOO_LARGE') {
         setError('credentials', {
           type: 'server',
-          message: `Mỗi tệp minh chứng tối đa ${CREDENTIAL_LIMITS.maxBytes / 1024 / 1024} MB`,
+          message: t('Mỗi tệp minh chứng tối đa {{maxBytes}} MB', {
+            maxBytes: CREDENTIAL_LIMITS.maxBytes / 1024 / 1024,
+          }),
         });
         return;
       }
@@ -118,17 +120,18 @@ export function ResubmitForm({ rejected, onCancel, onDone, onStale }: ResubmitFo
       className="flex flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-bold tracking-tight">Gửi lại hồ sơ</h2>
+        <h2 className="text-lg font-bold tracking-tight">{t('Gửi lại hồ sơ')}</h2>
         <p className="text-sm text-muted-foreground">
-          Sửa thông tin và minh chứng theo góp ý của quản trị viên. Hồ sơ mới sẽ được xét lại từ
-          đầu.
+          {t(
+            'Sửa thông tin và minh chứng theo góp ý của quản trị viên. Hồ sơ mới sẽ được xét lại từ đầu.',
+          )}
         </p>
       </div>
 
       {rejected.rejectReason && (
         <div className="rounded-xl border border-destructive/20 bg-danger-soft px-4 py-3">
           <p className="text-[11px] font-bold tracking-wider text-on-danger-soft uppercase">
-            Lý do lần trước
+            {t('Lý do lần trước')}
           </p>
           <p className="mt-1 text-sm break-words whitespace-pre-line text-on-danger-soft">
             {rejected.rejectReason}
@@ -138,7 +141,7 @@ export function ResubmitForm({ rejected, onCancel, onDone, onStale }: ResubmitFo
 
       <FormField
         id="organization"
-        label="Đơn vị công tác"
+        label={t('Đơn vị công tác')}
         required
         error={errors.organization?.message}
       >
@@ -154,7 +157,7 @@ export function ResubmitForm({ rejected, onCancel, onDone, onStale }: ResubmitFo
 
       <FormField
         id="specialization"
-        label="Chuyên môn giảng dạy"
+        label={t('Chuyên môn giảng dạy')}
         required
         error={errors.specialization?.message}
       >
@@ -168,7 +171,11 @@ export function ResubmitForm({ rejected, onCancel, onDone, onStale }: ResubmitFo
       </FormField>
 
       {rejected.credentialFiles.length > 0 && (
-        <FormField id="keep-files" label="Tệp đã gửi lần trước" error={errors.keepFileIds?.message}>
+        <FormField
+          id="keep-files"
+          label={t('Tệp đã gửi lần trước')}
+          error={errors.keepFileIds?.message}
+        >
           <ul id="keep-files" className="flex flex-col gap-1.5">
             {rejected.credentialFiles.map((file) => {
               const kept = keepFileIds.includes(file.id);
@@ -197,7 +204,7 @@ export function ResubmitForm({ rejected, onCancel, onDone, onStale }: ResubmitFo
                       {file.name}
                     </a>
                     <span className="block text-[11px] text-muted-foreground">
-                      {kept ? formatFileSize(file.size) : 'Không gửi kèm lần này'}
+                      {kept ? formatFileSize(file.size) : t('Không gửi kèm lần này')}
                     </span>
                   </span>
                   {kept ? (
@@ -205,7 +212,7 @@ export function ResubmitForm({ rejected, onCancel, onDone, onStale }: ResubmitFo
                       type="button"
                       disabled={isSubmitting}
                       onClick={() => toggleKeep(file.id)}
-                      aria-label={`Bỏ tệp ${file.name}`}
+                      aria-label={t('Bỏ tệp {{name}}', { name: file.name })}
                       className="rounded-md p-1 text-subtle hover:bg-card hover:text-foreground disabled:opacity-40"
                     >
                       <X className="size-4" />
@@ -219,7 +226,7 @@ export function ResubmitForm({ rejected, onCancel, onDone, onStale }: ResubmitFo
                       className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-primary hover:bg-accent disabled:opacity-40"
                     >
                       <RotateCcw className="size-3.5" />
-                      Giữ lại
+                      {t('Giữ lại')}
                     </button>
                   )}
                 </li>
@@ -233,8 +240,8 @@ export function ResubmitForm({ rejected, onCancel, onDone, onStale }: ResubmitFo
         id="credentials"
         label={
           rejected.credentialFiles.length > 0
-            ? 'Thêm tệp minh chứng mới (không bắt buộc)'
-            : 'Minh chứng năng lực, chứng chỉ (không bắt buộc)'
+            ? t('Thêm tệp minh chứng mới (không bắt buộc)')
+            : t('Minh chứng năng lực, chứng chỉ (không bắt buộc)')
         }
         error={errors.credentials?.message}
       >
@@ -275,10 +282,10 @@ export function ResubmitForm({ rejected, onCancel, onDone, onStale }: ResubmitFo
           onClick={onCancel}
           className="h-11 rounded-xl sm:flex-1"
         >
-          Hủy
+          {t('Hủy')}
         </Button>
         <SubmitButton loading={isSubmitting} className="sm:flex-2">
-          Gửi hồ sơ
+          {t('Gửi hồ sơ')}
           <Send />
         </SubmitButton>
       </div>

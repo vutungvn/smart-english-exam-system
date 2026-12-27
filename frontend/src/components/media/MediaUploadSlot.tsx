@@ -18,6 +18,7 @@ import {
   type MediaKind,
 } from '@/lib/media-file';
 import { cn } from '@/lib/utils';
+import { t, useTranslation } from '@/i18n';
 
 interface MediaUploadSlotProps {
   kind: MediaKind;
@@ -45,18 +46,19 @@ export function MediaUploadSlot({
   url,
   pendingName,
   optional,
-  owner = 'câu hỏi',
+  owner = t('câu hỏi'),
   disabled,
   onSelect,
   onRemove,
 }: MediaUploadSlotProps) {
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<'upload' | 'remove' | null>(null);
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const Icon = kind === 'audio' ? Headphones : ImageIcon;
-  const title = label ?? (kind === 'audio' ? 'Âm thanh' : 'Hình ảnh');
+  const title = label ?? (kind === 'audio' ? t('Âm thanh') : t('Hình ảnh'));
   const locked = disabled || busy !== null;
 
   const run = async (action: 'upload' | 'remove', task: () => Promise<unknown> | void) => {
@@ -112,7 +114,7 @@ export function MediaUploadSlot({
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <Icon className="size-4 shrink-0 text-primary" />
         <span className="text-sm font-semibold text-foreground">{title}</span>
-        {optional && <span className="text-xs text-subtle">(không bắt buộc)</span>}
+        {optional && <span className="text-xs text-subtle">{t('(không bắt buộc)')}</span>}
         {url && !confirmingRemove && (
           <span className="ml-auto flex gap-1">
             <Button
@@ -123,12 +125,12 @@ export function MediaUploadSlot({
               onClick={() => inputRef.current?.click()}
             >
               <Upload className="size-3.5" />
-              Thay tệp
+              {t('Thay tệp')}
             </Button>
             <Button
               type="button"
               variant="ghost"
-              aria-label={`Gỡ ${title.toLowerCase()}`}
+              aria-label={t('Gỡ {{title}}', { title: title.toLowerCase() })}
               className="h-8 rounded-lg px-2 text-subtle hover:bg-danger-soft hover:text-destructive"
               disabled={locked}
               // Tệp chờ tải lên thì bỏ luôn; tệp đã lưu thì hỏi lại trước khi gỡ
@@ -145,7 +147,7 @@ export function MediaUploadSlot({
       {confirmingRemove && (
         <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-danger-soft/60 px-3 py-2 text-xs text-on-danger-soft">
           <span className="mr-auto">
-            Gỡ {title.toLowerCase()} khỏi {owner}?
+            {t('Gỡ {{title}} khỏi {{owner}}?', { title: title.toLowerCase(), owner })}
           </span>
           <Button
             type="button"
@@ -153,7 +155,7 @@ export function MediaUploadSlot({
             className="h-7 rounded-lg px-2 text-xs"
             onClick={() => setConfirmingRemove(false)}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button
             type="button"
@@ -161,7 +163,7 @@ export function MediaUploadSlot({
             className="h-7 rounded-lg px-2.5 text-xs"
             onClick={() => void run('remove', onRemove)}
           >
-            Gỡ tệp
+            {t('Gỡ tệp')}
           </Button>
         </div>
       )}
@@ -170,7 +172,7 @@ export function MediaUploadSlot({
         kind === 'audio' ? (
           <MediaAudio url={url} />
         ) : (
-          <a href={url} target="_blank" rel="noreferrer" title="Mở ảnh cỡ gốc">
+          <a href={url} target="_blank" rel="noreferrer" title={t('Mở ảnh cỡ gốc')}>
             <img
               src={url}
               alt={title}
@@ -190,9 +192,9 @@ export function MediaUploadSlot({
         >
           <Upload className="size-5 text-primary" />
           <span className="text-sm font-semibold text-foreground">
-            Kéo thả hoặc bấm để chọn tệp
+            {t('Kéo thả hoặc bấm để chọn tệp')}
           </span>
-          <span className="text-xs text-subtle">{MEDIA_FORMAT_HINT[kind]}</span>
+          <span className="text-xs text-subtle">{t(MEDIA_FORMAT_HINT[kind])}</span>
         </button>
       )}
 
@@ -200,7 +202,7 @@ export function MediaUploadSlot({
         <p className="mt-2 flex items-start gap-1.5 text-xs text-on-warning-soft">
           <Clock className="mt-0.5 size-3.5 shrink-0" />
           <span className="min-w-0 break-all">
-            {pendingName} · tải lên khi lưu {owner}
+            {t('{{pendingName}} · tải lên khi lưu {{owner}}', { pendingName, owner })}
           </span>
         </p>
       )}
@@ -215,7 +217,7 @@ export function MediaUploadSlot({
       {busy && (
         <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-2xl bg-card/80 text-sm font-medium text-foreground">
           <LoaderCircle className="size-4 animate-spin text-primary" />
-          {busy === 'upload' ? 'Đang tải lên…' : 'Đang gỡ…'}
+          {busy === 'upload' ? t('Đang tải lên…') : t('Đang gỡ…')}
         </div>
       )}
 

@@ -23,12 +23,14 @@ import { useVisualViewport } from '../use-visual-viewport';
 import { ConversationList } from './ConversationList';
 import { ConversationView } from './ConversationView';
 import { SampleBadge } from './SampleBadge';
+import { useTranslation } from '@/i18n';
 
 /**
  * Khung chat nổi, giữ nguyên khi chuyển trang. Máy tính: ở góc màn hình, vẫn dùng được trang phía sau.
  * Điện thoại: toàn màn hình. Radix lo focus (đóng thì về nút đã bấm) và Esc
  */
 export function ChatPanel() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { conversationId, opening, openError } = useAppSelector(selectAiChat);
@@ -58,12 +60,12 @@ export function ChatPanel() {
 
   const target = opening ?? openError?.target;
   const title = browsing
-    ? 'Hội thoại cũ'
+    ? t('Hội thoại cũ')
     : target
-      ? `Câu ${target.number}`
+      ? t('Câu {{number}}', { number: target.number })
       : conversationId
-        ? (data?.data.title ?? NEW_CHAT_TITLE)
-        : NEW_CHAT_TITLE;
+        ? (data?.data.title ?? t(NEW_CHAT_TITLE))
+        : t(NEW_CHAT_TITLE);
 
   return (
     <Dialog.Root open modal={!desktop} onOpenChange={(open) => !open && close()}>
@@ -99,27 +101,39 @@ export function ChatPanel() {
           <ChatListener />
           <header className="flex shrink-0 items-center gap-1 border-b px-2 py-1.5">
             {browsing ? (
-              <HeaderButton icon={ArrowLeft} label="Quay lại" onClick={() => setBrowsing(false)} />
+              <HeaderButton
+                icon={ArrowLeft}
+                label={t('Quay lại')}
+                onClick={() => setBrowsing(false)}
+              />
             ) : (
-              <HeaderButton icon={History} label="Hội thoại cũ" onClick={() => setBrowsing(true)} />
+              <HeaderButton
+                icon={History}
+                label={t('Hội thoại cũ')}
+                onClick={() => setBrowsing(true)}
+              />
             )}
             <div className="min-w-0 flex-1 px-1">
               <Dialog.Title className="truncate text-sm font-bold text-foreground">
-                <span className="sr-only">Trợ giảng AI: </span>
+                <span className="sr-only">{t('Trợ giảng AI:')} </span>
                 {title}
               </Dialog.Title>
               {simulated && <SampleBadge />}
             </div>
-            <HeaderButton icon={SquarePen} label="Hội thoại mới" onClick={() => select(null)} />
+            <HeaderButton
+              icon={SquarePen}
+              label={t('Hội thoại mới')}
+              onClick={() => select(null)}
+            />
             <HeaderButton
               icon={Maximize2}
-              label="Mở trang trợ giảng"
+              label={t('Mở trang trợ giảng')}
               onClick={() => {
                 close();
                 void navigate(assistantPath(conversationId));
               }}
             />
-            <HeaderButton icon={X} label="Đóng" onClick={close} />
+            <HeaderButton icon={X} label={t('Đóng')} onClick={close} />
           </header>
 
           {browsing ? (
@@ -131,7 +145,9 @@ export function ChatPanel() {
           ) : opening ? (
             <div role="status" className="grid flex-1 place-items-center">
               <LoaderCircle className="size-6 animate-spin text-primary" />
-              <span className="sr-only">Đang mở câu {opening.number}</span>
+              <span className="sr-only">
+                {t('Đang mở câu {{number}}', { number: opening.number })}
+              </span>
             </div>
           ) : openError ? (
             <div className="min-h-0 flex-1 overflow-y-auto">

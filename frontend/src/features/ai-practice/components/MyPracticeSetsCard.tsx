@@ -8,9 +8,11 @@ import { AI_PRACTICE_PATH, newPracticeSetPath } from '@/features/practice/practi
 import { ErrorState } from '@/features/question-bank/components/ListStates';
 import { PRACTICE_SET_PREVIEW } from '../practice-set-meta';
 import { PracticeSetList } from './PracticeSetList';
+import { useTranslation } from '@/i18n';
 
 /** Mục "Bộ luyện tập của tôi" trên trang Phân tích: 5 bộ mới nhất */
 export function MyPracticeSetsCard() {
+  const { t } = useTranslation();
   const canCreate = useCan()(PERMISSION.AI_PRACTICE_CREATE);
   const { data, error, isLoading, refetch } = useListPracticeSetsQuery(
     { page: 1, limit: PRACTICE_SET_PREVIEW },
@@ -30,11 +32,12 @@ export function MyPracticeSetsCard() {
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-skill-speaking-soft text-skill-speaking-ink">
               <Layers className="size-5" />
             </span>
-            Bộ luyện tập của tôi
+            {t('Bộ luyện tập của tôi')}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Bộ câu Listening/Reading chọn theo chủ đề yếu, không tính giờ, tính điểm theo % câu
-            đúng.
+            {t(
+              'Bộ câu Listening/Reading chọn theo chủ đề yếu, không tính giờ, tính điểm theo % câu đúng.',
+            )}
           </p>
         </div>
         {canCreate && (
@@ -44,7 +47,7 @@ export function MyPracticeSetsCard() {
             className="h-11 w-auto bg-card px-4 ring-1 ring-border"
           >
             <Plus />
-            Tạo bộ mới
+            {t('Tạo bộ mới')}
           </ButtonLink>
         )}
       </div>
@@ -62,11 +65,11 @@ export function MyPracticeSetsCard() {
           </div>
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-4 py-8 text-center">
-            <p className="font-semibold text-foreground">Chưa có bộ luyện tập nào</p>
+            <p className="font-semibold text-foreground">{t('Chưa có bộ luyện tập nào')}</p>
             <p className="text-sm text-muted-foreground">
               {canCreate
-                ? 'Bấm "Luyện ngay" ở một chủ đề yếu, hoặc tạo bộ mới và tự chọn chủ đề.'
-                : 'Bộ luyện tập bạn tạo sẽ hiện ở đây.'}
+                ? t('Bấm "Luyện ngay" ở một chủ đề yếu, hoặc tạo bộ mới và tự chọn chủ đề.')
+                : t('Bộ luyện tập bạn tạo sẽ hiện ở đây.')}
             </p>
           </div>
         ) : (
@@ -79,7 +82,7 @@ export function MyPracticeSetsCard() {
           to={AI_PRACTICE_PATH}
           className="mt-4 flex items-center justify-end gap-1 text-sm font-semibold text-primary hover:text-brand"
         >
-          Xem tất cả {total} bộ
+          {t('Xem tất cả {{total}} bộ', { total })}
           <ArrowRight className="size-4" />
         </Link>
       )}

@@ -7,11 +7,14 @@ import { ErrorState } from '@/features/question-bank/components/ListStates';
 import { cn } from '@/lib/utils';
 import { RoleMatrixCard } from '../components/RoleMatrixCard';
 import { ROLE_TONES } from '../labels';
+import { useTranslation } from '@/i18n';
+import { currentLocale } from '@/i18n/format';
 
 const DEFAULT_ROLE: RoleCode = 'TEACHER';
 
 /** Trang Vai trò & quyền `/admin/roles`: chọn vai trò, xem/sửa ma trận quyền (Admin chỉ xem) */
 export function AdminRolesPage() {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const { data, error, isLoading, refetch } = useListAdminRolesQuery(undefined, {
     refetchOnMountOrArgChange: true,
@@ -25,10 +28,12 @@ export function AdminRolesPage() {
 
   return (
     <div className="space-y-6">
-      <title>Vai trò & quyền – Smart English Exam</title>
+      <title>{t('Vai trò & quyền – Smart English Exam')}</title>
       <PageHeader
-        title="Vai trò & quyền"
-        description="Bật, tắt từng thao tác của Giáo viên và Học viên. Thay đổi có hiệu lực ngay, không cần đăng nhập lại."
+        title={t('Vai trò & quyền')}
+        description={t(
+          'Bật, tắt từng thao tác của Giáo viên và Học viên. Thay đổi có hiệu lực ngay, không cần đăng nhập lại.',
+        )}
       />
 
       {isLoading ? (
@@ -45,7 +50,7 @@ export function AdminRolesPage() {
         <>
           <div
             role="tablist"
-            aria-label="Vai trò"
+            aria-label={t('Vai trò')}
             className="grid grid-cols-1 gap-4 sm:grid-cols-3"
           >
             {roles.map((role) => (
@@ -73,6 +78,7 @@ function RoleCard({
   active: boolean;
   onSelect: () => void;
 }) {
+  const { t } = useTranslation();
   const percent = role.totalCount ? Math.round((role.grantedCount / role.totalCount) * 100) : 0;
   return (
     <button
@@ -94,28 +100,30 @@ function RoleCard({
         >
           <Shield className="size-5" />
         </span>
-        <span className="font-bold text-foreground">{role.name}</span>
+        <span className="font-bold text-foreground">{t(role.name)}</span>
         {role.fixed && (
           <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-background px-2 py-0.5 text-[11px] font-semibold text-foreground">
             <Lock className="size-3" />
-            Cố định
+            {t('Cố định')}
           </span>
         )}
       </div>
       {role.description && (
-        <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{role.description}</p>
+        <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{t(role.description)}</p>
       )}
       <div className="mt-auto pt-4">
         <div className="flex items-center justify-between text-xs text-subtle">
           <span className="inline-flex items-center gap-1">
             <Users className="size-3.5" />
-            {role.userCount.toLocaleString('vi-VN')} người dùng
+            {t('{{userCount}} người dùng', {
+              userCount: role.userCount.toLocaleString(currentLocale()),
+            })}
           </span>
           <span>
             <span className="font-semibold text-foreground tabular-nums">
               {role.grantedCount}/{role.totalCount}
             </span>{' '}
-            quyền
+            {t('quyền')}
           </span>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-background">

@@ -1,6 +1,7 @@
 import { Headphones, ImageIcon } from 'lucide-react';
 import { MediaAudio } from '@/components/media/MediaAudio';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 
 interface QuestionMediaProps {
   kind: 'audio' | 'image';
@@ -30,8 +31,9 @@ export function QuestionMedia({
   openable = true,
   className,
 }: QuestionMediaProps) {
+  const { t } = useTranslation();
   const Icon = kind === 'audio' ? Headphones : ImageIcon;
-  const title = label ?? (kind === 'audio' ? 'Âm thanh' : 'Hình ảnh');
+  const title = label ?? (kind === 'audio' ? t('Âm thanh') : t('Hình ảnh'));
 
   if (!url) {
     return (
@@ -46,7 +48,7 @@ export function QuestionMedia({
         </span>
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-foreground">{title}</span>
-          <span className="block text-xs text-subtle">{emptyHint ?? 'Chưa có tệp'}</span>
+          <span className="block text-xs text-subtle">{emptyHint ?? t('Chưa có tệp')}</span>
         </span>
       </div>
     );
@@ -61,7 +63,7 @@ export function QuestionMedia({
       {kind === 'audio' ? (
         <MediaAudio url={url} />
       ) : openable ? (
-        <a href={url} target="_blank" rel="noreferrer" title="Mở ảnh cỡ gốc">
+        <a href={url} target="_blank" rel="noreferrer" title={t('Mở ảnh cỡ gốc')}>
           <QuestionImage url={url} alt={title} />
         </a>
       ) : (
