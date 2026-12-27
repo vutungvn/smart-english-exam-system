@@ -1,0 +1,66 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { makeUser } from '@/test/fixtures';
+import { renderWithProviders } from '@/test/render';
+import { AiAssistantFab } from './AiAssistantFab';
+
+const auth = { status: 'authenticated' as const, user: makeUser({ fullName: 'Vũ Thanh Tùng' }) };
+const render = (route = '/app') => renderWithProviders(<AiAssistantFab />, { auth, route });
+
+beforeEach(() => {
+  sessionStorage.clear();
+  localStorage.clear();
+  // jsdom không có matchMedia
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+});
+
+describe('AiAssistantFab', () => {
+  it('chào bằng tên gọi và có nút mở trang Trợ giảng AI', () => {
+    render();
+    expect(screen.getByText('Chào Tùng!')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Hỏi trợ giảng AI' })).toHaveAttribute(
+      'href',
+      '/app/assistant',
+    );
+  });
+
+  it('nút X chỉ đóng lời chào, robot vẫn còn; tải lại trang không hiện lại lời chào', () => {
+    const { unmount, container } = render();
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng lời chào' }));
+    expect(screen.queryByText('Chào Tùng!')).not.toBeInTheDocument();
+    expect(container.querySelector('svg[viewBox="0 0 160 196"]')).toBeInTheDocument();
+
+    unmount();
+    render();
+    expect(screen.queryByText('Chào Tùng!')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Hỏi trợ giảng AI' })).toBeInTheDocument();
+  });
+
+  it('đã đóng lời chào thì rê chuột vào robot hiện lại, rời chuột thì ẩn', async () => {
+    const { container } = render();
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng lời chào' }));
+
+    const robot = container.querySelector('a[aria-hidden]')!;
+    fireEvent.pointerEnter(robot, { pointerType: 'mouse' });
+    expect(screen.getByText('Chào Tùng!')).toBeInTheDocument();
+
+    fireEvent.pointerLeave(robot.parentElement!, { pointerType: 'mouse' });
+    await waitFor(() => expect(screen.queryByText('Chào Tùng!')).not.toBeInTheDocument());
+  });
+
+  it('mỗi lần rê chuột vào robot là một hiệu ứng khác, hết 3 hiệu ứng thì quay lại từ đầu', () => {
+    const { container } = render();
+    const robot = container.querySelector('svg[viewBox="0 0 160 196"]')!;
+    const seen = [1, 2, 3, 4].map(() => {
+      fireEvent.pointerEnter(robot, { pointerType: 'mouse' });
+      fireEvent.pointerLeave(robot, { pointerType: 'mouse' });
+      return robot.getAttribute('data-effect');
+    });
+    expect(seen).toEqual(['jump', 'spin', 'dance', 'jump']);
+  });
+
+  it('ẩn ở chính trang Trợ giảng AI', () => {
+    render('/app/assistant');
+    expect(screen.queryByRole('link', { name: 'Hỏi trợ giảng AI' })).not.toBeInTheDocument();
+  });
+});
