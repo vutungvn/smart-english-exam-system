@@ -69,8 +69,8 @@ export function AiUsageChartCard({
           <BarChart3 className="size-8 text-subtle" />
           <p className="font-semibold text-foreground">Chưa có lượt gọi AI trong kỳ này</p>
           <p className="text-sm text-muted-foreground">
-            Học viên dùng giải thích đáp án, phân tích năng lực hoặc nộp bài Speaking/Writing thì số
-            liệu sẽ hiện ở đây.
+            Học viên dùng giải thích đáp án, phân tích năng lực, trợ giảng hoặc nộp bài
+            Speaking/Writing thì số liệu sẽ hiện ở đây.
           </p>
         </div>
       ) : (

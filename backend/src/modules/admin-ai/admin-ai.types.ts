@@ -67,6 +67,9 @@ export class AiUsagePoint {
   @ApiProperty({ description: 'Lượt gọi cho phân tích năng lực' })
   analysis: number;
 
+  @ApiProperty({ description: 'Lượt gọi để trợ giảng AI trả lời' })
+  chat: number;
+
   @ApiProperty({
     description: 'Lượt gọi để tạo vector cho kho kiến thức, mỗi lượt gồm nhiều đoạn',
   })
@@ -144,13 +147,17 @@ export class AiTodayStats {
   explanationUsed: number;
 
   @ApiProperty({
-    description: 'Giải thích đáp án và phân tích năng lực dừng khi tổng lượt đã dùng chạm mức này',
+    description:
+      'Giải thích đáp án, phân tích năng lực và trợ giảng dừng khi tổng lượt đã dùng chạm mức này',
     example: 700,
   })
   explanationCap: number;
 
   @ApiProperty({ description: 'Lượt dùng cho phân tích năng lực', example: 15 })
   analysisUsed: number;
+
+  @ApiProperty({ description: 'Số tin trợ giảng AI đã trả lời', example: 60 })
+  chatUsed: number;
 
   @ApiProperty({ example: 120 })
   swGradingUsed: number;

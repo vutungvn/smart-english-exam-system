@@ -31,4 +31,30 @@ describe('AnonymizerService', () => {
     expect(() => anonymizer.assertAnonymous('Học viên Nguyễn Văn A', ['Nguyễn Văn A'])).toThrow();
     expect(() => anonymizer.assertAnonymous('abc', ['  '])).not.toThrow();
   });
+
+  describe('maskName', () => {
+    const mask = (text: string) => new AnonymizerService().maskName(text, 'Nguyễn Thanh Mai');
+
+    it('che họ tên và hai từ cuối, có dấu hoặc không dấu, mọi kiểu chữ hoa', () => {
+      expect(mask('Regards, Nguyễn Thanh Mai')).toBe('Regards, [tên]');
+      expect(mask('Regards, nguyen thanh mai.')).toBe('Regards, [tên].');
+      expect(mask('Thanh Mai, thưa cô')).toBe('[tên], thưa cô');
+    });
+
+    it('một từ của tên chỉ che sau câu tự giới thiệu', () => {
+      expect(mask("Hello, my name is Mai and I'm 20.")).toBe("Hello, my name is [tên] and I'm 20.");
+      expect(mask("Hi, I'm Mai Nguyen")).toBe("Hi, I'm [tên]");
+      expect(mask('Em tên là Mai ạ')).toBe('Em tên là [tên] ạ');
+      expect(mask('Sáng mai em thi, thanh toán là gì?')).toBe('Sáng mai em thi, thanh toán là gì?');
+      expect(new AnonymizerService().maskName('I am an engineer. I am An.', 'Lê An')).toBe(
+        'I am an engineer. I am [tên].',
+      );
+    });
+
+    it('không che một phần của từ khác', () => {
+      expect(mask('I am mailing the report')).toBe('I am mailing the report');
+      expect(mask('')).toBe('');
+      expect(new AnonymizerService().maskName('giữ nguyên', ' ')).toBe('giữ nguyên');
+    });
+  });
 });

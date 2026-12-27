@@ -26,6 +26,32 @@ export interface KnowledgeHit {
   similarity: number;
 }
 
+export interface StudentSearch {
+  /** Câu đang xem và tin trước đó, để câu hỏi nối tiếp ("vậy còn câu B?") vẫn tìm đúng */
+  context?: string;
+  /** Câu đang hỏi: lời giải thích của câu này đã nằm sẵn trong ngữ cảnh gửi AI */
+  excludeQuestionId?: string;
+}
+
+/** Gộp kết quả của nhiều lần tìm: mỗi đoạn giữ mức liên quan cao nhất, rồi áp lại các giới hạn */
+export function mergeHits(lists: readonly KnowledgeHit[][]): KnowledgeHit[] {
+  const best = new Map<string, KnowledgeHit>();
+  for (const hit of lists.flat()) {
+    const key = JSON.stringify([hit.noteId, hit.questionId, hit.content]);
+    if (hit.similarity > (best.get(key)?.similarity ?? -1)) best.set(key, hit);
+  }
+  const perSource = new Map<string | null, number>();
+  return [...best.values()]
+    .sort((a, b) => b.similarity - a.similarity)
+    .filter((hit) => {
+      const id = hit.noteId ?? hit.questionId;
+      const count = perSource.get(id) ?? 0;
+      perSource.set(id, count + 1);
+      return count < MAX_PER_SOURCE;
+    })
+    .slice(0, MAX_RESULTS);
+}
+
 /** Tìm tài liệu cho chatbot (RAG): so vector câu hỏi với các đoạn người hỏi được phép xem */
 @Injectable()
 export class KnowledgeSearchService {
@@ -45,11 +71,18 @@ export class KnowledgeSearchService {
    * Tài liệu cho câu hỏi của học viên: ghi chú, và lời giải thích của câu đã nộp. RAG chỉ là phần bổ
    * sung nên tìm lỗi hoặc hết lượt thì trả rỗng, không làm hỏng câu trả lời của chatbot
    */
-  async searchForStudent(studentId: string, question: string): Promise<KnowledgeHit[]> {
+  async searchForStudent(
+    studentId: string,
+    question: string,
+    { context, excludeQuestionId }: StudentSearch = {},
+  ): Promise<KnowledgeHit[]> {
     try {
-      const vector = await this.embedQuestion(question, studentId);
-      const hits = await this.nearest(vector, studentId);
-      return hits.filter((hit) => hit.similarity >= this.minSimilarity);
+      const texts = context ? [question, `${context}\n${question}`] : [question];
+      const vectors = await this.embedQuestions(texts, studentId);
+      const lists = await Promise.all(
+        vectors.map((vector) => this.nearest(vector, studentId, excludeQuestionId)),
+      );
+      return mergeHits(lists).filter((hit) => hit.similarity >= this.minSimilarity);
     } catch (error) {
       this.logger.warn(`Không tìm được tài liệu, bỏ qua RAG: ${(error as Error).message}`);
       return [];
@@ -58,23 +91,28 @@ export class KnowledgeSearchService {
 
   /** Ô thử tìm kiếm của admin: chỉ ghi chú, trả cả đoạn dưới ngưỡng; lỗi thì ném ra để admin biết */
   async searchNotes(userId: string, question: string): Promise<KnowledgeHit[]> {
-    return this.nearest(await this.embedQuestion(question, userId), null);
+    const [vector] = await this.embedQuestions([question], userId);
+    return this.nearest(vector, null);
   }
 
-  private async embedQuestion(question: string, userId: string): Promise<number[]> {
-    const text = this.anonymizer.maskContacts(question);
-    const [vector] = await this.ai.embed({ kind: 'query', items: [{ text }], userId });
-    return vector;
+  private embedQuestions(questions: readonly string[], userId: string): Promise<number[][]> {
+    const items = questions.map((text) => ({ text: this.anonymizer.maskContacts(text) }));
+    return this.ai.embed({ kind: 'query', items, userId });
   }
 
   /**
    * Các đoạn gần nhất, chưa lọc theo ngưỡng. studentId = null: chỉ tìm trong ghi chú. Quyền xem nằm
    * ngay trong câu truy vấn: lấy ra rồi mới lọc thì đoạn hợp lệ có thể bị đoạn không được xem đẩy ra
    */
-  async nearest(vector: readonly number[], studentId: string | null): Promise<KnowledgeHit[]> {
+  async nearest(
+    vector: readonly number[],
+    studentId: string | null,
+    excludeQuestionId?: string,
+  ): Promise<KnowledgeHit[]> {
     const query = JSON.stringify(vector);
     const explanations = studentId
       ? Prisma.sql`OR (c.source = 'EXPLANATION'
+          AND c.question_id IS DISTINCT FROM ${excludeQuestionId ?? null}::uuid
           AND EXISTS (SELECT 1 FROM questions q WHERE q.id = c.question_id AND q.deleted_at IS NULL)
           AND EXISTS (${this.attemptsWith(studentId, Prisma.sql`a.status IN ('SUBMITTED', 'GRADED')`)})
           AND NOT EXISTS (${this.attemptsWith(studentId, Prisma.sql`a.status = 'IN_PROGRESS'`)}))`

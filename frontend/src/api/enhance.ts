@@ -14,13 +14,14 @@ const SUBJECT_TAGS = ['Admin Subjects', 'Subjects', 'Admin Audit Logs'] as const
 const KNOWLEDGE_TAGS = ['Admin Knowledge', 'Admin Audit Logs'] as const;
 
 /**
- * Sửa cấu hình: số ngày giữ ghi âm công khai, lượt AI của học viên (cả lượt phân tích), khối "Hôm nay" ở trang
+ * Sửa cấu hình: số ngày giữ ghi âm công khai, lượt AI của học viên (cả lượt phân tích, trợ giảng), khối "Hôm nay" ở trang
  * Thống kê AI, nhật ký kiểm toán đổi theo
  */
 const SETTINGS_TAGS = [
   'Settings',
   'AI Explanations',
   'AI Analyses',
+  'AI Chat',
   'Admin AI',
   'Admin Audit Logs',
 ] as const;

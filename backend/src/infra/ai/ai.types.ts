@@ -72,6 +72,69 @@ export interface AiGenerateResult<T> {
   model: string;
 }
 
+/** Một tin trong hội thoại gửi cho model */
+export interface AiChatTurn {
+  role: 'user' | 'model';
+  text: string;
+}
+
+/** Một đoạn của câu trả lời; số token là tổng tới lúc đó, thường chỉ có ở đoạn cuối */
+export interface AiStreamChunk {
+  text: string;
+  inputTokens?: number;
+  outputTokens?: number;
+  /** Model dừng vì chạm giới hạn độ dài hoặc bộ lọc nội dung, câu trả lời chưa trọn vẹn */
+  truncated?: boolean;
+}
+
+export interface AiProviderStreamRequest {
+  model: string;
+  systemInstruction: string;
+  /** Cũ trước, mới sau; tin cuối là của người dùng */
+  messages: AiChatTurn[];
+  /** Gửi kèm tin cuối */
+  attachments: AiAttachment[];
+  temperature: number;
+  maxOutputTokens: number;
+  signal: AbortSignal;
+  fake: () => string;
+}
+
+export interface AiQuotaScope {
+  feature: AiFeature;
+  /** Người dùng gây ra lượt gọi; null khi hệ thống tự gọi */
+  userId: string | null;
+  userDailyLimit?: number;
+  budgetPercent?: number;
+}
+
+/** Lượt đã giữ trước khi gọi AI; trả lại nhiều lần cũng chỉ tính một */
+export interface AiReservation {
+  release(): Promise<void>;
+}
+
+export interface AiStreamRequest extends Pick<AiQuotaScope, 'feature' | 'userId'> {
+  systemInstruction: string;
+  messages: AiChatTurn[];
+  attachments?: AiAttachment[];
+  temperature?: number;
+  maxOutputTokens?: number;
+  /** Hủy từ bên ngoài: người dùng bấm dừng, bắt đầu thi, tắt máy chủ */
+  signal: AbortSignal;
+  /** Gọi với từng đoạn chữ, theo đúng thứ tự */
+  onText: (text: string) => void;
+  /** Câu trả lời mẫu khi chưa có GEMINI_API_KEY */
+  fake: () => string;
+}
+
+export interface AiStreamResult {
+  /** done: trọn vẹn · stopped: bị hủy từ bên ngoài · incomplete: lỗi hoặc bị cắt khi đã có chữ */
+  status: 'done' | 'stopped' | 'incomplete';
+  text: string;
+  /** Model đã trả lời; null khi bị hủy trước lúc gọi */
+  model: string | null;
+}
+
 export interface AiQuotaStatus {
   limit: number;
   used: number;

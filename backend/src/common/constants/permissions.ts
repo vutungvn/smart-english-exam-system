@@ -13,6 +13,7 @@ export const PermissionModule = {
   AI_EXPLANATION: 'ai-explanation',
   AI_ANALYSIS: 'ai-analysis',
   AI_PRACTICE: 'ai-practice',
+  AI_CHAT: 'ai-chat',
   REGRADE: 'regrade',
   // Quản trị
   ROLE: 'role',
@@ -117,6 +118,13 @@ export const PERMISSION_CATALOG: PermissionModuleDef[] = [
     description:
       'Xem bộ luyện tập của mình, tạo bộ theo chủ đề yếu (Thêm), bỏ bộ đang làm dở (Xóa)',
     actions: [VIEW, CREATE, DELETE],
+  },
+  {
+    module: PermissionModule.AI_CHAT,
+    role: RoleCode.STUDENT,
+    label: 'Trợ giảng AI',
+    description: 'Xem hội thoại của mình, hỏi trợ giảng (Thêm), đổi tên (Sửa), xóa hội thoại',
+    actions: [VIEW, CREATE, UPDATE, DELETE],
   },
   {
     module: PermissionModule.REGRADE,

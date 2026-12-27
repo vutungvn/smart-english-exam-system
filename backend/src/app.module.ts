@@ -20,6 +20,7 @@ import { AttemptsModule } from './modules/attempts/attempts.module.js';
 import { QuestionImportModule } from './modules/question-import/question-import.module.js';
 import { ProgressModule } from './modules/progress/progress.module.js';
 import { AiModule } from './infra/ai/ai.module.js';
+import { AiChatModule } from './modules/ai-chat/ai-chat.module.js';
 import { AiExplanationsModule } from './modules/ai-explanations/ai-explanations.module.js';
 import { AiAnalysesModule } from './modules/ai-analyses/ai-analyses.module.js';
 import { AiPracticeModule } from './modules/ai-practice/ai-practice.module.js';
@@ -68,6 +69,7 @@ import { TeacherApplicationsModule } from './modules/teacher-applications/teache
     AiAnalysesModule,
     AiPracticeModule,
     KnowledgeModule,
+    AiChatModule,
     NotificationsModule,
     AdminUsersModule,
     AdminAuditLogsModule,

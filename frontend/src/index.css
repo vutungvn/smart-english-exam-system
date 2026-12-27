@@ -61,6 +61,7 @@
   --skill-reading: #4263eb;
   --skill-speaking: #7950f2;
   --skill-writing: #fab005;
+  --ai-chat: #e64980; /* trợ giảng AI trong biểu đồ thống kê, khác màu 4 kỹ năng */
   /* -soft: nền nhạt của thẻ, pill; -ink: chữ đậm đặt trên nền nhạt đó */
   --skill-listening-soft: #e6fcf5;
   --skill-listening-ink: #005139;

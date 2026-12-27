@@ -1,13 +1,18 @@
 import { createHash } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { AiProvider } from './ai-provider.js';
 import {
   EMBEDDING_DIMENSIONS,
   type AiEmbedRequest,
   type AiProviderRequest,
   type AiProviderResponse,
+  type AiProviderStreamRequest,
+  type AiStreamChunk,
 } from './ai.types.js';
 
 export const FAKE_MODEL = 'fake';
+/** Độ trễ giữa hai từ, để thấy chữ hiện dần và kịp bấm dừng khi thử */
+const WORD_DELAY_MS = 20;
 
 /**
  * Vector mẫu: mỗi từ cộng 1 vào một chiều chọn theo mã băm, rồi đưa về độ dài 1. Hai đoạn càng nhiều
@@ -34,6 +39,14 @@ export class FakeAiProvider extends AiProvider {
       inputTokens: 0,
       outputTokens: 0,
     });
+  }
+
+  async *streamText(request: AiProviderStreamRequest): AsyncIterable<AiStreamChunk> {
+    for (const text of request.fake().match(/\S+\s*/g) ?? []) {
+      await sleep(WORD_DELAY_MS);
+      if (request.signal.aborted) return;
+      yield { text };
+    }
   }
 
   embed({ items }: Pick<AiEmbedRequest, 'kind' | 'items'>): Promise<number[][]> {

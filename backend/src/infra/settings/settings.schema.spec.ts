@@ -32,7 +32,12 @@ describe('Cấu hình hệ thống', () => {
       swGradingReservedPercent: 30,
       swGradingDailyLimit: 40,
       analysisDailyLimit: 3,
+      chatDailyLimit: 30,
     });
+    // Cấu hình lưu trước khi có trợ giảng: 30 tin vượt phần được dùng thì hạ xuống, giữ nguyên phần đã lưu
+    expect(
+      parseSettings('ai', { dailyBudget: 20, explainDailyLimit: 5, swGradingDailyLimit: 10 }),
+    ).toMatchObject({ dailyBudget: 20, explainDailyLimit: 5, chatDailyLimit: 14 });
     expect(parseSettings('ai', {})).toEqual(SETTING_DEFAULTS.ai);
     expect(parseSettings('recording', undefined)).toEqual(SETTING_DEFAULTS.recording);
   });
@@ -88,9 +93,22 @@ describe('Cấu hình hệ thống', () => {
 
     it('lượt phân tích của một học viên không vượt phần dùng chung với giải thích đáp án', () => {
       // 40 lượt, giữ 30% → giải thích và phân tích tối đa 28 lượt
-      const base = { dailyBudget: 40, explainDailyLimit: 5, swGradingDailyLimit: 10 };
+      const base = {
+        dailyBudget: 40,
+        explainDailyLimit: 5,
+        swGradingDailyLimit: 10,
+        chatDailyLimit: 20,
+      };
       expect(errorPaths({ ...base, analysisDailyLimit: 28 })).toEqual([]);
       expect(errorPaths({ ...base, analysisDailyLimit: 29 })).toEqual(['analysisDailyLimit']);
+    });
+
+    it('số tin hỏi trợ giảng: trong khoảng 1–500 và không vượt phần dùng chung', () => {
+      expect(errorPaths({ chatDailyLimit: 0 })).toEqual(['chatDailyLimit']);
+      expect(errorPaths({ chatDailyLimit: 501 })).toEqual(['chatDailyLimit']);
+      const base = { dailyBudget: 100, explainDailyLimit: 5 };
+      expect(errorPaths({ ...base, chatDailyLimit: 70 })).toEqual([]);
+      expect(errorPaths({ ...base, chatDailyLimit: 71 })).toEqual(['chatDailyLimit']);
     });
 
     it('lượt giải thích của một học viên không vượt phần không giữ cho chấm Speaking/Writing', () => {
@@ -105,7 +123,12 @@ describe('Cấu hình hệ thống', () => {
 
     it('số câu chấm của một học viên không vượt tổng lượt mỗi ngày', () => {
       expect(
-        errorPaths({ dailyBudget: 20, explainDailyLimit: 5, swGradingDailyLimit: 21 }),
+        errorPaths({
+          dailyBudget: 20,
+          explainDailyLimit: 5,
+          swGradingDailyLimit: 21,
+          chatDailyLimit: 5,
+        }),
       ).toEqual(['swGradingDailyLimit']);
     });
 

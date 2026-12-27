@@ -23,7 +23,11 @@ import {
   type AiGenerateRequest,
   type AiGenerateResult,
   type AiProviderResponse,
+  type AiQuotaScope,
   type AiQuotaStatus,
+  type AiReservation,
+  type AiStreamRequest,
+  type AiStreamResult,
   type AiTodayUsage,
 } from './ai.types.js';
 import { FakeAiProvider } from './fake-ai.provider.js';
@@ -34,30 +38,43 @@ const RETRY_BASE_MS = 1000;
 /** Gói Free cho 1.000 đoạn/ngày với model embedding: chừa 100 phòng khi bộ đếm lệch với Google */
 const EMBEDDING_DAILY_BUDGET = 900;
 
+/** Trả lời từng đoạn: một lần gọi quá mức này chưa có chữ thì thử lại hoặc đổi model */
+const STREAM_TRY_MS = 15_000;
+/** Tổng thời gian chờ chữ đầu tiên, tính cả các lần thử lại */
+const STREAM_FIRST_TEXT_MS = 30_000;
+/** Tổng thời gian của cả câu trả lời */
+const STREAM_TOTAL_MS = 90_000;
+const STREAM_MAX_OUTPUT_TOKENS = 4096;
+
 const FEATURE_LABEL: Record<AiFeature, string> = {
   [AiFeature.EXPLANATION]: 'giải thích đáp án bằng AI',
   [AiFeature.SW_GRADING]: 'chấm Speaking/Writing bằng AI',
   [AiFeature.ANALYSIS]: 'phân tích năng lực bằng AI',
   [AiFeature.EMBEDDING]: 'tìm tài liệu bằng AI',
+  [AiFeature.CHAT]: 'hỏi trợ giảng AI',
 };
 
-type QuotaScope = Pick<
-  AiGenerateRequest<unknown>,
-  'feature' | 'userId' | 'userDailyLimit' | 'budgetPercent'
->;
-
 interface UsageEntry {
-  request: Pick<AiGenerateRequest<unknown>, 'feature' | 'userId'>;
+  request: Pick<AiQuotaScope, 'feature' | 'userId'>;
   model: string;
   startedAt: number;
   status: AiCallStatus;
-  response?: AiProviderResponse;
+  response?: Pick<AiProviderResponse, 'inputTokens' | 'outputTokens'>;
   errorCode?: string;
 }
 
 /** Chờ lâu dần (1s, 2s…) cộng thêm chút ngẫu nhiên để các yêu cầu thử lại không dồn cùng lúc */
 function retryDelay(attempt: number): number {
   return RETRY_BASE_MS * 2 ** (attempt - 1) + Math.random() * 250;
+}
+
+/** Một lần gọi trả lời từng đoạn; error có khi hỏng giữa chừng, text là phần đã nhận */
+interface StreamAttempt {
+  text: string;
+  truncated: boolean;
+  inputTokens: number;
+  outputTokens: number;
+  error?: AiProviderError;
 }
 
 function parseJson(text: string): unknown {
@@ -102,6 +119,144 @@ export class AiGateway {
       // Lượt gọi thất bại không tính vào hạn mức
       await this.giveBack(taken);
       throw error;
+    }
+  }
+
+  /**
+   * Giữ một lượt trước khi gọi stream. Tách riêng vì hội thoại phải biết còn lượt rồi mới lưu tin, còn
+   * câu trả lời chạy nền sau khi đã phản hồi trình duyệt
+   */
+  async reserve(scope: AiQuotaScope): Promise<AiReservation> {
+    const taken = await this.take(scope);
+    let released = false;
+    return {
+      release: async () => {
+        if (released) return;
+        released = true;
+        await this.giveBack(taken);
+      },
+    };
+  }
+
+  /**
+   * Trả lời từng đoạn (chatbot). Chưa có chữ thì thử lại, đổi model như generate; đã có chữ thì không
+   * đổi model (hai model viết nối nhau sẽ lệch ý) mà trả incomplete. Ném AI_UNAVAILABLE khi không
+   * nhận được chữ nào; nơi gọi tự trả lại lượt đã giữ bằng reserve
+   */
+  async stream(request: AiStreamRequest): Promise<AiStreamResult> {
+    const startedAt = Date.now();
+    const firstTextBy = startedAt + STREAM_FIRST_TEXT_MS;
+    const doneBy = startedAt + STREAM_TOTAL_MS;
+
+    for (const model of this.provider.models) {
+      for (let attempt = 1; attempt <= MAX_TRIES_PER_MODEL; attempt++) {
+        if (request.signal.aborted) return { status: 'stopped', text: '', model: null };
+        if (Date.now() >= firstTextBy) throw new AppException(ErrorCode.AI_UNAVAILABLE);
+
+        const callStartedAt = Date.now();
+        const result = await this.readStream(
+          request,
+          model,
+          Math.min(firstTextBy, callStartedAt + STREAM_TRY_MS),
+          doneBy,
+        );
+        // Biến riêng: request.signal đổi trạng thái trong lúc chờ
+        const stopped = request.signal.aborted;
+        const { text, error } = result;
+        const usage = { request, model, startedAt: callStartedAt, response: result };
+
+        if (stopped || (text && !error)) {
+          await this.log({ ...usage, status: AiCallStatus.SUCCESS });
+          const status = stopped ? 'stopped' : result.truncated ? 'incomplete' : 'done';
+          return { status, text, model };
+        }
+        await this.log({
+          ...usage,
+          status: error ? AiCallStatus.FAILED : AiCallStatus.INVALID_OUTPUT,
+          errorCode: error && (error.status ? String(error.status) : 'TIMEOUT'),
+        });
+        const reason = error ? (error.status ?? 'quá thời gian chờ') : 'không có nội dung';
+        if (text) {
+          this.logger.warn(`${model} ngắt giữa câu trả lời (${reason})`);
+          return { status: 'incomplete', text, model };
+        }
+        if (error?.status === 429) {
+          this.logger.warn(`${model} hết lượt (429), chuyển sang model dự phòng`);
+          break;
+        }
+        if (error?.status !== undefined && error.status < 500) {
+          this.logger.error(`${model} từ chối yêu cầu (${error.status}): ${error.message}`);
+          throw new AppException(ErrorCode.AI_UNAVAILABLE);
+        }
+        this.logger.warn(`${model} chưa trả lời được (${reason}, lần ${attempt})`);
+        // Đã chờ hết một lần gọi: sang model khác, thử lại thì model dự phòng không còn thời gian
+        if (Date.now() - callStartedAt >= STREAM_TRY_MS) break;
+        if (attempt < MAX_TRIES_PER_MODEL) {
+          await sleep(retryDelay(attempt), undefined, { signal: request.signal }).catch(() => {});
+        }
+      }
+    }
+    throw new AppException(ErrorCode.AI_UNAVAILABLE);
+  }
+
+  /** Đọc một lần gọi tới khi xong, lỗi, bị hủy hoặc quá hạn; không bao giờ ném AiProviderError */
+  private async readStream(
+    request: AiStreamRequest,
+    model: string,
+    firstTextBy: number,
+    doneBy: number,
+  ): Promise<StreamAttempt> {
+    const result: StreamAttempt = { text: '', truncated: false, inputTokens: 0, outputTokens: 0 };
+    const timeout = new AbortController();
+    const signal = AbortSignal.any([request.signal, timeout.signal]);
+    const expire = () => timeout.abort();
+    let timer = setTimeout(expire, firstTextBy - Date.now());
+
+    // Không chỉ dựa vào thư viện dừng theo signal: tự ngừng chờ ngay khi bị hủy
+    let onAbort = () => {};
+    const aborted = new Promise<never>((_, reject) => {
+      onAbort = () => reject(new AiProviderError('Đã hủy hoặc quá thời gian chờ'));
+      signal.addEventListener('abort', onAbort, { once: true });
+    });
+    aborted.catch(() => {});
+
+    const chunks = this.provider
+      .streamText({
+        model,
+        systemInstruction: request.systemInstruction,
+        messages: request.messages,
+        attachments: request.attachments ?? [],
+        temperature: request.temperature ?? 0.4,
+        maxOutputTokens: request.maxOutputTokens ?? STREAM_MAX_OUTPUT_TOKENS,
+        signal,
+        fake: request.fake,
+      })
+      [Symbol.asyncIterator]();
+    try {
+      for (;;) {
+        const next = await Promise.race([chunks.next(), aborted]);
+        if (next.done) return result;
+        const chunk = next.value;
+        result.inputTokens = chunk.inputTokens ?? result.inputTokens;
+        result.outputTokens = chunk.outputTokens ?? result.outputTokens;
+        result.truncated ||= chunk.truncated ?? false;
+        if (!chunk.text) continue;
+        if (!result.text) {
+          clearTimeout(timer);
+          timer = setTimeout(expire, doneBy - Date.now());
+        }
+        result.text += chunk.text;
+        request.onText(chunk.text);
+      }
+    } catch (error) {
+      if (!(error instanceof AiProviderError)) throw error;
+      return { ...result, error };
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', onAbort);
+      // Đóng kết nối còn mở; không chờ vì nguồn có thể đang treo
+      timeout.abort();
+      void Promise.resolve(chunks.return?.()).catch(() => {});
     }
   }
 
@@ -166,7 +321,7 @@ export class AiGateway {
   }
 
   /** Giữ lượt của người dùng rồi lượt trong ngân sách chung; trả các key đã giữ để trả lại khi lỗi */
-  private async take(request: QuotaScope): Promise<string[]> {
+  private async take(request: AiQuotaScope): Promise<string[]> {
     const now = new Date();
     const day = pacificDay(now);
     const taken: string[] = [];

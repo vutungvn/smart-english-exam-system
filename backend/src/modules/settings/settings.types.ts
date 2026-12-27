@@ -54,6 +54,9 @@ export class AiRanges {
 
   @ApiProperty({ type: SettingRange })
   analysisDailyLimit: SettingRange;
+
+  @ApiProperty({ type: SettingRange })
+  chatDailyLimit: SettingRange;
 }
 
 export class RecordingRanges {

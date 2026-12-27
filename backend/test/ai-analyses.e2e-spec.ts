@@ -258,7 +258,9 @@ describe('AI phân tích năng lực (e2e, SPRINT-60 phần 2)', () => {
     const admin = api(app, await login(app, (await createAdmin(prisma)).email));
     const today = data<AiTodayStats>(await admin.get('/admin/ai/today'));
     expect(today.analysisUsed).toBeGreaterThanOrEqual(1);
-    expect(today.used).toBe(today.explanationUsed + today.swGradingUsed + today.analysisUsed);
+    expect(today.used).toBe(
+      today.explanationUsed + today.swGradingUsed + today.analysisUsed + today.chatUsed,
+    );
 
     const { ai } = data<AdminSettings>(await admin.get('/admin/settings'));
     expect(ai.values.analysisDailyLimit).toBe(3);

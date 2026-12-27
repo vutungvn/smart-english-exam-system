@@ -1,4 +1,10 @@
-import type { AiEmbedRequest, AiProviderRequest, AiProviderResponse } from './ai.types.js';
+import type {
+  AiEmbedRequest,
+  AiProviderRequest,
+  AiProviderResponse,
+  AiProviderStreamRequest,
+  AiStreamChunk,
+} from './ai.types.js';
 
 /** Lỗi khi gọi model; status là mã HTTP Google trả về, không có khi quá thời gian chờ hoặc mất mạng */
 export class AiProviderError extends Error {
@@ -21,6 +27,9 @@ export abstract class AiProvider {
   abstract readonly embeddingModel: string;
 
   abstract generateJson(request: AiProviderRequest): Promise<AiProviderResponse>;
+
+  /** Câu trả lời theo từng đoạn; request.signal hủy thì ngừng đọc */
+  abstract streamText(request: AiProviderStreamRequest): AsyncIterable<AiStreamChunk>;
 
   /** Một vector đã chuẩn hóa cho mỗi mục, đúng thứ tự đầu vào */
   abstract embed(request: Pick<AiEmbedRequest, 'kind' | 'items'>): Promise<number[][]>;

@@ -8,6 +8,7 @@ import { RAW_MAX, SETTING_RANGES } from '../../../infra/settings/settings.schema
 
 const {
   analysisDailyLimit,
+  chatDailyLimit,
   conversionPoints,
   dailyBudget,
   explainDailyLimit,
@@ -112,6 +113,16 @@ export class AiSettingsDto {
   })
   @IsInt({ message: 'Lượt phân tích năng lực phải là số nguyên' })
   analysisDailyLimit: number;
+
+  @ApiProperty({
+    example: 30,
+    minimum: chatDailyLimit.min,
+    maximum: chatDailyLimit.max,
+    description:
+      'Số tin gửi trợ giảng AI của mỗi học viên mỗi ngày; dùng chung phần ngân sách với giải thích đáp án',
+  })
+  @IsInt({ message: 'Số tin hỏi trợ giảng phải là số nguyên' })
+  chatDailyLimit: number;
 }
 
 export class RecordingSettingsDto {

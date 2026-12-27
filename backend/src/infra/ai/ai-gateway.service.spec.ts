@@ -12,6 +12,9 @@ import {
   type AiGenerateRequest,
   type AiProviderRequest,
   type AiProviderResponse,
+  type AiProviderStreamRequest,
+  type AiStreamChunk,
+  type AiStreamRequest,
 } from './ai.types.js';
 
 // Bỏ thời gian chờ giữa các lần thử
@@ -26,6 +29,19 @@ class ScriptedProvider extends AiProvider {
   readonly calls: string[] = [];
   /** Kết quả lần lượt của embed: danh sách vector hoặc lỗi */
   embedReplies: (number[][] | AiProviderError)[] = [];
+
+  /** Kịch bản của từng lần gọi streamText: lần lượt các đoạn, lỗi, hoặc 'hang' (treo mãi) */
+  streams: (string | AiStreamChunk | AiProviderError)[][] = [];
+
+  async *streamText(request: AiProviderStreamRequest): AsyncIterable<AiStreamChunk> {
+    this.calls.push(request.model);
+    for (const step of this.streams.shift() ?? [new AiProviderError('hết kịch bản', 500)]) {
+      await Promise.resolve();
+      if (step instanceof AiProviderError) throw step;
+      if (step === 'hang') await new Promise(() => {});
+      yield typeof step === 'string' ? { text: step } : step;
+    }
+  }
 
   constructor(private readonly replies: Reply[]) {
     super();
@@ -263,5 +279,115 @@ describe('AiGateway.embed', () => {
     provider.embedReplies = [[vector()]];
     await expect(gateway.embed({ kind: 'document', items, userId: null })).rejects.toThrow();
     expect(statuses()).toEqual([AiCallStatus.INVALID_OUTPUT]);
+  });
+});
+
+describe('AiGateway.stream (chatbot)', () => {
+  type Script = ScriptedProvider['streams'];
+
+  function setupStream(streams: Script) {
+    const context = setup([]);
+    context.provider.streams = streams;
+    const abort = new AbortController();
+    const received: string[] = [];
+    const run = (overrides: Partial<AiStreamRequest> = {}) =>
+      context.gateway.stream({
+        feature: AiFeature.CHAT,
+        userId: 'student-1',
+        systemInstruction: 'system',
+        messages: [{ role: 'user', text: 'hỏi' }],
+        signal: abort.signal,
+        onText: (text) => received.push(text),
+        fake: () => 'mẫu',
+        ...overrides,
+      });
+    return { ...context, abort, received, run };
+  }
+
+  it('phát từng đoạn đúng thứ tự, ghép lại bằng nội dung trả về', async () => {
+    const { run, received, statuses } = setupStream([['Xin ', 'chào ', 'em']]);
+    await expect(run()).resolves.toEqual({ status: 'done', text: 'Xin chào em', model: 'main' });
+    expect(received).toEqual(['Xin ', 'chào ', 'em']);
+    expect(statuses()).toEqual([AiCallStatus.SUCCESS]);
+  });
+
+  it('chưa có chữ: 429 thì đổi model, lỗi tạm thời hoặc trả rỗng thì thử lại', async () => {
+    const quota = setupStream([[new AiProviderError('quota', 429)], ['ok']]);
+    await expect(quota.run()).resolves.toMatchObject({ status: 'done', model: 'backup' });
+    const busy = setupStream([[new AiProviderError('busy', 503)], [''], ['ok']]);
+    await expect(busy.run()).resolves.toMatchObject({ status: 'done', model: 'backup' });
+    expect(busy.provider.calls).toEqual(['main', 'main', 'backup']);
+    expect(busy.statuses()).toEqual([
+      AiCallStatus.FAILED,
+      AiCallStatus.INVALID_OUTPUT,
+      AiCallStatus.SUCCESS,
+    ]);
+  });
+
+  it('đã có chữ rồi lỗi: giữ phần đã có, không nối bằng model khác', async () => {
+    const { run, provider } = setupStream([['Một nửa', new AiProviderError('busy', 503)], ['x']]);
+    await expect(run()).resolves.toEqual({ status: 'incomplete', text: 'Một nửa', model: 'main' });
+    expect(provider.calls).toEqual(['main']);
+  });
+
+  it('chạm giới hạn độ dài: chưa hoàn chỉnh', async () => {
+    const { run } = setupStream([['dài', { text: '', truncated: true }]]);
+    await expect(run()).resolves.toMatchObject({ status: 'incomplete', text: 'dài' });
+  });
+
+  it('mọi model đều lỗi: AI_UNAVAILABLE', async () => {
+    const { run } = setupStream([]);
+    await expect(run()).rejects.toMatchObject({ code: ErrorCode.AI_UNAVAILABLE });
+  });
+
+  it('hủy khi model đang treo: dừng ngay, giữ phần đã có', async () => {
+    const { run, abort } = setupStream([['Đang ', 'hang']]);
+    const result = run({ onText: () => setTimeout(() => abort.abort(), 5) });
+    await expect(result).resolves.toEqual({ status: 'stopped', text: 'Đang ', model: 'main' });
+  });
+
+  it('hủy trước khi gọi: không gọi model', async () => {
+    const { run, abort, provider } = setupStream([['x']]);
+    abort.abort();
+    await expect(run()).resolves.toEqual({ status: 'stopped', text: '', model: null });
+    expect(provider.calls).toEqual([]);
+  });
+
+  it('quá 15 giây chưa có chữ thì đổi model, quá 30 giây thì báo lỗi', async () => {
+    vi.useFakeTimers();
+    try {
+      const { run, provider } = setupStream([['hang'], ['hang'], ['x']]);
+      const failed = expect(run()).rejects.toMatchObject({ code: ErrorCode.AI_UNAVAILABLE });
+      await vi.advanceTimersByTimeAsync(30_000);
+      await failed;
+      expect(provider.calls).toEqual(['main', 'backup']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('quá 90 giây cả câu: chưa hoàn chỉnh', async () => {
+    vi.useFakeTimers();
+    try {
+      const { run } = setupStream([['Đầu câu', 'hang']]);
+      const result = run();
+      await vi.advanceTimersByTimeAsync(90_000);
+      await expect(result).resolves.toMatchObject({ status: 'incomplete', text: 'Đầu câu' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('giữ lượt: hết lượt thì chặn, trả lại nhiều lần chỉ tính một', async () => {
+    const { gateway, quota } = setupStream([]);
+    const scope = { feature: AiFeature.CHAT, userId: 'student-1', userDailyLimit: 1 };
+    const reservation = await gateway.reserve(scope);
+    await expect(gateway.reserve(scope)).rejects.toMatchObject({
+      code: ErrorCode.AI_QUOTA_EXCEEDED,
+    });
+    await reservation.release();
+    await reservation.release();
+    expect(quota.total('ai:quota:')).toBe(0);
+    expect(quota.total('ai:budget:')).toBe(0);
   });
 });

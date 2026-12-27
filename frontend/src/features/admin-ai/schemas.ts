@@ -23,6 +23,7 @@ export interface AiForm {
   explainDailyLimit: string;
   swGradingDailyLimit: string;
   analysisDailyLimit: string;
+  chatDailyLimit: string;
 }
 
 export const toAiForm = (values: AiSettingsDto): AiForm => ({
@@ -31,6 +32,7 @@ export const toAiForm = (values: AiSettingsDto): AiForm => ({
   explainDailyLimit: String(values.explainDailyLimit),
   swGradingDailyLimit: String(values.swGradingDailyLimit),
   analysisDailyLimit: String(values.analysisDailyLimit),
+  chatDailyLimit: String(values.chatDailyLimit),
 });
 
 export const toAiDto = (values: AiForm): AiSettingsDto => ({
@@ -39,10 +41,11 @@ export const toAiDto = (values: AiForm): AiSettingsDto => ({
   explainDailyLimit: Number(values.explainDailyLimit),
   swGradingDailyLimit: Number(values.swGradingDailyLimit),
   analysisDailyLimit: Number(values.analysisDailyLimit),
+  chatDailyLimit: Number(values.chatDailyLimit),
 });
 
 /**
- * Trần lượt giải thích đáp án và phân tích năng lực mỗi ngày: phần không giữ cho chấm Speaking/Writing. Nhân trước rồi
+ * Trần lượt giải thích đáp án, phân tích năng lực và trợ giảng mỗi ngày: phần không giữ cho chấm Speaking/Writing. Nhân trước rồi
  * chia như backend để không lệch do số thực. null khi ô nhập chưa hợp lệ
  */
 export function explanationCap(values: Pick<AiForm, 'dailyBudget' | 'swGradingReservedPercent'>) {
@@ -59,6 +62,7 @@ export function aiSchema(ranges: AiRanges) {
       explainDailyLimit: integerInRange(ranges.explainDailyLimit),
       swGradingDailyLimit: integerInRange(ranges.swGradingDailyLimit),
       analysisDailyLimit: integerInRange(ranges.analysisDailyLimit),
+      chatDailyLimit: integerInRange(ranges.chatDailyLimit),
     })
     .superRefine((values, ctx) => {
       const cap = explanationCap(values);
@@ -73,17 +77,15 @@ export function aiSchema(ranges: AiRanges) {
           message: `Không được lớn hơn phần dành cho giải thích đáp án (${cap} lượt)`,
         });
       }
-      // Phân tích năng lực dùng chung phần đó với giải thích đáp án
-      if (
-        cap !== null &&
-        isInteger(values.analysisDailyLimit) &&
-        Number(values.analysisDailyLimit) > cap
-      ) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['analysisDailyLimit'],
-          message: `Không được lớn hơn phần dành cho giải thích và phân tích (${cap} lượt)`,
-        });
+      // Phân tích năng lực, trợ giảng dùng chung phần đó với giải thích đáp án
+      for (const field of ['analysisDailyLimit', 'chatDailyLimit'] as const) {
+        if (cap !== null && isInteger(values[field]) && Number(values[field]) > cap) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [field],
+            message: `Không được lớn hơn phần dành cho giải thích, phân tích và trợ giảng (${cap} lượt)`,
+          });
+        }
       }
       // Zod 4 vẫn chạy superRefine khi ô khác đang sai: chỉ so khi cả hai ô là số nguyên
       if (

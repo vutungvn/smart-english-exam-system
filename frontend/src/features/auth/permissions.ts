@@ -27,6 +27,10 @@ export const PERMISSION = {
   AI_PRACTICE_VIEW: 'ai-practice.view',
   AI_PRACTICE_CREATE: 'ai-practice.create',
   AI_PRACTICE_DELETE: 'ai-practice.delete',
+  AI_CHAT_VIEW: 'ai-chat.view',
+  AI_CHAT_CREATE: 'ai-chat.create',
+  AI_CHAT_UPDATE: 'ai-chat.update',
+  AI_CHAT_DELETE: 'ai-chat.delete',
   REGRADE_CREATE: 'regrade.create',
 } as const;
 

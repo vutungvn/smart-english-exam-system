@@ -71,7 +71,7 @@ function TodayBody({ today }: { today: AiTodayStats }) {
   const warning = !over && today.used >= today.budget * TODAY_WARNING_RATIO;
   const explanationStopped = today.used >= today.explanationCap;
   const sharedDetail = explanationStopped
-    ? 'Đang tạm dừng: tổng lượt đã chạm mức dành cho giải thích và phân tích'
+    ? 'Đang tạm dừng: tổng lượt đã chạm mức dành cho giải thích, phân tích và trợ giảng'
     : `Dừng khi tổng lượt đạt ${formatNumber(today.explanationCap)}`;
 
   return (
@@ -106,7 +106,7 @@ function TodayBody({ today }: { today: AiTodayStats }) {
           aria-valuenow={Math.min(today.used, today.budget)}
           className="relative mt-3 h-3 overflow-hidden rounded-full bg-background"
         >
-          {/* Mỗi tính năng một đoạn màu; vạch dọc là mức giải thích, phân tích tạm dừng */}
+          {/* Mỗi tính năng một đoạn màu; vạch dọc là mức giải thích, phân tích, trợ giảng tạm dừng */}
           <div className="flex h-full">
             {AI_FEATURES.map(({ key, color }) => (
               <div
@@ -126,7 +126,7 @@ function TodayBody({ today }: { today: AiTodayStats }) {
           />
         </div>
         <p className="mt-2 text-xs text-subtle">
-          Vạch xám: giải thích đáp án và phân tích năng lực tạm dừng khi tổng lượt chạm{' '}
+          Vạch xám: giải thích đáp án, phân tích năng lực và trợ giảng tạm dừng khi tổng lượt chạm{' '}
           {formatNumber(today.explanationCap)}, phần sau vạch giữ cho chấm Speaking/Writing.
         </p>
       </div>
@@ -148,7 +148,7 @@ function TodayBody({ today }: { today: AiTodayStats }) {
         </p>
       )}
 
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {AI_FEATURES.map(({ key, label, color }) => (
           <FeatureStat
             key={key}
@@ -210,6 +210,7 @@ function featureUsed(today: AiTodayStats, key: AiFeatureKey): number {
   const used: Record<AiFeatureKey, number> = {
     explanation: today.explanationUsed,
     analysis: today.analysisUsed,
+    chat: today.chatUsed,
     swGrading: today.swGradingUsed,
   };
   return used[key];

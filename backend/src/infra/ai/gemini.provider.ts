@@ -1,4 +1,4 @@
-import { ApiError, GoogleGenAI, type Part } from '@google/genai';
+import { ApiError, FinishReason, GoogleGenAI, type Part } from '@google/genai';
 import type { ConfigService } from '@nestjs/config';
 import type { Env } from '../../config/env.schema.js';
 import { AiProvider, AiProviderError } from './ai-provider.js';
@@ -7,10 +7,14 @@ import {
   type AiEmbedRequest,
   type AiProviderRequest,
   type AiProviderResponse,
+  type AiProviderStreamRequest,
+  type AiStreamChunk,
 } from './ai.types.js';
 
 /** Thời gian chờ tối đa một lần gọi */
 const CALL_TIMEOUT_MS = 30_000;
+/** Tính tới khi nhận hết câu trả lời; AiGateway tự hủy sớm hơn theo hạn chờ của hội thoại */
+const STREAM_TIMEOUT_MS = 95_000;
 
 function toProviderError(error: unknown): AiProviderError {
   if (error instanceof ApiError) return new AiProviderError(error.message, error.status);
@@ -60,6 +64,42 @@ export class GeminiProvider extends AiProvider {
         // Token "suy nghĩ" tính tiền như token đầu ra
         outputTokens: (usage?.candidatesTokenCount ?? 0) + (usage?.thoughtsTokenCount ?? 0),
       };
+    } catch (error) {
+      throw toProviderError(error);
+    }
+  }
+
+  async *streamText(request: AiProviderStreamRequest): AsyncIterable<AiStreamChunk> {
+    const files: Part[] = request.attachments.map((file) => ({
+      inlineData: { mimeType: file.mimeType, data: file.data.toString('base64') },
+    }));
+    const last = request.messages.length - 1;
+    try {
+      const stream = await this.client.models.generateContentStream({
+        model: request.model,
+        contents: request.messages.map(({ role, text }, index) => ({
+          role,
+          parts: index === last ? [{ text }, ...files] : [{ text }],
+        })),
+        config: {
+          systemInstruction: request.systemInstruction,
+          temperature: request.temperature,
+          maxOutputTokens: request.maxOutputTokens,
+          abortSignal: request.signal,
+          httpOptions: { timeout: STREAM_TIMEOUT_MS },
+        },
+      });
+      for await (const response of stream) {
+        const usage = response.usageMetadata;
+        const finish = response.candidates?.[0]?.finishReason;
+        yield {
+          text: response.text ?? '',
+          inputTokens: usage?.promptTokenCount,
+          outputTokens:
+            usage && (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0),
+          truncated: finish !== undefined && finish !== FinishReason.STOP,
+        };
+      }
     } catch (error) {
       throw toProviderError(error);
     }

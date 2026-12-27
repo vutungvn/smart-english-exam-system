@@ -12,6 +12,7 @@ function mockToday(overrides: Partial<AiTodayStats> = {}) {
     explanationUsed: 10,
     explanationCap: 700,
     analysisUsed: 0,
+    chatUsed: 0,
     swGradingUsed: 0,
     swGradingReserved: 300,
     embeddingUsed: 422,
@@ -36,6 +37,13 @@ describe('AiTodayCard', () => {
     expect(total.getAttribute('aria-valuenow')).toBe('10');
     expect(embedding.getAttribute('aria-valuenow')).toBe('422');
     expect(embedding.getAttribute('aria-valuemax')).toBe('900');
+  });
+
+  it('lượt trợ giảng hiện riêng một ô', () => {
+    mockToday({ used: 47, chatUsed: 37 });
+    render(<AiTodayCard />);
+    expect(screen.getByText('Trợ giảng AI')).toBeTruthy();
+    expect(screen.getByText('37')).toBeTruthy();
   });
 
   it('hết lượt tạo vector thì báo sẽ tự làm tiếp', () => {
