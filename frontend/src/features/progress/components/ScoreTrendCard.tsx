@@ -201,8 +201,8 @@ function TrendPlot({
           <AreaChart data={rows} margin={{ top: 16, right: 12, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.22} />
-                <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
+                <stop offset="0%" stopColor="var(--chart-primary)" stopOpacity={0.22} />
+                <stop offset="100%" stopColor="var(--chart-primary)" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
@@ -236,7 +236,7 @@ function TrendPlot({
                   metric={metric}
                 />
               )}
-              cursor={{ stroke: 'var(--primary)', strokeOpacity: 0.3 }}
+              cursor={{ stroke: 'var(--chart-primary)', strokeOpacity: 0.3 }}
             />
             {showTarget && (
               <ReferenceLine y={targetScore} stroke="var(--destructive)" strokeDasharray="6 4" />
@@ -244,10 +244,10 @@ function TrendPlot({
             <Area
               type="monotone"
               dataKey="value"
-              stroke="var(--primary)"
+              stroke="var(--chart-primary)"
               strokeWidth={3}
               fill={`url(#${gradientId})`}
-              dot={{ r: 4, fill: 'var(--card)', stroke: 'var(--primary)', strokeWidth: 2 }}
+              dot={{ r: 4, fill: 'var(--card)', stroke: 'var(--chart-primary)', strokeWidth: 2 }}
               activeDot={{ r: 6, stroke: 'var(--card)', strokeWidth: 2 }}
               isAnimationActive={false}
             />

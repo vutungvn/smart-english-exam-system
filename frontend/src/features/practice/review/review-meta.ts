@@ -8,8 +8,8 @@ export const OUTCOME_META: Record<
   CORRECT: {
     label: 'Đúng',
     badge: 'bg-success-soft text-success',
-    cell: 'border-skill-listening bg-skill-listening text-white',
-    number: 'bg-skill-listening text-white',
+    cell: 'border-skill-listening bg-skill-listening text-white dark:bg-success',
+    number: 'bg-skill-listening text-white dark:bg-success',
   },
   WRONG: {
     label: 'Sai',
@@ -45,7 +45,7 @@ export const OUTCOME_META: Record<
 
 /** Câu đã có điểm AI: tô màu theo tỉ lệ điểm (cao xanh lá, trung bình xanh dương, thấp đỏ nhạt) */
 const SCORE_CELL = {
-  high: 'border-skill-listening bg-skill-listening text-white',
+  high: 'border-skill-listening bg-skill-listening text-white dark:bg-success',
   mid: 'border-primary bg-primary text-white',
   low: 'border-destructive/40 bg-danger-soft text-on-danger-soft',
 } as const;

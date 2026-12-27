@@ -267,7 +267,9 @@ function ReviewContent({ review }: { review: AttemptReview }) {
             <span
               className={cn(
                 'rounded-full px-1.5 text-xs tabular-nums',
-                filter === value ? 'bg-white/20' : 'bg-background text-muted-foreground',
+                filter === value
+                  ? 'bg-white/20 dark:bg-navy/35'
+                  : 'bg-background text-muted-foreground',
               )}
             >
               {counts[value]}

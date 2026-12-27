@@ -177,7 +177,7 @@ function ExplanationView({
                 className={cn(
                   'flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold',
                   correct
-                    ? 'bg-skill-listening text-white'
+                    ? 'bg-skill-listening text-white dark:bg-success'
                     : chosen
                       ? 'bg-destructive text-white'
                       : 'bg-background text-muted-foreground',

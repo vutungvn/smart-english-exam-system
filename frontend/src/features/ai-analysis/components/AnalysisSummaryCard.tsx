@@ -92,9 +92,9 @@ function Pending({ createdAt }: { createdAt: string }) {
         AI đang phân tích số liệu của bạn…
       </p>
       <div className="mt-3 space-y-2" aria-hidden>
-        <div className="h-3 w-11/12 animate-pulse rounded bg-card" />
-        <div className="h-3 w-4/5 animate-pulse rounded bg-card" />
-        <div className="h-3 w-2/3 animate-pulse rounded bg-card" />
+        <div className="h-3 w-11/12 animate-pulse rounded bg-card dark:bg-border" />
+        <div className="h-3 w-4/5 animate-pulse rounded bg-card dark:bg-border" />
+        <div className="h-3 w-2/3 animate-pulse rounded bg-card dark:bg-border" />
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
         {slow

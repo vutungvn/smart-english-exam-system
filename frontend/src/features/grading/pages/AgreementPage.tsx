@@ -31,8 +31,8 @@ import { useNextCalibration } from '../use-next-calibration';
 type Sample = 'BLIND' | 'ALL';
 
 /** Màu 2 chuỗi (đã kiểm tra tương phản và mù màu): AI xanh, giáo viên tím như ở màn chấm */
-const AI_COLOR = '#0284c7';
-const TEACHER_COLOR = '#7c3aed';
+const AI_COLOR = 'var(--chart-ai)';
+const TEACHER_COLOR = 'var(--chart-teacher)';
 const TOP_PAIRS = 10;
 
 const percent = (value: number) => `${value.toLocaleString('vi-VN')}%`;

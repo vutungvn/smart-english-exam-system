@@ -177,7 +177,7 @@ function ChoiceReview({ question }: { question: ReviewQuestion }) {
                 className={cn(
                   'flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
                   option.isCorrect
-                    ? 'bg-skill-listening text-white'
+                    ? 'bg-skill-listening text-white dark:bg-success'
                     : wrongChoice
                       ? 'bg-destructive text-white'
                       : 'bg-background text-muted-foreground',

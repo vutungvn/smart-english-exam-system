@@ -46,11 +46,11 @@ export function SkillRadarCard({
             <PolarRadiusAxis domain={[0, 100]} tickCount={5} tick={false} axisLine={false} />
             <Radar
               dataKey="value"
-              stroke="var(--primary)"
-              fill="var(--primary)"
+              stroke="var(--chart-primary)"
+              fill="var(--chart-primary)"
               fillOpacity={drawn > 2 ? 0.18 : 0}
               connectNulls
-              dot={{ r: 3, fill: 'var(--primary)' }}
+              dot={{ r: 3, fill: 'var(--chart-primary)' }}
               isAnimationActive={false}
             />
           </RadarChart>

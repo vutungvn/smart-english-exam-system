@@ -10,7 +10,7 @@ import { StatCard, StatCardSkeleton, StatRow } from './StatCard';
  * tương phản thấp với nền trắng nên luôn kèm nhãn và số ở chú thích bên dưới
  */
 const ROLE_SEGMENTS: { role: keyof DashboardUsersByRole; label: string; color: string }[] = [
-  { role: 'STUDENT', label: 'Học viên', color: 'var(--primary)' },
+  { role: 'STUDENT', label: 'Học viên', color: 'var(--chart-primary)' },
   { role: 'ADMIN', label: 'Quản trị viên', color: 'var(--warning)' },
   { role: 'TEACHER', label: 'Giáo viên', color: 'var(--skill-speaking)' },
 ];

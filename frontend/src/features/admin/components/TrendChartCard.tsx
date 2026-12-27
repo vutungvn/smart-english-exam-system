@@ -132,8 +132,8 @@ function TrendPlot({
           <AreaChart data={points} margin={{ top: 12, right: 12, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.22} />
-                <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
+                <stop offset="0%" stopColor="var(--chart-primary)" stopOpacity={0.22} />
+                <stop offset="100%" stopColor="var(--chart-primary)" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
@@ -163,18 +163,18 @@ function TrendPlot({
                   by={by}
                 />
               )}
-              cursor={{ stroke: 'var(--primary)', strokeOpacity: 0.3 }}
+              cursor={{ stroke: 'var(--chart-primary)', strokeOpacity: 0.3 }}
             />
             <Area
               type="monotone"
               dataKey={metric}
-              stroke="var(--primary)"
+              stroke="var(--chart-primary)"
               strokeWidth={2}
               fill={`url(#${gradientId})`}
               // Nhiều mốc (90 ngày) thì bỏ chấm cho đỡ rối, vẫn có chấm khi rê chuột
               dot={
                 points.length <= 31
-                  ? { r: 3, fill: 'var(--card)', stroke: 'var(--primary)' }
+                  ? { r: 3, fill: 'var(--card)', stroke: 'var(--chart-primary)' }
                   : false
               }
               activeDot={{ r: 5, stroke: 'var(--card)', strokeWidth: 2 }}

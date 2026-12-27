@@ -6,7 +6,7 @@ import { formatNumber } from '@/features/admin/dashboard-meta';
  * năng lực và trợ giảng dùng chung phần không giữ cho chấm Speaking/Writing nên đứng trước
  */
 export const AI_FEATURES = [
-  { key: 'explanation', label: 'Giải thích đáp án', color: 'var(--primary)' },
+  { key: 'explanation', label: 'Giải thích đáp án', color: 'var(--chart-primary)' },
   { key: 'analysis', label: 'Phân tích năng lực', color: 'var(--skill-listening)' },
   { key: 'chat', label: 'Trợ giảng AI', color: 'var(--ai-chat)' },
   { key: 'swGrading', label: 'Chấm Speaking/Writing', color: 'var(--skill-speaking)' },

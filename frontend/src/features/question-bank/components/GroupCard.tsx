@@ -71,21 +71,22 @@ export function GroupCard({ group, mine, onDelete, selected, onSelect }: GroupCa
         <span className="text-sm font-semibold whitespace-nowrap text-muted-foreground">
           Part {group.part}
         </span>
-        <span className="ml-auto">
-          <StatusPill status={group.status} />
-        </span>
-        <div onClick={(event) => event.stopPropagation()}>
+        <div className="ml-auto" onClick={(event) => event.stopPropagation()}>
           <CardMenu group={group} mine={mine} onDelete={onDelete} />
         </div>
       </div>
 
-      <Link
-        to={detail}
-        onClick={(event) => event.stopPropagation()}
-        className="mt-4 line-clamp-1 font-semibold text-foreground outline-none group-hover:text-brand focus-visible:underline"
-      >
-        {group.topic.name}
-      </Link>
+      {/* Trạng thái đặt cạnh tên chủ đề: để ở hàng trên thì thẻ hẹp bị đẩy nút thao tác ra ngoài */}
+      <div className="mt-4 flex items-center gap-2">
+        <Link
+          to={detail}
+          onClick={(event) => event.stopPropagation()}
+          className="line-clamp-1 min-w-0 flex-1 font-semibold text-foreground outline-none group-hover:text-brand focus-visible:underline"
+        >
+          {group.topic.name}
+        </Link>
+        <StatusPill status={group.status} />
+      </div>
       <p className="mt-0.5 truncate text-xs text-subtle">
         {mine ? (
           <span className="font-semibold text-primary">Bạn</span>

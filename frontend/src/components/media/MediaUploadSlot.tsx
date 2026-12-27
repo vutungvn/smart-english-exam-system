@@ -174,7 +174,7 @@ export function MediaUploadSlot({
             <img
               src={url}
               alt={title}
-              className="max-h-64 w-full rounded-xl bg-surface-low object-contain"
+              className="max-h-64 w-full rounded-xl bg-surface-low object-contain dark:bg-white"
             />
           </a>
         )

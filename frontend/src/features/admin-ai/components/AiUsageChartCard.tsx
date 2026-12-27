@@ -101,7 +101,7 @@ export function AiUsageChartCard({
                   width={44}
                 />
                 <Tooltip
-                  cursor={{ fill: 'var(--primary)', fillOpacity: 0.06 }}
+                  cursor={{ fill: 'var(--chart-primary)', fillOpacity: 0.06 }}
                   content={({ active, payload }) => (
                     <UsageTooltip
                       active={active}

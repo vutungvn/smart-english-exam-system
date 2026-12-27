@@ -79,7 +79,7 @@ function QuestionImage({ url, alt, draggable }: { url: string; alt: string; drag
       alt={alt}
       loading="lazy"
       draggable={draggable}
-      className="max-h-72 w-full rounded-xl bg-surface-low object-contain"
+      className="max-h-72 w-full rounded-xl bg-surface-low object-contain dark:bg-white"
     />
   );
 }

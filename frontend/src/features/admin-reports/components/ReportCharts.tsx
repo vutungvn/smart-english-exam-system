@@ -99,7 +99,7 @@ function LegendList({ items }: { items: { label: string; color: string }[] }) {
 // ---------------------------------------------------------------- Hoạt động học viên
 
 const ACTIVITY_SERIES = [
-  { key: 'attempts', label: 'Lượt nộp bài', color: 'var(--primary)' },
+  { key: 'attempts', label: 'Lượt nộp bài', color: 'var(--chart-primary)' },
   { key: 'activeStudents', label: 'Học viên nộp bài', color: 'var(--skill-speaking)' },
 ] as const;
 
@@ -159,7 +159,7 @@ export function ActivityTrendChart({
             tickFormatter={(value: number) => formatNumber(value)}
           />
           <Tooltip
-            cursor={{ fill: 'var(--primary)', fillOpacity: 0.06 }}
+            cursor={{ fill: 'var(--chart-primary)', fillOpacity: 0.06 }}
             content={({ active, payload }) => {
               const point = payload?.[0]?.payload as StudentActivityPoint | undefined;
               if (!active || !point) return null;
@@ -177,7 +177,7 @@ export function ActivityTrendChart({
           />
           <Bar
             dataKey="attempts"
-            fill="var(--primary)"
+            fill="var(--chart-primary)"
             fillOpacity={0.85}
             radius={[4, 4, 0, 0]}
             maxBarSize={28}
@@ -209,7 +209,7 @@ function shortTitle(title: string, max = 22): string {
 export function TopExamsChart({ exams }: { exams: ExamUsageBrief[] }) {
   const series = [
     { key: 'started', label: 'Lượt bắt đầu', color: 'var(--navy-muted)' },
-    { key: 'submitted', label: 'Lượt nộp', color: 'var(--primary)' },
+    { key: 'submitted', label: 'Lượt nộp', color: 'var(--chart-primary)' },
   ] as const;
   return (
     <>
@@ -263,7 +263,7 @@ export function TopExamsChart({ exams }: { exams: ExamUsageBrief[] }) {
             tickFormatter={(title: string) => shortTitle(title)}
           />
           <Tooltip
-            cursor={{ fill: 'var(--primary)', fillOpacity: 0.06 }}
+            cursor={{ fill: 'var(--chart-primary)', fillOpacity: 0.06 }}
             content={({ active, payload }) => {
               const exam = payload?.[0]?.payload as ExamUsageBrief | undefined;
               if (!active || !exam) return null;
@@ -344,7 +344,7 @@ export function PartScoreChart({ rows }: { rows: PartUsage[] }) {
             tickFormatter={(value: number) => `${value}%`}
           />
           <Tooltip
-            cursor={{ fill: 'var(--primary)', fillOpacity: 0.06 }}
+            cursor={{ fill: 'var(--chart-primary)', fillOpacity: 0.06 }}
             content={({ active, payload }) => {
               const row = payload?.[0]?.payload as PartUsage | undefined;
               if (!active || !row) return null;
@@ -387,7 +387,7 @@ export function PartScoreChart({ rows }: { rows: PartUsage[] }) {
 // ---------------------------------------------------------------- Nội dung AI
 
 const GRADING_SERIES = [
-  { key: 'done', label: 'Chấm xong', color: 'var(--success)' },
+  { key: 'done', label: 'Chấm xong', color: 'var(--chart-success)' },
   { key: 'pending', label: 'Đang chờ', color: 'var(--skill-writing)' },
   { key: 'failed', label: 'Chấm lỗi', color: 'var(--destructive)' },
 ] as const;
@@ -435,7 +435,7 @@ export function GradingStatusChart({ rows }: { rows: AiGradingPart[] }) {
             width={40}
           />
           <Tooltip
-            cursor={{ fill: 'var(--primary)', fillOpacity: 0.06 }}
+            cursor={{ fill: 'var(--chart-primary)', fillOpacity: 0.06 }}
             content={({ active, payload }) => {
               const row = payload?.[0]?.payload as AiGradingPart | undefined;
               if (!active || !row) return null;
@@ -470,7 +470,7 @@ export function GradingStatusChart({ rows }: { rows: AiGradingPart[] }) {
 
 const AGREEMENT_SERIES = [
   { key: 'pairAiMeanPercent', label: 'AI chấm', color: 'var(--skill-speaking)' },
-  { key: 'teacherMeanPercent', label: 'Giáo viên chấm', color: 'var(--success)' },
+  { key: 'teacherMeanPercent', label: 'Giáo viên chấm', color: 'var(--chart-success)' },
 ] as const;
 
 /** Cột đôi theo Part: điểm TB của AI và của giáo viên trên cùng các cặp chấm đối chiếu */
@@ -531,7 +531,7 @@ export function AgreementChart({ rows }: { rows: AiGradingPart[] }) {
           )}
         />
         <Tooltip
-          cursor={{ fill: 'var(--primary)', fillOpacity: 0.06 }}
+          cursor={{ fill: 'var(--chart-primary)', fillOpacity: 0.06 }}
           content={({ active, payload }) => {
             const row = payload?.[0]?.payload as AiGradingPart | undefined;
             if (!active || !row) return null;
