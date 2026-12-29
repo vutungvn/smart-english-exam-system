@@ -1,6 +1,6 @@
 export type Language = 'vi' | 'en';
 
-// Khóa phải khớp với đoạn script trong index.html (đặt lang trước khi React tải xong)
+// Khóa phải khớp với public/theme-init.js (đặt lang trước khi React tải xong)
 export const LANGUAGE_STORAGE_KEY = 'language';
 
 /** Giá trị lạ hoặc chưa chọn lần nào: về tiếng Việt, không đoán theo ngôn ngữ của máy */

@@ -32,6 +32,14 @@ describe('AnonymizerService', () => {
     expect(() => anonymizer.assertAnonymous('abc', ['  '])).not.toThrow();
   });
 
+  it('bài viết: che cả liên hệ lẫn họ tên, giữ nguyên xuống dòng và phần còn lại', () => {
+    const letter =
+      'Dear Mr. Smith,\nPlease call me at 0912 345 678.\nBest regards,\nNguyen Thanh Mai\nmai@example.com';
+    expect(anonymizer.maskPersonalData(letter, 'Nguyễn Thanh Mai')).toBe(
+      'Dear Mr. Smith,\nPlease call me at [số điện thoại].\nBest regards,\n[tên]\n[email]',
+    );
+  });
+
   describe('maskName', () => {
     const mask = (text: string) => new AnonymizerService().maskName(text, 'Nguyễn Thanh Mai');
 

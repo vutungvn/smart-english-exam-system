@@ -30,6 +30,8 @@ import { LockUserDto } from './dto/lock-user.dto.js';
 import { PermissionModule } from '../../common/constants/permissions.js';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
 import { PermissionAction } from '../../generated/prisma/enums.js';
+import { Throttle } from '@nestjs/throttler';
+import { API_THROTTLE } from '../../common/constants/throttle.js';
 
 const UserId = UuidParam(ErrorCode.USER_NOT_FOUND);
 const BINARY = { schema: { type: 'string', format: 'binary' } } as const;
@@ -53,6 +55,7 @@ export class AdminUsersController {
   }
 
   @Post('export')
+  @Throttle({ default: API_THROTTLE.heavy })
   @RequirePermission(PermissionModule.USER, PermissionAction.VIEW)
   @HttpCode(HttpStatus.OK)
   @Audit('user.export')

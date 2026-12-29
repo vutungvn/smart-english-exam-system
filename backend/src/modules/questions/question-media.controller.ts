@@ -35,6 +35,8 @@ import { QuestionDetail, QuestionGroupDetail } from './questions.types.js';
 import { PermissionModule } from '../../common/constants/permissions.js';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
 import { PermissionAction } from '../../generated/prisma/enums.js';
+import { Throttle } from '@nestjs/throttler';
+import { API_THROTTLE } from '../../common/constants/throttle.js';
 
 /** :kind trên URL chỉ nhận audio hoặc image */
 class MediaKindPipe implements PipeTransform<string, MediaKind> {
@@ -96,6 +98,7 @@ export class QuestionMediaController {
   constructor(private readonly media: QuestionMediaService) {}
 
   @Put(':id/media/:kind')
+  @Throttle({ default: API_THROTTLE.upload })
   @RequirePermission(PermissionModule.QUESTION, PermissionAction.UPDATE)
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(UPLOAD)
@@ -142,6 +145,7 @@ export class QuestionGroupMediaController {
   constructor(private readonly media: QuestionMediaService) {}
 
   @Put(':id/media/:kind')
+  @Throttle({ default: API_THROTTLE.upload })
   @RequirePermission(PermissionModule.QUESTION, PermissionAction.UPDATE)
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(UPLOAD)

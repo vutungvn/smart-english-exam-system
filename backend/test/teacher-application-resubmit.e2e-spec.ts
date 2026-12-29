@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { UserThrottlerGuard } from '../src/common/guards/user-throttler.guard.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { RoleCode } from '../src/common/constants/roles.js';
@@ -56,7 +56,7 @@ describe('Giáo viên gửi lại hồ sơ sau khi bị từ chối (e2e)', () =
       .overrideProvider(MailService)
       .useValue({ send: () => Promise.resolve(), sendInBackground: () => undefined })
       // Route đăng nhập giới hạn số lần mỗi IP: test đăng nhập nhiều hơn
-      .overrideGuard(ThrottlerGuard)
+      .overrideProvider(UserThrottlerGuard)
       .useValue({ canActivate: () => true })
       .compile();
     app = moduleRef.createNestApplication<INestApplication<App>>();

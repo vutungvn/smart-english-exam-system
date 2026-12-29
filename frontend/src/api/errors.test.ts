@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toApiError } from './errors';
+import { isTemporaryError, toApiError } from './errors';
 
 const envelope = (status: number, code: string, message: string, details: unknown = null) => ({
   status,
@@ -42,5 +42,15 @@ describe('toApiError', () => {
   it('lỗi 4xx không có vỏ lỗi hoặc lỗi lạ thì trả UNKNOWN_ERROR', () => {
     expect(toApiError({ status: 404, data: {} }).code).toBe('UNKNOWN_ERROR');
     expect(toApiError(new Error('boom')).code).toBe('UNKNOWN_ERROR');
+  });
+});
+
+describe('isTemporaryError', () => {
+  it('mất mạng và gửi quá nhanh (429) thì gửi lại được, lỗi dữ liệu thì không', () => {
+    const temporary = (error: unknown) => isTemporaryError(toApiError(error));
+    expect(temporary({ status: 'FETCH_ERROR', error: 'Failed to fetch' })).toBe(true);
+    expect(temporary(envelope(429, 'TOO_MANY_REQUESTS', 'Bạn thao tác quá nhanh'))).toBe(true);
+    expect(temporary(envelope(400, 'VALIDATION_ERROR', 'Dữ liệu không hợp lệ', []))).toBe(false);
+    expect(temporary(envelope(409, 'ATTEMPT_EXPIRED', 'Đã hết giờ'))).toBe(false);
   });
 });

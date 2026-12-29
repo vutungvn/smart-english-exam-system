@@ -347,6 +347,8 @@ export const practice: Record<string, string> = {
     'We use your microphone to record your answers in the Speaking section.',
   'Bài nói được AI chấm theo tiêu chí TOEIC. Dữ liệu gửi AI không kèm tên, email hay mã tài khoản của bạn.':
     "Your answers are graded by AI using the TOEIC criteria. Data sent to the AI doesn't include your name, email or account ID.",
+  'AI nghe nguyên bản ghi âm, vì vậy đừng nói tên, số điện thoại hay thông tin cá nhân trong câu trả lời.':
+    "The AI listens to the full recording, so don't say your name, phone number or other personal details in your answers.",
   'Bản ghi âm được lưu tối đa {{retentionDays}} ngày để bạn nghe lại, sau đó tự động xóa.':
     'Recordings are kept for up to {{retentionDays}} days so you can listen again, then deleted automatically.',
   'Bạn chỉ cần đồng ý một lần; trình duyệt sẽ hỏi quyền dùng micro khi bắt đầu.':

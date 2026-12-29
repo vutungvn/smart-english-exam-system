@@ -11,6 +11,7 @@ import {
 } from '../../generated/prisma/enums.js';
 import { AiGateway } from '../../infra/ai/ai-gateway.service.js';
 import type { AiAttachment } from '../../infra/ai/ai.types.js';
+import { AnonymizerService } from '../../infra/ai/anonymizer.service.js';
 import { PrismaService } from '../../infra/prisma/prisma.service.js';
 import { SystemSettingsService } from '../../infra/settings/system-settings.service.js';
 import { StorageService } from '../../infra/storage/storage.service.js';
@@ -53,7 +54,15 @@ const assessmentSelect = {
     select: {
       textAnswer: true,
       audioKey: true,
-      attempt: { select: { id: true, studentId: true, status: true } },
+      attempt: {
+        select: {
+          id: true,
+          studentId: true,
+          status: true,
+          // Chỉ để che họ tên trong bài viết trước khi gửi AI
+          student: { select: { user: { select: { fullName: true } } } },
+        },
+      },
       examQuestion: {
         select: {
           question: {
@@ -105,7 +114,9 @@ function quotaResetAt(error: unknown): Date | null {
  * Chấm một câu Speaking/Writing (một job của hàng đợi sw-grading, SPRINT-86): gửi đề, rubric, bài làm
  * cho AI qua AiGateway (Writing: bài viết, Part 1 kèm ảnh; Speaking: tệp ghi âm, kèm ảnh/bảng thông
  * tin nếu có), kết quả đúng thang thì lưu DONE rồi tổng hợp điểm bài làm. Không gửi tên, email, id
- * của học viên cho AI. Bài làm chấm xong hoặc có câu chấm lỗi hẳn thì gửi thông báo (SPRINT-56)
+ * của học viên cho AI: bài viết được che thông tin cá nhân học viên tự gõ; bài nói thì gửi nguyên tệp
+ * (không che được lời nói), học viên đã đồng ý trước khi ghi âm (D19). Bài làm chấm xong hoặc có câu
+ * chấm lỗi hẳn thì gửi thông báo (SPRINT-56)
  */
 @Injectable()
 export class AnswerGraderService {
@@ -114,6 +125,7 @@ export class AnswerGraderService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly ai: AiGateway,
+    private readonly anonymizer: AnonymizerService,
     private readonly storage: StorageService,
     private readonly scoring: AttemptScoringService,
     private readonly notifications: AttemptNotificationsService,
@@ -208,7 +220,10 @@ export class AnswerGraderService {
   private async gradeWriting(assessment: AssessmentRow, tries: number): Promise<GradedAnswer> {
     const { textAnswer, attempt, examQuestion } = assessment.attemptAnswer;
     const { question } = examQuestion;
-    const answer = textAnswer ?? '';
+    const answer = this.anonymizer.maskPersonalData(
+      textAnswer ?? '',
+      attempt.student.user.fullName,
+    );
     const image =
       question.part === 1
         ? await this.loadFile(

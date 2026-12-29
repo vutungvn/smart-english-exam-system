@@ -30,6 +30,8 @@ import { ResubmitApplicationDto } from './dto/resubmit-application.dto.js';
 import { TeacherApplicationsService } from './teacher-applications.service.js';
 import { MyTeacherApplication } from './teacher-applications.types.js';
 import { CREDENTIAL_LIMITS, CREDENTIALS_FIELD } from './teacher-credentials.js';
+import { Throttle } from '@nestjs/throttler';
+import { API_THROTTLE } from '../../common/constants/throttle.js';
 
 @ApiTags('Teacher Applications')
 @ApiBearerAuth()
@@ -52,6 +54,7 @@ export class TeacherApplicationsController {
   }
 
   @Post()
+  @Throttle({ default: API_THROTTLE.heavy })
   @AllowPendingApproval()
   // Giữ tệp trong bộ nhớ; quá số tệp thì multer trả 400, tệp quá 5 MB thì trả 413
   @UseInterceptors(

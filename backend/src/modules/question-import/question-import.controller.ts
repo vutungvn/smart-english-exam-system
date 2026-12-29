@@ -37,6 +37,8 @@ import { ImportPreview, ImportResult } from './question-import.types.js';
 import { PermissionModule } from '../../common/constants/permissions.js';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
 import { PermissionAction } from '../../generated/prisma/enums.js';
+import { Throttle } from '@nestjs/throttler';
+import { API_THROTTLE } from '../../common/constants/throttle.js';
 
 const ZIP_TYPE = 'application/zip';
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -50,6 +52,7 @@ export class QuestionImportController {
   constructor(private readonly importService: QuestionImportService) {}
 
   @Get('template')
+  @Throttle({ default: API_THROTTLE.heavy })
   @RequirePermission(PermissionModule.QUESTION, PermissionAction.CREATE)
   @ApiOperation({
     summary: 'Tải tệp mẫu .zip',
@@ -67,6 +70,7 @@ export class QuestionImportController {
   }
 
   @Post('preview')
+  @Throttle({ default: API_THROTTLE.heavy })
   @RequirePermission(PermissionModule.QUESTION, PermissionAction.CREATE)
   @HttpCode(HttpStatus.OK)
   // Giữ tệp trong bộ nhớ, không ghi ra đĩa; quá giới hạn thì multer dừng đọc và trả 413
@@ -113,6 +117,7 @@ export class QuestionImportController {
   }
 
   @Post(':token/confirm')
+  @Throttle({ default: API_THROTTLE.heavy })
   @RequirePermission(PermissionModule.QUESTION, PermissionAction.CREATE)
   @ApiOperation({
     summary: 'Xác nhận nhập',
@@ -140,6 +145,7 @@ export class QuestionImportController {
   }
 
   @Get(':token/errors')
+  @Throttle({ default: API_THROTTLE.heavy })
   @RequirePermission(PermissionModule.QUESTION, PermissionAction.CREATE)
   @ApiOperation({
     summary: 'Tải danh sách lỗi, cảnh báo dạng Excel',

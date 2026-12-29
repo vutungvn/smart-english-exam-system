@@ -10,11 +10,10 @@ import {
   Req,
   Res,
   UploadedFiles,
-  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 import { ConfigService } from '@nestjs/config';
 import {
   ApiBody,
@@ -70,8 +69,8 @@ const EMAIL_REQUEST_ERRORS: ApiErrorSpec[] = [
 
 @ApiTags('Auth')
 @IsPublic()
-// Giới hạn theo IP cho mọi route auth (mức default); route nhạy cảm ghi đè bằng @Throttle
-@UseGuards(ThrottlerGuard)
+// Route công khai nên đếm theo IP (UserThrottlerGuard); route nhạy cảm ghi đè mức chặt hơn
+@Throttle({ default: AUTH_THROTTLE.default })
 @Controller('auth')
 export class AuthController {
   private readonly logger = new Logger(AuthController.name);

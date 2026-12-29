@@ -33,6 +33,8 @@ export class TokenService {
   readonly accessTokenTtl: number;
   readonly refreshTokenTtl: number;
 
+  private readonly lockListeners: ((userId: string) => void)[] = [];
+
   constructor(
     private readonly jwt: JwtService,
     private readonly redis: RedisService,
@@ -138,6 +140,12 @@ export class TokenService {
    */
   async markUserLocked(userId: string): Promise<void> {
     await this.redis.set(redisKeys.userLocked(userId), '1', 'EX', this.accessTokenTtl);
+    for (const listener of this.lockListeners) listener(userId);
+  }
+
+  /** Gateway WebSocket đăng ký để ngắt kết nối đang mở ngay khi tài khoản bị khóa */
+  onUserLocked(listener: (userId: string) => void): void {
+    this.lockListeners.push(listener);
   }
 
   async clearUserLocked(userId: string): Promise<void> {

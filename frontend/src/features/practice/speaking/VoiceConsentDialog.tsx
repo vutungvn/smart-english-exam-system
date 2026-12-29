@@ -75,6 +75,11 @@ export function VoiceConsentDialog({ open, onClose, onAgreed }: VoiceConsentDial
         </li>
         <li>
           {t(
+            'AI nghe nguyên bản ghi âm, vì vậy đừng nói tên, số điện thoại hay thông tin cá nhân trong câu trả lời.',
+          )}
+        </li>
+        <li>
+          {t(
             'Bản ghi âm được lưu tối đa {{retentionDays}} ngày để bạn nghe lại, sau đó tự động xóa.',
             { retentionDays },
           )}

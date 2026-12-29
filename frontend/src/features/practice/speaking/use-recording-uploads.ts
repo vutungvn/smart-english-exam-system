@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { toApiError } from '@/api/errors';
+import { isTemporaryError, toApiError } from '@/api/errors';
 import { useSaveRecordingMutation, type AttemptAnswerItem } from '@/api/generated';
 import { listPending, removePending, savePending } from './recording-store';
 
@@ -66,7 +66,7 @@ export function useRecordingUploads({ attemptId, serverAnswers, onRemaining, onC
         setState((prev) => ({ ...prev, pending: queue.current.size, offline: false }));
       } catch (cause) {
         const error = toApiError(cause);
-        if (error.status === null) {
+        if (isTemporaryError(error)) {
           setState((prev) => ({ ...prev, pending: queue.current.size, offline: true }));
           return false;
         }

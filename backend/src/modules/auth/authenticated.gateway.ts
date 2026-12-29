@@ -26,8 +26,8 @@ const userRoom = (userId: string): string => `user:${userId}`;
 /**
  * Phần chung của các namespace Socket.IO: trình duyệt kết nối kèm access token (`auth: { token }`),
  * mỗi người dùng một room nên mở nhiều tab đều nhận. Token sai hoặc hết hạn thì từ chối kết nối
- * (connect_error "UNAUTHORIZED"); kết nối đang mở bị ngắt khi token hết hạn, máy khách làm mới token
- * rồi kết nối lại. Máy chủ chỉ phát, không nhận sự kiện nào từ máy khách
+ * (connect_error "UNAUTHORIZED"); kết nối đang mở bị ngắt khi token hết hạn (máy khách làm mới token rồi
+ * kết nối lại) hoặc khi tài khoản bị khóa. Máy chủ chỉ phát, không nhận sự kiện nào từ máy khách
  */
 export abstract class AuthenticatedGateway<Events extends object>
   implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
@@ -50,6 +50,8 @@ export abstract class AuthenticatedGateway<Events extends object>
         () => next(new Error(ErrorCode.UNAUTHORIZED)),
       );
     });
+    // Tài khoản vừa bị khóa: ngắt mọi tab đang mở, không chờ access token hết hạn (SPRINT-79)
+    this.tokens.onUserLocked((userId) => namespace.in(userRoom(userId)).disconnectSockets(true));
   }
 
   handleConnection(

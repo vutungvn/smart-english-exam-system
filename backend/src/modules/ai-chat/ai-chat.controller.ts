@@ -47,6 +47,8 @@ import {
   RenameChatConversationDto,
   SendChatMessageDto,
 } from './dto/ai-chat.dto.js';
+import { Throttle } from '@nestjs/throttler';
+import { API_THROTTLE } from '../../common/constants/throttle.js';
 
 const ConversationId = () => Param('id', UuidParam(ErrorCode.CHAT_CONVERSATION_NOT_FOUND));
 const MessageId = () => Param('messageId', UuidParam(ErrorCode.CHAT_MESSAGE_NOT_FOUND));
@@ -170,6 +172,7 @@ export class AiChatController {
   }
 
   @Post('conversations/:id/messages')
+  @Throttle({ default: API_THROTTLE.ai })
   @RequirePermission(PermissionModule.AI_CHAT, PermissionAction.CREATE)
   @ApiOperation({
     summary: 'Gửi tin cho trợ giảng, tính 1 lượt',
@@ -209,6 +212,7 @@ export class AiChatController {
   }
 
   @Post('conversations/:id/messages/:messageId/retry')
+  @Throttle({ default: API_THROTTLE.ai })
   @HttpCode(HttpStatus.OK)
   @RequirePermission(PermissionModule.AI_CHAT, PermissionAction.CREATE)
   @ApiOperation({

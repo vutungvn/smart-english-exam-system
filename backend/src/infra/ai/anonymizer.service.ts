@@ -93,6 +93,11 @@ export class AnonymizerService {
     );
   }
 
+  /** Che mọi thông tin cá nhân trong nội dung học viên tự viết: liên hệ, mã định danh, rồi họ tên */
+  maskPersonalData(text: string, fullName: string): string {
+    return this.maskName(this.maskContacts(text), fullName);
+  }
+
   /**
    * Chặn gửi khi nội dung còn định danh: UUID (mã người dùng, bài làm, chủ đề…), email, hoặc giá trị
    * cụ thể truyền vào (tên học viên…). Lỗi lập trình nên ném AI_UNAVAILABLE, không lộ nội dung ra log

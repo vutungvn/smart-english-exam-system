@@ -82,8 +82,7 @@ export class ChatContextService {
         ? this.question(studentId, conversation.attemptId, conversation.examQuestionId)
         : null,
     ]);
-    const mask = (text: string) =>
-      this.anonymizer.maskName(this.anonymizer.maskContacts(text), fullName);
+    const mask = (text: string) => this.anonymizer.maskPersonalData(text, fullName);
 
     const context = searchContext(question?.summary ?? null, history.at(-1)?.question ?? null);
     const hits =

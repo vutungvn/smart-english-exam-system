@@ -13,6 +13,8 @@ import type { AuthUser } from '../../common/types/auth-user.js';
 import { PermissionAction } from '../../generated/prisma/enums.js';
 import { AiAnalysisLatest, AiAnalysisRequest, AiAnalysisView } from './ai-analyses.types.js';
 import { AiAnalysesService } from './ai-analyses.service.js';
+import { Throttle } from '@nestjs/throttler';
+import { API_THROTTLE } from '../../common/constants/throttle.js';
 
 @ApiTags('AI Analyses')
 @ApiBearerAuth()
@@ -22,6 +24,7 @@ export class AiAnalysesController {
   constructor(private readonly analyses: AiAnalysesService) {}
 
   @Post()
+  @Throttle({ default: API_THROTTLE.ai })
   @HttpCode(HttpStatus.ACCEPTED)
   @RequirePermission(PermissionModule.AI_ANALYSIS, PermissionAction.CREATE)
   @ApiOperation({

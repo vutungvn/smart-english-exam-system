@@ -33,6 +33,8 @@ import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { AVATAR_MAX_BYTES, AvatarService } from './avatar.service.js';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { InMemoryFile } from '../../common/types/in-memory-file.js';
+import { Throttle } from '@nestjs/throttler';
+import { API_THROTTLE } from '../../common/constants/throttle.js';
 
 // Tài khoản bị xóa trong lúc access token vẫn còn hạn
 const USER_NOT_FOUND: ApiErrorExample = {
@@ -117,6 +119,7 @@ export class MeController {
   }
 
   @Post('avatar')
+  @Throttle({ default: API_THROTTLE.upload })
   @HttpCode(HttpStatus.OK)
   // Giữ tệp trong bộ nhớ (không ghi ra đĩa); quá 5 MB thì multer dừng đọc và trả 413
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: AVATAR_MAX_BYTES, files: 1 } }))

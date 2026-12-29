@@ -1,7 +1,7 @@
 /** Lựa chọn giao diện của người dùng; 'system' đi theo cài đặt sáng/tối của máy */
 export type ThemePreference = 'light' | 'dark' | 'system';
 
-// Khóa và cách tính phải khớp với đoạn script trong index.html (chạy trước khi React tải xong)
+// Khóa và cách tính phải khớp với public/theme-init.js (chạy trước khi React tải xong)
 export const THEME_STORAGE_KEY = 'theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 

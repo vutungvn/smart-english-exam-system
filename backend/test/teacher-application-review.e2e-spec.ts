@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { UserThrottlerGuard } from '../src/common/guards/user-throttler.guard.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { RoleCode } from '../src/common/constants/roles.js';
@@ -66,7 +66,7 @@ describe('Admin duyệt / từ chối hồ sơ giáo viên (e2e)', () => {
         sendInBackground: (message: MailMessage) => mails.push(message),
       })
       // Route đăng nhập, đăng ký giới hạn số lần mỗi IP: test gọi nhiều hơn
-      .overrideGuard(ThrottlerGuard)
+      .overrideProvider(UserThrottlerGuard)
       .useValue({ canActivate: () => true })
       .compile();
     app = moduleRef.createNestApplication<INestApplication<App>>();

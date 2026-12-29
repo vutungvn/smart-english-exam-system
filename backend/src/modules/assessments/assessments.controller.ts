@@ -14,6 +14,8 @@ import { RequestReviewDto } from './dto/request-review.dto.js';
 import { PermissionModule } from '../../common/constants/permissions.js';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
 import { PermissionAction } from '../../generated/prisma/enums.js';
+import { Throttle } from '@nestjs/throttler';
+import { API_THROTTLE } from '../../common/constants/throttle.js';
 
 // Cùng tag với các route làm bài: chấm lại làm mới kết quả, màn xem lại (cache RTK Query theo tag)
 @ApiTags('Attempts')
@@ -24,6 +26,7 @@ export class AssessmentsController {
   constructor(private readonly assessments: AssessmentsService) {}
 
   @Post('attempts/:id/assessments/:assessmentId/regrade')
+  @Throttle({ default: API_THROTTLE.ai })
   @RequirePermission(PermissionModule.REGRADE, PermissionAction.CREATE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

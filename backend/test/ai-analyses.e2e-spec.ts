@@ -1,9 +1,9 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { UserThrottlerGuard } from '../src/common/guards/user-throttler.guard.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { RoleCode } from '../src/common/constants/roles.js';
@@ -41,7 +41,7 @@ describe('AI phân tích năng lực (e2e, SPRINT-60 phần 2)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       // Route đăng nhập giới hạn 10 lần/phút mỗi IP: file này đăng nhập nhiều hơn
-      .overrideGuard(ThrottlerGuard)
+      .overrideProvider(UserThrottlerGuard)
       .useValue({ canActivate: () => true })
       .compile();
     app = moduleRef.createNestApplication<INestApplication<App>>();

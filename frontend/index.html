@@ -9,22 +9,8 @@
       content="Luyện thi TOEIC đủ 4 kỹ năng Listening, Reading, Speaking, Writing cùng trợ lý AI."
     />
     <meta name="theme-color" content="#3b5bdb" />
-    <!-- Đặt giao diện tối, ngôn ngữ của trang trước khi trang vẽ lần đầu để không chớp trắng. Khớp với src/lib/theme.ts,
-         src/i18n/language.ts -->
-    <script>
-      (function () {
-        var theme = 'light';
-        try {
-          theme = localStorage.getItem('theme');
-          if (localStorage.getItem('language') === 'en') document.documentElement.lang = 'en';
-        } catch (e) {}
-        var dark =
-          theme === 'dark' ||
-          (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.classList.toggle('dark', dark);
-        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-      })();
-    </script>
+    <!-- Không thêm defer/async/type="module": phải chạy xong trước khi trang vẽ lần đầu -->
+    <script src="/theme-init.js"></script>
     <title>Smart English Exam</title>
   </head>
   <body>

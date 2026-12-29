@@ -1899,7 +1899,12 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/TeacherApplicationQueue"
+              "default": "PENDING",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TeacherApplicationQueue"
+                }
+              ]
             }
           },
           {
@@ -28527,7 +28532,12 @@
             "in": "query",
             "description": "active: có nộp bài trong kỳ · inactive: không nộp bài nào · all: tất cả",
             "schema": {
-              "$ref": "#/components/schemas/StudentActivity"
+              "default": "active",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/StudentActivity"
+                }
+              ]
             }
           },
           {
@@ -28535,7 +28545,12 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/StudentActivitySort"
+              "default": "attempts:desc",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/StudentActivitySort"
+                }
+              ]
             }
           }
         ],
@@ -29179,7 +29194,12 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/ExamUsageSort"
+              "default": "submitted:desc",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ExamUsageSort"
+                }
+              ]
             }
           }
         ],
@@ -29440,7 +29460,12 @@
             "in": "query",
             "description": "scorePercent:asc: câu nhiều học viên sai nhất trước",
             "schema": {
-              "$ref": "#/components/schemas/QuestionUsageSort"
+              "default": "answered:desc",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/QuestionUsageSort"
+                }
+              ]
             }
           }
         ],
