@@ -4,6 +4,7 @@ import { ErrorCode } from '../../common/errors/error-codes.js';
 import type { AuthUser } from '../../common/types/auth-user.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { AiFeature, AttemptStatus, QuestionType } from '../../generated/prisma/enums.js';
+import { AiCacheStatsService } from '../../infra/ai/ai-cache-stats.service.js';
 import { AiGateway } from '../../infra/ai/ai-gateway.service.js';
 import { FAKE_MODEL } from '../../infra/ai/fake-ai.provider.js';
 import { PrismaService } from '../../infra/prisma/prisma.service.js';
@@ -47,6 +48,7 @@ export class AiExplanationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly ai: AiGateway,
+    private readonly cacheStats: AiCacheStatsService,
     private readonly storage: StorageService,
     private readonly settings: SystemSettingsService,
   ) {}
@@ -88,6 +90,7 @@ export class AiExplanationsService {
     if (cached?.contentHash === contentHash && (cached.model === FAKE_MODEL) === this.ai.usesFake) {
       const parsed = schema.safeParse(cached.content);
       if (parsed.success) {
+        await this.cacheStats.record('hits');
         return this.toExplanation(examQuestionId, parsed.data, cached.model, cached.updatedAt, {
           cached: true,
           quota: await this.quota(user),
@@ -116,6 +119,7 @@ export class AiExplanationsService {
       update: { contentHash, content: result.data, model: result.model },
       select: { updatedAt: true },
     });
+    await this.cacheStats.record('misses');
     return this.toExplanation(examQuestionId, result.data, result.model, saved.updatedAt, {
       cached: false,
       quota: await this.quota(user),

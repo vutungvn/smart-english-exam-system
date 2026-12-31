@@ -108,16 +108,17 @@ const request = (
 function setup(replies: Reply[], budget = 1000) {
   const provider = new ScriptedProvider(replies);
   const quota = new MemoryQuota();
-  const create = vi.fn<(args: { data: { status: AiCallStatus } }) => Promise<object>>(() =>
-    Promise.resolve({}),
-  );
+  const create = vi.fn<
+    (args: { data: { status: AiCallStatus; errorCode?: string } }) => Promise<object>
+  >(() => Promise.resolve({}));
   const prisma = { aiUsageLog: { create } } as unknown as PrismaService;
   const settings = {
     get: () => Promise.resolve({ dailyBudget: budget, explainDailyLimit: 20 }),
   } as unknown as SystemSettingsService;
   const gateway = new AiGateway(provider, quota as unknown as AiQuotaService, prisma, settings);
   const statuses = () => create.mock.calls.map(([args]) => args.data.status);
-  return { gateway, provider, quota, statuses };
+  const errorCodes = () => create.mock.calls.map(([args]) => args.data.errorCode);
+  return { gateway, provider, quota, statuses, errorCodes };
 }
 
 describe('AiGateway', () => {
@@ -155,6 +156,16 @@ describe('AiGateway', () => {
       AiCallStatus.INVALID_OUTPUT,
       AiCallStatus.SUCCESS,
     ]);
+  });
+
+  it('quá thời gian chờ thì sang model dự phòng ngay; đứt kết nối thì thử lại', async () => {
+    const slow = setup([new AiProviderError('hết giờ', undefined, true), OK]);
+    await expect(slow.gateway.generate(request())).resolves.toMatchObject({ model: 'backup' });
+    expect(slow.errorCodes()).toEqual(['TIMEOUT', undefined]);
+
+    const broken = setup([new AiProviderError('fetch failed'), OK]);
+    await expect(broken.gateway.generate(request())).resolves.toMatchObject({ model: 'main' });
+    expect(broken.errorCodes()).toEqual(['NETWORK', undefined]);
   });
 
   it('cả hai model hết lượt thì báo AI_UNAVAILABLE và trả lại lượt đã giữ', async () => {

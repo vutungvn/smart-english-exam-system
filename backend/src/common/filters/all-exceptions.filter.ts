@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { ERROR_CATALOG, ErrorCode, errorCodeFromStatus } from '../errors/error-codes.js';
+import { isDatabaseUnavailable } from '../errors/database-unavailable.js';
 import { HttpAdapterHost } from '@nestjs/core';
 import { AppException } from '../errors/app.exception.js';
 import { Prisma } from '../../generated/prisma/client.js';
@@ -76,6 +77,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
       if (code) return this.fromCode(code);
     }
+
+    // Client phân biệt được "thử lại sau" (503) với lỗi thật của hệ thống (500)
+    if (isDatabaseUnavailable(exception)) return this.fromCode(ErrorCode.SERVICE_UNAVAILABLE);
 
     return this.fromCode(ErrorCode.INTERNAL_SERVER_ERROR);
   }

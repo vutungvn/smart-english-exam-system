@@ -35,6 +35,10 @@ export const AI_ERROR_LABELS: Record<AiErrorType, { label: Msg; hint: Msg }> = {
     hint: msg('Lỗi tạm thời, đã thử lại'),
   },
   TIMEOUT: { label: msg('Quá thời gian chờ'), hint: msg('AI không trả lời kịp, đã thử lại') },
+  NETWORK: {
+    label: msg('Mất kết nối tới máy chủ AI'),
+    hint: msg('Mạng chập chờn hoặc đứt giữa câu trả lời'),
+  },
   INVALID_OUTPUT: {
     label: msg('Kết quả sai cấu trúc'),
     hint: msg('AI trả lời không đúng mẫu nên bị bỏ, đã thử lại'),

@@ -32,7 +32,7 @@ import {
 } from './ai.types.js';
 import { FakeAiProvider } from './fake-ai.provider.js';
 
-/** Số lần gọi tối đa với mỗi model khi lỗi tạm thời (5xx, quá thời gian chờ, kết quả sai cấu trúc) */
+/** Số lần gọi tối đa với mỗi model khi lỗi tạm thời (5xx, đứt kết nối, kết quả sai cấu trúc) */
 const MAX_TRIES_PER_MODEL = 2;
 const RETRY_BASE_MS = 1000;
 /** Gói Free cho 1.000 đoạn/ngày với model embedding: chừa 100 phòng khi bộ đếm lệch với Google */
@@ -87,7 +87,7 @@ function parseJson(text: string): unknown {
 
 /**
  * Mọi lượt gọi AI đi qua đây (Mục 7.4): giữ lượt (của người dùng, trong ngân sách chung) → gọi model
- * chính, hết lượt (429) thì sang model dự phòng, lỗi tạm thời thì thử lại → kiểm tra kết quả bằng Zod
+ * chính, hết lượt (429) hoặc quá thời gian chờ thì sang model dự phòng, lỗi tạm thời thì thử lại → kiểm tra kết quả bằng Zod
  * → ghi ai_usage_logs. Thất bại thì trả lại lượt đã giữ. Không log nội dung gửi và nhận
  */
 @Injectable()
@@ -173,9 +173,9 @@ export class AiGateway {
         await this.log({
           ...usage,
           status: error ? AiCallStatus.FAILED : AiCallStatus.INVALID_OUTPUT,
-          errorCode: error && (error.status ? String(error.status) : 'TIMEOUT'),
+          errorCode: error?.code,
         });
-        const reason = error ? (error.status ?? 'quá thời gian chờ') : 'không có nội dung';
+        const reason = error?.code ?? 'không có nội dung';
         if (text) {
           this.logger.warn(`${model} ngắt giữa câu trả lời (${reason})`);
           return { status: 'incomplete', text, model };
@@ -215,7 +215,7 @@ export class AiGateway {
     // Không chỉ dựa vào thư viện dừng theo signal: tự ngừng chờ ngay khi bị hủy
     let onAbort = () => {};
     const aborted = new Promise<never>((_, reject) => {
-      onAbort = () => reject(new AiProviderError('Đã hủy hoặc quá thời gian chờ'));
+      onAbort = () => reject(new AiProviderError('Đã hủy hoặc quá thời gian chờ', undefined, true));
       signal.addEventListener('abort', onAbort, { once: true });
     });
     aborted.catch(() => {});
@@ -403,7 +403,7 @@ export class AiGateway {
             model,
             startedAt,
             status: AiCallStatus.FAILED,
-            errorCode: error.status ? String(error.status) : 'TIMEOUT',
+            errorCode: error.code,
           });
           // Model này hết lượt (theo phút hoặc theo ngày): sang model dự phòng
           if (error.status === 429) {
@@ -415,9 +415,9 @@ export class AiGateway {
             this.logger.error(`${model} từ chối yêu cầu (${error.status}): ${error.message}`);
             throw new AppException(ErrorCode.AI_UNAVAILABLE);
           }
-          this.logger.warn(
-            `${model} lỗi tạm thời (${error.status ?? 'quá thời gian chờ'}, lần ${attempt})`,
-          );
+          this.logger.warn(`${model} lỗi tạm thời (${error.code}, lần ${attempt})`);
+          // Đã chờ hết một lần gọi: sang model khác ngay, không bắt người dùng chờ thêm một lần nữa
+          if (error.timedOut) break;
         }
         if (attempt < MAX_TRIES_PER_MODEL) await sleep(retryDelay(attempt));
       }
@@ -451,11 +451,9 @@ export class AiGateway {
           ...usage,
           startedAt,
           status: AiCallStatus.FAILED,
-          errorCode: error.status ? String(error.status) : 'TIMEOUT',
+          errorCode: error.code,
         });
-        this.logger.warn(
-          `${model} không tạo được vector (${error.status ?? 'quá thời gian chờ'}, lần ${attempt})`,
-        );
+        this.logger.warn(`${model} không tạo được vector (${error.code}, lần ${attempt})`);
         // 429 (hết lượt) và 4xx khác: thử lại ngay cũng vậy
         if (error.status !== undefined && error.status < 500) break;
       }

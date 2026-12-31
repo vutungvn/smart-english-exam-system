@@ -9,6 +9,9 @@ export const adminAi: Record<string, string> = {
   'Máy chủ AI lỗi, quá tải (5xx)': 'AI server error or overload (5xx)',
   'Lỗi tạm thời, đã thử lại': 'Temporary error, retried',
   'Quá thời gian chờ': 'Timed out',
+  'Mất kết nối tới máy chủ AI': 'Connection to the AI server lost',
+  'Mạng chập chờn hoặc đứt giữa câu trả lời': 'Unstable network, or the answer was cut off midway',
+  'Giải thích lấy từ cache': 'Explanations from cache',
   'AI không trả lời kịp, đã thử lại': "The AI didn't respond in time, retried",
   'Kết quả sai cấu trúc': 'Malformed result',
   'AI trả lời không đúng mẫu nên bị bỏ, đã thử lại':

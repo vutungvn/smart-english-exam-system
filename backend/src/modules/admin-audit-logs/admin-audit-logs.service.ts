@@ -94,14 +94,13 @@ export class AdminAuditLogsService {
   /** Hành động, loại đối tượng đã có trong nhật ký, kèm nhãn tiếng Việt cho dropdown lọc */
   async filterOptions(): Promise<AuditLogFilterOptions> {
     const [actions, entities] = await this.prisma.$transaction([
-      this.prisma.auditLog.findMany({
-        distinct: ['action'],
-        select: { action: true },
+      // groupBy chạy trong DB; distinct của Prisma tải cả bảng nhật ký về rồi mới lọc trùng
+      this.prisma.auditLog.groupBy({
+        by: ['action'],
         orderBy: { action: 'asc' },
       }),
-      this.prisma.auditLog.findMany({
-        distinct: ['entity'],
-        select: { entity: true },
+      this.prisma.auditLog.groupBy({
+        by: ['entity'],
         orderBy: { entity: 'asc' },
       }),
     ]);

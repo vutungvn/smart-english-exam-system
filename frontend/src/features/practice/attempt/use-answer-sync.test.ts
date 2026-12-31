@@ -28,12 +28,17 @@ describe('useAnswerSync: lưu câu trả lời bị từ chối', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     localStorage.clear();
+    save.mockReset();
   });
   afterEach(() => vi.useRealTimers());
 
-  it('429 (gửi quá nhanh): giữ câu trả lời và tự gửi lại', async () => {
+  it.each([
+    [429, 'TOO_MANY_REQUESTS'],
+    [500, 'INTERNAL_SERVER_ERROR'],
+    [503, 'SERVICE_UNAVAILABLE'],
+  ])('%i (%s): giữ câu trả lời và tự gửi lại', async (status, code) => {
     save
-      .mockRejectedValueOnce(failure(429, 'TOO_MANY_REQUESTS'))
+      .mockRejectedValueOnce(failure(status, code))
       .mockResolvedValue({ data: { remainingSeconds: 60 } });
     const { result } = mount();
 

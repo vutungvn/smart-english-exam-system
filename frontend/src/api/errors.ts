@@ -13,9 +13,12 @@ export interface ApiError {
   fieldErrors: FieldErrorDto[]; // chỉ có khi code = VALIDATION_ERROR
 }
 
-/** Lỗi tạm thời: chưa tới được máy chủ hoặc gửi quá nhanh (429). Giữ dữ liệu lại và gửi lại sau */
+/**
+ * Lỗi tạm thời: chưa tới được máy chủ, gửi quá nhanh (429) hoặc máy chủ đang trục trặc (5xx).
+ * Dữ liệu gửi lên không sai nên giữ lại và gửi lại sau
+ */
 export function isTemporaryError({ status }: ApiError): boolean {
-  return status === null || status === 429;
+  return status === null || status === 429 || status >= 500;
 }
 
 function isErrorEnvelope(data: unknown): data is ErrorEnvelopeDto {

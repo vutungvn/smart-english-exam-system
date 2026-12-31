@@ -42518,6 +42518,32 @@
           "users"
         ]
       },
+      "AiExplanationCacheStats": {
+        "type": "object",
+        "properties": {
+          "hits": {
+            "type": "number",
+            "description": "Lượt xem lấy lời giải thích có sẵn, không gọi AI",
+            "example": 120
+          },
+          "misses": {
+            "type": "number",
+            "description": "Lượt xem phải gọi AI",
+            "example": 40
+          },
+          "hitRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "% lượt lấy từ cache, làm tròn 1 chữ số; null khi chưa có lượt nào",
+            "example": 75
+          }
+        },
+        "required": [
+          "hits",
+          "misses",
+          "hitRate"
+        ]
+      },
       "AiUsagePoint": {
         "type": "object",
         "properties": {
@@ -42600,16 +42626,17 @@
           "RATE_LIMITED",
           "SERVER_ERROR",
           "TIMEOUT",
+          "NETWORK",
           "INVALID_OUTPUT",
           "OTHER"
         ],
-        "description": "RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác"
+        "description": "RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · NETWORK: mất kết nối · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác"
       },
       "AiErrorCount": {
         "type": "object",
         "properties": {
           "type": {
-            "description": "RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác",
+            "description": "RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · NETWORK: mất kết nối · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác",
             "allOf": [
               {
                 "$ref": "#/components/schemas/AiErrorType"
@@ -42649,6 +42676,14 @@
           "summary": {
             "$ref": "#/components/schemas/AiUsageSummary"
           },
+          "explanationCache": {
+            "description": "Giải thích đáp án: lời giải thích đã có thì dùng lại cho mọi học viên",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiExplanationCacheStats"
+              }
+            ]
+          },
           "points": {
             "description": "Tăng dần, đủ mọi mốc trong kỳ",
             "type": "array",
@@ -42677,6 +42712,7 @@
           "generatedAt",
           "simulated",
           "summary",
+          "explanationCache",
           "points",
           "models",
           "errors"

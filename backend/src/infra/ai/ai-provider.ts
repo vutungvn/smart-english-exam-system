@@ -6,13 +6,23 @@ import type {
   AiStreamChunk,
 } from './ai.types.js';
 
-/** Lỗi khi gọi model; status là mã HTTP Google trả về, không có khi quá thời gian chờ hoặc mất mạng */
+/**
+ * Lỗi khi gọi model. status là mã HTTP Google trả về; không có status thì là quá thời gian chờ
+ * (timedOut) hoặc đứt kết nối
+ */
 export class AiProviderError extends Error {
   constructor(
     message: string,
     readonly status?: number,
+    readonly timedOut = false,
   ) {
     super(message);
+  }
+
+  /** Mã ghi vào ai_usage_logs */
+  get code(): string {
+    if (this.status) return String(this.status);
+    return this.timedOut ? 'TIMEOUT' : 'NETWORK';
   }
 }
 

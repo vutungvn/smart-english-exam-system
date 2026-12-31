@@ -10,6 +10,7 @@ describe('errorTypeOf', () => {
     [FAILED, '503', 'SERVER_ERROR'],
     [FAILED, '500', 'SERVER_ERROR'],
     [FAILED, 'TIMEOUT', 'TIMEOUT'],
+    [FAILED, 'NETWORK', 'NETWORK'],
     [INVALID_OUTPUT, null, 'INVALID_OUTPUT'],
     [FAILED, '400', 'OTHER'],
     [FAILED, null, 'OTHER'],
@@ -32,6 +33,7 @@ describe('countErrors', () => {
       { type: 'RATE_LIMITED', count: 3 },
       { type: 'SERVER_ERROR', count: 3 },
       { type: 'TIMEOUT', count: 0 },
+      { type: 'NETWORK', count: 0 },
       { type: 'INVALID_OUTPUT', count: 4 },
       { type: 'OTHER', count: 0 },
     ]);

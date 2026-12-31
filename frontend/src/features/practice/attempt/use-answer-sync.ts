@@ -150,7 +150,7 @@ export function useAnswerSync({ attemptId, serverAnswers, onRemaining, onClosed 
     } catch (cause) {
       const error = toApiError(cause);
       if (isTemporaryError(error)) {
-        // Mất mạng, server không trả lời hoặc gửi quá nhanh: giữ hàng đợi, thử lại sau
+        // Mất mạng, server trục trặc hoặc gửi quá nhanh: giữ hàng đợi, thử lại sau
         setStatus({ state: 'offline', pending: pendingCount() });
         return false;
       }

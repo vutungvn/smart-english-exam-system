@@ -6,6 +6,7 @@ export const AI_ERROR_TYPES = [
   'RATE_LIMITED',
   'SERVER_ERROR',
   'TIMEOUT',
+  'NETWORK',
   'INVALID_OUTPUT',
   'OTHER',
 ] as const;
@@ -13,6 +14,7 @@ export const AI_ERROR_TYPES = [
  * - RATE_LIMITED: Google báo hết lượt (429), AiGateway chuyển sang model dự phòng
  * - SERVER_ERROR: máy chủ AI lỗi hoặc quá tải (5xx)
  * - TIMEOUT: quá thời gian chờ
+ * - NETWORK: mất kết nối tới Google, hoặc đứt giữa câu trả lời của trợ giảng
  * - INVALID_OUTPUT: model trả kết quả sai cấu trúc
  * - OTHER: lỗi khác (key sai, yêu cầu bị từ chối…)
  */
@@ -22,7 +24,7 @@ export type AiErrorType = (typeof AI_ERROR_TYPES)[number];
 export function errorTypeOf(status: AiCallStatus, errorCode: string | null): AiErrorType {
   if (status === AiCallStatus.INVALID_OUTPUT) return 'INVALID_OUTPUT';
   if (errorCode === '429') return 'RATE_LIMITED';
-  if (errorCode === 'TIMEOUT') return 'TIMEOUT';
+  if (errorCode === 'TIMEOUT' || errorCode === 'NETWORK') return errorCode;
   if (errorCode && /^5\d\d$/.test(errorCode)) return 'SERVER_ERROR';
   return 'OTHER';
 }

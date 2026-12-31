@@ -1,6 +1,7 @@
 import { Global, Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../config/env.schema.js';
+import { AiCacheStatsService } from './ai-cache-stats.service.js';
 import { AiGateway } from './ai-gateway.service.js';
 import { AiProvider } from './ai-provider.js';
 import { AiQuotaService } from './ai-quota.service.js';
@@ -31,9 +32,10 @@ import { GeminiProvider } from './gemini.provider.js';
       },
     },
     AiQuotaService,
+    AiCacheStatsService,
     AiGateway,
     AnonymizerService,
   ],
-  exports: [AiGateway, AnonymizerService],
+  exports: [AiGateway, AiCacheStatsService, AnonymizerService],
 })
 export class AiModule {}

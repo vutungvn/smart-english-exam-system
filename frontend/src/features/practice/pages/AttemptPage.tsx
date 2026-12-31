@@ -54,6 +54,8 @@ import { currentLocale } from '@/i18n/format';
 const WARNING_SECONDS = 5 * 60;
 /** Mở Part được vài giây (audio của Part đó đã tải xong phần lớn) mới tải trước Part kế tiếp */
 const PRELOAD_DELAY_MS = 5000;
+/** Chờ trước khi gửi lại câu trả lời chưa lưu được lúc nộp bài */
+const SUBMIT_RETRY_MS = 2000;
 
 export function AttemptPage() {
   const { t } = useTranslation();
@@ -175,8 +177,14 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
     if (submitStarted.current) return;
     submitStarted.current = true;
     setActionError(undefined);
-    // Gửi nốt câu trả lời, bài nói còn trong hàng đợi trước khi nộp (lỗi mạng thì vẫn nộp phần đã lưu)
-    await Promise.all([flush(), recordings.flush()]);
+    // Gửi nốt câu trả lời, bài nói còn trong hàng đợi trước khi nộp. Máy chủ trục trặc thoáng qua thì
+    // chờ rồi gửi lại một lần; vẫn không được thì nộp phần đã lưu
+    const flushAll = async () =>
+      (await Promise.all([flush(), recordings.flush()])).every((sent) => sent);
+    if (!(await flushAll()) && navigator.onLine) {
+      await new Promise((resolve) => setTimeout(resolve, SUBMIT_RETRY_MS));
+      await flushAll();
+    }
     try {
       await submitAttempt(attempt.id).unwrap();
     } catch (cause) {

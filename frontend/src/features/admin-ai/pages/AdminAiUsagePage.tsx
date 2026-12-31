@@ -149,7 +149,7 @@ function PeriodStats({
       aria-busy={fetching}
       className={cn('space-y-6 transition-opacity', fetching && 'opacity-60')}
     >
-      <AiUsageStatCards summary={stats.summary} />
+      <AiUsageStatCards summary={stats.summary} explanationCache={stats.explanationCache} />
       <AiUsageChartCard points={stats.points} by={by} onByChange={onByChange} fetching={fetching} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <AiModelsCard models={stats.models} calls={stats.summary.calls} />

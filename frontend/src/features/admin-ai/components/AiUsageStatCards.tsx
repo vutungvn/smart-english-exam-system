@@ -1,12 +1,17 @@
 import { Activity, CircleCheck, Coins, Timer } from 'lucide-react';
-import type { AiUsageSummary } from '@/api/generated';
+import type { AiExplanationCacheStats, AiUsageSummary } from '@/api/generated';
 import { formatNumber, formatPercent } from '@/features/admin/dashboard-meta';
 import { StatCard, StatCardSkeleton, StatRow } from '@/features/admin/components/StatCard';
 import { formatLatency, formatTokens } from '../ai-meta';
 import { useTranslation } from '@/i18n';
 
+interface Props {
+  summary: AiUsageSummary;
+  explanationCache: AiExplanationCacheStats;
+}
+
 /** Bốn thẻ chỉ số của kỳ: lượt gọi, tỉ lệ thành công, token, độ trễ */
-export function AiUsageStatCards({ summary }: { summary: AiUsageSummary }) {
+export function AiUsageStatCards({ summary, explanationCache }: Props) {
   const { t } = useTranslation();
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -18,6 +23,10 @@ export function AiUsageStatCards({ summary }: { summary: AiUsageSummary }) {
         caption={t('Kể cả lần thử lại, model dự phòng')}
       >
         <StatRow label={t('Học viên đã dùng AI')} value={formatNumber(summary.users)} />
+        <StatRow
+          label={t('Giải thích lấy từ cache')}
+          value={formatPercent(explanationCache.hitRate)}
+        />
       </StatCard>
 
       <StatCard

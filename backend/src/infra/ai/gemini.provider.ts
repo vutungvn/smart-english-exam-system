@@ -18,7 +18,10 @@ const STREAM_TIMEOUT_MS = 95_000;
 
 function toProviderError(error: unknown): AiProviderError {
   if (error instanceof ApiError) return new AiProviderError(error.message, error.status);
-  return new AiProviderError(error instanceof Error ? error.message : 'Lỗi không xác định');
+  if (!(error instanceof Error)) return new AiProviderError('Lỗi không xác định');
+  // SDK hết giờ chờ thì hủy yêu cầu nên fetch ném AbortError; lỗi khác là đứt kết nối
+  const timedOut = error.name === 'AbortError' || error.name === 'TimeoutError';
+  return new AiProviderError(error.message, undefined, timedOut);
 }
 
 /** Gọi Gemini qua @google/genai, trả JSON theo responseJsonSchema (structured output) */

@@ -30,7 +30,11 @@
     "user:create": "tsx prisma/seed/create-user.ts",
     "openapi:export": "nest build && node dist/openapi-export.js",
     "knowledge:eval": "nest build && node dist/knowledge-eval.js",
-    "chat:eval": "nest build && node dist/chat-eval.js"
+    "chat:eval": "nest build && node dist/chat-eval.js",
+    "perf:setup": "tsx perf/setup.ts",
+    "perf:serve": "nest build && tsx perf/serve.ts",
+    "perf:measure": "tsx perf/measure.ts",
+    "perf:k6": "k6 run perf/exam.k6.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1149.0",
@@ -77,6 +81,7 @@
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.0",
     "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^7.0.0",
     "@types/yauzl": "^3.4.0",
     "@types/yazl": "^3.3.1",
@@ -85,6 +90,7 @@
     "eslint": "^10.11.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.12.0",
+    "pg": "^8.23.1",
     "prettier": "^3.9.9",
     "socket.io-client": "^4.8.4",
     "source-map-support": "^0.5.21",

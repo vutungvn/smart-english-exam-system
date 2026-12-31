@@ -3,8 +3,10 @@ import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { RoleCode } from '../src/common/constants/roles.js';
 import { AiCallStatus, AiFeature } from '../src/generated/prisma/enums.js';
+import { AiCacheStatsService } from '../src/infra/ai/ai-cache-stats.service.js';
 import { AiGateway } from '../src/infra/ai/ai-gateway.service.js';
 import type { PrismaService } from '../src/infra/prisma/prisma.service.js';
+import { RedisService } from '../src/infra/redis/redis.service.js';
 import { SETTING_DEFAULTS } from '../src/infra/settings/settings.schema.js';
 import type { AiTodayStats, AiUsageStats } from '../src/modules/admin-ai/admin-ai.types.js';
 import type { AdminSettings } from '../src/modules/settings/settings.types.js';
@@ -130,6 +132,14 @@ describe('Thống kê AI /admin/ai (e2e)', () => {
   });
 
   it('tổng hợp theo kỳ: chỉ số, mốc theo ngày giờ Việt Nam, model, loại lỗi', async () => {
+    const cache = app.get(AiCacheStatsService);
+    await app.get(RedisService).del('ai:explanation-cache');
+    // 17:30 UTC ngày 12/01 đã là ngày 13/01 giờ VN: ngoài kỳ
+    await cache.record('hits', new Date('2026-01-12T17:30:00Z'));
+    await cache.record('hits', new Date('2026-01-12T16:30:00Z'));
+    await cache.record('hits', new Date('2026-01-10T03:00:00Z'));
+    await cache.record('misses', new Date('2026-01-10T03:00:00Z'));
+
     const res = await admin.get('/admin/ai/usage?from=2026-01-10&to=2026-01-12');
     expect(res.status).toBe(200);
     const stats = data<AiUsageStats>(res);
@@ -152,6 +162,7 @@ describe('Thống kê AI /admin/ai (e2e)', () => {
       p95LatencyMs: 2900,
       users: 2,
     });
+    expect(stats.explanationCache).toEqual({ hits: 2, misses: 1, hitRate: 66.7 });
     expect(stats.points).toEqual([
       { bucket: '2026-01-10', explanation: 1, swGrading: 0, analysis: 0, chat: 0, embedding: 0 },
       { bucket: '2026-01-11', explanation: 0, swGrading: 3, analysis: 0, chat: 0, embedding: 0 },
@@ -165,6 +176,7 @@ describe('Thống kê AI /admin/ai (e2e)', () => {
       { type: 'RATE_LIMITED', count: 1 },
       { type: 'SERVER_ERROR', count: 0 },
       { type: 'TIMEOUT', count: 1 },
+      { type: 'NETWORK', count: 0 },
       { type: 'INVALID_OUTPUT', count: 1 },
       { type: 'OTHER', count: 0 },
     ]);

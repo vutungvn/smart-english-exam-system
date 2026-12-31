@@ -46,10 +46,12 @@ describe('toApiError', () => {
 });
 
 describe('isTemporaryError', () => {
-  it('mất mạng và gửi quá nhanh (429) thì gửi lại được, lỗi dữ liệu thì không', () => {
+  it('mất mạng, gửi quá nhanh (429) và lỗi máy chủ (5xx) thì gửi lại được, lỗi dữ liệu thì không', () => {
     const temporary = (error: unknown) => isTemporaryError(toApiError(error));
     expect(temporary({ status: 'FETCH_ERROR', error: 'Failed to fetch' })).toBe(true);
     expect(temporary(envelope(429, 'TOO_MANY_REQUESTS', 'Bạn thao tác quá nhanh'))).toBe(true);
+    expect(temporary(envelope(500, 'INTERNAL_SERVER_ERROR', 'Lỗi hệ thống'))).toBe(true);
+    expect(temporary(envelope(503, 'SERVICE_UNAVAILABLE', 'Dịch vụ tạm gián đoạn'))).toBe(true);
     expect(temporary(envelope(400, 'VALIDATION_ERROR', 'Dữ liệu không hợp lệ', []))).toBe(false);
     expect(temporary(envelope(409, 'ATTEMPT_EXPIRED', 'Đã hết giờ'))).toBe(false);
   });

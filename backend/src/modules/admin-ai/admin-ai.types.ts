@@ -54,6 +54,22 @@ export class AiUsageSummary {
   users: number;
 }
 
+export class AiExplanationCacheStats {
+  @ApiProperty({ description: 'Lượt xem lấy lời giải thích có sẵn, không gọi AI', example: 120 })
+  hits: number;
+
+  @ApiProperty({ description: 'Lượt xem phải gọi AI', example: 40 })
+  misses: number;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: '% lượt lấy từ cache, làm tròn 1 chữ số; null khi chưa có lượt nào',
+    example: 75,
+  })
+  hitRate: number | null;
+}
+
 export class AiUsagePoint {
   @ApiProperty({ format: 'date', description: 'Ngày đầu mốc (giờ Việt Nam)' })
   bucket: string;
@@ -100,7 +116,7 @@ export class AiErrorCount {
     enumName: 'AiErrorType',
     description:
       'RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · ' +
-      'TIMEOUT: quá thời gian chờ · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác',
+      'TIMEOUT: quá thời gian chờ · NETWORK: mất kết nối · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác',
   })
   type: AiErrorType;
 
@@ -124,6 +140,12 @@ export class AiUsageStats {
 
   @ApiProperty({ type: AiUsageSummary })
   summary: AiUsageSummary;
+
+  @ApiProperty({
+    type: AiExplanationCacheStats,
+    description: 'Giải thích đáp án: lời giải thích đã có thì dùng lại cho mọi học viên',
+  })
+  explanationCache: AiExplanationCacheStats;
 
   @ApiProperty({ type: [AiUsagePoint], description: 'Tăng dần, đủ mọi mốc trong kỳ' })
   points: AiUsagePoint[];

@@ -5274,6 +5274,14 @@ export type AiUsageSummary = {
   /** Số học viên đã dùng AI trong kỳ */
   users: number;
 };
+export type AiExplanationCacheStats = {
+  /** Lượt xem lấy lời giải thích có sẵn, không gọi AI */
+  hits: number;
+  /** Lượt xem phải gọi AI */
+  misses: number;
+  /** % lượt lấy từ cache, làm tròn 1 chữ số; null khi chưa có lượt nào */
+  hitRate: number | null;
+};
 export type AiUsagePoint = {
   /** Ngày đầu mốc (giờ Việt Nam) */
   bucket: string;
@@ -5296,9 +5304,10 @@ export type AiModelUsage = {
   calls: number;
   success: number;
 };
-export type AiErrorType = 'RATE_LIMITED' | 'SERVER_ERROR' | 'TIMEOUT' | 'INVALID_OUTPUT' | 'OTHER';
+export type AiErrorType =
+  'RATE_LIMITED' | 'SERVER_ERROR' | 'TIMEOUT' | 'NETWORK' | 'INVALID_OUTPUT' | 'OTHER';
 export type AiErrorCount = {
-  /** RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác */
+  /** RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · NETWORK: mất kết nối · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác */
   type: AiErrorType;
   count: number;
 };
@@ -5309,6 +5318,8 @@ export type AiUsageStats = {
   /** true: chưa có GEMINI_API_KEY, kết quả AI là dữ liệu giả lập */
   simulated: boolean;
   summary: AiUsageSummary;
+  /** Giải thích đáp án: lời giải thích đã có thì dùng lại cho mọi học viên */
+  explanationCache: AiExplanationCacheStats;
   /** Tăng dần, đủ mọi mốc trong kỳ */
   points: AiUsagePoint[];
   /** Nhiều lượt nhất đứng trước */
