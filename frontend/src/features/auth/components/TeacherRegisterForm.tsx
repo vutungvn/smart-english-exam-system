@@ -13,6 +13,7 @@ import { CREDENTIAL_LIMITS } from '../credential-files';
 import { ACCOUNT_FIELDS, teacherRegisterSchema, type TeacherRegisterValues } from '../schemas';
 import { CredentialFilesInput } from './CredentialFilesInput';
 import { AccountFields, TermsField } from './RegisterFields';
+import { useTranslation } from '@/i18n';
 
 const TEACHER_FIELDS = [
   ...ACCOUNT_FIELDS,
@@ -22,6 +23,7 @@ const TEACHER_FIELDS = [
 ] as const;
 
 export function TeacherRegisterForm() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [registerTeacher] = useRegisterTeacherMutation();
   const form = useForm({
@@ -65,7 +67,9 @@ export function TeacherRegisterForm() {
       if (apiError.code === 'PAYLOAD_TOO_LARGE') {
         setError('credentials', {
           type: 'server',
-          message: `Mỗi tệp minh chứng tối đa ${CREDENTIAL_LIMITS.maxBytes / 1024 / 1024} MB`,
+          message: t('Mỗi tệp minh chứng tối đa {{maxBytes}} MB', {
+            maxBytes: CREDENTIAL_LIMITS.maxBytes / 1024 / 1024,
+          }),
         });
         return;
       }
@@ -81,7 +85,7 @@ export function TeacherRegisterForm() {
 
         <FormField
           id="organization"
-          label="Đơn vị công tác"
+          label={t('Đơn vị công tác')}
           required
           error={errors.organization?.message}
         >
@@ -90,7 +94,7 @@ export function TeacherRegisterForm() {
             required
             icon={<Building2 />}
             autoComplete="organization"
-            placeholder="Trung tâm Anh ngữ ABC"
+            placeholder={t('Trung tâm Anh ngữ ABC')}
             className="not-tall:h-10"
             aria-invalid={!!errors.organization}
             {...register('organization')}
@@ -99,7 +103,7 @@ export function TeacherRegisterForm() {
 
         <FormField
           id="specialization"
-          label="Chuyên môn giảng dạy"
+          label={t('Chuyên môn giảng dạy')}
           required
           error={errors.specialization?.message}
         >
@@ -116,7 +120,7 @@ export function TeacherRegisterForm() {
 
         <FormField
           id="credentials"
-          label="Minh chứng năng lực, chứng chỉ (không bắt buộc)"
+          label={t('Minh chứng năng lực, chứng chỉ (không bắt buộc)')}
           error={errors.credentials?.message}
         >
           <Controller
@@ -146,7 +150,7 @@ export function TeacherRegisterForm() {
         )}
 
         <SubmitButton loading={isSubmitting} className="mt-1">
-          Gửi hồ sơ đăng ký
+          {t('Gửi hồ sơ đăng ký')}
           <ArrowRight className="transition-transform group-hover/button:translate-x-1" />
         </SubmitButton>
       </form>

@@ -7,6 +7,7 @@ import { formatDateTime } from '@/features/profile/format';
 import { cn } from '@/lib/utils';
 import { applicationPath } from '../labels';
 import { ApplicationStatusBadge } from './ApplicationStatusBadge';
+import { useTranslation } from '@/i18n';
 
 interface ApplicationTableProps {
   applications: AdminTeacherApplicationListItem[];
@@ -16,18 +17,20 @@ interface ApplicationTableProps {
 }
 
 function Files({ count }: { count: number }) {
+  const { t } = useTranslation();
   return count > 0 ? (
     <span className="inline-flex items-center gap-1 text-muted-foreground">
       <Paperclip className="size-3.5" />
-      {count} tệp
+      {t('{{total}} tệp', { total: count })}
     </span>
   ) : (
-    <span className="text-subtle italic">Không có</span>
+    <span className="text-subtle italic">{t('Không có')}</span>
   );
 }
 
 /** Màn từ md: bảng; màn hẹp hơn: danh sách thẻ. Bấm một hồ sơ để mở trang duyệt */
 export function ApplicationTable({ applications, queue, fetching }: ApplicationTableProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const reviewed = queue === 'REVIEWED';
 
@@ -38,22 +41,22 @@ export function ApplicationTable({ applications, queue, fetching }: ApplicationT
           <thead>
             <tr className="border-b border-border bg-surface-low text-xs font-semibold whitespace-nowrap text-muted-foreground">
               <th scope="col" className="py-3 pr-4 pl-5">
-                Giáo viên
+                {t('Giáo viên')}
               </th>
               <th scope="col" className="px-4 py-3">
-                Đơn vị · Chuyên môn
+                {t('Đơn vị · Chuyên môn')}
               </th>
               <th scope="col" className="px-4 py-3">
-                Minh chứng
+                {t('Minh chứng')}
               </th>
               <th scope="col" className="px-4 py-3">
-                {reviewed ? 'Kết quả' : 'Tài khoản'}
+                {reviewed ? t('Kết quả') : t('Tài khoản')}
               </th>
               <th scope="col" className="px-4 py-3">
-                {reviewed ? 'Ngày xét' : 'Ngày gửi'}
+                {reviewed ? t('Ngày xét') : t('Ngày gửi')}
               </th>
               <th scope="col" className="w-12 py-3 pr-5 pl-2">
-                <span className="sr-only">Mở</span>
+                <span className="sr-only">{t('Mở')}</span>
               </th>
             </tr>
           </thead>
@@ -150,8 +153,12 @@ export function ApplicationTable({ applications, queue, fetching }: ApplicationT
               </div>
               <p className="mt-2 text-xs text-muted-foreground tabular-nums">
                 {reviewed && application.reviewedAt
-                  ? `Xét lúc ${formatDateTime(application.reviewedAt)}`
-                  : `Gửi lúc ${formatDateTime(application.submittedAt)}`}
+                  ? t('Xét lúc {{reviewedAt}}', {
+                      reviewedAt: formatDateTime(application.reviewedAt),
+                    })
+                  : t('Gửi lúc {{submittedAt}}', {
+                      submittedAt: formatDateTime(application.submittedAt),
+                    })}
               </p>
             </div>
             <ChevronRight className="mt-3 size-4 shrink-0 text-subtle" />

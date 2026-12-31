@@ -53,6 +53,7 @@ import {
   type PartRule,
 } from '../toeic';
 import type { QuestionBankLocationState } from './QuestionBankPage';
+import { useTranslation } from '@/i18n';
 
 // Lỗi VALIDATION_ERROR của server gắn được vào các ô này
 const SERVER_FIELDS: Path<QuestionFormValues>[] = [
@@ -99,6 +100,7 @@ function CreateQuestion() {
 }
 
 function EditQuestion({ id }: { id: string }) {
+  const { t } = useTranslation();
   const { data, error, isLoading, refetch } = useGetQuestionQuery(id);
   const location = useLocation();
   const navigate = useNavigate();
@@ -120,11 +122,11 @@ function EditQuestion({ id }: { id: string }) {
         {apiError.code === 'QUESTION_NOT_FOUND' || apiError.code === 'VALIDATION_ERROR' ? (
           <EmptyState
             icon={FileQuestion}
-            title="Không tìm thấy câu hỏi"
-            description="Câu hỏi không tồn tại hoặc đã bị xóa."
+            title={t('Không tìm thấy câu hỏi')}
+            description={t('Câu hỏi không tồn tại hoặc đã bị xóa.')}
           >
             <ButtonLink to={QUESTION_LIST_PATH} className="h-11 w-auto px-5">
-              Về ngân hàng câu hỏi
+              {t('Về ngân hàng câu hỏi')}
             </ButtonLink>
           </EmptyState>
         ) : (
@@ -142,7 +144,10 @@ function EditQuestion({ id }: { id: string }) {
       refresh={() => void refetch()}
       notice={
         mediaError &&
-        `Đã tạo câu hỏi nhưng chưa tải được tệp (${mediaError}). Hãy tải lại ở mục "Âm thanh & hình ảnh".`
+        t(
+          'Đã tạo câu hỏi nhưng chưa tải được tệp ({{mediaError}}). Hãy tải lại ở mục "Âm thanh & hình ảnh".',
+          { mediaError },
+        )
       }
       onDismissNotice={() => setMediaError(undefined)}
     />
@@ -173,6 +178,7 @@ function QuestionEditor({
   notice,
   onDismissNotice,
 }: QuestionEditorProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const user = useAppSelector(selectCurrentUser);
   const [createQuestion] = useCreateQuestionMutation();
@@ -238,9 +244,9 @@ function QuestionEditor({
       type: apiError.code,
       message:
         apiError.code === 'FORBIDDEN'
-          ? 'Bạn chỉ sửa được câu hỏi do mình tạo'
+          ? t('Bạn chỉ sửa được câu hỏi do mình tạo')
           : apiError.code === 'QUESTION_NOT_FOUND'
-            ? 'Câu hỏi đã bị xóa, không lưu được'
+            ? t('Câu hỏi đã bị xóa, không lưu được')
             : apiError.message,
     });
   };
@@ -254,7 +260,9 @@ function QuestionEditor({
       try {
         await uploadMedia({ id, kind, body: { file: item.file } }).unwrap();
       } catch (err) {
-        failures.push(`${kind === 'audio' ? 'âm thanh' : 'hình ảnh'}: ${describeMediaError(err)}`);
+        failures.push(
+          `${kind === 'audio' ? t('âm thanh') : t('hình ảnh')}: ${describeMediaError(err)}`,
+        );
       }
     }
     return failures;
@@ -266,7 +274,7 @@ function QuestionEditor({
     if (getValues('updatedAt') === previousUpdatedAt) {
       resetField('updatedAt', { defaultValue: saved.updatedAt });
     }
-    setSavedMessage('Đã lưu tệp');
+    setSavedMessage(t('Đã lưu tệp'));
     markSaved();
   };
 
@@ -282,7 +290,7 @@ function QuestionEditor({
           updateQuestionDto: { ...payload, updatedAt: values.updatedAt ?? question.updatedAt },
         }).unwrap();
         reset(toFormValues(data)); // bản vừa lưu thành mốc mới, nút Lưu tắt lại
-        setSavedMessage('Đã lưu thay đổi');
+        setSavedMessage(t('Đã lưu thay đổi'));
         markSaved();
         return;
       }
@@ -296,7 +304,7 @@ function QuestionEditor({
         return void navigate(questionPath(created.id), { state });
       }
       if (!createAnother) {
-        const state: QuestionBankLocationState = { flash: 'Đã tạo câu hỏi mới' };
+        const state: QuestionBankLocationState = { flash: t('Đã tạo câu hỏi mới') };
         return void navigate(returnPath, { state });
       }
       // Soạn tiếp câu cùng loại: giữ phân loại, nhóm; xóa nội dung
@@ -311,7 +319,7 @@ function QuestionEditor({
         // Để trống: GroupFields điền vị trí trống đầu tiên khi nhóm tải lại (đã thêm câu vừa tạo)
         orderInGroup: '',
       });
-      setSavedMessage('Đã tạo câu hỏi, mời soạn câu tiếp theo');
+      setSavedMessage(t('Đã tạo câu hỏi, mời soạn câu tiếp theo'));
       markSaved();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
@@ -330,7 +338,7 @@ function QuestionEditor({
     }
   };
 
-  const title = readOnly ? 'Chi tiết câu hỏi' : editing ? 'Sửa câu hỏi' : 'Tạo câu hỏi';
+  const title = readOnly ? t('Chi tiết câu hỏi') : editing ? t('Sửa câu hỏi') : t('Tạo câu hỏi');
 
   return (
     <FormProvider {...form}>
@@ -345,15 +353,20 @@ function QuestionEditor({
         <input type="hidden" {...register('updatedAt')} />
         <PageHeader
           breadcrumbs={[
-            { label: 'Ngân hàng câu hỏi', to: QUESTION_LIST_PATH },
-            ...(returnPath !== QUESTION_LIST_PATH ? [{ label: 'Nhóm câu', to: returnPath }] : []),
+            { label: t('Ngân hàng câu hỏi'), to: QUESTION_LIST_PATH },
+            ...(returnPath !== QUESTION_LIST_PATH
+              ? [{ label: t('Nhóm câu'), to: returnPath }]
+              : []),
             { label: title },
           ]}
           title={title}
           description={
             question
-              ? `${question.author.id === user?.id ? 'Bạn' : question.author.fullName} tạo · Cập nhật ${formatDateTime(question.updatedAt)}`
-              : 'Chọn kỹ năng và Part trước, form sẽ đổi theo đúng dạng câu TOEIC.'
+              ? t('{{value}} tạo · Cập nhật {{updatedAt}}', {
+                  value: question.author.id === user?.id ? t('Bạn') : question.author.fullName,
+                  updatedAt: formatDateTime(question.updatedAt),
+                })
+              : t('Chọn kỹ năng và Part trước, form sẽ đổi theo đúng dạng câu TOEIC.')
           }
           actions={
             editing &&
@@ -365,7 +378,7 @@ function QuestionEditor({
                 onClick={() => setDeleting(true)}
               >
                 <Trash2 />
-                Xóa câu hỏi
+                {t('Xóa câu hỏi')}
               </Button>
             )
           }
@@ -374,8 +387,10 @@ function QuestionEditor({
         {readOnly && (
           <p className="flex items-start gap-2.5 rounded-2xl border border-primary/20 bg-accent px-4 py-3 text-sm text-foreground">
             <Eye className="mt-0.5 size-4 shrink-0 text-primary" />
-            Câu hỏi của {question.author.fullName}. Bạn xem và dùng được khi tạo đề, nhưng chỉ tác
-            giả mới sửa hoặc xóa được.
+            {t(
+              'Câu hỏi của {{fullName}}. Bạn xem và dùng được khi tạo đề, nhưng chỉ tác giả mới sửa hoặc xóa được.',
+              { fullName: question.author.fullName },
+            )}
           </p>
         )}
 
@@ -390,18 +405,19 @@ function QuestionEditor({
           >
             <TriangleAlert className="size-5 shrink-0 text-on-warning-soft" />
             <p className="min-w-0 flex-1">
-              Câu hỏi vừa được cập nhật ở nơi khác (tab hoặc thiết bị khác). Tải bản mới nhất rồi
-              sửa lại; thay đổi chưa lưu ở đây sẽ mất.
+              {t(
+                'Câu hỏi vừa được cập nhật ở nơi khác (tab hoặc thiết bị khác). Tải bản mới nhất rồi sửa lại; thay đổi chưa lưu ở đây sẽ mất.',
+              )}
             </p>
             <Button
               type="button"
               variant="outline"
-              className="h-9 rounded-xl bg-white px-3"
+              className="h-9 rounded-xl bg-card px-3"
               disabled={reloading}
               onClick={() => void reloadLatest()}
             >
               <RotateCw className={reloading ? 'animate-spin' : undefined} />
-              Tải bản mới nhất
+              {t('Tải bản mới nhất')}
             </Button>
           </div>
         )}
@@ -410,21 +426,27 @@ function QuestionEditor({
           <fieldset disabled={readOnly || isSubmitting} className="min-w-0 space-y-6">
             <FormSection
               step={1}
-              title="Phân loại"
-              description="Kỹ năng, Part quyết định dạng câu và các trường cần nhập."
+              title={t('Phân loại')}
+              description={t('Kỹ năng, Part quyết định dạng câu và các trường cần nhập.')}
             >
               <ClassificationFields locked={locked} />
             </FormSection>
 
-            <FormSection step={2} title="Nội dung & đáp án">
+            <FormSection step={2} title={t('Nội dung & đáp án')}>
               <AnswerFields rule={rule} locked={locked} />
             </FormSection>
 
             {rule?.group === 'required' && (
               <FormSection
                 step={3}
-                title="Nhóm câu"
-                description={`Part ${rule.part} gồm nhiều câu dùng chung ${rule.groupContent === 'transcript' ? 'một đoạn hội thoại/bài nói' : 'một đoạn văn'}.`}
+                title={t('Nhóm câu')}
+                description={t('Part {{part}} gồm nhiều câu dùng chung {{value}}.', {
+                  part: rule.part,
+                  value:
+                    rule.groupContent === 'transcript'
+                      ? t('một đoạn hội thoại/bài nói')
+                      : t('một đoạn văn'),
+                })}
               >
                 <LockedArea locked={locked}>
                   <GroupFields rule={rule} editing={editing} questionId={question?.id} />
@@ -434,14 +456,17 @@ function QuestionEditor({
 
             <FormSection
               step={rule?.group === 'required' ? 4 : 3}
-              title="Giải thích"
-              description="Không bắt buộc."
+              title={t('Giải thích')}
+              description={t('Không bắt buộc.')}
             >
               <ExplanationField rule={rule} />
             </FormSection>
 
             {rule && (
-              <FormSection step={rule.group === 'required' ? 5 : 4} title="Âm thanh & hình ảnh">
+              <FormSection
+                step={rule.group === 'required' ? 5 : 4}
+                title={t('Âm thanh & hình ảnh')}
+              >
                 <MediaFields
                   rule={rule}
                   question={question}
@@ -463,19 +488,19 @@ function QuestionEditor({
         {formError && <FormAlert message={formError} onClose={() => clearErrors('root.server')} />}
 
         {/* Thanh lưu dính đáy màn hình: form dài vẫn thấy nút Lưu */}
-        <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-3xl bg-white/95 px-4 py-3 shadow-lg shadow-navy/10 backdrop-blur">
+        <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-3xl bg-card/95 px-4 py-3 shadow-lg shadow-navy/10 backdrop-blur">
           {readOnly ? (
             <>
-              <p className="mr-auto text-sm text-muted-foreground">Chế độ chỉ xem</p>
+              <p className="mr-auto text-sm text-muted-foreground">{t('Chế độ chỉ xem')}</p>
               <ButtonLink to={returnPath} variant="secondary" className="h-11 w-auto px-4">
-                Về danh sách
+                {t('Về danh sách')}
               </ButtonLink>
             </>
           ) : (
             <>
               <div className="flex items-center gap-2">
                 <label htmlFor="status" className="text-sm font-medium text-foreground">
-                  Trạng thái
+                  {t('Trạng thái')}
                 </label>
                 <NativeSelect
                   id="status"
@@ -488,7 +513,7 @@ function QuestionEditor({
                     : (['DRAFT', 'ACTIVE'] as const)
                   ).map((status) => (
                     <option key={status} value={status}>
-                      {STATUS_META[status].label}
+                      {t(STATUS_META[status].label)}
                     </option>
                   ))}
                 </NativeSelect>
@@ -500,7 +525,7 @@ function QuestionEditor({
                   to={returnPath}
                   className="hidden h-11 items-center rounded-xl px-4 text-sm font-semibold text-muted-foreground hover:bg-accent sm:flex"
                 >
-                  {isDirty ? 'Hủy' : 'Đóng'}
+                  {isDirty ? t('Hủy') : t('Đóng')}
                 </Link>
                 {!editing && (
                   <Button
@@ -510,7 +535,7 @@ function QuestionEditor({
                     disabled={isSubmitting}
                     onClick={() => void handleSubmit((values) => save(values, true))()}
                   >
-                    Lưu & tạo tiếp
+                    {t('Lưu & tạo tiếp')}
                   </Button>
                 )}
                 <SubmitButton
@@ -519,7 +544,7 @@ function QuestionEditor({
                   className="h-11 flex-1 px-5 text-sm sm:w-auto sm:flex-none"
                 >
                   <Save />
-                  {editing ? 'Lưu thay đổi' : 'Lưu câu hỏi'}
+                  {editing ? t('Lưu thay đổi') : t('Lưu câu hỏi')}
                 </SubmitButton>
               </div>
             </>
@@ -532,7 +557,7 @@ function QuestionEditor({
           question={deleting ? { id: question.id, content: getValues('content') } : null}
           onClose={() => setDeleting(false)}
           onDeleted={() => {
-            const state: QuestionBankLocationState = { flash: 'Đã xóa câu hỏi' };
+            const state: QuestionBankLocationState = { flash: t('Đã xóa câu hỏi') };
             void navigate(returnPath, { state });
           }}
         />

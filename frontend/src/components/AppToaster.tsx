@@ -1,6 +1,7 @@
 import { CircleCheck, CircleX, Info, TriangleAlert, X, type LucideIcon } from 'lucide-react';
 import { Toaster } from 'sonner';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 
 function ToastIcon({ icon: Icon, className }: { icon: LucideIcon; className: string }) {
   return (
@@ -18,6 +19,7 @@ function ToastIcon({ icon: Icon, className }: { icon: LucideIcon; className: str
  * Tắt style gốc của sonner (`unstyled`), chỉ giữ phần vị trí, xếp chồng và chuyển động
  */
 export function AppToaster() {
+  const { t } = useTranslation();
   return (
     <Toaster
       position="top-right"
@@ -25,7 +27,7 @@ export function AppToaster() {
       gap={12}
       offset={{ top: 88, right: 32 }}
       mobileOffset={{ top: 76, left: 16, right: 16 }}
-      containerAriaLabel="Thông báo"
+      containerAriaLabel={t('Thông báo')}
       className="font-sans!"
       style={{ '--width': '24rem' } as React.CSSProperties}
       icons={{
@@ -39,11 +41,11 @@ export function AppToaster() {
       }}
       toastOptions={{
         unstyled: true,
-        closeButtonAriaLabel: 'Đóng thông báo',
+        closeButtonAriaLabel: t('Đóng thông báo'),
         classNames: {
           // Toast nằm sau trong chồng: ẩn nội dung, chỉ thấy mép thẻ
           toast:
-            'grid w-(--width) grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 rounded-2xl border border-border bg-white p-4 pr-12 shadow-xl shadow-navy/10 data-[expanded=false]:data-[front=false]:*:opacity-0',
+            'grid w-(--width) grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 rounded-2xl border border-border bg-card p-4 pr-12 shadow-xl shadow-navy/10 data-[expanded=false]:data-[front=false]:*:opacity-0',
           content: 'col-start-2 self-center',
           title: 'text-sm leading-5 font-semibold text-foreground',
           description: 'mt-0.5 text-sm leading-5 text-muted-foreground',

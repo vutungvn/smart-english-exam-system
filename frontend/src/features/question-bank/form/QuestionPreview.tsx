@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { SkillPill } from '../components/Pills';
 import { findPartRule, OPTION_LABELS, partLabel, type PartRule } from '../toeic';
 import type { QuestionFormValues } from './question-form';
+import { t, useTranslation } from '@/i18n';
 
 // Cột phải: học viên sẽ thấy câu hỏi thế nào + các điều kiện còn thiếu trước khi lưu
 /** `checklist`: tắt khi chỉ xem câu của người khác (không lưu được) */
@@ -20,13 +21,14 @@ export function QuestionSidePanel({ checklist: showChecklist = true }: { checkli
 }
 
 function StudentPreview({ values, rule }: { values: QuestionFormValues; rule?: PartRule }) {
+  const { t } = useTranslation();
   const count = rule?.optionCount ?? 0;
 
   return (
     <section className="surface-card p-5">
       <h2 className="flex items-center gap-2 font-semibold text-foreground">
         <Eye className="size-4 text-primary" />
-        Học viên sẽ thấy
+        {t('Học viên sẽ thấy')}
       </h2>
 
       <div className="mt-4 border-t border-border pt-4">
@@ -36,20 +38,20 @@ function StudentPreview({ values, rule }: { values: QuestionFormValues; rule?: P
             <span className="text-xs font-medium text-muted-foreground">{partLabel(rule)}</span>
           </div>
         ) : (
-          <p className="text-xs text-subtle">Chưa chọn kỹ năng và Part</p>
+          <p className="text-xs text-subtle">{t('Chưa chọn kỹ năng và Part')}</p>
         )}
 
         {rule && rule.media !== 'none' && (
           <div className="mt-3 flex gap-2">
             {rule.media.includes('image') && (
-              <span className="flex h-16 flex-1 items-center justify-center rounded-xl border border-dashed border-navy-muted bg-white text-subtle">
+              <span className="flex h-16 flex-1 items-center justify-center rounded-xl border border-dashed border-navy-muted bg-card text-subtle">
                 <ImageIcon className="size-5" />
               </span>
             )}
             {rule.media.includes('audio') && (
-              <span className="flex h-16 flex-1 items-center justify-center gap-2 rounded-xl border border-dashed border-navy-muted bg-white text-xs text-subtle">
+              <span className="flex h-16 flex-1 items-center justify-center gap-2 rounded-xl border border-dashed border-navy-muted bg-card text-xs text-subtle">
                 <Headphones className="size-4" />
-                Âm thanh
+                {t('Âm thanh')}
               </span>
             )}
           </div>
@@ -61,7 +63,7 @@ function StudentPreview({ values, rule }: { values: QuestionFormValues; rule?: P
             values.content.trim() ? 'text-foreground' : 'text-subtle italic',
           )}
         >
-          {values.content.trim() || 'Nội dung câu hỏi sẽ hiện ở đây'}
+          {values.content.trim() || t('Nội dung câu hỏi sẽ hiện ở đây')}
         </p>
 
         {rule?.type === 'SINGLE_CHOICE' && (
@@ -72,7 +74,7 @@ function StudentPreview({ values, rule }: { values: QuestionFormValues; rule?: P
                 key={label}
                 className="flex items-center gap-2.5 rounded-xl border border-border bg-surface-low px-3 py-2.5 text-sm"
               >
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-white text-xs font-semibold text-foreground">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-card text-xs font-semibold text-foreground">
                   {label}
                 </span>
                 <span
@@ -89,20 +91,21 @@ function StudentPreview({ values, rule }: { values: QuestionFormValues; rule?: P
         )}
 
         {rule?.type === 'SPOKEN_RESPONSE' && (
-          <div className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-white px-3 py-2.5 text-xs text-muted-foreground">
+          <div className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-xs text-muted-foreground">
             <span className="flex size-8 items-center justify-center rounded-full bg-skill-speaking/12 text-skill-speaking-ink">
               <Mic className="size-4" />
             </span>
             <span>
-              Chuẩn bị <b>{values.prepSeconds || '–'}s</b> · Trả lời{' '}
+              {t('Chuẩn bị')} <b>{values.prepSeconds || '–'}s</b> {t('· Trả lời')}{' '}
               <b>{values.responseSeconds || '–'}s</b>
             </span>
           </div>
         )}
 
         {rule?.type === 'WRITTEN_RESPONSE' && (
-          <div className="mt-3 flex h-20 items-start gap-2 rounded-xl border border-border bg-white px-3 py-2.5 text-xs text-subtle">
-            <PenLine className="size-4" />Ô nhập câu trả lời của học viên
+          <div className="mt-3 flex h-20 items-start gap-2 rounded-xl border border-border bg-card px-3 py-2.5 text-xs text-subtle">
+            <PenLine className="size-4" />
+            {t('Ô nhập câu trả lời của học viên')}
           </div>
         )}
       </div>
@@ -115,9 +118,9 @@ function checklist(
   rule?: PartRule,
 ): { label: string; done: boolean }[] {
   const items = [
-    { label: 'Chọn kỹ năng và Part', done: !!rule },
-    { label: 'Chọn chủ đề', done: !!values.topicId },
-    { label: 'Nhập nội dung câu hỏi', done: !!values.content.trim() },
+    { label: t('Chọn kỹ năng và Part'), done: !!rule },
+    { label: t('Chọn chủ đề'), done: !!values.topicId },
+    { label: t('Nhập nội dung câu hỏi'), done: !!values.content.trim() },
   ];
   if (!rule) return items;
 
@@ -125,26 +128,29 @@ function checklist(
     const count = rule.optionCount ?? 0;
     items.push(
       {
-        label: `Đủ ${count} phương án (${OPTION_LABELS.slice(0, count).join(', ')})`,
+        label: t('Đủ {{total}} phương án ({{value}})', {
+          total: count,
+          value: OPTION_LABELS.slice(0, count).join(', '),
+        }),
         done: values.options.slice(0, count).every((option) => option.content.trim()),
       },
       {
-        label: 'Chọn 1 đáp án đúng',
+        label: t('Chọn 1 đáp án đúng'),
         done: OPTION_LABELS.slice(0, count).some((l) => l === values.correct),
       },
     );
   } else {
-    items.push({ label: 'Có câu trả lời mẫu', done: !!values.sampleAnswer.trim() });
+    items.push({ label: t('Có câu trả lời mẫu'), done: !!values.sampleAnswer.trim() });
   }
   if (rule.skill === 'SPEAKING') {
     items.push({
-      label: 'Thời gian chuẩn bị và trả lời',
+      label: t('Thời gian chuẩn bị và trả lời'),
       done: values.prepSeconds !== '' && values.responseSeconds !== '',
     });
   }
   if (rule.group === 'required') {
     items.push({
-      label: 'Chọn nhóm câu và thứ tự',
+      label: t('Chọn nhóm câu và thứ tự'),
       done: !!values.groupId && !!values.orderInGroup,
     });
   }
@@ -152,6 +158,7 @@ function checklist(
 }
 
 function RulesChecklist({ values, rule }: { values: QuestionFormValues; rule?: PartRule }) {
+  const { t } = useTranslation();
   const items = checklist(values, rule);
   const done = items.filter((item) => item.done).length;
 
@@ -160,7 +167,7 @@ function RulesChecklist({ values, rule }: { values: QuestionFormValues; rule?: P
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-semibold text-foreground">
           <ListChecks className="size-4 text-primary" />
-          Kiểm tra trước khi lưu
+          {t('Kiểm tra trước khi lưu')}
         </h2>
         <span
           className={cn(

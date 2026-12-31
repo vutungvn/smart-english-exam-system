@@ -20,9 +20,11 @@ import { AttemptsModule } from './modules/attempts/attempts.module.js';
 import { QuestionImportModule } from './modules/question-import/question-import.module.js';
 import { ProgressModule } from './modules/progress/progress.module.js';
 import { AiModule } from './infra/ai/ai.module.js';
+import { AiChatModule } from './modules/ai-chat/ai-chat.module.js';
 import { AiExplanationsModule } from './modules/ai-explanations/ai-explanations.module.js';
 import { AiAnalysesModule } from './modules/ai-analyses/ai-analyses.module.js';
 import { AiPracticeModule } from './modules/ai-practice/ai-practice.module.js';
+import { KnowledgeModule } from './modules/knowledge/knowledge.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { AuditModule } from './infra/audit/audit.module.js';
 import { AdminUsersModule } from './modules/admin-users/admin-users.module.js';
@@ -33,6 +35,7 @@ import { AdminReportsModule } from './modules/admin-reports/admin-reports.module
 import { SettingsModule } from './modules/settings/settings.module.js';
 import { PermissionsModule } from './infra/permissions/permissions.module.js';
 import { AdminRolesModule } from './modules/admin-roles/admin-roles.module.js';
+import { TeacherDashboardModule } from './modules/teacher-dashboard/teacher-dashboard.module.js';
 import { TeacherApplicationsModule } from './modules/teacher-applications/teacher-applications.module.js';
 
 @Module({
@@ -65,6 +68,8 @@ import { TeacherApplicationsModule } from './modules/teacher-applications/teache
     AiExplanationsModule,
     AiAnalysesModule,
     AiPracticeModule,
+    KnowledgeModule,
+    AiChatModule,
     NotificationsModule,
     AdminUsersModule,
     AdminAuditLogsModule,
@@ -74,6 +79,7 @@ import { TeacherApplicationsModule } from './modules/teacher-applications/teache
     SettingsModule,
     AdminRolesModule,
     TeacherApplicationsModule,
+    TeacherDashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService],

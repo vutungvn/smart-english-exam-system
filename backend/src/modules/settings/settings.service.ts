@@ -50,6 +50,7 @@ export class SettingsService {
           swGradingReservedPercent: SETTING_RANGES.swGradingReservedPercent,
           swGradingDailyLimit: SETTING_RANGES.swGradingDailyLimit,
           analysisDailyLimit: SETTING_RANGES.analysisDailyLimit,
+          chatDailyLimit: SETTING_RANGES.chatDailyLimit,
         },
       },
       recording: {

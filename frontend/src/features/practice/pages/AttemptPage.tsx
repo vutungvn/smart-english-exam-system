@@ -25,6 +25,8 @@ import { AppDialog } from '@/components/AppDialog';
 import { ButtonLink } from '@/components/ButtonLink';
 import { preloadAudio } from '@/components/media/audio-cache';
 import { FormAlert } from '@/components/form/FormAlert';
+import { LanguageMenu } from '@/components/LanguageMenu';
+import { ThemeMenu } from '@/components/theme/ThemeMenu';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/features/question-bank/components/ListStates';
 import { cn } from '@/lib/utils';
@@ -45,13 +47,18 @@ import {
   formatClock,
   PRACTICE_PATH,
 } from '../practice-meta';
+import { useTranslation } from '@/i18n';
+import { currentLocale } from '@/i18n/format';
 
 /** Dưới 5 phút: đồng hồ chuyển đỏ */
 const WARNING_SECONDS = 5 * 60;
 /** Mở Part được vài giây (audio của Part đó đã tải xong phần lớn) mới tải trước Part kế tiếp */
 const PRELOAD_DELAY_MS = 5000;
+/** Chờ trước khi gửi lại câu trả lời chưa lưu được lúc nộp bài */
+const SUBMIT_RETRY_MS = 2000;
 
 export function AttemptPage() {
+  const { t } = useTranslation();
   const { id = '' } = useParams();
   // Luôn tải bản mới nhất khi vào màn: thời gian còn lại, câu đã trả lời ở tab khác
   const { data, error, isFetching, startedTimeStamp, fulfilledTimeStamp, refetch } =
@@ -73,7 +80,7 @@ export function AttemptPage() {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background text-muted-foreground">
         <Loader2 className="mr-2 size-5 animate-spin" />
-        Đang tải bài làm…
+        {t('Đang tải bài làm…')}
       </div>
     );
   }
@@ -83,9 +90,9 @@ export function AttemptPage() {
       <div className="mx-auto mt-16 max-w-lg surface-card">
         {apiError.code === 'ATTEMPT_NOT_FOUND' ? (
           <div className="p-8 text-center">
-            <p className="text-lg font-bold text-foreground">Không tìm thấy bài làm</p>
+            <p className="text-lg font-bold text-foreground">{t('Không tìm thấy bài làm')}</p>
             <ButtonLink to={PRACTICE_PATH} className="mt-5 h-11 w-auto px-5">
-              Về danh sách đề
+              {t('Về danh sách đề')}
             </ButtonLink>
           </div>
         ) : (
@@ -104,6 +111,7 @@ export function AttemptPage() {
 }
 
 function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const sections = attempt.paper.sections;
   const [deadline, setDeadline] = useState<number | null>(() =>
@@ -169,8 +177,14 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
     if (submitStarted.current) return;
     submitStarted.current = true;
     setActionError(undefined);
-    // Gửi nốt câu trả lời, bài nói còn trong hàng đợi trước khi nộp (lỗi mạng thì vẫn nộp phần đã lưu)
-    await Promise.all([flush(), recordings.flush()]);
+    // Gửi nốt câu trả lời, bài nói còn trong hàng đợi trước khi nộp. Máy chủ trục trặc thoáng qua thì
+    // chờ rồi gửi lại một lần; vẫn không được thì nộp phần đã lưu
+    const flushAll = async () =>
+      (await Promise.all([flush(), recordings.flush()])).every((sent) => sent);
+    if (!(await flushAll()) && navigator.onLine) {
+      await new Promise((resolve) => setTimeout(resolve, SUBMIT_RETRY_MS));
+      await flushAll();
+    }
     try {
       await submitAttempt(attempt.id).unwrap();
     } catch (cause) {
@@ -272,10 +286,10 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
 
   return (
     <div className="min-h-dvh bg-background">
-      <title>{`${attempt.exam.title} – Làm bài`}</title>
+      <title>{t('{{title}} – Làm bài', { title: attempt.exam.title })}</title>
 
       {/* Thanh trên: tên đề, đồng hồ, trạng thái lưu, nộp bài */}
-      <header className="sticky top-0 z-30 bg-white shadow-card">
+      <header className="sticky top-0 z-30 bg-card shadow-card">
         <div className="mx-auto flex h-16 max-w-[1360px] items-center gap-3 px-4 lg:px-8">
           <span className="hidden size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white sm:flex">
             <GraduationCap className="size-5" />
@@ -289,7 +303,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
 
           <div
             role="timer"
-            aria-label="Thời gian còn lại"
+            aria-label={t('Thời gian còn lại')}
             className={cn(
               'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 font-semibold tabular-nums sm:h-11 sm:px-4',
               !timed && 'bg-surface-low text-sm text-muted-foreground',
@@ -298,13 +312,15 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
             )}
           >
             <Timer className="size-4" />
-            {timed ? formatClock(remaining) : 'Không giới hạn'}
+            {timed ? formatClock(remaining) : t('Không giới hạn')}
           </div>
 
           <SaveIndicator
             status={status}
             className="hidden h-11 rounded-full bg-surface-low px-3.5 lg:flex"
           />
+          <LanguageMenu className="hidden sm:flex lg:bg-transparent lg:shadow-none" />
+          <ThemeMenu className="hidden sm:flex lg:bg-transparent lg:shadow-none" />
           <Button
             type="button"
             variant="ghost"
@@ -313,7 +329,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
             className="hidden h-11 rounded-xl px-4 font-semibold text-muted-foreground sm:inline-flex"
           >
             <LogOut />
-            Thoát
+            {t('Thoát')}
           </Button>
           <Button
             type="button"
@@ -322,7 +338,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
             className="h-11 shrink-0 rounded-xl px-4 font-semibold sm:px-5"
           >
             {submitting ? <Loader2 className="animate-spin" /> : <Send className="max-sm:hidden" />}
-            Nộp bài
+            {t('Nộp bài')}
           </Button>
         </div>
 
@@ -364,7 +380,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
           {warning && (
             <p className="flex items-center gap-2 rounded-2xl border border-destructive/20 bg-danger-soft px-4 py-3 text-sm font-semibold text-destructive">
               <TriangleAlert className="size-4 shrink-0" />
-              Còn dưới 5 phút. Hết giờ hệ thống tự nộp bài.
+              {t('Còn dưới 5 phút. Hết giờ hệ thống tự nộp bài.')}
             </p>
           )}
 
@@ -415,7 +431,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
                 className="h-11 rounded-xl px-4 font-semibold"
               >
                 {lastStep ? <Send /> : <ChevronRight />}
-                {lastStep ? 'Nộp bài' : 'Sang phần tiếp'}
+                {lastStep ? t('Nộp bài') : t('Sang phần tiếp')}
               </Button>
             </div>
           ) : (
@@ -425,10 +441,10 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
                 variant="outline"
                 disabled={sectionIndex === 0 || speaking}
                 onClick={() => goSection(sectionIndex - 1)}
-                className="h-11 rounded-xl border-transparent bg-white px-5 font-semibold shadow-card max-sm:flex-1"
+                className="h-11 rounded-xl border-transparent bg-card px-5 font-semibold shadow-card max-sm:flex-1"
               >
                 <ChevronLeft />
-                Part trước
+                {t('Part trước')}
               </Button>
               {lastSection ? (
                 <Button
@@ -438,7 +454,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
                   className="h-11 rounded-xl px-4 font-semibold"
                 >
                   <Send />
-                  Nộp bài
+                  {t('Nộp bài')}
                 </Button>
               ) : (
                 <Button
@@ -446,9 +462,9 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
                   variant="outline"
                   disabled={speaking}
                   onClick={() => goSection(sectionIndex + 1)}
-                  className="h-11 rounded-xl border-transparent bg-white px-5 font-semibold text-brand-deep shadow-card max-sm:flex-1"
+                  className="h-11 rounded-xl border-transparent bg-card px-5 font-semibold text-brand-deep shadow-card max-sm:flex-1"
                 >
-                  Part tiếp
+                  {t('Part tiếp')}
                   <ChevronRight />
                 </Button>
               )}
@@ -459,7 +475,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
         {/* Bảng câu hỏi: cột phải trên màn rộng, hộp thoại trên màn hẹp */}
         <aside className="surface-card sticky top-36 hidden max-h-[calc(100dvh-10rem)] flex-col gap-4 p-5 lg:flex">
           <div>
-            <h2 className="text-lg font-semibold text-foreground">Bảng câu hỏi</h2>
+            <h2 className="text-lg font-semibold text-foreground">{t('Bảng câu hỏi')}</h2>
             <ProgressLine progress={progress} />
           </div>
           <QuestionNavigator
@@ -482,7 +498,10 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
         className="fixed right-4 bottom-4 z-20 inline-flex h-12 items-center gap-2 rounded-full bg-navy px-4 text-sm font-semibold text-white tabular-nums shadow-lg shadow-navy/30 lg:hidden"
       >
         <LayoutGrid className="size-4 text-highlight" />
-        Bảng câu hỏi · {progress.answered}/{progress.total}
+        {t('Bảng câu hỏi · {{answered}}/{{total}}', {
+          answered: progress.answered,
+          total: progress.total,
+        })}
       </button>
 
       {(status.state === 'offline' || recordings.offline) && (
@@ -492,10 +511,12 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
         >
           <CloudOff className="mt-0.5 size-5 shrink-0" />
           <div>
-            <p className="font-semibold">Mất kết nối tạm thời</p>
+            <p className="font-semibold">{t('Mất kết nối tạm thời')}</p>
             <p className="text-xs">
-              {status.pending + recordings.pending} câu trả lời, bài nói đang chờ, có mạng lại sẽ tự
-              đồng bộ. Cứ làm tiếp bình thường.
+              {t(
+                '{{pending}} câu trả lời, bài nói đang chờ, có mạng lại sẽ tự đồng bộ. Cứ làm tiếp bình thường.',
+                { pending: status.pending + recordings.pending },
+              )}
             </p>
           </div>
         </div>
@@ -505,8 +526,8 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
         open={dialog === 'nav'}
         onOpenChange={(open) => !open && setDialog(null)}
         sheet
-        title="Bảng câu hỏi"
-        description="Bấm vào số câu để chuyển tới câu đó."
+        title={t('Bảng câu hỏi')}
+        description={t('Bấm vào số câu để chuyển tới câu đó.')}
         footer={
           <div className="w-full space-y-2 border-t border-border/60 pt-3">
             <NavigatorLegend />
@@ -532,8 +553,8 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
         open={dialog === 'submit'}
         onOpenChange={(open) => !open && setDialog(null)}
         busy={submitting}
-        title="Nộp bài?"
-        description="Sau khi nộp bạn không sửa được câu trả lời nữa."
+        title={t('Nộp bài?')}
+        description={t('Sau khi nộp bạn không sửa được câu trả lời nữa.')}
         footer={
           <>
             <Button
@@ -543,7 +564,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
               onClick={() => setDialog(null)}
               className="h-11 rounded-xl px-4"
             >
-              Làm tiếp
+              {t('Làm tiếp')}
             </Button>
             <Button
               type="button"
@@ -552,26 +573,30 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
               className="h-11 rounded-xl px-5 font-semibold"
             >
               {submitting ? <Loader2 className="animate-spin" /> : <Send />}
-              {submitting ? 'Đang nộp…' : 'Nộp bài'}
+              {submitting ? t('Đang nộp…') : t('Nộp bài')}
             </Button>
           </>
         }
       >
         <dl className="grid grid-cols-3 gap-2">
-          <Tile label="Đã làm" value={`${progress.answered}/${progress.total}`} />
-          <Tile label="Bỏ trống" value={progress.blank} warn={progress.blank > 0} />
-          <Tile label="Đánh dấu" value={progress.flagged} warn={progress.flagged > 0} />
+          <Tile label={t('Đã làm')} value={`${progress.answered}/${progress.total}`} />
+          <Tile label={t('Bỏ trống')} value={progress.blank} warn={progress.blank > 0} />
+          <Tile label={t('Đánh dấu')} value={progress.flagged} warn={progress.flagged > 0} />
         </dl>
         <div className="mt-3 space-y-1 text-sm text-muted-foreground">
-          {timed && <p>Còn {formatClock(remaining)} làm bài.</p>}
+          {timed && <p>{t('Còn {{remaining}} làm bài.', { remaining: formatClock(remaining) })}</p>}
           {recordings.pending > 0 && (
             <p className="text-on-warning-soft">
-              Còn {recordings.pending} bài nói chưa tải lên, hệ thống sẽ gửi trước khi nộp.
+              {t('Còn {{pending}} bài nói chưa tải lên, hệ thống sẽ gửi trước khi nộp.', {
+                pending: recordings.pending,
+              })}
             </p>
           )}
           {status.pending > 0 && (
             <p className="text-on-warning-soft">
-              Còn {status.pending} câu chưa đồng bộ, hệ thống sẽ gửi trước khi nộp.
+              {t('Còn {{pending}} câu chưa đồng bộ, hệ thống sẽ gửi trước khi nộp.', {
+                pending: status.pending,
+              })}
             </p>
           )}
         </div>
@@ -580,8 +605,8 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
       <AppDialog
         open={dialog === 'next'}
         onOpenChange={(open) => !open && setDialog(null)}
-        title="Sang phần tiếp?"
-        description="Như thi thật, bạn sẽ không quay lại sửa các câu của phần này được nữa."
+        title={t('Sang phần tiếp?')}
+        description={t('Như thi thật, bạn sẽ không quay lại sửa các câu của phần này được nữa.')}
         footer={
           <>
             <Button
@@ -590,7 +615,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
               onClick={() => setDialog(null)}
               className="h-11 rounded-xl px-4"
             >
-              Ở lại
+              {t('Ở lại')}
             </Button>
             <Button
               type="button"
@@ -603,14 +628,16 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
               className="h-11 rounded-xl px-5 font-semibold"
             >
               <ChevronRight />
-              Sang phần tiếp
+              {t('Sang phần tiếp')}
             </Button>
           </>
         }
       >
         <p className="text-sm text-muted-foreground">
-          Phần này còn {formatClock(writing.remaining)}. Thời gian còn lại của phần này không được
-          cộng sang phần sau.
+          {t(
+            'Phần này còn {{remaining}}. Thời gian còn lại của phần này không được cộng sang phần sau.',
+            { remaining: formatClock(writing.remaining) },
+          )}
         </p>
       </AppDialog>
 
@@ -618,8 +645,10 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
         open={dialog === 'cancel'}
         onOpenChange={(open) => !open && setDialog(null)}
         busy={cancelling}
-        title="Hủy bài làm?"
-        description="Bài bị hủy không được chấm và không tính vào số lượt. Bạn có thể làm lại từ đầu."
+        title={t('Hủy bài làm?')}
+        description={t(
+          'Bài bị hủy không được chấm và không tính vào số lượt. Bạn có thể làm lại từ đầu.',
+        )}
         footer={
           <>
             <Button
@@ -629,7 +658,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
               onClick={() => setDialog(null)}
               className="h-11 rounded-xl px-4"
             >
-              Làm tiếp
+              {t('Làm tiếp')}
             </Button>
             <Button
               type="button"
@@ -638,13 +667,16 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
               className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
             >
               <Trash2 />
-              {cancelling ? 'Đang hủy…' : 'Hủy bài'}
+              {cancelling ? t('Đang hủy…') : t('Hủy bài')}
             </Button>
           </>
         }
       >
         <p className="text-sm text-muted-foreground">
-          Bạn đã làm {progress.answered}/{progress.total} câu.
+          {t('Bạn đã làm {{answered}}/{{total}} câu.', {
+            answered: progress.answered,
+            total: progress.total,
+          })}
         </p>
       </AppDialog>
     </div>
@@ -652,13 +684,14 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
 }
 
 function SaveIndicator({ status, className }: { status: SyncStatus; className?: string }) {
+  const { t } = useTranslation();
   const base = cn('items-center gap-1.5 text-xs font-semibold whitespace-nowrap', className);
   // className chứa lớp hiển thị (hidden lg:flex / flex lg:hidden): không tự thêm "flex" ở đây
   if (status.state === 'saving' || (status.pending > 0 && status.state !== 'offline')) {
     return (
       <span className={cn(base, 'text-muted-foreground')}>
         <Loader2 className="size-4 animate-spin" />
-        Đang lưu…
+        {t('Đang lưu…')}
       </span>
     );
   }
@@ -666,7 +699,7 @@ function SaveIndicator({ status, className }: { status: SyncStatus; className?: 
     return (
       <span className={cn(base, 'text-on-warning-soft')}>
         <CloudOff className="size-4" />
-        Chờ đồng bộ {status.pending} câu
+        {t('Chờ đồng bộ {{pending}} câu', { pending: status.pending })}
       </span>
     );
   }
@@ -674,7 +707,7 @@ function SaveIndicator({ status, className }: { status: SyncStatus; className?: 
     return (
       <span className={cn(base, 'text-destructive')} title={status.message}>
         <TriangleAlert className="size-4" />
-        Lỗi lưu
+        {t('Lỗi lưu')}
       </span>
     );
   }
@@ -682,11 +715,12 @@ function SaveIndicator({ status, className }: { status: SyncStatus; className?: 
     return (
       <span className={cn(base, 'text-success')}>
         <CircleCheck className="size-4" />
-        Đã lưu ·{' '}
-        {status.savedAt.toLocaleTimeString('vi-VN', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
+        {t('Đã lưu · {{savedAt}}', {
+          savedAt: status.savedAt.toLocaleTimeString(currentLocale(), {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          }),
         })}
       </span>
     );
@@ -694,20 +728,26 @@ function SaveIndicator({ status, className }: { status: SyncStatus; className?: 
   return (
     <span className={cn(base, 'text-subtle')}>
       <CircleCheck className="size-4" />
-      Tự lưu khi trả lời
+      {t('Tự lưu khi trả lời')}
     </span>
   );
 }
 
 function ProgressLine({ progress }: { progress: ReturnType<typeof progressOf> }) {
+  const { t } = useTranslation();
   return (
     <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-      Đã làm {progress.answered}/{progress.total} · Đánh dấu {progress.flagged}
+      {t('Đã làm {{answered}}/{{total}} · Đánh dấu {{flagged}}', {
+        answered: progress.answered,
+        total: progress.total,
+        flagged: progress.flagged,
+      })}
     </p>
   );
 }
 
 function CancelButton({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
@@ -715,7 +755,7 @@ function CancelButton({ onClick }: { onClick: () => void }) {
       className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold text-on-danger-soft transition-colors hover:bg-danger-soft"
     >
       <Trash2 className="size-4" />
-      Hủy bài làm
+      {t('Hủy bài làm')}
     </button>
   );
 }

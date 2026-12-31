@@ -40,6 +40,8 @@ export const SETTING_RANGES = {
   swGradingDailyLimit: { min: 1, max: 500 },
   /** Lượt phân tích năng lực bằng AI của mỗi học viên mỗi ngày (SPRINT-60) */
   analysisDailyLimit: { min: 1, max: 50 },
+  /** Số tin gửi trợ giảng AI của mỗi học viên mỗi ngày (SPRINT-64) */
+  chatDailyLimit: { min: 1, max: 500 },
   // Tối đa 30: học viên đã đồng ý "lưu tối đa 30 ngày" khi cho phép ghi âm (D19)
   retentionDays: { min: 7, max: 30 },
 };
@@ -132,6 +134,7 @@ const SETTING_SCHEMAS = {
         SETTING_RANGES.swGradingDailyLimit,
       ),
       analysisDailyLimit: intInRange('Lượt phân tích năng lực', SETTING_RANGES.analysisDailyLimit),
+      chatDailyLimit: intInRange('Số tin hỏi trợ giảng', SETTING_RANGES.chatDailyLimit),
     })
     .superRefine((ai, ctx) => {
       const explanationCap = explanationBudget(ai);
@@ -148,6 +151,14 @@ const SETTING_SCHEMAS = {
           code: 'custom',
           path: ['analysisDailyLimit'],
           message: `Lượt phân tích của một học viên không được lớn hơn phần dành cho giải thích đáp án và phân tích (${explanationCap} lượt)`,
+        });
+      }
+      // Trợ giảng AI cũng dùng chung phần đó
+      if (ai.chatDailyLimit > explanationCap) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['chatDailyLimit'],
+          message: `Số tin của một học viên không được lớn hơn phần dành cho giải thích, phân tích và trợ giảng (${explanationCap} lượt)`,
         });
       }
       if (ai.swGradingDailyLimit > ai.dailyBudget) {
@@ -248,6 +259,7 @@ export const SETTING_DEFAULTS: SettingsValues = {
     swGradingDailyLimit: 40,
     // Đủ cho: phân tích, làm thêm bài, phân tích lại; số liệu không đổi thì dùng lại kết quả cũ
     analysisDailyLimit: 3,
+    chatDailyLimit: 30,
   },
   recording: { retentionDays: 30 },
 };
@@ -266,6 +278,12 @@ export function parseSettings<G extends SettingGroup>(
   stored: unknown,
 ): SettingsValues[G] | null {
   const saved = typeof stored === 'object' && stored !== null ? stored : {};
-  const result = validateSettings(group, { ...SETTING_DEFAULTS[group], ...saved });
+  const values = { ...SETTING_DEFAULTS[group], ...saved };
+  // Cấu hình lưu trước khi có trợ giảng AI: mặc định 30 tin có thể vượt phần ngân sách admin đã đặt
+  // thấp, làm cả nhóm không hợp lệ và mất hết giá trị đã lưu. Hạ xuống cho vừa
+  if ('chatDailyLimit' in values && !('chatDailyLimit' in saved)) {
+    values.chatDailyLimit = Math.max(1, Math.min(values.chatDailyLimit, explanationBudget(values)));
+  }
+  const result = validateSettings(group, values);
   return result.success ? result.data : null;
 }

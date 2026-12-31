@@ -18,6 +18,7 @@ import { textareaClass } from '@/features/question-bank/form/styles';
 import { applyFieldErrors } from '@/lib/form-errors';
 import { cn } from '@/lib/utils';
 import { REJECT_REASON } from '../labels';
+import { useTranslation } from '@/i18n';
 
 interface ReviewDialogProps {
   /** Hồ sơ đang xét; null thì hộp thoại đóng */
@@ -49,6 +50,7 @@ function Applicant({ application }: { application: AdminTeacherApplicationDetail
 }
 
 export function ApproveDialog({ application, onClose, onDone, onStale }: ReviewDialogProps) {
+  const { t } = useTranslation();
   const [approve, { isLoading }] = useApproveTeacherApplicationMutation();
   const [error, setError] = useState<string>();
 
@@ -62,7 +64,7 @@ export function ApproveDialog({ application, onClose, onDone, onStale }: ReviewD
     setError(undefined);
     try {
       await approve(application.id).unwrap();
-      onDone(`Đã duyệt hồ sơ của ${application.teacher.fullName}`);
+      onDone(t('Đã duyệt hồ sơ của {{fullName}}', { fullName: application.teacher.fullName }));
     } catch (err) {
       const apiError = toApiError(err);
       if (apiError.code === 'TEACHER_APPLICATION_ALREADY_REVIEWED') onStale(apiError.message);
@@ -77,8 +79,10 @@ export function ApproveDialog({ application, onClose, onDone, onStale }: ReviewD
       open={application !== null}
       onOpenChange={(open) => !open && close()}
       busy={isLoading}
-      title="Duyệt hồ sơ giáo viên?"
-      description="Giáo viên được dùng khu giáo viên: soạn câu hỏi, đề thi và chấm bài. Quyết định này không đổi lại được."
+      title={t('Duyệt hồ sơ giáo viên?')}
+      description={t(
+        'Giáo viên được dùng khu giáo viên: soạn câu hỏi, đề thi và chấm bài. Quyết định này không đổi lại được.',
+      )}
       footer={
         <>
           <Button
@@ -88,7 +92,7 @@ export function ApproveDialog({ application, onClose, onDone, onStale }: ReviewD
             disabled={isLoading}
             onClick={close}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button
             type="button"
@@ -97,7 +101,7 @@ export function ApproveDialog({ application, onClose, onDone, onStale }: ReviewD
             onClick={() => void confirm()}
           >
             <CircleCheck />
-            {isLoading ? 'Đang duyệt…' : 'Duyệt hồ sơ'}
+            {isLoading ? t('Đang duyệt…') : t('Duyệt hồ sơ')}
           </Button>
         </>
       }
@@ -108,13 +112,14 @@ export function ApproveDialog({ application, onClose, onDone, onStale }: ReviewD
           <Applicant application={application} />
           {locked && (
             <p className="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-on-warning-soft">
-              Tài khoản này đang bị khóa. Hồ sơ vẫn được duyệt nhưng giáo viên chỉ đăng nhập được
-              sau khi bạn mở khóa.
+              {t(
+                'Tài khoản này đang bị khóa. Hồ sơ vẫn được duyệt nhưng giáo viên chỉ đăng nhập được sau khi bạn mở khóa.',
+              )}
             </p>
           )}
           <p className="flex items-center gap-1.5 text-xs text-subtle">
             <Mail className="size-3.5" />
-            Giáo viên nhận email báo hồ sơ đã được duyệt.
+            {t('Giáo viên nhận email báo hồ sơ đã được duyệt.')}
           </p>
         </div>
       )}
@@ -133,6 +138,7 @@ const rejectSchema = z.object({
 type RejectValues = z.infer<typeof rejectSchema>;
 
 export function RejectDialog({ application, onClose, onDone, onStale }: ReviewDialogProps) {
+  const { t } = useTranslation();
   const [reject, { isLoading }] = useRejectTeacherApplicationMutation();
   const [error, setError] = useState<string>();
   const {
@@ -163,7 +169,7 @@ export function RejectDialog({ application, onClose, onDone, onStale }: ReviewDi
     try {
       await reject({ id: application.id, rejectApplicationDto: { reason } }).unwrap();
       reset();
-      onDone(`Đã từ chối hồ sơ của ${application.teacher.fullName}`);
+      onDone(t('Đã từ chối hồ sơ của {{fullName}}', { fullName: application.teacher.fullName }));
     } catch (err) {
       const apiError = toApiError(err);
       if (apiError.code === 'TEACHER_APPLICATION_ALREADY_REVIEWED') {
@@ -180,8 +186,10 @@ export function RejectDialog({ application, onClose, onDone, onStale }: ReviewDi
       open={application !== null}
       onOpenChange={(open) => !open && close()}
       busy={isLoading}
-      title="Từ chối hồ sơ giáo viên?"
-      description="Giáo viên nhận lý do qua email và trên trang trạng thái hồ sơ. Quyết định này không đổi lại được."
+      title={t('Từ chối hồ sơ giáo viên?')}
+      description={t(
+        'Giáo viên nhận lý do qua email và trên trang trạng thái hồ sơ. Quyết định này không đổi lại được.',
+      )}
       footer={
         <>
           <Button
@@ -191,7 +199,7 @@ export function RejectDialog({ application, onClose, onDone, onStale }: ReviewDi
             disabled={isLoading}
             onClick={close}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button
             type="submit"
@@ -200,7 +208,7 @@ export function RejectDialog({ application, onClose, onDone, onStale }: ReviewDi
             disabled={isLoading || !valid}
           >
             <CircleX />
-            {isLoading ? 'Đang từ chối…' : 'Từ chối hồ sơ'}
+            {isLoading ? t('Đang từ chối…') : t('Từ chối hồ sơ')}
           </Button>
         </>
       }
@@ -216,7 +224,7 @@ export function RejectDialog({ application, onClose, onDone, onStale }: ReviewDi
           <Applicant application={application} />
           <FormField
             id="reject-reason"
-            label="Lý do từ chối"
+            label={t('Lý do từ chối')}
             required
             error={errors.reason?.message}
             hint={
@@ -235,13 +243,18 @@ export function RejectDialog({ application, onClose, onDone, onStale }: ReviewDi
               {...register('reason')}
               maxLength={REJECT_REASON.max + 50}
               aria-invalid={errors.reason ? true : undefined}
-              placeholder="Ví dụ: minh chứng chưa rõ ràng, vui lòng gửi bản scan chứng chỉ TOEIC còn hạn…"
+              placeholder={t(
+                'Ví dụ: minh chứng chưa rõ ràng, vui lòng gửi bản scan chứng chỉ TOEIC còn hạn…',
+              )}
               className={cn(textareaClass, 'min-h-28')}
             />
           </FormField>
           <p className="flex items-center gap-1.5 text-xs text-subtle">
             <Mail className="size-3.5" />
-            Từ {REJECT_REASON.min} đến {REJECT_REASON.max} ký tự. Giáo viên sẽ đọc được lý do này.
+            {t('Từ {{min}} đến {{max}} ký tự. Giáo viên sẽ đọc được lý do này.', {
+              min: REJECT_REASON.min,
+              max: REJECT_REASON.max,
+            })}
           </p>
         </form>
       )}

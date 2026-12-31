@@ -54,6 +54,8 @@ import { RECORDING_MAX_BYTES } from './recording-rules.js';
 import { PermissionModule } from '../../common/constants/permissions.js';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
 import { PermissionAction } from '../../generated/prisma/enums.js';
+import { Throttle } from '@nestjs/throttler';
+import { API_THROTTLE } from '../../common/constants/throttle.js';
 
 const attemptId = () => UuidParam(ErrorCode.ATTEMPT_NOT_FOUND);
 const ANSWER_RULE: ApiErrorExample = {
@@ -198,6 +200,7 @@ export class AttemptsController {
   }
 
   @Put('attempts/:id/answers/:examQuestionId/audio')
+  @Throttle({ default: API_THROTTLE.upload })
   @RequirePermission(PermissionModule.ATTEMPT, PermissionAction.UPDATE)
   @ApiOperation({
     summary: 'Tải lên bài nói của một câu Speaking',

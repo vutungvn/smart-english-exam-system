@@ -1899,7 +1899,12 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/TeacherApplicationQueue"
+              "default": "PENDING",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TeacherApplicationQueue"
+                }
+              ]
             }
           },
           {
@@ -21071,6 +21076,4039 @@
         ]
       }
     },
+    "/api/v1/admin/knowledge/stats": {
+      "get": {
+        "operationId": "getKnowledgeStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/KnowledgeStats"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Số ghi chú theo trạng thái, số lời giải thích trong kho",
+        "tags": [
+          "Admin Knowledge"
+        ]
+      }
+    },
+    "/api/v1/admin/knowledge/search": {
+      "post": {
+        "description": "Chỉ tìm trong ghi chú đang sẵn sàng, trả cả đoạn dưới ngưỡng. Mỗi lần tốn một lượt tạo vector, không gọi AI trả lời.",
+        "operationId": "searchKnowledge",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchKnowledgeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/KnowledgeSearchResult"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "question",
+                            "message": "question không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi, error.code thuộc: AI_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "AI_UNAVAILABLE": {
+                    "summary": "AI_UNAVAILABLE: Trợ lý AI đang bận hoặc tạm hết lượt, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 503,
+                      "error": {
+                        "code": "AI_UNAVAILABLE",
+                        "message": "Trợ lý AI đang bận hoặc tạm hết lượt, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Thử tìm ghi chú theo câu hỏi",
+        "tags": [
+          "Admin Knowledge"
+        ]
+      }
+    },
+    "/api/v1/admin/knowledge/notes": {
+      "get": {
+        "operationId": "listKnowledgeNotes",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Tìm theo tiêu đề (không phân biệt hoa thường)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/KnowledgeNoteCategory"
+            }
+          },
+          {
+            "name": "skill",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Skill"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/KnowledgeNoteStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/KnowledgeNoteItem"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "page",
+                            "message": "page không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Danh sách ghi chú, mới sửa trước",
+        "tags": [
+          "Admin Knowledge"
+        ]
+      },
+      "post": {
+        "description": "Tiêu đề không trùng (không phân biệt hoa thường). Chatbot dùng được sau 1 phút.",
+        "operationId": "createKnowledgeNote",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateKnowledgeNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 201
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/KnowledgeNoteDetail"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "title",
+                            "message": "Đã có ghi chú với tiêu đề này"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Thêm ghi chú",
+        "tags": [
+          "Admin Knowledge"
+        ]
+      }
+    },
+    "/api/v1/admin/knowledge/notes/{id}": {
+      "get": {
+        "operationId": "getKnowledgeNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/KnowledgeNoteDetail"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "id",
+                            "message": "id không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: KNOWLEDGE_NOTE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "KNOWLEDGE_NOTE_NOT_FOUND": {
+                    "summary": "KNOWLEDGE_NOTE_NOT_FOUND: Không tìm thấy ghi chú",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "KNOWLEDGE_NOTE_NOT_FOUND",
+                        "message": "Không tìm thấy ghi chú"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Chi tiết ghi chú kèm nội dung",
+        "tags": [
+          "Admin Knowledge"
+        ]
+      },
+      "patch": {
+        "description": "Đổi tiêu đề, nội dung hoặc bật/tắt thì bản cũ ngừng dùng ngay, bản mới chờ tạo vector.",
+        "operationId": "updateKnowledgeNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateKnowledgeNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/KnowledgeNoteDetail"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "title",
+                            "message": "Đã có ghi chú với tiêu đề này"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: KNOWLEDGE_NOTE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "KNOWLEDGE_NOTE_NOT_FOUND": {
+                    "summary": "KNOWLEDGE_NOTE_NOT_FOUND: Không tìm thấy ghi chú",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "KNOWLEDGE_NOTE_NOT_FOUND",
+                        "message": "Không tìm thấy ghi chú"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: VERSION_CONFLICT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VERSION_CONFLICT": {
+                    "summary": "VERSION_CONFLICT: Dữ liệu đã được cập nhật bởi người khác, vui lòng tải lại",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "VERSION_CONFLICT",
+                        "message": "Dữ liệu đã được cập nhật bởi người khác, vui lòng tải lại"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sửa, bật/tắt ghi chú",
+        "tags": [
+          "Admin Knowledge"
+        ]
+      },
+      "delete": {
+        "description": "Không khôi phục được.",
+        "operationId": "deleteKnowledgeNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "example": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "id",
+                            "message": "id không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: KNOWLEDGE_NOTE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "KNOWLEDGE_NOTE_NOT_FOUND": {
+                    "summary": "KNOWLEDGE_NOTE_NOT_FOUND: Không tìm thấy ghi chú",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "KNOWLEDGE_NOTE_NOT_FOUND",
+                        "message": "Không tìm thấy ghi chú"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xóa ghi chú",
+        "tags": [
+          "Admin Knowledge"
+        ]
+      }
+    },
+    "/api/v1/admin/knowledge/notes/{id}/retry": {
+      "post": {
+        "operationId": "retryKnowledgeNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/KnowledgeNoteDetail"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "id",
+                            "message": "id không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: KNOWLEDGE_NOTE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "KNOWLEDGE_NOTE_NOT_FOUND": {
+                    "summary": "KNOWLEDGE_NOTE_NOT_FOUND: Không tìm thấy ghi chú",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "KNOWLEDGE_NOTE_NOT_FOUND",
+                        "message": "Không tìm thấy ghi chú"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Thử tạo vector lại cho ghi chú đang lỗi",
+        "tags": [
+          "Admin Knowledge"
+        ]
+      }
+    },
+    "/api/v1/ai/chat/status": {
+      "get": {
+        "operationId": "getChatStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ChatStatus"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Trạng thái trợ giảng: có đang khóa vì thi, số tin còn lại hôm nay",
+        "tags": [
+          "AI Chat"
+        ]
+      }
+    },
+    "/api/v1/ai/chat/conversations": {
+      "post": {
+        "description": "Có attemptId và examQuestionId: hỏi về một câu của bài đã nộp, mở lại thì vào tiếp hội thoại cũ của câu đó. Bỏ trống: hỏi chung, dùng lại hội thoại chưa có tin nào nếu còn.",
+        "operationId": "openChatConversation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenChatConversationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ChatConversationDetail"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "attemptId",
+                            "message": "attemptId không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: ATTEMPT_NOT_FOUND, ATTEMPT_QUESTION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "ATTEMPT_NOT_FOUND": {
+                    "summary": "ATTEMPT_NOT_FOUND: Không tìm thấy bài làm",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "ATTEMPT_NOT_FOUND",
+                        "message": "Không tìm thấy bài làm"
+                      }
+                    }
+                  },
+                  "ATTEMPT_QUESTION_NOT_FOUND": {
+                    "summary": "ATTEMPT_QUESTION_NOT_FOUND: Câu hỏi không thuộc bài làm này",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "ATTEMPT_QUESTION_NOT_FOUND",
+                        "message": "Câu hỏi không thuộc bài làm này"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: ATTEMPT_NOT_SUBMITTED, CHAT_LOCKED_BY_EXAM, CHAT_LOCKED_BY_PRACTICE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "ATTEMPT_NOT_SUBMITTED": {
+                    "summary": "ATTEMPT_NOT_SUBMITTED: Bài làm chưa nộp nên chưa xem được đáp án",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "ATTEMPT_NOT_SUBMITTED",
+                        "message": "Bài làm chưa nộp nên chưa xem được đáp án"
+                      }
+                    }
+                  },
+                  "CHAT_LOCKED_BY_EXAM": {
+                    "summary": "CHAT_LOCKED_BY_EXAM: Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_EXAM",
+                        "message": "Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được"
+                      }
+                    }
+                  },
+                  "CHAT_LOCKED_BY_PRACTICE": {
+                    "summary": "CHAT_LOCKED_BY_PRACTICE: Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_PRACTICE",
+                        "message": "Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mở hội thoại",
+        "tags": [
+          "AI Chat"
+        ]
+      },
+      "get": {
+        "description": "Không gồm hội thoại chưa có tin nào.",
+        "operationId": "listChatConversations",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChatConversationItem"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "page",
+                            "message": "page không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: CHAT_LOCKED_BY_EXAM",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_LOCKED_BY_EXAM": {
+                    "summary": "CHAT_LOCKED_BY_EXAM: Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_EXAM",
+                        "message": "Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hội thoại của tôi, mới nhất trước",
+        "tags": [
+          "AI Chat"
+        ]
+      }
+    },
+    "/api/v1/ai/chat/conversations/{id}": {
+      "get": {
+        "operationId": "getChatConversation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ChatConversationDetail"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "id",
+                            "message": "id không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: CHAT_CONVERSATION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_CONVERSATION_NOT_FOUND": {
+                    "summary": "CHAT_CONVERSATION_NOT_FOUND: Không tìm thấy hội thoại",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "CHAT_CONVERSATION_NOT_FOUND",
+                        "message": "Không tìm thấy hội thoại"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: CHAT_LOCKED_BY_EXAM, CHAT_LOCKED_BY_PRACTICE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_LOCKED_BY_EXAM": {
+                    "summary": "CHAT_LOCKED_BY_EXAM: Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_EXAM",
+                        "message": "Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được"
+                      }
+                    }
+                  },
+                  "CHAT_LOCKED_BY_PRACTICE": {
+                    "summary": "CHAT_LOCKED_BY_PRACTICE: Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_PRACTICE",
+                        "message": "Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Thông tin một hội thoại",
+        "tags": [
+          "AI Chat"
+        ]
+      },
+      "patch": {
+        "operationId": "renameChatConversation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameChatConversationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ChatConversationItem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "title",
+                            "message": "title không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: CHAT_CONVERSATION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_CONVERSATION_NOT_FOUND": {
+                    "summary": "CHAT_CONVERSATION_NOT_FOUND: Không tìm thấy hội thoại",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "CHAT_CONVERSATION_NOT_FOUND",
+                        "message": "Không tìm thấy hội thoại"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: CHAT_LOCKED_BY_EXAM, CHAT_LOCKED_BY_PRACTICE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_LOCKED_BY_EXAM": {
+                    "summary": "CHAT_LOCKED_BY_EXAM: Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_EXAM",
+                        "message": "Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được"
+                      }
+                    }
+                  },
+                  "CHAT_LOCKED_BY_PRACTICE": {
+                    "summary": "CHAT_LOCKED_BY_PRACTICE: Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_PRACTICE",
+                        "message": "Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Đổi tên hội thoại",
+        "tags": [
+          "AI Chat"
+        ]
+      },
+      "delete": {
+        "description": "Đang trả lời thì ngừng rồi xóa. Lượt đã dùng không trả lại.",
+        "operationId": "deleteChatConversation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "example": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "id",
+                            "message": "id không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: CHAT_CONVERSATION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_CONVERSATION_NOT_FOUND": {
+                    "summary": "CHAT_CONVERSATION_NOT_FOUND: Không tìm thấy hội thoại",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "CHAT_CONVERSATION_NOT_FOUND",
+                        "message": "Không tìm thấy hội thoại"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: CHAT_LOCKED_BY_EXAM, CHAT_LOCKED_BY_PRACTICE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_LOCKED_BY_EXAM": {
+                    "summary": "CHAT_LOCKED_BY_EXAM: Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_EXAM",
+                        "message": "Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được"
+                      }
+                    }
+                  },
+                  "CHAT_LOCKED_BY_PRACTICE": {
+                    "summary": "CHAT_LOCKED_BY_PRACTICE: Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_PRACTICE",
+                        "message": "Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xóa hẳn hội thoại và mọi tin nhắn",
+        "tags": [
+          "AI Chat"
+        ]
+      }
+    },
+    "/api/v1/ai/chat/conversations/{id}/messages": {
+      "get": {
+        "description": "Mặc định là các tin mới nhất; cuộn lên thì gọi tiếp với before = seq nhỏ nhất.",
+        "operationId": "listChatMessages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "Lấy các tin cũ hơn tin có seq này",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 30,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ChatMessagePage"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "id",
+                            "message": "id không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: CHAT_CONVERSATION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_CONVERSATION_NOT_FOUND": {
+                    "summary": "CHAT_CONVERSATION_NOT_FOUND: Không tìm thấy hội thoại",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "CHAT_CONVERSATION_NOT_FOUND",
+                        "message": "Không tìm thấy hội thoại"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: CHAT_LOCKED_BY_EXAM, CHAT_LOCKED_BY_PRACTICE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_LOCKED_BY_EXAM": {
+                    "summary": "CHAT_LOCKED_BY_EXAM: Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_EXAM",
+                        "message": "Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được"
+                      }
+                    }
+                  },
+                  "CHAT_LOCKED_BY_PRACTICE": {
+                    "summary": "CHAT_LOCKED_BY_PRACTICE: Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_PRACTICE",
+                        "message": "Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tin nhắn của hội thoại, cũ trước mới sau",
+        "tags": [
+          "AI Chat"
+        ]
+      },
+      "post": {
+        "description": "Trả về ngay hai tin (câu trả lời ở trạng thái STREAMING); chữ tới qua Socket.IO /chat, hoặc xem lại bằng danh sách tin nhắn. Mỗi học viên chỉ có một câu trả lời đang chạy. AI lỗi khi chưa có chữ thì trả lại lượt.",
+        "operationId": "sendChatMessage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendChatMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 201
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ChatExchange"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "clientId",
+                            "message": "clientId không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: CHAT_CONVERSATION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_CONVERSATION_NOT_FOUND": {
+                    "summary": "CHAT_CONVERSATION_NOT_FOUND: Không tìm thấy hội thoại",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "CHAT_CONVERSATION_NOT_FOUND",
+                        "message": "Không tìm thấy hội thoại"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: CHAT_LOCKED_BY_EXAM, CHAT_LOCKED_BY_PRACTICE, CHAT_REPLY_IN_PROGRESS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_LOCKED_BY_EXAM": {
+                    "summary": "CHAT_LOCKED_BY_EXAM: Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_EXAM",
+                        "message": "Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được"
+                      }
+                    }
+                  },
+                  "CHAT_LOCKED_BY_PRACTICE": {
+                    "summary": "CHAT_LOCKED_BY_PRACTICE: Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_PRACTICE",
+                        "message": "Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được"
+                      }
+                    }
+                  },
+                  "CHAT_REPLY_IN_PROGRESS": {
+                    "summary": "CHAT_REPLY_IN_PROGRESS: Trợ giảng đang trả lời, hãy chờ xong hoặc bấm dừng rồi gửi tiếp",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_REPLY_IN_PROGRESS",
+                        "message": "Trợ giảng đang trả lời, hãy chờ xong hoặc bấm dừng rồi gửi tiếp"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi, error.code thuộc: AI_QUOTA_EXCEEDED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "AI_QUOTA_EXCEEDED": {
+                    "summary": "AI_QUOTA_EXCEEDED: Bạn đã dùng hết lượt AI hôm nay",
+                    "value": {
+                      "success": false,
+                      "status": 429,
+                      "error": {
+                        "code": "AI_QUOTA_EXCEEDED",
+                        "message": "Bạn đã dùng hết lượt AI hôm nay"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi, error.code thuộc: AI_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "AI_UNAVAILABLE": {
+                    "summary": "AI_UNAVAILABLE: Trợ lý AI đang bận hoặc tạm hết lượt, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 503,
+                      "error": {
+                        "code": "AI_UNAVAILABLE",
+                        "message": "Trợ lý AI đang bận hoặc tạm hết lượt, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gửi tin cho trợ giảng, tính 1 lượt",
+        "tags": [
+          "AI Chat"
+        ]
+      }
+    },
+    "/api/v1/ai/chat/conversations/{id}/messages/{messageId}/stop": {
+      "post": {
+        "operationId": "stopChatReply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ChatMessageItem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "id",
+                            "message": "id không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: CHAT_CONVERSATION_NOT_FOUND, CHAT_MESSAGE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_CONVERSATION_NOT_FOUND": {
+                    "summary": "CHAT_CONVERSATION_NOT_FOUND: Không tìm thấy hội thoại",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "CHAT_CONVERSATION_NOT_FOUND",
+                        "message": "Không tìm thấy hội thoại"
+                      }
+                    }
+                  },
+                  "CHAT_MESSAGE_NOT_FOUND": {
+                    "summary": "CHAT_MESSAGE_NOT_FOUND: Không tìm thấy tin nhắn",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "CHAT_MESSAGE_NOT_FOUND",
+                        "message": "Không tìm thấy tin nhắn"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: CHAT_LOCKED_BY_EXAM, CHAT_LOCKED_BY_PRACTICE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_LOCKED_BY_EXAM": {
+                    "summary": "CHAT_LOCKED_BY_EXAM: Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_EXAM",
+                        "message": "Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được"
+                      }
+                    }
+                  },
+                  "CHAT_LOCKED_BY_PRACTICE": {
+                    "summary": "CHAT_LOCKED_BY_PRACTICE: Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_PRACTICE",
+                        "message": "Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dừng câu đang trả lời, giữ phần đã có (vẫn tính lượt)",
+        "tags": [
+          "AI Chat"
+        ]
+      }
+    },
+    "/api/v1/ai/chat/conversations/{id}/messages/{messageId}/retry": {
+      "post": {
+        "description": "Ghi vào chính câu trả lời đó, không tạo thêm tin.",
+        "operationId": "retryChatReply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ChatExchange"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "id",
+                            "message": "id không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: CHAT_CONVERSATION_NOT_FOUND, CHAT_MESSAGE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_CONVERSATION_NOT_FOUND": {
+                    "summary": "CHAT_CONVERSATION_NOT_FOUND: Không tìm thấy hội thoại",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "CHAT_CONVERSATION_NOT_FOUND",
+                        "message": "Không tìm thấy hội thoại"
+                      }
+                    }
+                  },
+                  "CHAT_MESSAGE_NOT_FOUND": {
+                    "summary": "CHAT_MESSAGE_NOT_FOUND: Không tìm thấy tin nhắn",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "CHAT_MESSAGE_NOT_FOUND",
+                        "message": "Không tìm thấy tin nhắn"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: CHAT_MESSAGE_NOT_RETRYABLE, CHAT_LOCKED_BY_EXAM, CHAT_LOCKED_BY_PRACTICE, CHAT_REPLY_IN_PROGRESS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_MESSAGE_NOT_RETRYABLE": {
+                    "summary": "CHAT_MESSAGE_NOT_RETRYABLE: Chỉ thử lại được câu trả lời bị lỗi gần nhất",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_MESSAGE_NOT_RETRYABLE",
+                        "message": "Chỉ thử lại được câu trả lời bị lỗi gần nhất"
+                      }
+                    }
+                  },
+                  "CHAT_LOCKED_BY_EXAM": {
+                    "summary": "CHAT_LOCKED_BY_EXAM: Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_EXAM",
+                        "message": "Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được"
+                      }
+                    }
+                  },
+                  "CHAT_LOCKED_BY_PRACTICE": {
+                    "summary": "CHAT_LOCKED_BY_PRACTICE: Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_PRACTICE",
+                        "message": "Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được"
+                      }
+                    }
+                  },
+                  "CHAT_REPLY_IN_PROGRESS": {
+                    "summary": "CHAT_REPLY_IN_PROGRESS: Trợ giảng đang trả lời, hãy chờ xong hoặc bấm dừng rồi gửi tiếp",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_REPLY_IN_PROGRESS",
+                        "message": "Trợ giảng đang trả lời, hãy chờ xong hoặc bấm dừng rồi gửi tiếp"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Lỗi, error.code thuộc: AI_QUOTA_EXCEEDED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "AI_QUOTA_EXCEEDED": {
+                    "summary": "AI_QUOTA_EXCEEDED: Bạn đã dùng hết lượt AI hôm nay",
+                    "value": {
+                      "success": false,
+                      "status": 429,
+                      "error": {
+                        "code": "AI_QUOTA_EXCEEDED",
+                        "message": "Bạn đã dùng hết lượt AI hôm nay"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Lỗi, error.code thuộc: AI_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "AI_UNAVAILABLE": {
+                    "summary": "AI_UNAVAILABLE: Trợ lý AI đang bận hoặc tạm hết lượt, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 503,
+                      "error": {
+                        "code": "AI_UNAVAILABLE",
+                        "message": "Trợ lý AI đang bận hoặc tạm hết lượt, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Thử lại câu trả lời bị lỗi (FAILED) gần nhất, tính 1 lượt",
+        "tags": [
+          "AI Chat"
+        ]
+      }
+    },
+    "/api/v1/ai/chat/sources/notes/{noteId}": {
+      "get": {
+        "operationId": "getChatNoteSource",
+        "parameters": [
+          {
+            "name": "noteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ChatNoteSource"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "noteId",
+                            "message": "noteId không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Lỗi, error.code thuộc: KNOWLEDGE_NOTE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "KNOWLEDGE_NOTE_NOT_FOUND": {
+                    "summary": "KNOWLEDGE_NOTE_NOT_FOUND: Không tìm thấy ghi chú",
+                    "value": {
+                      "success": false,
+                      "status": 404,
+                      "error": {
+                        "code": "KNOWLEDGE_NOTE_NOT_FOUND",
+                        "message": "Không tìm thấy ghi chú"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Lỗi, error.code thuộc: CHAT_LOCKED_BY_EXAM",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "CHAT_LOCKED_BY_EXAM": {
+                    "summary": "CHAT_LOCKED_BY_EXAM: Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được",
+                    "value": {
+                      "success": false,
+                      "status": 409,
+                      "error": {
+                        "code": "CHAT_LOCKED_BY_EXAM",
+                        "message": "Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Nội dung ghi chú khi bấm vào nguồn tham khảo",
+        "tags": [
+          "AI Chat"
+        ]
+      }
+    },
     "/api/v1/admin/users": {
       "get": {
         "description": "Tài khoản admin không nằm trong danh sách.",
@@ -24494,7 +28532,12 @@
             "in": "query",
             "description": "active: có nộp bài trong kỳ · inactive: không nộp bài nào · all: tất cả",
             "schema": {
-              "$ref": "#/components/schemas/StudentActivity"
+              "default": "active",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/StudentActivity"
+                }
+              ]
             }
           },
           {
@@ -24502,7 +28545,12 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/StudentActivitySort"
+              "default": "attempts:desc",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/StudentActivitySort"
+                }
+              ]
             }
           }
         ],
@@ -25146,7 +29194,12 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/ExamUsageSort"
+              "default": "submitted:desc",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ExamUsageSort"
+                }
+              ]
             }
           }
         ],
@@ -25407,7 +29460,12 @@
             "in": "query",
             "description": "scorePercent:asc: câu nhiều học viên sai nhất trước",
             "schema": {
-              "$ref": "#/components/schemas/QuestionUsageSort"
+              "default": "answered:desc",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/QuestionUsageSort"
+                }
+              ]
             }
           }
         ],
@@ -27851,6 +31909,324 @@
           "Admin Roles"
         ]
       }
+    },
+    "/api/v1/teacher/dashboard/overview": {
+      "get": {
+        "description": "Kỳ from/to theo giờ Việt Nam, mặc định 30 ngày, tối đa 366 ngày. Lượt làm bài, kết quả, câu sai (từ 5 lượt trả lời) tính trong kỳ và lưu tạm 5 phút; số đề, ngân hàng, câu chờ chấm là số hiện tại.",
+        "operationId": "getTeacherOverview",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước \"to\". Kỳ tối đa 366 ngày",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TeacherDashboardOverview"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi, error.code thuộc: BAD_REQUEST, VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "BAD_REQUEST": {
+                    "summary": "BAD_REQUEST: Ngày bắt đầu phải trước hoặc trùng ngày kết thúc",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc"
+                      }
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR: Dữ liệu gửi lên không hợp lệ",
+                    "value": {
+                      "success": false,
+                      "status": 400,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Dữ liệu gửi lên không hợp lệ",
+                        "details": [
+                          {
+                            "field": "from",
+                            "message": "from không hợp lệ"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tổng quan giáo viên: đề của tôi, kết quả học viên, câu hay sai, độ phủ ngân hàng",
+        "tags": [
+          "Teacher Dashboard"
+        ]
+      }
+    },
+    "/api/v1/teacher/dashboard/refresh": {
+      "post": {
+        "operationId": "refreshTeacherDashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TeacherDashboardRefreshResult"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Lỗi, error.code thuộc: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "UNAUTHORIZED": {
+                    "summary": "UNAUTHORIZED: Bạn cần đăng nhập để tiếp tục",
+                    "value": {
+                      "success": false,
+                      "status": 401,
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Bạn cần đăng nhập để tiếp tục"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Lỗi, error.code thuộc: FORBIDDEN, AUTH_PASSWORD_CHANGE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN: Bạn không có quyền thực hiện thao tác này",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Bạn không có quyền thực hiện thao tác này"
+                      }
+                    }
+                  },
+                  "AUTH_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "AUTH_PASSWORD_CHANGE_REQUIRED: Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống",
+                    "value": {
+                      "success": false,
+                      "status": 403,
+                      "error": {
+                        "code": "AUTH_PASSWORD_CHANGE_REQUIRED",
+                        "message": "Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi, error.code thuộc: INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR: Đã có lỗi xảy ra, vui lòng thử lại sau",
+                    "value": {
+                      "success": false,
+                      "status": 500,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "Đã có lỗi xảy ra, vui lòng thử lại sau"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xóa số liệu đang lưu tạm của tôi để lần xem kế tiếp tính lại",
+        "tags": [
+          "Teacher Dashboard"
+        ]
+      }
     }
   },
   "info": {
@@ -27981,7 +32357,14 @@
           "TEACHER_APPLICATION_ALREADY_REVIEWED",
           "TEACHER_APPLICATION_EMAIL_UNVERIFIED",
           "TEACHER_APPLICATION_PENDING_EXISTS",
-          "TEACHER_APPLICATION_NOT_RESUBMITTABLE"
+          "TEACHER_APPLICATION_NOT_RESUBMITTABLE",
+          "KNOWLEDGE_NOTE_NOT_FOUND",
+          "CHAT_CONVERSATION_NOT_FOUND",
+          "CHAT_MESSAGE_NOT_FOUND",
+          "CHAT_LOCKED_BY_EXAM",
+          "CHAT_LOCKED_BY_PRACTICE",
+          "CHAT_REPLY_IN_PROGRESS",
+          "CHAT_MESSAGE_NOT_RETRYABLE"
         ]
       },
       "FieldErrorDto": {
@@ -36425,6 +40808,757 @@
           "removed"
         ]
       },
+      "KnowledgeStats": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "number",
+            "example": 36,
+            "description": "Tổng số ghi chú"
+          },
+          "ready": {
+            "type": "number",
+            "example": 34
+          },
+          "processing": {
+            "type": "number",
+            "example": 1
+          },
+          "failed": {
+            "type": "number",
+            "example": 0
+          },
+          "disabled": {
+            "type": "number",
+            "example": 1
+          },
+          "explanations": {
+            "type": "number",
+            "example": 422,
+            "description": "Lời giải thích câu hỏi đã có trong kho"
+          }
+        },
+        "required": [
+          "notes",
+          "ready",
+          "processing",
+          "failed",
+          "disabled",
+          "explanations"
+        ]
+      },
+      "KnowledgeSearchHit": {
+        "type": "object",
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string",
+            "description": "Đoạn khớp với câu hỏi"
+          },
+          "similarity": {
+            "type": "number",
+            "example": 0.72,
+            "description": "Mức liên quan, càng gần 1 càng liên quan"
+          },
+          "relevant": {
+            "type": "boolean",
+            "description": "Vượt ngưỡng: chatbot sẽ dùng đoạn này"
+          }
+        },
+        "required": [
+          "noteId",
+          "title",
+          "content",
+          "similarity",
+          "relevant"
+        ]
+      },
+      "KnowledgeSearchResult": {
+        "type": "object",
+        "properties": {
+          "minSimilarity": {
+            "type": "number",
+            "example": 0.64,
+            "description": "Ngưỡng liên quan đang dùng"
+          },
+          "hits": {
+            "description": "Liên quan nhất trước, tối đa 4 đoạn",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeSearchHit"
+            }
+          }
+        },
+        "required": [
+          "minSimilarity",
+          "hits"
+        ]
+      },
+      "SearchKnowledgeDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "example": "Khi nào dùng despite và although?",
+            "minLength": 2,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "question"
+        ]
+      },
+      "KnowledgeNoteCategory": {
+        "type": "string",
+        "enum": [
+          "GRAMMAR",
+          "VOCABULARY",
+          "STRATEGY"
+        ]
+      },
+      "KnowledgeNoteStatus": {
+        "type": "string",
+        "enum": [
+          "PROCESSING",
+          "READY",
+          "FAILED",
+          "DISABLED"
+        ],
+        "description": "PROCESSING: chờ tạo vector · READY: chatbot tìm thấy được · FAILED: tự thử lại"
+      },
+      "KnowledgeNoteItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Phân biệt despite và although"
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeNoteCategory"
+              }
+            ]
+          },
+          "skill": {
+            "nullable": true,
+            "description": "null: dùng chung",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "number",
+            "nullable": true,
+            "example": 5
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "false: chatbot không dùng"
+          },
+          "status": {
+            "description": "PROCESSING: chờ tạo vector · READY: chatbot tìm thấy được · FAILED: tự thử lại",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeNoteStatus"
+              }
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Gửi lại trong PATCH để kiểm tra xung đột"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "category",
+          "skill",
+          "part",
+          "isActive",
+          "status",
+          "updatedAt"
+        ]
+      },
+      "KnowledgeNoteDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Phân biệt despite và although"
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeNoteCategory"
+              }
+            ]
+          },
+          "skill": {
+            "nullable": true,
+            "description": "null: dùng chung",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "number",
+            "nullable": true,
+            "example": 5
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "false: chatbot không dùng"
+          },
+          "status": {
+            "description": "PROCESSING: chờ tạo vector · READY: chatbot tìm thấy được · FAILED: tự thử lại",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeNoteStatus"
+              }
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Gửi lại trong PATCH để kiểm tra xung đột"
+          },
+          "content": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "category",
+          "skill",
+          "part",
+          "isActive",
+          "status",
+          "updatedAt",
+          "content",
+          "createdAt"
+        ]
+      },
+      "CreateKnowledgeNoteDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Phân biệt despite và although",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeNoteCategory"
+              }
+            ]
+          },
+          "skill": {
+            "nullable": true,
+            "description": "null: dùng chung",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "number",
+            "nullable": true,
+            "description": "Phải thuộc kỹ năng đã chọn"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true,
+            "description": "false: lưu nhưng chatbot chưa dùng"
+          }
+        },
+        "required": [
+          "title",
+          "category",
+          "content"
+        ]
+      },
+      "UpdateKnowledgeNoteDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Phân biệt despite và although",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeNoteCategory"
+              }
+            ]
+          },
+          "skill": {
+            "nullable": true,
+            "description": "null: dùng chung",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "number",
+            "nullable": true,
+            "description": "Phải thuộc kỹ năng đã chọn"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true,
+            "description": "false: lưu nhưng chatbot chưa dùng"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "updatedAt nhận được lần đọc gần nhất; đã có người sửa sau đó thì trả 409"
+          }
+        },
+        "required": [
+          "updatedAt"
+        ]
+      },
+      "ChatStatus": {
+        "type": "object",
+        "properties": {
+          "lockedByExam": {
+            "type": "boolean",
+            "description": "true: đang thi tính giờ, khóa toàn bộ trợ giảng tới khi nộp bài"
+          },
+          "simulated": {
+            "type": "boolean",
+            "description": "true: chưa có GEMINI_API_KEY, câu trả lời là dữ liệu mẫu"
+          },
+          "quota": {
+            "$ref": "#/components/schemas/AiQuota"
+          },
+          "activeConversationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Hội thoại đang có câu trả lời dở; mỗi lúc chỉ trả lời một câu"
+          }
+        },
+        "required": [
+          "lockedByExam",
+          "simulated",
+          "quota",
+          "activeConversationId"
+        ]
+      },
+      "ChatQuestionRef": {
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "examQuestionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "number",
+            "example": 5
+          }
+        },
+        "required": [
+          "attemptId",
+          "examQuestionId",
+          "skill",
+          "part"
+        ]
+      },
+      "ChatConversationDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "example": "Reading Part 5 – Câu 112",
+            "description": "null: hội thoại chung chưa có tin nào"
+          },
+          "question": {
+            "nullable": true,
+            "description": "null: hỏi chung",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatQuestionRef"
+              }
+            ]
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "true: câu này nằm trong bài đang luyện, nộp bài xong mới xem và hỏi tiếp được"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastMessageAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "questionNumber": {
+            "type": "number",
+            "nullable": true,
+            "example": 112,
+            "description": "Số câu ở trang xem lại; null: hỏi chung"
+          },
+          "answeredWrong": {
+            "type": "boolean",
+            "description": "true: câu trắc nghiệm học viên đã chọn sai (để gợi ý câu hỏi)"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "question",
+          "locked",
+          "createdAt",
+          "lastMessageAt",
+          "questionNumber",
+          "answeredWrong"
+        ]
+      },
+      "OpenChatConversationDto": {
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Bài đã nộp; bỏ trống cả hai trường để hỏi chung"
+          },
+          "examQuestionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Câu trong đề của bài làm đó"
+          }
+        }
+      },
+      "ChatConversationItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "example": "Reading Part 5 – Câu 112",
+            "description": "null: hội thoại chung chưa có tin nào"
+          },
+          "question": {
+            "nullable": true,
+            "description": "null: hỏi chung",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatQuestionRef"
+              }
+            ]
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "true: câu này nằm trong bài đang luyện, nộp bài xong mới xem và hỏi tiếp được"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastMessageAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "question",
+          "locked",
+          "createdAt",
+          "lastMessageAt"
+        ]
+      },
+      "RenameChatConversationDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "ChatRole": {
+        "type": "string",
+        "enum": [
+          "USER",
+          "ASSISTANT"
+        ]
+      },
+      "ChatMessageStatus": {
+        "type": "string",
+        "enum": [
+          "STREAMING",
+          "DONE",
+          "STOPPED",
+          "INCOMPLETE",
+          "FAILED"
+        ],
+        "description": "STREAMING: đang trả lời · DONE · STOPPED: học viên bấm dừng · INCOMPLETE: lỗi giữa chừng, giữ phần đã có · FAILED: lỗi khi chưa có chữ, bấm thử lại được"
+      },
+      "KnowledgeSource": {
+        "type": "string",
+        "enum": [
+          "NOTE",
+          "EXPLANATION"
+        ]
+      },
+      "ChatSource": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeSource"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id ghi chú hoặc id câu hỏi"
+          },
+          "title": {
+            "type": "string",
+            "example": "Phân biệt despite và although",
+            "description": "Lời giải thích còn xem được: \"Câu 112 · tên đề\""
+          },
+          "available": {
+            "type": "boolean",
+            "description": "false: tài liệu đã bị tắt, bị xóa hoặc hiện không được xem"
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Lời giải thích: bài làm để mở câu này ở trang xem lại"
+          },
+          "examQuestionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "source",
+          "id",
+          "title",
+          "available",
+          "attemptId",
+          "examQuestionId"
+        ]
+      },
+      "ChatMessageItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "seq": {
+            "type": "number",
+            "description": "Thứ tự trong hội thoại, dùng làm con trỏ phân trang (before)"
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatRole"
+              }
+            ]
+          },
+          "status": {
+            "description": "STREAMING: đang trả lời · DONE · STOPPED: học viên bấm dừng · INCOMPLETE: lỗi giữa chừng, giữ phần đã có · FAILED: lỗi khi chưa có chữ, bấm thử lại được",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatMessageStatus"
+              }
+            ]
+          },
+          "content": {
+            "type": "string"
+          },
+          "sources": {
+            "description": "Tài liệu đã đưa cho AI ở câu trả lời này",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatSource"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "role",
+          "status",
+          "content",
+          "sources",
+          "createdAt"
+        ]
+      },
+      "ChatMessagePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Cũ trước, mới sau",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatMessageItem"
+            }
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Còn tin cũ hơn: gọi tiếp với before = seq của tin đầu danh sách"
+          }
+        },
+        "required": [
+          "items",
+          "hasMore"
+        ]
+      },
+      "ChatExchange": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "description": "Tin của học viên",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatMessageItem"
+              }
+            ]
+          },
+          "reply": {
+            "description": "Câu trả lời, thường ở trạng thái STREAMING; chữ tới qua Socket.IO /chat",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatMessageItem"
+              }
+            ]
+          },
+          "quota": {
+            "$ref": "#/components/schemas/AiQuota"
+          }
+        },
+        "required": [
+          "message",
+          "reply",
+          "quota"
+        ]
+      },
+      "SendChatMessageDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Trình duyệt sinh cho mỗi lần gửi; gửi lại cùng mã thì trả tin cũ, không tạo thêm"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 1000,
+            "example": "Khi nào dùng despite và although?"
+          }
+        },
+        "required": [
+          "clientId",
+          "content"
+        ]
+      },
+      "ChatNoteSource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string",
+            "description": "Markdown"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "content"
+        ]
+      },
       "ManagedRole": {
         "type": "string",
         "enum": [
@@ -37384,6 +42518,32 @@
           "users"
         ]
       },
+      "AiExplanationCacheStats": {
+        "type": "object",
+        "properties": {
+          "hits": {
+            "type": "number",
+            "description": "Lượt xem lấy lời giải thích có sẵn, không gọi AI",
+            "example": 120
+          },
+          "misses": {
+            "type": "number",
+            "description": "Lượt xem phải gọi AI",
+            "example": 40
+          },
+          "hitRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "% lượt lấy từ cache, làm tròn 1 chữ số; null khi chưa có lượt nào",
+            "example": 75
+          }
+        },
+        "required": [
+          "hits",
+          "misses",
+          "hitRate"
+        ]
+      },
       "AiUsagePoint": {
         "type": "object",
         "properties": {
@@ -37403,13 +42563,23 @@
           "analysis": {
             "type": "number",
             "description": "Lượt gọi cho phân tích năng lực"
+          },
+          "chat": {
+            "type": "number",
+            "description": "Lượt gọi để trợ giảng AI trả lời"
+          },
+          "embedding": {
+            "type": "number",
+            "description": "Lượt gọi để tạo vector cho kho kiến thức, mỗi lượt gồm nhiều đoạn"
           }
         },
         "required": [
           "bucket",
           "explanation",
           "swGrading",
-          "analysis"
+          "analysis",
+          "chat",
+          "embedding"
         ]
       },
       "AiModelRole": {
@@ -37456,16 +42626,17 @@
           "RATE_LIMITED",
           "SERVER_ERROR",
           "TIMEOUT",
+          "NETWORK",
           "INVALID_OUTPUT",
           "OTHER"
         ],
-        "description": "RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác"
+        "description": "RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · NETWORK: mất kết nối · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác"
       },
       "AiErrorCount": {
         "type": "object",
         "properties": {
           "type": {
-            "description": "RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác",
+            "description": "RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · NETWORK: mất kết nối · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác",
             "allOf": [
               {
                 "$ref": "#/components/schemas/AiErrorType"
@@ -37505,6 +42676,14 @@
           "summary": {
             "$ref": "#/components/schemas/AiUsageSummary"
           },
+          "explanationCache": {
+            "description": "Giải thích đáp án: lời giải thích đã có thì dùng lại cho mọi học viên",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiExplanationCacheStats"
+              }
+            ]
+          },
           "points": {
             "description": "Tăng dần, đủ mọi mốc trong kỳ",
             "type": "array",
@@ -37533,6 +42712,7 @@
           "generatedAt",
           "simulated",
           "summary",
+          "explanationCache",
           "points",
           "models",
           "errors"
@@ -37557,13 +42737,18 @@
           },
           "explanationCap": {
             "type": "number",
-            "description": "Giải thích đáp án và phân tích năng lực dừng khi tổng lượt đã dùng chạm mức này",
+            "description": "Giải thích đáp án, phân tích năng lực và trợ giảng dừng khi tổng lượt đã dùng chạm mức này",
             "example": 700
           },
           "analysisUsed": {
             "type": "number",
             "description": "Lượt dùng cho phân tích năng lực",
             "example": 15
+          },
+          "chatUsed": {
+            "type": "number",
+            "description": "Số tin trợ giảng AI đã trả lời",
+            "example": 60
           },
           "swGradingUsed": {
             "type": "number",
@@ -37573,6 +42758,16 @@
             "type": "number",
             "description": "Số lượt giữ riêng cho chấm Speaking/Writing",
             "example": 300
+          },
+          "embeddingUsed": {
+            "type": "number",
+            "description": "Số đoạn đã tạo vector cho kho kiến thức, hạn mức riêng nên không nằm trong used",
+            "example": 422
+          },
+          "embeddingLimit": {
+            "type": "number",
+            "description": "Số đoạn được tạo vector mỗi ngày",
+            "example": 900
           },
           "resetAt": {
             "format": "date-time",
@@ -37590,8 +42785,11 @@
           "explanationUsed",
           "explanationCap",
           "analysisUsed",
+          "chatUsed",
           "swGradingUsed",
           "swGradingReserved",
+          "embeddingUsed",
+          "embeddingLimit",
           "resetAt",
           "simulated"
         ]
@@ -38960,6 +44158,13 @@
             "minimum": 1,
             "maximum": 50,
             "description": "Lượt phân tích năng lực bằng AI của mỗi học viên mỗi ngày; dùng chung phần ngân sách với giải thích đáp án"
+          },
+          "chatDailyLimit": {
+            "type": "number",
+            "example": 30,
+            "minimum": 1,
+            "maximum": 500,
+            "description": "Số tin gửi trợ giảng AI của mỗi học viên mỗi ngày; dùng chung phần ngân sách với giải thích đáp án"
           }
         },
         "required": [
@@ -38967,7 +44172,8 @@
           "explainDailyLimit",
           "swGradingReservedPercent",
           "swGradingDailyLimit",
-          "analysisDailyLimit"
+          "analysisDailyLimit",
+          "chatDailyLimit"
         ]
       },
       "AiRanges": {
@@ -38987,6 +44193,9 @@
           },
           "analysisDailyLimit": {
             "$ref": "#/components/schemas/SettingRange"
+          },
+          "chatDailyLimit": {
+            "$ref": "#/components/schemas/SettingRange"
           }
         },
         "required": [
@@ -38994,7 +44203,8 @@
           "explainDailyLimit",
           "swGradingReservedPercent",
           "swGradingDailyLimit",
-          "analysisDailyLimit"
+          "analysisDailyLimit",
+          "chatDailyLimit"
         ]
       },
       "AiSettingsView": {
@@ -39224,6 +44434,13 @@
             "maximum": 50,
             "description": "Lượt phân tích năng lực bằng AI của mỗi học viên mỗi ngày; dùng chung phần ngân sách với giải thích đáp án"
           },
+          "chatDailyLimit": {
+            "type": "number",
+            "example": 30,
+            "minimum": 1,
+            "maximum": 500,
+            "description": "Số tin gửi trợ giảng AI của mỗi học viên mỗi ngày; dùng chung phần ngân sách với giải thích đáp án"
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
@@ -39236,6 +44453,7 @@
           "swGradingReservedPercent",
           "swGradingDailyLimit",
           "analysisDailyLimit",
+          "chatDailyLimit",
           "updatedAt"
         ]
       },
@@ -39392,6 +44610,7 @@
           "ai-explanation",
           "ai-analysis",
           "ai-practice",
+          "ai-chat",
           "regrade",
           "role",
           "user",
@@ -39399,7 +44618,8 @@
           "audit-log",
           "subject",
           "statistic",
-          "report"
+          "report",
+          "knowledge"
         ]
       },
       "PermissionCell": {
@@ -39515,6 +44735,294 @@
         "required": [
           "permissions",
           "updatedAt"
+        ]
+      },
+      "TeacherAttemptStats": {
+        "type": "object",
+        "properties": {
+          "started": {
+            "type": "number",
+            "description": "Lượt bắt đầu trong kỳ, tính cả lượt đã hủy",
+            "example": 48
+          },
+          "completed": {
+            "type": "number",
+            "description": "Trong số đó, lượt đã nộp bài",
+            "example": 41
+          },
+          "completionRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "completed / started (%); null khi chưa có lượt nào",
+            "example": 85.4
+          },
+          "students": {
+            "type": "number",
+            "description": "Số học viên khác nhau có làm bài trong kỳ",
+            "example": 23
+          }
+        },
+        "required": [
+          "started",
+          "completed",
+          "completionRate",
+          "students"
+        ]
+      },
+      "TeacherSkillResult": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "percent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Listening/Reading: % câu đúng; Speaking/Writing: % điểm đạt được. Câu bỏ trống tính 0, câu chờ chấm chưa tính; null khi chưa có dữ liệu",
+            "example": 62.5
+          },
+          "scored": {
+            "type": "number",
+            "description": "Số lượt câu đã tính vào percent",
+            "example": 820
+          },
+          "pending": {
+            "type": "number",
+            "description": "Số lượt câu Speaking/Writing chờ chấm, chưa tính",
+            "example": 3
+          }
+        },
+        "required": [
+          "skill",
+          "percent",
+          "scored",
+          "pending"
+        ]
+      },
+      "TeacherExamOverview": {
+        "type": "object",
+        "properties": {
+          "exams": {
+            "description": "Đề của giáo viên, số hiện tại",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardExamStats"
+              }
+            ]
+          },
+          "attempts": {
+            "$ref": "#/components/schemas/TeacherAttemptStats"
+          },
+          "skills": {
+            "description": "Luôn đủ 4 kỹ năng",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeacherSkillResult"
+            }
+          }
+        },
+        "required": [
+          "exams",
+          "attempts",
+          "skills"
+        ]
+      },
+      "TeacherWrongQuestion": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true,
+            "example": "P5-001"
+          },
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "number",
+            "example": 5
+          },
+          "excerpt": {
+            "type": "string",
+            "description": "Nội dung câu, tối đa 160 ký tự"
+          },
+          "topicName": {
+            "type": "string",
+            "example": "Thì của động từ"
+          },
+          "answered": {
+            "type": "number",
+            "description": "Lượt trả lời (không tính bỏ trống)",
+            "example": 20
+          },
+          "wrong": {
+            "type": "number",
+            "example": 15
+          },
+          "wrongPercent": {
+            "type": "number",
+            "description": "wrong / answered (%)",
+            "example": 75
+          }
+        },
+        "required": [
+          "questionId",
+          "code",
+          "skill",
+          "part",
+          "excerpt",
+          "topicName",
+          "answered",
+          "wrong",
+          "wrongPercent"
+        ]
+      },
+      "TeacherBankPart": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              }
+            ]
+          },
+          "part": {
+            "type": "number",
+            "example": 5
+          },
+          "available": {
+            "type": "number",
+            "description": "Số câu dùng được để ghép đề trong ngân hàng chung",
+            "example": 45
+          },
+          "mine": {
+            "type": "number",
+            "description": "Trong số đó, câu do giáo viên này soạn",
+            "example": 20
+          },
+          "required": {
+            "type": "number",
+            "description": "Số câu của Part trong một đề TOEIC đầy đủ",
+            "example": 30
+          }
+        },
+        "required": [
+          "skill",
+          "part",
+          "available",
+          "mine",
+          "required"
+        ]
+      },
+      "TeacherQuestionOverview": {
+        "type": "object",
+        "properties": {
+          "mostWrong": {
+            "description": "Câu trắc nghiệm có tỉ lệ sai cao nhất trong các đề của giáo viên, trong kỳ",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeacherWrongQuestion"
+            }
+          },
+          "bank": {
+            "description": "Đủ mọi Part, theo thứ tự chuẩn",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeacherBankPart"
+            }
+          }
+        },
+        "required": [
+          "mostWrong",
+          "bank"
+        ]
+      },
+      "TeacherGradingOverview": {
+        "type": "object",
+        "properties": {
+          "waiting": {
+            "type": "number",
+            "description": "Số câu ở hàng chờ trang Chấm lại bài (mọi đề)",
+            "example": 4
+          }
+        },
+        "required": [
+          "waiting"
+        ]
+      },
+      "TeacherDashboardOverview": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/DashboardRangeInfo"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Thời điểm tổng hợp số liệu trong kỳ (có thể lấy từ cache)"
+          },
+          "exam": {
+            "nullable": true,
+            "description": "null khi không có quyền xem đề thi",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeacherExamOverview"
+              }
+            ]
+          },
+          "question": {
+            "nullable": true,
+            "description": "null khi không có quyền xem câu hỏi",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeacherQuestionOverview"
+              }
+            ]
+          },
+          "grading": {
+            "nullable": true,
+            "description": "null khi không có quyền xem bài cần chấm",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeacherGradingOverview"
+              }
+            ]
+          }
+        },
+        "required": [
+          "range",
+          "generatedAt",
+          "exam",
+          "question",
+          "grading"
+        ]
+      },
+      "TeacherDashboardRefreshResult": {
+        "type": "object",
+        "properties": {
+          "refreshedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "refreshedAt"
         ]
       }
     }

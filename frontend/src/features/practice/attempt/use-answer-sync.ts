@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { toApiError } from '@/api/errors';
+import { isTemporaryError, toApiError } from '@/api/errors';
 import {
   useSaveAnswerMutation,
   useSyncAnswersMutation,
@@ -149,8 +149,8 @@ export function useAnswerSync({ attemptId, serverAnswers, onRemaining, onClosed 
       return true;
     } catch (cause) {
       const error = toApiError(cause);
-      if (error.status === null) {
-        // Mất mạng hoặc server không trả lời: giữ hàng đợi, thử lại sau
+      if (isTemporaryError(error)) {
+        // Mất mạng, server trục trặc hoặc gửi quá nhanh: giữ hàng đợi, thử lại sau
         setStatus({ state: 'offline', pending: pendingCount() });
         return false;
       }

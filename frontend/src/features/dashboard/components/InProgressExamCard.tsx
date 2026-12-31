@@ -10,6 +10,7 @@ import {
   isPracticeSet,
   PRACTICE_PATH,
 } from '@/features/practice/practice-meta';
+import { useTranslation } from '@/i18n';
 
 /** Bài làm dở gần nhất (cả đề có đồng hồ theo giờ server; luyện Part không đếm giờ) */
 export function InProgressExamCard() {
@@ -24,6 +25,7 @@ export function InProgressExamCard() {
 }
 
 function AttemptCard({ attempt }: { attempt: InProgressAttempt }) {
+  const { t } = useTranslation();
   // Mốc hết giờ theo đồng hồ máy, quy từ số giây còn lại server trả về (không lệch giờ máy)
   const [deadline] = useState(() =>
     attempt.remainingSeconds === null ? null : Date.now() + attempt.remainingSeconds * 1000,
@@ -38,12 +40,12 @@ function AttemptCard({ attempt }: { attempt: InProgressAttempt }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-3 py-1 text-xs font-semibold text-on-warning-soft">
           <span className="size-1.5 rounded-full bg-warning" />
-          Đang làm dở
+          {t('Đang làm dở')}
         </span>
         {remaining !== null && (
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-warning-soft tabular-nums">
             <Clock3 className="size-4" />
-            Còn {formatClock(remaining)}
+            {t('Còn {{remaining}}', { remaining: formatClock(remaining) })}
           </span>
         )}
       </div>
@@ -51,14 +53,20 @@ function AttemptCard({ attempt }: { attempt: InProgressAttempt }) {
       <h2 className="mt-4 text-lg font-bold text-foreground">{attempt.exam.title}</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         {attempt.section || isPracticeSet(attempt.exam)
-          ? `${attemptScope(attempt)} · không tính giờ`
-          : `Làm cả đề · ${attempt.exam.durationMinutes} phút`}
+          ? t('{{attempt}} · không tính giờ', { attempt: attemptScope(attempt) })
+          : t('Làm cả đề · {{durationMinutes}} phút', {
+              durationMinutes: attempt.exam.durationMinutes,
+            })}
       </p>
 
       <div className="mt-5 flex items-center justify-between gap-3 text-sm">
-        <span className="text-muted-foreground">Tiến độ</span>
+        <span className="text-muted-foreground">{t('Tiến độ')}</span>
         <span className="font-semibold text-foreground">
-          {attempt.answeredCount}/{attempt.totalQuestions} câu · {percent}%
+          {t('{{answeredCount}}/{{totalQuestions}} câu · {{percent}}%', {
+            answeredCount: attempt.answeredCount,
+            totalQuestions: attempt.totalQuestions,
+            percent,
+          })}
         </span>
       </div>
       <div className="mt-2 mb-6 h-2 overflow-hidden rounded-full bg-warning-soft">
@@ -70,27 +78,28 @@ function AttemptCard({ attempt }: { attempt: InProgressAttempt }) {
         className="mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-white transition-colors hover:bg-brand"
       >
         <Play className="size-4" />
-        Làm tiếp
+        {t('Làm tiếp')}
       </Link>
     </section>
   );
 }
 
 function NoAttemptCard() {
+  const { t } = useTranslation();
   return (
     <section className="flex flex-col surface-card p-6">
       <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-primary">
         <FilePlus2 className="size-5" />
       </span>
-      <h2 className="mt-4 text-lg font-bold text-foreground">Không có bài làm dở</h2>
+      <h2 className="mt-4 text-lg font-bold text-foreground">{t('Không có bài làm dở')}</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Chọn một đề để làm cả đề có tính giờ, hoặc luyện riêng từng Part không tính giờ.
+        {t('Chọn một đề để làm cả đề có tính giờ, hoặc luyện riêng từng Part không tính giờ.')}
       </p>
       <Link
         to={PRACTICE_PATH}
         className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-white transition-colors hover:bg-brand"
       >
-        Chọn đề luyện
+        {t('Chọn đề luyện')}
         <ArrowRight className="size-4" />
       </Link>
     </section>

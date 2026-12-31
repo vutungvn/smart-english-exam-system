@@ -3,6 +3,7 @@ import { AudioLines, LoaderCircle, RotateCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AudioPlayer } from './AudioPlayer';
 import { loadBlob } from './audio-cache';
+import { useTranslation } from '@/i18n';
 
 interface Loaded {
   url: string;
@@ -25,6 +26,7 @@ interface MediaAudioProps {
  * và tua được ngay vì đã có toàn bộ dữ liệu.
  */
 export function MediaAudio({ url, className }: MediaAudioProps) {
+  const { t } = useTranslation();
   const direct = url.startsWith('blob:');
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -65,14 +67,14 @@ export function MediaAudio({ url, className }: MediaAudioProps) {
     return (
       <div role="alert" className={cn(boxClass, 'bg-danger-soft/60 text-on-danger-soft')}>
         <AudioLines className="size-4 shrink-0" />
-        <span className="min-w-0 flex-1 truncate">Không tải được âm thanh</span>
+        <span className="min-w-0 flex-1 truncate">{t('Không tải được âm thanh')}</span>
         <button
           type="button"
           onClick={() => setAttempt((value) => value + 1)}
-          className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold hover:bg-white/70"
+          className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold hover:bg-card/70"
         >
           <RotateCw className="size-3.5" />
-          Thử lại
+          {t('Thử lại')}
         </button>
       </div>
     );
@@ -81,7 +83,7 @@ export function MediaAudio({ url, className }: MediaAudioProps) {
   return (
     <div aria-busy className={cn(boxClass, 'text-muted-foreground')}>
       <LoaderCircle className="size-4 shrink-0 animate-spin text-primary" />
-      Đang tải âm thanh…
+      {t('Đang tải âm thanh…')}
     </div>
   );
 }

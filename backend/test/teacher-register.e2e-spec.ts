@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import sharp from 'sharp';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { UserThrottlerGuard } from '../src/common/guards/user-throttler.guard.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { RoleCode } from '../src/common/constants/roles.js';
@@ -48,7 +48,7 @@ describe('Đăng ký giáo viên (e2e)', () => {
         sendInBackground: (message: MailMessage) => mails.push(message),
       })
       // Route đăng ký chỉ cho 5 lần / 15 phút mỗi IP: test gọi nhiều hơn
-      .overrideGuard(ThrottlerGuard)
+      .overrideProvider(UserThrottlerGuard)
       .useValue({ canActivate: () => true })
       .compile();
     app = moduleRef.createNestApplication<INestApplication<App>>();

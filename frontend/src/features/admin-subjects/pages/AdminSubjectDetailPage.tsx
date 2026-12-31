@@ -29,9 +29,11 @@ import {
 import { DeleteTopicDialog, TopicFormDialog } from '../components/TopicDialogs';
 import { formatCount, SUBJECTS_PATH, type FlashState } from '../labels';
 import { SubjectMenu } from './AdminSubjectsPage';
+import { useTranslation } from '@/i18n';
 
 /** Trang chi tiết `/admin/subjects/:id`: thông tin chương trình, chủ đề theo kỹ năng */
 export function AdminSubjectDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -61,8 +63,8 @@ export function AdminSubjectDetailPage() {
     setFlash(message);
   };
   const breadcrumbs = [
-    { label: 'Chương trình thi', to: SUBJECTS_PATH },
-    { label: subject?.code ?? 'Chi tiết' },
+    { label: t('Chương trình thi'), to: SUBJECTS_PATH },
+    { label: subject?.code ?? t('Chi tiết') },
   ];
 
   if (subjectQuery.isLoading) {
@@ -78,21 +80,21 @@ export function AdminSubjectDetailPage() {
     const apiError = subjectQuery.error ? toApiError(subjectQuery.error) : undefined;
     return (
       <div className="space-y-6">
-        <PageHeader breadcrumbs={breadcrumbs} title="Chương trình thi" description="" />
+        <PageHeader breadcrumbs={breadcrumbs} title={t('Chương trình thi')} description="" />
         <section className="surface-card">
           {apiError?.code === 'SUBJECT_NOT_FOUND' ? (
             <EmptyState
               icon={FolderX}
-              title="Không tìm thấy chương trình thi"
-              description="Chương trình đã bị xóa hoặc đường dẫn không đúng."
+              title={t('Không tìm thấy chương trình thi')}
+              description={t('Chương trình đã bị xóa hoặc đường dẫn không đúng.')}
             >
               <ButtonLink to={SUBJECTS_PATH} className="h-11 w-auto px-5">
-                Về danh sách
+                {t('Về danh sách')}
               </ButtonLink>
             </EmptyState>
           ) : (
             <ErrorState
-              message={apiError?.message ?? 'Không tải được dữ liệu'}
+              message={apiError?.message ?? t('Không tải được dữ liệu')}
               onRetry={() => void subjectQuery.refetch()}
             />
           )}
@@ -105,10 +107,10 @@ export function AdminSubjectDetailPage() {
 
   return (
     <div className="space-y-6">
-      <title>{`${subject.code} – Chương trình thi – Smart English Exam`}</title>
+      <title>{t('{{code}} – Chương trình thi – Smart English Exam', { code: subject.code })}</title>
       <PageHeader
         breadcrumbs={breadcrumbs}
-        backTo={{ label: 'Danh sách chương trình thi', to: SUBJECTS_PATH }}
+        backTo={{ label: t('Danh sách chương trình thi'), to: SUBJECTS_PATH }}
         title={subject.name}
         description={
           <span className="mt-1 flex flex-wrap items-center gap-2">
@@ -122,11 +124,11 @@ export function AdminSubjectDetailPage() {
           <>
             <Button
               variant="outline"
-              className="h-11 rounded-xl bg-white px-4"
+              className="h-11 rounded-xl bg-card px-4"
               onClick={() => setSubjectAction('edit')}
             >
               <Pencil />
-              Sửa tên
+              {t('Sửa tên')}
             </Button>
             <SubjectMenu
               subject={subject}
@@ -143,12 +145,12 @@ export function AdminSubjectDetailPage() {
       <dl className="grid grid-cols-3 gap-3">
         {(
           [
-            ['Chủ đề', subject.topicCount],
-            ['Đề thi', subject.examCount],
-            ['Câu hỏi', subject.questionCount],
+            [t('Chủ đề'), subject.topicCount],
+            [t('Đề thi'), subject.examCount],
+            [t('Câu hỏi'), subject.questionCount],
           ] as const
         ).map(([label, value]) => (
-          <div key={label} className="rounded-2xl bg-white shadow-card p-4">
+          <div key={label} className="rounded-2xl bg-card shadow-card p-4">
             <dt className="text-xs font-semibold text-subtle">{label}</dt>
             <dd className="mt-1 text-2xl font-bold text-foreground tabular-nums">
               {formatCount(value)}
@@ -161,23 +163,23 @@ export function AdminSubjectDetailPage() {
         <div className="flex flex-col gap-4 border-b border-border px-5 py-4 lg:flex-row lg:items-center">
           <h2 className="flex items-center gap-2 font-bold text-foreground lg:mr-auto">
             <Tags className="size-5 text-primary" />
-            Chủ đề
+            {t('Chủ đề')}
           </h2>
           {topicsSupported && (
             <>
               <SegmentedControl
-                label="Lọc theo kỹ năng"
+                label={t('Lọc theo kỹ năng')}
                 value={skill}
                 onChange={(value) => setParams(value ? { skill: value } : {}, { replace: true })}
                 options={[
-                  { label: 'Tất cả' },
+                  { label: t('Tất cả') },
                   ...SKILLS.map((value) => ({ value, label: SKILL_META[value].label })),
                 ]}
                 className="grid grid-cols-3 sm:flex"
               />
               <Button className="h-11 rounded-xl px-4" onClick={() => setEditingTopic(null)}>
                 <Plus />
-                Thêm chủ đề
+                {t('Thêm chủ đề')}
               </Button>
             </>
           )}
@@ -186,8 +188,10 @@ export function AdminSubjectDetailPage() {
         {!topicsSupported ? (
           <EmptyState
             icon={Tags}
-            title="Chưa thêm chủ đề được"
-            description="Hệ thống mới hỗ trợ cấu trúc đề TOEIC, chương trình IELTS chưa có chủ đề và câu hỏi."
+            title={t('Chưa thêm chủ đề được')}
+            description={t(
+              'Hệ thống mới hỗ trợ cấu trúc đề TOEIC, chương trình IELTS chưa có chủ đề và câu hỏi.',
+            )}
           />
         ) : topicsQuery.isLoading ? (
           <div aria-hidden className="space-y-2 p-5">
@@ -203,8 +207,12 @@ export function AdminSubjectDetailPage() {
         ) : topics.length === 0 ? (
           <EmptyState
             icon={Tags}
-            title={skill ? `Chưa có chủ đề ${SKILL_META[skill].label}` : 'Chưa có chủ đề'}
-            description="Thêm chủ đề để giáo viên phân loại câu hỏi."
+            title={
+              skill
+                ? t('Chưa có chủ đề {{label}}', { label: SKILL_META[skill].label })
+                : t('Chưa có chủ đề')
+            }
+            description={t('Thêm chủ đề để giáo viên phân loại câu hỏi.')}
           />
         ) : (
           <TopicList
@@ -259,6 +267,7 @@ function TopicList({
   onEdit: (topic: AdminTopicItem) => void;
   onDelete: (topic: AdminTopicItem) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <ul
       aria-busy={fetching}
@@ -298,18 +307,18 @@ function TopicList({
                 <span className="font-semibold text-foreground tabular-nums">
                   {formatCount(topic.questionCount)}
                 </span>{' '}
-                câu hỏi ·{' '}
+                {t('câu hỏi ·')}{' '}
                 <span className="font-semibold text-foreground tabular-nums">
                   {formatCount(topic.groupCount)}
                 </span>{' '}
-                nhóm
+                {t('nhóm')}
               </p>
               <div className="ml-auto flex gap-1 sm:ml-0">
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={`Sửa chủ đề ${topic.name}`}
-                  title="Sửa"
+                  aria-label={t('Sửa chủ đề {{name}}', { name: topic.name })}
+                  title={t('Sửa')}
                   onClick={() => onEdit(topic)}
                 >
                   <Pencil />
@@ -317,8 +326,8 @@ function TopicList({
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={`Xóa chủ đề ${topic.name}`}
-                  title="Xóa"
+                  aria-label={t('Xóa chủ đề {{name}}', { name: topic.name })}
+                  title={t('Xóa')}
                   className="text-destructive hover:bg-danger-soft hover:text-destructive"
                   onClick={() => onDelete(topic)}
                 >

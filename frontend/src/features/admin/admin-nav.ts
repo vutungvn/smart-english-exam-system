@@ -2,6 +2,7 @@ import {
   BookOpen,
   ChartNoAxesColumn,
   LayoutDashboard,
+  LibraryBig,
   ScrollText,
   Settings,
   Shield,
@@ -10,18 +11,19 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
+import { msg, type Msg } from '@/i18n';
 
 export interface AdminNavItem {
   /** Đường dẫn tương đối với /admin; rỗng là trang Tổng quan */
   path: string;
-  label: string;
+  label: Msg;
   icon: LucideIcon;
   /** Chưa làm, mục "nên có": sidebar hiện mờ kèm "Sắp có", không có route */
   comingSoon?: boolean;
 }
 
 export interface AdminNavSection {
-  title?: string;
+  title?: Msg;
   items: AdminNavItem[];
 }
 
@@ -29,23 +31,24 @@ export const ADMIN_HOME = '/admin';
 
 /** Menu khu vực quản trị (kế hoạch Mục 8.1, Epic SPRINT-16) */
 export const ADMIN_NAV: AdminNavSection[] = [
-  { items: [{ path: '', label: 'Tổng quan', icon: LayoutDashboard }] },
+  { items: [{ path: '', label: msg('Tổng quan'), icon: LayoutDashboard }] },
   {
-    title: 'Người dùng',
+    title: msg('Người dùng'),
     items: [
-      { path: 'users', label: 'Người dùng', icon: Users },
-      { path: 'teacher-applications', label: 'Duyệt giáo viên', icon: UserCheck },
-      { path: 'roles', label: 'Vai trò & quyền', icon: Shield },
+      { path: 'users', label: msg('Người dùng'), icon: Users },
+      { path: 'teacher-applications', label: msg('Duyệt giáo viên'), icon: UserCheck },
+      { path: 'roles', label: msg('Vai trò & quyền'), icon: Shield },
     ],
   },
   {
-    title: 'Nội dung & hệ thống',
+    title: msg('Nội dung & hệ thống'),
     items: [
-      { path: 'subjects', label: 'Chương trình thi & chủ đề', icon: BookOpen },
-      { path: 'settings', label: 'Cấu hình hệ thống', icon: Settings },
-      { path: 'ai-usage', label: 'Thống kê AI', icon: Sparkles },
-      { path: 'reports', label: 'Báo cáo', icon: ChartNoAxesColumn },
-      { path: 'audit-logs', label: 'Nhật ký kiểm toán', icon: ScrollText },
+      { path: 'subjects', label: msg('Chương trình thi & chủ đề'), icon: BookOpen },
+      { path: 'knowledge', label: msg('Kho kiến thức'), icon: LibraryBig },
+      { path: 'settings', label: msg('Cấu hình hệ thống'), icon: Settings },
+      { path: 'ai-usage', label: msg('Thống kê AI'), icon: Sparkles },
+      { path: 'reports', label: msg('Báo cáo'), icon: ChartNoAxesColumn },
+      { path: 'audit-logs', label: msg('Nhật ký kiểm toán'), icon: ScrollText },
     ],
   },
 ];

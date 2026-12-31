@@ -16,16 +16,19 @@ import {
 } from '../toeic';
 import { LockedArea } from './LockedArea';
 import type { QuestionFormValues } from './question-form';
+import { t, useTranslation } from '@/i18n';
 
 /** Mô tả ngắn dạng câu của Part, hiện trên thẻ chọn Part */
 function partHint(rule: PartRule): string {
-  if (rule.type === 'SINGLE_CHOICE') return `${rule.optionCount} phương án`;
-  return rule.type === 'SPOKEN_RESPONSE' ? 'Trả lời nói' : 'Trả lời viết';
+  if (rule.type === 'SINGLE_CHOICE')
+    return t('{{optionCount}} phương án', { optionCount: rule.optionCount });
+  return rule.type === 'SPOKEN_RESPONSE' ? t('Trả lời nói') : t('Trả lời viết');
 }
 
 // Khối 1: kỹ năng → Part → chủ đề → độ khó. Đổi kỹ năng/Part thì xóa các lựa chọn phụ thuộc.
 // locked: câu đang được làm bài, không đổi được kỹ năng, Part (chủ đề, độ khó vẫn sửa được)
 export function ClassificationFields({ locked = false }: { locked?: boolean }) {
+  const { t } = useTranslation();
   const {
     register,
     setValue,
@@ -78,11 +81,11 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
       <LockedArea locked={locked} className="space-y-6">
         <div className="space-y-2">
           <p className="text-sm font-semibold text-foreground">
-            Kỹ năng <span className="text-destructive">*</span>
+            {t('Kỹ năng')} <span className="text-destructive">*</span>
           </p>
           <div
             role="radiogroup"
-            aria-label="Kỹ năng"
+            aria-label={t('Kỹ năng')}
             className="grid grid-cols-2 gap-3 md:grid-cols-4"
           >
             {SKILLS.map((item) => {
@@ -117,7 +120,7 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
                   </span>
                   <span className="min-w-0">
                     <span className="block font-semibold text-foreground">{meta.label}</span>
-                    <span className="block text-xs text-subtle">{meta.subtitle}</span>
+                    <span className="block text-xs text-subtle">{t(meta.subtitle)}</span>
                   </span>
                 </button>
               );
@@ -167,11 +170,11 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
                           'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold',
                           grouped
                             ? 'bg-skill-speaking-soft text-skill-speaking-ink'
-                            : 'bg-white text-muted-foreground',
+                            : 'bg-card text-muted-foreground',
                         )}
                       >
                         {grouped ? <Layers className="size-3" /> : <Square className="size-3" />}
-                        {grouped ? 'Nhóm câu' : 'Đơn lẻ'}
+                        {grouped ? t('Nhóm câu') : t('Đơn lẻ')}
                       </span>
                     </span>
                     <span className="mt-1 block truncate text-sm text-foreground">{item.name}</span>
@@ -182,7 +185,7 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
             </div>
           ) : (
             <p className="rounded-xl border border-dashed border-border px-4 py-3 text-sm text-subtle">
-              Chọn kỹ năng để xem các Part.
+              {t('Chọn kỹ năng để xem các Part.')}
             </p>
           )}
           <FieldError message={errors.part?.message} />
@@ -190,7 +193,7 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
       </LockedArea>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <FormField id="topicId" label="Chủ đề" required error={errors.topicId?.message}>
+        <FormField id="topicId" label={t('Chủ đề')} required error={errors.topicId?.message}>
           <NativeSelect
             id="topicId"
             disabled={!rule || topicsLoading}
@@ -201,7 +204,11 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
             value={topicId}
           >
             <option value="">
-              {!rule ? 'Chọn Part trước' : topicsLoading ? 'Đang tải chủ đề…' : 'Chọn chủ đề'}
+              {!rule
+                ? t('Chọn Part trước')
+                : topicsLoading
+                  ? t('Đang tải chủ đề…')
+                  : t('Chọn chủ đề')}
             </option>
             {topics.map((topic) => (
               <option key={topic.id} value={topic.id}>
@@ -213,11 +220,11 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
 
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-semibold text-foreground">
-            Độ khó <span className="text-destructive">*</span>
+            {t('Độ khó')} <span className="text-destructive">*</span>
           </span>
           <div
             role="radiogroup"
-            aria-label="Độ khó"
+            aria-label={t('Độ khó')}
             className="grid grid-cols-3 gap-1 rounded-xl bg-surface-low p-1"
           >
             {(Object.keys(DIFFICULTY_META) as (keyof typeof DIFFICULTY_META)[]).map((key) => (
@@ -229,7 +236,7 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
                   {...register('difficulty')}
                 />
                 <span className="flex h-9 items-center justify-center rounded-lg text-sm font-medium text-muted-foreground transition-colors peer-checked:bg-primary peer-checked:font-semibold peer-checked:text-white peer-focus-visible:ring-3 peer-focus-visible:ring-primary/30 peer-disabled:cursor-not-allowed">
-                  {DIFFICULTY_META[key].label}
+                  {t(DIFFICULTY_META[key].label)}
                 </span>
               </label>
             ))}
@@ -242,12 +249,20 @@ export function ClassificationFields({ locked = false }: { locked?: boolean }) {
           <Info className="mt-0.5 size-4 shrink-0 text-primary" />
           <span>
             {rule.type === 'SINGLE_CHOICE'
-              ? `Câu trắc nghiệm ${rule.optionCount} phương án (${'ABCD'.slice(0, rule.optionCount)}), đúng một đáp án.`
+              ? t('Câu trắc nghiệm {{optionCount}} phương án ({{value}}), đúng một đáp án.', {
+                  optionCount: rule.optionCount,
+                  value: 'ABCD'.slice(0, rule.optionCount),
+                })
               : rule.type === 'SPOKEN_RESPONSE'
-                ? 'Học viên ghi âm câu trả lời; AI chấm dựa trên câu trả lời mẫu.'
-                : 'Học viên viết câu trả lời; AI chấm dựa trên câu trả lời mẫu.'}{' '}
+                ? t('Học viên ghi âm câu trả lời; AI chấm dựa trên câu trả lời mẫu.')
+                : t('Học viên viết câu trả lời; AI chấm dựa trên câu trả lời mẫu.')}{' '}
             {rule.group === 'required' &&
-              `Câu thuộc một nhóm câu (${rule.groupContent === 'transcript' ? 'dùng chung lời thoại' : 'dùng chung đoạn văn'}).`}
+              t('Câu thuộc một nhóm câu ({{value}}).', {
+                value:
+                  rule.groupContent === 'transcript'
+                    ? t('dùng chung lời thoại')
+                    : t('dùng chung đoạn văn'),
+              })}
           </span>
         </p>
       )}

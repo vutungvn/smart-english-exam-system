@@ -15,6 +15,7 @@ import { SkillRadarCard } from '../components/SkillRadarCard';
 import { NotesCard, StrengthsCard } from '../components/StrengthsNotes';
 import { WeaknessList } from '../components/WeaknessList';
 import { useLatestAnalysis } from '../use-latest-analysis';
+import { t, useTranslation } from '@/i18n';
 
 const CARD = 'surface-card';
 
@@ -24,6 +25,7 @@ const CARD = 'surface-card';
  * lời nhận xét); chưa có thì dùng số liệu hiện tại
  */
 export function AiAnalysisPage() {
+  const { t } = useTranslation();
   const can = useCan();
   const canCreate = can(PERMISSION.AI_ANALYSIS_CREATE);
   // Số liệu hiện tại thuộc quyền xem kết quả; thiếu quyền thì chỉ dùng số liệu đã chụp
@@ -47,8 +49,10 @@ export function AiAnalysisPage() {
 
   const header = (
     <PageHeader
-      title="Phân tích năng lực"
-      description="Từ các bài đã nộp trong 90 ngày gần nhất: hệ thống tính điểm yếu, điểm mạnh, AI giải thích và gợi ý việc nên làm."
+      title={t('Phân tích năng lực')}
+      description={t(
+        'Từ các bài đã nộp trong 90 ngày gần nhất: hệ thống tính điểm yếu, điểm mạnh, AI giải thích và gợi ý việc nên làm.',
+      )}
       actions={latest && <AnalyzeBar action={action} quota={latest.quota} />}
     />
   );
@@ -67,11 +71,13 @@ export function AiAnalysisPage() {
       <div className={CARD}>
         <EmptyState
           icon={ChartNoAxesColumn}
-          title="Chưa có dữ liệu để phân tích"
-          description="Làm và nộp bài (cả đề hoặc luyện từng Part), hệ thống sẽ tính năng lực của bạn ở đây."
+          title={t('Chưa có dữ liệu để phân tích')}
+          description={t(
+            'Làm và nộp bài (cả đề hoặc luyện từng Part), hệ thống sẽ tính năng lực của bạn ở đây.',
+          )}
         >
           <ButtonLink to={PRACTICE_PATH} className="h-11 w-auto px-5">
-            Luyện đề ngay
+            {t('Luyện đề ngay')}
           </ButtonLink>
         </EmptyState>
       </div>
@@ -87,8 +93,10 @@ export function AiAnalysisPage() {
             className="flex items-start gap-2 rounded-2xl border border-primary/20 bg-accent/60 px-4 py-3 text-sm text-brand"
           >
             <RefreshCw className="mt-0.5 size-4 shrink-0" />
-            Bạn đã làm thêm bài sau lần phân tích này. Số liệu bên dưới là của lần phân tích đó
-            {canCreate ? ', bấm "Phân tích lại" để cập nhật.' : '.'}
+            {t(
+              'Bạn đã làm thêm bài sau lần phân tích này. Số liệu bên dưới là của lần phân tích đó{{value}}',
+              { value: canCreate ? t(', bấm "Phân tích lại" để cập nhật.') : '.' },
+            )}
           </p>
         )}
 
@@ -110,7 +118,7 @@ export function AiAnalysisPage() {
 
   return (
     <div className="space-y-6">
-      <title>Phân tích năng lực – Smart English Exam</title>
+      <title>{t('Phân tích năng lực – Smart English Exam')}</title>
       {header}
       {body}
     </div>
@@ -118,30 +126,38 @@ export function AiAnalysisPage() {
 }
 
 function emptyHint(notEnoughData: boolean, canCreate: boolean): string {
-  if (notEnoughData) return 'Làm thêm bài để mở khóa phân tích bằng AI.';
-  if (!canCreate) return 'Tài khoản của bạn chưa được yêu cầu phân tích bằng AI.';
-  return 'Bấm "Phân tích năng lực" để AI nhận xét trình độ, giải thích từng điểm yếu và gợi ý việc nên làm.';
+  if (notEnoughData) return t('Làm thêm bài để mở khóa phân tích bằng AI.');
+  if (!canCreate) return t('Tài khoản của bạn chưa được yêu cầu phân tích bằng AI.');
+  return t(
+    'Bấm "Phân tích năng lực" để AI nhận xét trình độ, giải thích từng điểm yếu và gợi ý việc nên làm.',
+  );
 }
 
 function NotEnoughData({ stats }: { stats: AbilityStats }) {
+  const { t } = useTranslation();
   const progress = dataProgress(stats);
   return (
     <div
       role="status"
-      className="flex flex-wrap items-start gap-3 rounded-2xl bg-white shadow-card px-4 py-3 text-sm text-muted-foreground"
+      className="flex flex-wrap items-start gap-3 rounded-2xl bg-card shadow-card px-4 py-3 text-sm text-muted-foreground"
     >
       <Info className="mt-0.5 size-4 shrink-0 text-primary" />
       <p className="min-w-0 flex-1">
-        Chưa đủ dữ liệu để AI phân tích: cần ít nhất {progress.needChoice} câu trắc nghiệm hoặc{' '}
-        {progress.needOpen} câu Speaking/Writing đã chấm trong {stats.thresholds.windowDays} ngày.
-        Bạn đang có{' '}
-        <span className="font-semibold text-foreground tabular-nums">{progress.choice}</span> câu
-        trắc nghiệm và{' '}
-        <span className="font-semibold text-foreground tabular-nums">{progress.open}</span> câu
-        Speaking/Writing.
+        {t(
+          'Chưa đủ dữ liệu để AI phân tích: cần ít nhất {{needChoice}} câu trắc nghiệm hoặc {{needOpen}} câu Speaking/Writing đã chấm trong {{windowDays}} ngày. Bạn đang có',
+          {
+            needChoice: progress.needChoice,
+            needOpen: progress.needOpen,
+            windowDays: stats.thresholds.windowDays,
+          },
+        )}{' '}
+        <span className="font-semibold text-foreground tabular-nums">{progress.choice}</span>{' '}
+        {t('câu trắc nghiệm và')}{' '}
+        <span className="font-semibold text-foreground tabular-nums">{progress.open}</span>{' '}
+        {t('câu Speaking/Writing.')}
       </p>
       <ButtonLink to={PRACTICE_PATH} variant="secondary" className="h-9 w-auto px-4">
-        Luyện đề ngay
+        {t('Luyện đề ngay')}
       </ButtonLink>
     </div>
   );

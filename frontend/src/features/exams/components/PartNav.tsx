@@ -5,6 +5,7 @@ import { SKILL_META } from '@/features/question-bank/toeic';
 import { cn } from '@/lib/utils';
 import { partsOfScale, quotaOf } from '../exam-meta';
 import type { ExamSectionItem, ScoringScale } from '@/api/generated';
+import { useTranslation } from '@/i18n';
 
 interface PartNavProps {
   sections: ExamSectionItem[];
@@ -34,20 +35,21 @@ function Progress({ section, scale }: { section: ExamSectionItem; scale: Scoring
 
 // Danh sách Part của đề: thẻ dọc ở màn rộng, dải tab cuộn ngang ở màn hẹp
 export function PartNav(props: PartNavProps) {
+  const { t } = useTranslation();
   const { sections, scale, selectedId, onSelect } = props;
   const skills = [...new Set(sections.map((s) => s.skill))];
 
   return (
     <>
-      <nav aria-label="Các Part trong đề" className="hidden surface-card p-4 lg:block">
+      <nav aria-label={t('Các Part trong đề')} className="hidden surface-card p-4 lg:block">
         <div className="flex items-center justify-between gap-2 px-1">
-          <h2 className="font-bold text-foreground">Cấu trúc đề</h2>
+          <h2 className="font-bold text-foreground">{t('Cấu trúc đề')}</h2>
           <span className="text-xs text-subtle">{sections.length} Part</span>
         </div>
 
         {sections.length === 0 ? (
           <p className="mt-3 rounded-xl border border-dashed border-border px-3 py-4 text-center text-sm text-subtle">
-            Chưa có Part
+            {t('Chưa có Part')}
           </p>
         ) : (
           skills.map((skill) => (
@@ -100,7 +102,7 @@ export function PartNav(props: PartNavProps) {
 
       {/* Màn hẹp: tab cuộn ngang, nút thêm Part ở cuối */}
       <nav
-        aria-label="Các Part trong đề"
+        aria-label={t('Các Part trong đề')}
         className="-mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:hidden"
       >
         <div className="flex w-max items-center gap-2 pb-1">
@@ -116,7 +118,7 @@ export function PartNav(props: PartNavProps) {
                   'flex items-center gap-2 rounded-full border px-3 py-2 text-sm whitespace-nowrap transition-colors',
                   active
                     ? 'border-primary bg-accent font-semibold text-brand'
-                    : 'border-border bg-white text-foreground',
+                    : 'border-border bg-card text-foreground',
                 )}
               >
                 <span className={cn('size-2 rounded-full', SKILL_META[section.skill].dot)} />
@@ -141,6 +143,7 @@ function AddPartMenu({
   onAddAllParts,
   compact = false,
 }: PartNavProps & { compact?: boolean }) {
+  const { t } = useTranslation();
   const missing = partsOfScale(scale).filter(
     (rule) => !sections.some((s) => s.skill === rule.skill && s.part === rule.part),
   );
@@ -149,7 +152,7 @@ function AddPartMenu({
     return compact ? null : (
       <p className="flex items-center gap-1.5 px-1 text-xs text-subtle">
         <CircleCheck className="size-3.5 text-success" />
-        Đã đủ các Part của loại đề này
+        {t('Đã đủ các Part của loại đề này')}
       </p>
     );
   }
@@ -165,14 +168,14 @@ function AddPartMenu({
         )}
       >
         <Plus className="size-4" />
-        Thêm Part
+        {t('Thêm Part')}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           align="start"
           sideOffset={6}
           collisionPadding={16}
-          className="z-50 max-h-80 w-64 overflow-y-auto rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10"
+          className="z-50 max-h-80 w-64 overflow-y-auto rounded-xl border border-border bg-card p-1.5 shadow-xl shadow-navy/10"
         >
           {scale !== 'PERCENT' && missing.length > 1 && (
             <>
@@ -181,7 +184,7 @@ function AddPartMenu({
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-brand outline-none data-highlighted:bg-accent"
               >
                 <ListPlus className="size-4" />
-                Thêm tất cả {missing.length} Part còn thiếu
+                {t('Thêm tất cả {{missingCount}} Part còn thiếu', { missingCount: missing.length })}
               </DropdownMenu.Item>
               <DropdownMenu.Separator className="my-1 h-px bg-border" />
             </>

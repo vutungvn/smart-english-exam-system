@@ -12,6 +12,7 @@ import {
 } from '@/features/progress/progress-meta';
 import { PRACTICE_PATH } from '@/features/practice/practice-meta';
 import { skillScaled, swSummary, toeicSummary } from '../dashboard-progress';
+import { t, useTranslation } from '@/i18n';
 
 // Lời chào theo giờ Việt Nam
 function getGreeting(): string {
@@ -22,10 +23,10 @@ function getGreeting(): string {
       timeZone: 'Asia/Ho_Chi_Minh',
     }).format(new Date()),
   );
-  if (hour < 11) return 'Chào buổi sáng';
-  if (hour < 14) return 'Chào buổi trưa';
-  if (hour < 18) return 'Chào buổi chiều';
-  return 'Chào buổi tối';
+  if (hour < 11) return t('Chào buổi sáng');
+  if (hour < 14) return t('Chào buổi trưa');
+  if (hour < 18) return t('Chào buổi chiều');
+  return t('Chào buổi tối');
 }
 
 // Tên gọi: 2 từ cuối của họ tên ("Nguyễn Minh Anh" → "Minh Anh")
@@ -45,6 +46,7 @@ interface WelcomeCardProps {
 }
 
 export function WelcomeCard({ fullName, trend, overview, openSkills, failed }: WelcomeCardProps) {
+  const { t } = useTranslation();
   // Tính một lần khi mở trang, không đổi theo từng lần render
   const [greeting] = useState(getGreeting);
   const target = trend?.targetScore ?? null;
@@ -62,12 +64,12 @@ export function WelcomeCard({ fullName, trend, overview, openSkills, failed }: W
           </h1>
           <p className="mt-2 text-sm text-pretty sm:text-base">
             {target ? (
-              `Cùng tiến gần hơn tới mục tiêu ${target} điểm hôm nay nhé!`
+              t('Cùng tiến gần hơn tới mục tiêu {{target}} điểm hôm nay nhé!', { target })
             ) : (
               <>
-                Đặt điểm mục tiêu để theo dõi tiến độ.{' '}
+                {t('Đặt điểm mục tiêu để theo dõi tiến độ.')}{' '}
                 <Link to={PROFILE_PATH} className="font-semibold underline underline-offset-4">
-                  Đặt mục tiêu
+                  {t('Đặt mục tiêu')}
                 </Link>
               </>
             )}
@@ -83,16 +85,16 @@ export function WelcomeCard({ fullName, trend, overview, openSkills, failed }: W
         <div className="grid grid-cols-2 gap-2.5 @xl:flex @xl:flex-wrap @xl:gap-3 @xl:self-start">
           <Link
             to={PRACTICE_PATH}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold whitespace-nowrap text-brand transition-colors hover:bg-accent"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold whitespace-nowrap text-(color:--brand) transition-colors hover:bg-accent dark:hover:bg-white/90"
           >
             <PenLine className="size-4 max-sm:hidden" />
-            Làm bài thi thử
+            {t('Làm bài thi thử')}
           </Link>
           <Link
             to={PROGRESS_PATH}
             className="inline-flex h-11 items-center justify-center rounded-xl border border-white/30 bg-navy/35 px-4 text-sm font-semibold whitespace-nowrap transition-colors hover:bg-navy/50"
           >
-            Xem tiến độ
+            {t('Xem tiến độ')}
           </Link>
         </div>
       </div>
@@ -115,6 +117,7 @@ function ScoreBox({
   openSkills?: OpenSkillProgress[];
   target: number | null;
 }) {
+  const { t } = useTranslation();
   const box = 'w-full rounded-2xl border border-white/25 bg-navy/45 p-4 backdrop-blur-md sm:p-5';
   if (!trend || !overview) {
     return <div aria-busy className={`${box} h-40 animate-pulse`} />;
@@ -128,7 +131,7 @@ function ScoreBox({
     const DeltaIcon = delta === null || delta === 0 ? Minus : delta > 0 ? TrendingUp : TrendingDown;
     return (
       <div className={box}>
-        <p className="text-xs font-semibold">Điểm TOEIC LR gần nhất</p>
+        <p className="text-xs font-semibold">{t('Điểm TOEIC LR gần nhất')}</p>
         <p className="mt-1">
           <span className="text-4xl font-bold tracking-tight">{score}</span>
           <span className="text-sm font-medium text-white/85"> / 990</span>
@@ -139,7 +142,9 @@ function ScoreBox({
               <div className="h-full rounded-full bg-highlight" style={{ width: `${progress}%` }} />
             </div>
             <div className="mt-2 flex justify-between text-xs text-white/85">
-              <span>Mục tiêu {target}</span>
+              <span>
+                {t('Mục tiêu')} {target}
+              </span>
               <span className="font-semibold text-white">{progress}%</span>
             </div>
           </>
@@ -147,8 +152,8 @@ function ScoreBox({
         <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold">
           <DeltaIcon className="size-4 text-highlight" />
           {delta === null
-            ? 'Lần đầu làm đề TOEIC LR'
-            : `${delta > 0 ? '+' : ''}${delta} điểm so với lần trước`}
+            ? t('Lần đầu làm đề TOEIC LR')
+            : t('{{value}}{{delta}} điểm so với lần trước', { value: delta > 0 ? '+' : '', delta })}
         </p>
       </div>
     );
@@ -163,7 +168,7 @@ function ScoreBox({
     ];
     return (
       <div className={box}>
-        <p className="text-xs font-semibold">Điểm TOEIC SW gần nhất</p>
+        <p className="text-xs font-semibold">{t('Điểm TOEIC SW gần nhất')}</p>
         <dl className="mt-2 grid grid-cols-2 gap-3">
           {items.map(({ label, value }) => (
             <div key={label}>
@@ -176,7 +181,7 @@ function ScoreBox({
           ))}
         </dl>
         <p className="mt-3 text-xs text-white/85">
-          Làm một đề TOEIC LR đầy đủ để có điểm Listening, Reading.
+          {t('Làm một đề TOEIC LR đầy đủ để có điểm Listening, Reading.')}
         </p>
       </div>
     );
@@ -187,12 +192,14 @@ function ScoreBox({
   const percent = percentOf(overview.choiceCorrect + open.earned, overview.choiceTotal + open.max);
   return (
     <div className={box}>
-      <p className="text-xs font-semibold">Tỉ lệ điểm đạt</p>
+      <p className="text-xs font-semibold">{t('Tỉ lệ điểm đạt')}</p>
       <p className="mt-1 text-4xl font-bold tracking-tight">{formatPercent(percent)}</p>
       <p className="mt-2 text-xs text-white/85">
         {overview.submittedCount === 0
-          ? 'Nộp bài đầu tiên để bắt đầu theo dõi tiến độ.'
-          : `Qua ${overview.submittedCount} bài đã nộp. Làm một đề TOEIC đầy đủ để có điểm quy đổi.`}
+          ? t('Nộp bài đầu tiên để bắt đầu theo dõi tiến độ.')
+          : t('Qua {{submittedCount}} bài đã nộp. Làm một đề TOEIC đầy đủ để có điểm quy đổi.', {
+              submittedCount: overview.submittedCount,
+            })}
       </p>
     </div>
   );

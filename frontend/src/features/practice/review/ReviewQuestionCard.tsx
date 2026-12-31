@@ -13,12 +13,15 @@ import {
 import type { ReviewQuestion } from '@/api/generated';
 import { QuestionMedia } from '@/components/QuestionMedia';
 import { MediaAudio } from '@/components/media/MediaAudio';
+import { AskTutorButton } from '@/features/ai-chat/components/AskTutorButton';
 import { cn } from '@/lib/utils';
 import { countWords } from '../practice-meta';
 import { AiExplanationPanel } from './AiExplanationPanel';
 import { AssessmentPanel } from './AssessmentPanel';
 import { ReviewRequestBox } from './ReviewRequestBox';
 import { OUTCOME_META } from './review-meta';
+import { useTranslation } from '@/i18n';
+import { currentLocale } from '@/i18n/format';
 
 interface ReviewQuestionCardProps {
   attemptId: string;
@@ -29,9 +32,10 @@ interface ReviewQuestionCardProps {
 
 /**
  * Một câu ở màn xem lại: kết quả, lựa chọn của học viên so với đáp án đúng, giải thích, bài mẫu;
- * câu trắc nghiệm có thêm "Giải thích bằng AI"
+ * câu trắc nghiệm có thêm "Giải thích bằng AI"; câu nào cũng hỏi trợ giảng được
  */
 export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuestionCardProps) {
+  const { t } = useTranslation();
   const meta = OUTCOME_META[question.outcome];
   const choice = question.type === 'SINGLE_CHOICE';
   const can = useCan();
@@ -39,8 +43,9 @@ export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuesti
   return (
     <article
       id={`q-${question.examQuestionId}`}
-      aria-label={`Câu ${question.number}: ${meta.label}`}
-      className="scroll-mt-28 surface-card p-5 sm:p-6"
+      aria-label={t('Câu {{number}}: {{label}}', { number: question.number, label: t(meta.label) })}
+      tabIndex={-1} // nhận focus khi mở thẳng tới câu từ nguồn của trợ giảng AI
+      className="scroll-mt-28 surface-card p-5 outline-none sm:p-6"
     >
       <div className="flex flex-wrap items-center gap-2">
         <span
@@ -52,15 +57,15 @@ export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuesti
           {question.number}
         </span>
         <span className={cn('rounded-full px-2.5 py-1 text-xs font-semibold', meta.badge)}>
-          {meta.label}
+          {t(meta.label)}
           {question.outcome === 'SCORED' &&
             question.assessment &&
-            ` · ${question.assessment.score}/${question.assessment.maxScore} điểm`}
+            ` ${t('· {{score}}/{{maxScore}} điểm', { score: question.assessment.score, maxScore: question.assessment.maxScore })}`}
         </span>
         {question.isFlagged && (
           <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2.5 py-1 text-xs font-semibold text-on-warning-soft">
             <BookmarkCheck className="size-3.5" />
-            Đã đánh dấu
+            {t('Đã đánh dấu')}
           </span>
         )}
       </div>
@@ -110,7 +115,7 @@ export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuesti
       {question.sampleAnswer && (
         <Note
           icon={<Sparkles className="size-4" />}
-          title="Bài mẫu"
+          title={t('Bài mẫu')}
           tone="bg-accent/60 text-foreground"
         >
           <p className="wrap-break-word whitespace-pre-line">{question.sampleAnswer}</p>
@@ -125,10 +130,12 @@ export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuesti
         >
           <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground select-none [&::-webkit-details-marker]:hidden">
             <Lightbulb className="size-4 text-warning" />
-            {choice ? 'Giải thích đáp án' : 'Gợi ý cách làm'}
-            <span className="ml-auto text-xs font-medium text-primary group-open:hidden">Xem</span>
+            {choice ? t('Giải thích đáp án') : t('Gợi ý cách làm')}
+            <span className="ml-auto text-xs font-medium text-primary group-open:hidden">
+              {t('Xem')}
+            </span>
             <span className="ml-auto hidden text-xs font-medium text-primary group-open:inline">
-              Thu gọn
+              {t('Thu gọn')}
             </span>
           </summary>
           <p className="mt-2 text-sm leading-relaxed wrap-break-word whitespace-pre-line text-foreground">
@@ -137,17 +144,29 @@ export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuesti
         </details>
       )}
 
-      {choice && can(PERMISSION.AI_EXPLANATION_VIEW) && (
-        <AiExplanationPanel attemptId={attemptId} question={question} blanks={blanks} />
-      )}
+      {/* "Giải thích bằng AI" là bài viết sẵn dùng chung, trợ giảng là hỏi đáp riêng của học viên */}
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 empty:hidden">
+        {choice && can(PERMISSION.AI_EXPLANATION_VIEW) && (
+          <AiExplanationPanel attemptId={attemptId} question={question} blanks={blanks} />
+        )}
+        <AskTutorButton
+          attemptId={attemptId}
+          examQuestionId={question.examQuestionId}
+          number={question.number}
+        />
+      </div>
     </article>
   );
 }
 
 function ChoiceReview({ question }: { question: ReviewQuestion }) {
+  const { t } = useTranslation();
   return (
     <div className="mt-4 space-y-2">
-      <ul aria-label={`Phương án câu ${question.number}`} className="grid gap-2">
+      <ul
+        aria-label={t('Phương án câu {{number}}', { number: question.number })}
+        className="grid gap-2"
+      >
         {question.options.map((option) => {
           const chosen = question.selectedOptionId === option.id;
           const wrongChoice = chosen && !option.isCorrect;
@@ -160,14 +179,14 @@ function ChoiceReview({ question }: { question: ReviewQuestion }) {
                   ? 'border-skill-listening/50 bg-success-soft text-foreground'
                   : wrongChoice
                     ? 'border-destructive/30 bg-danger-soft text-foreground'
-                    : 'border-border bg-white text-foreground',
+                    : 'border-border bg-card text-foreground',
               )}
             >
               <span
                 className={cn(
                   'flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
                   option.isCorrect
-                    ? 'bg-skill-listening text-white'
+                    ? 'bg-skill-listening text-white dark:bg-success'
                     : wrongChoice
                       ? 'bg-destructive text-white'
                       : 'bg-background text-muted-foreground',
@@ -180,7 +199,7 @@ function ChoiceReview({ question }: { question: ReviewQuestion }) {
                 {option.isCorrect && (
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-success">
                     <Check className="size-3.5" />
-                    Đáp án đúng
+                    {t('Đáp án đúng')}
                   </span>
                 )}
                 {chosen && (
@@ -191,7 +210,7 @@ function ChoiceReview({ question }: { question: ReviewQuestion }) {
                     )}
                   >
                     {wrongChoice && <X className="size-3.5" />}
-                    Bạn chọn
+                    {t('Bạn chọn')}
                   </span>
                 )}
               </span>
@@ -200,29 +219,30 @@ function ChoiceReview({ question }: { question: ReviewQuestion }) {
         })}
       </ul>
       {question.outcome === 'SKIPPED' && (
-        <p className="text-xs text-subtle">Bạn chưa chọn đáp án cho câu này.</p>
+        <p className="text-xs text-subtle">{t('Bạn chưa chọn đáp án cho câu này.')}</p>
       )}
     </div>
   );
 }
 
 function WritingReview({ question }: { question: ReviewQuestion }) {
+  const { t } = useTranslation();
   const text = question.textAnswer?.trim();
   return (
     <Note
       icon={<NotebookPen className="size-4" />}
-      title="Bài làm của bạn"
-      tone="bg-white ring-1 ring-border text-foreground"
-      aside={text ? `${countWords(text)} từ` : undefined}
+      title={t('Bài làm của bạn')}
+      tone="bg-card ring-1 ring-border text-foreground"
+      aside={text ? t('{{words}} từ', { words: countWords(text) }) : undefined}
     >
       {text ? (
         <p className="wrap-break-word whitespace-pre-line">{question.textAnswer}</p>
       ) : (
-        <p className="text-subtle italic">Bạn chưa viết bài cho câu này.</p>
+        <p className="text-subtle italic">{t('Bạn chưa viết bài cho câu này.')}</p>
       )}
       {!text && (
         <p className="mt-2 text-xs text-subtle">
-          Câu bỏ trống được tính 0 điểm, không cần AI chấm.
+          {t('Câu bỏ trống được tính 0 điểm, không cần AI chấm.')}
         </p>
       )}
     </Note>
@@ -230,16 +250,17 @@ function WritingReview({ question }: { question: ReviewQuestion }) {
 }
 
 function SpeakingReview({ question }: { question: ReviewQuestion }) {
+  const { t } = useTranslation();
   // Bài nói đã tự xóa khi hết thời hạn lưu (D19): vẫn là câu đã trả lời, điểm và transcript còn giữ
   if (question.recordingDeletedAt) {
     return (
       <p className="mt-4 flex items-start gap-2.5 rounded-2xl bg-skill-speaking-soft px-4 py-3 text-sm text-foreground">
         <MicOff className="mt-0.5 size-4 shrink-0" />
         <span>
-          Bản ghi âm đã tự xóa ngày{' '}
-          {new Date(question.recordingDeletedAt).toLocaleDateString('vi-VN')} do hết thời hạn lưu
-          giọng nói (bảo vệ dữ liệu cá nhân). Điểm, nhận xét và nội dung AI nghe được vẫn giữ
-          nguyên.
+          {t(
+            'Bản ghi âm đã tự xóa ngày {{value}} do hết thời hạn lưu giọng nói (bảo vệ dữ liệu cá nhân). Điểm, nhận xét và nội dung AI nghe được vẫn giữ nguyên.',
+            { value: new Date(question.recordingDeletedAt).toLocaleDateString(currentLocale()) },
+          )}
         </span>
       </p>
     );
@@ -249,9 +270,9 @@ function SpeakingReview({ question }: { question: ReviewQuestion }) {
       <p className="mt-4 flex items-start gap-2.5 rounded-2xl bg-surface-low px-4 py-3 text-sm text-muted-foreground">
         <Mic className="mt-0.5 size-4 shrink-0" />
         <span>
-          Câu này chưa có bài nói nên được tính 0 điểm, không cần AI chấm.
+          {t('Câu này chưa có bài nói nên được tính 0 điểm, không cần AI chấm.')}
           {question.responseSeconds !== null &&
-            ` Thi thật: chuẩn bị ${question.prepSeconds ?? 0} giây, trả lời ${question.responseSeconds} giây.`}
+            ` ${t('Thi thật: chuẩn bị {{prepSeconds}} giây, trả lời {{responseSeconds}} giây.', { prepSeconds: question.prepSeconds ?? 0, responseSeconds: question.responseSeconds })}`}
         </span>
       </p>
     );
@@ -260,13 +281,13 @@ function SpeakingReview({ question }: { question: ReviewQuestion }) {
     <section className="mt-4 space-y-3 rounded-2xl bg-skill-speaking-soft px-4 py-3 text-sm text-foreground">
       <h3 className="flex items-center gap-2 font-semibold">
         <Mic className="size-4" />
-        Bài nói của bạn
+        {t('Bài nói của bạn')}
       </h3>
       <MediaAudio url={question.recordingUrl} />
       {/* Bài nộp trước khi có chấm Speaking (chưa có phiếu chấm) */}
       {question.outcome === 'PENDING' && !question.assessment && (
         <p className="rounded-xl bg-warning-soft px-3 py-2 text-xs font-semibold text-on-warning-soft">
-          Bài nói đang chờ AI chấm theo tiêu chí; điểm sẽ hiện ở đây khi chấm xong.
+          {t('Bài nói đang chờ AI chấm theo tiêu chí; điểm sẽ hiện ở đây khi chấm xong.')}
         </p>
       )}
     </section>

@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 
 interface PageHeaderProps {
   breadcrumbs?: { label: string; to?: string }[]; // mục cuối là trang hiện tại, không có `to`
@@ -13,10 +14,11 @@ interface PageHeaderProps {
 
 // Đầu trang dùng chung: đường dẫn, nút quay lại, tiêu đề, mô tả, nút thao tác
 export function PageHeader({ breadcrumbs, title, description, backTo, actions }: PageHeaderProps) {
+  const { t } = useTranslation();
   return (
     <header>
       {breadcrumbs && (
-        <nav aria-label="Đường dẫn" className="text-sm text-subtle">
+        <nav aria-label={t('Đường dẫn')} className="text-sm text-subtle">
           <ol className="flex flex-wrap items-center gap-2">
             {breadcrumbs.map((item, index) => (
               <Fragment key={item.label}>

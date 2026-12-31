@@ -9,7 +9,8 @@ import {
 } from '@/features/admin/dashboard-meta';
 import { SegmentedControl } from '@/features/question-bank/components/FilterControls';
 import { cn } from '@/lib/utils';
-import { AI_FEATURES } from '../ai-meta';
+import { CHART_FEATURES } from '../ai-meta';
+import { useTranslation } from '@/i18n';
 
 interface AiUsageChartCardProps {
   points: AiUsagePoint[];
@@ -27,8 +28,9 @@ export function AiUsageChartCard({
   fetching,
   className,
 }: AiUsageChartCardProps) {
+  const { t } = useTranslation();
   const total = points.reduce(
-    (sum, point) => sum + AI_FEATURES.reduce((acc, { key }) => acc + point[key], 0),
+    (sum, point) => sum + CHART_FEATURES.reduce((acc, { key }) => acc + point[key], 0),
     0,
   );
 
@@ -40,26 +42,28 @@ export function AiUsageChartCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="ai-chart-title" className="text-lg font-bold text-foreground">
-            Lượt gọi theo {by === 'day' ? 'ngày' : 'tuần'}
+            {t('Lượt gọi theo {{value}}', { value: by === 'day' ? t('ngày') : t('tuần') })}
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Tách theo tính năng · tổng {formatNumber(total)} lượt trong kỳ
+            {t('Tách theo tính năng · tổng {{total}} lượt trong kỳ', {
+              total: formatNumber(total),
+            })}
           </p>
         </div>
         <SegmentedControl
-          label="Gom theo"
+          label={t('Gom theo')}
           value={by}
           onChange={(value) => value && onByChange(value)}
-          options={GRANULARITIES}
+          options={GRANULARITIES.map(({ value, label }) => ({ value, label: t(label) }))}
           className="flex w-32"
         />
       </div>
 
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        {AI_FEATURES.map(({ key, label, color }) => (
+        {CHART_FEATURES.map(({ key, label, color }) => (
           <li key={key} className="flex items-center gap-1.5">
             <span aria-hidden className="size-2.5 rounded-sm" style={{ background: color }} />
-            {label}
+            {t(label)}
           </li>
         ))}
       </ul>
@@ -67,17 +71,21 @@ export function AiUsageChartCard({
       {total === 0 ? (
         <div className="mt-4 flex h-64 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border px-6 text-center sm:h-72">
           <BarChart3 className="size-8 text-subtle" />
-          <p className="font-semibold text-foreground">Chưa có lượt gọi AI trong kỳ này</p>
+          <p className="font-semibold text-foreground">{t('Chưa có lượt gọi AI trong kỳ này')}</p>
           <p className="text-sm text-muted-foreground">
-            Học viên dùng giải thích đáp án, phân tích năng lực hoặc nộp bài Speaking/Writing thì số
-            liệu sẽ hiện ở đây.
+            {t(
+              'Học viên dùng giải thích đáp án, phân tích năng lực, trợ giảng hoặc nộp bài Speaking/Writing thì số liệu sẽ hiện ở đây.',
+            )}
           </p>
         </div>
       ) : (
         <div className={cn('transition-opacity', fetching && 'opacity-60')}>
           <div
             role="img"
-            aria-label={`Biểu đồ lượt gọi AI qua ${points.length} mốc, tổng ${total} lượt`}
+            aria-label={t('Biểu đồ lượt gọi AI qua {{pointsCount}} mốc, tổng {{total}} lượt', {
+              pointsCount: points.length,
+              total,
+            })}
             className="mt-4 h-64 sm:h-72"
           >
             <ResponsiveContainer width="100%" height="100%">
@@ -101,7 +109,7 @@ export function AiUsageChartCard({
                   width={44}
                 />
                 <Tooltip
-                  cursor={{ fill: 'var(--primary)', fillOpacity: 0.06 }}
+                  cursor={{ fill: 'var(--chart-primary)', fillOpacity: 0.06 }}
                   content={({ active, payload }) => (
                     <UsageTooltip
                       active={active}
@@ -110,7 +118,7 @@ export function AiUsageChartCard({
                     />
                   )}
                 />
-                {AI_FEATURES.map(({ key, color }, index) => (
+                {CHART_FEATURES.map(({ key, color }, index) => (
                   <Bar
                     key={key}
                     dataKey={key}
@@ -118,7 +126,7 @@ export function AiUsageChartCard({
                     fill={color}
                     maxBarSize={28}
                     // Bo góc trên của đoạn trên cùng
-                    radius={index === AI_FEATURES.length - 1 ? [4, 4, 0, 0] : 0}
+                    radius={index === CHART_FEATURES.length - 1 ? [4, 4, 0, 0] : 0}
                     isAnimationActive={false}
                   />
                 ))}
@@ -129,12 +137,12 @@ export function AiUsageChartCard({
           {/* Bảng dữ liệu cho trình đọc màn hình (biểu đồ chỉ là hình) */}
           <div className="sr-only">
             <table>
-              <caption>Lượt gọi AI theo từng mốc</caption>
+              <caption>{t('Lượt gọi AI theo từng mốc')}</caption>
               <thead>
                 <tr>
-                  <th>{by === 'day' ? 'Ngày' : 'Tuần'}</th>
-                  {AI_FEATURES.map(({ key, label }) => (
-                    <th key={key}>{label}</th>
+                  <th>{by === 'day' ? t('Ngày') : t('Tuần')}</th>
+                  {CHART_FEATURES.map(({ key, label }) => (
+                    <th key={key}>{t(label)}</th>
                   ))}
                 </tr>
               </thead>
@@ -142,7 +150,7 @@ export function AiUsageChartCard({
                 {points.map((point) => (
                   <tr key={point.bucket}>
                     <td>{bucketLabel(point.bucket, by)}</td>
-                    {AI_FEATURES.map(({ key }) => (
+                    {CHART_FEATURES.map(({ key }) => (
                       <td key={key}>{point[key]}</td>
                     ))}
                   </tr>
@@ -165,14 +173,15 @@ function UsageTooltip({
   point?: AiUsagePoint;
   by: DashboardGranularity;
 }) {
+  const { t } = useTranslation();
   if (!active || !point) return null;
   return (
-    <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-navy/10">
+    <div className="rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-lg shadow-navy/10">
       <p className="text-muted-foreground">{bucketLabel(point.bucket, by)}</p>
-      {AI_FEATURES.map(({ key, label, color }) => (
+      {CHART_FEATURES.map(({ key, label, color }) => (
         <p key={key} className="mt-1 flex items-center gap-1.5">
           <span aria-hidden className="size-2 rounded-sm" style={{ background: color }} />
-          {label}:{' '}
+          {t(label)}:{' '}
           <span className="font-bold text-foreground tabular-nums">{formatNumber(point[key])}</span>
         </p>
       ))}

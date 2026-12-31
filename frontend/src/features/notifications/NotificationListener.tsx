@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '@/hooks/hooks';
 import { selectAccessToken, selectCurrentUser } from '@/store/slice/auth-slice';
 import { NotificationIcon } from './NotificationIcon';
 import { NOTIFICATION_EVENT, notificationLink } from './notification-meta';
+import { t } from '@/i18n';
 
 /** Chờ một chút sau khi bị ngắt vì hết hạn token rồi mới gọi API (để chắc chắn token đã hết hạn) */
 const REAUTH_DELAY_MS = 1000;
@@ -71,7 +72,7 @@ export function NotificationListener() {
         description: item.message,
         icon: <NotificationIcon type={item.type} />,
         duration: 8000,
-        action: link ? { label: 'Xem chi tiết', onClick: () => void navigate(link) } : undefined,
+        action: link ? { label: t('Xem chi tiết'), onClick: () => void navigate(link) } : undefined,
       });
     });
 

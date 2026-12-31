@@ -5,6 +5,7 @@ import { useDeleteQuestionGroupMutation } from '@/api/generated';
 import { AppDialog } from '@/components/AppDialog';
 import { FormAlert } from '@/components/form/FormAlert';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/i18n';
 
 interface DeleteGroupDialogProps {
   /** Nhóm đang chờ xác nhận xóa; null thì đóng hộp thoại */
@@ -15,6 +16,7 @@ interface DeleteGroupDialogProps {
 
 // Nhóm còn câu thì xóa kèm các câu trong nhóm (withQuestions): nhóm là một khối, câu không đứng riêng được
 export function DeleteGroupDialog({ group, onClose, onDeleted }: DeleteGroupDialogProps) {
+  const { t } = useTranslation();
   const [deleteGroup, { isLoading }] = useDeleteQuestionGroupMutation();
   const [error, setError] = useState<string>();
   const count = group?.questionCount ?? 0;
@@ -37,7 +39,7 @@ export function DeleteGroupDialog({ group, onClose, onDeleted }: DeleteGroupDial
         return;
       }
       setError(
-        apiError.code === 'FORBIDDEN' ? 'Bạn chỉ xóa được nhóm do mình tạo' : apiError.message,
+        apiError.code === 'FORBIDDEN' ? t('Bạn chỉ xóa được nhóm do mình tạo') : apiError.message,
       );
     }
   };
@@ -46,11 +48,17 @@ export function DeleteGroupDialog({ group, onClose, onDeleted }: DeleteGroupDial
     <AppDialog
       open={group !== null}
       onOpenChange={(open) => !open && close()}
-      title={count > 0 ? `Xóa nhóm và ${count} câu trong nhóm?` : 'Xóa nhóm câu?'}
+      title={
+        count > 0
+          ? t('Xóa nhóm và {{total}} câu trong nhóm?', { total: count })
+          : t('Xóa nhóm câu?')
+      }
       description={
         count > 0
-          ? 'Nhóm và toàn bộ câu hỏi trong nhóm sẽ không còn trong ngân hàng. Không xóa được nếu có câu đang nằm trong đề đã xuất bản.'
-          : 'Nhóm sẽ không còn trong danh sách và không chọn được khi soạn câu hỏi.'
+          ? t(
+              'Nhóm và toàn bộ câu hỏi trong nhóm sẽ không còn trong ngân hàng. Không xóa được nếu có câu đang nằm trong đề đã xuất bản.',
+            )
+          : t('Nhóm sẽ không còn trong danh sách và không chọn được khi soạn câu hỏi.')
       }
       busy={isLoading}
       footer={
@@ -62,7 +70,7 @@ export function DeleteGroupDialog({ group, onClose, onDeleted }: DeleteGroupDial
             disabled={isLoading}
             onClick={close}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button
             type="button"
@@ -71,7 +79,11 @@ export function DeleteGroupDialog({ group, onClose, onDeleted }: DeleteGroupDial
             onClick={() => void confirm()}
           >
             <Trash2 />
-            {isLoading ? 'Đang xóa…' : count > 0 ? `Xóa nhóm và ${count} câu` : 'Xóa nhóm'}
+            {isLoading
+              ? t('Đang xóa…')
+              : count > 0
+                ? t('Xóa nhóm và {{total}} câu', { total: count })
+                : t('Xóa nhóm')}
           </Button>
         </>
       }

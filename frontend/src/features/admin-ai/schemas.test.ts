@@ -8,6 +8,7 @@ const RANGES: AiRanges = {
   swGradingReservedPercent: { min: 0, max: 90 },
   swGradingDailyLimit: { min: 1, max: 500 },
   analysisDailyLimit: { min: 1, max: 50 },
+  chatDailyLimit: { min: 1, max: 500 },
 };
 
 const VALID: AiForm = {
@@ -16,6 +17,7 @@ const VALID: AiForm = {
   explainDailyLimit: '20',
   swGradingDailyLimit: '40',
   analysisDailyLimit: '3',
+  chatDailyLimit: '30',
 };
 
 /** Thông báo lỗi theo ô, để so khớp gọn */
@@ -63,6 +65,7 @@ describe('aiSchema', () => {
       dailyBudget: '100',
       swGradingReservedPercent: '90',
       explainDailyLimit: '11',
+      chatDailyLimit: '10',
     });
     expect(errors.explainDailyLimit).toBe(
       'Không được lớn hơn phần dành cho giải thích đáp án (10 lượt)',
@@ -73,6 +76,7 @@ describe('aiSchema', () => {
         dailyBudget: '100',
         swGradingReservedPercent: '90',
         explainDailyLimit: '10',
+        chatDailyLimit: '10',
       }),
     ).toEqual({});
   });
@@ -85,10 +89,19 @@ describe('aiSchema', () => {
       swGradingReservedPercent: '90',
       explainDailyLimit: '5',
       analysisDailyLimit: '11',
+      chatDailyLimit: '10',
     });
     expect(errors).toEqual({
-      analysisDailyLimit: 'Không được lớn hơn phần dành cho giải thích và phân tích (10 lượt)',
+      analysisDailyLimit:
+        'Không được lớn hơn phần dành cho giải thích, phân tích và trợ giảng (10 lượt)',
     });
+  });
+
+  it('số tin hỏi trợ giảng ngoài khoảng hoặc vượt phần dùng chung báo lỗi', () => {
+    expect(errorsOf({ ...VALID, chatDailyLimit: '501' }).chatDailyLimit).toBe('Từ 1 đến 500');
+    expect(errorsOf({ ...VALID, dailyBudget: '40' }).chatDailyLimit).toBe(
+      'Không được lớn hơn phần dành cho giải thích, phân tích và trợ giảng (28 lượt)',
+    );
   });
 
   it('số câu chấm mỗi học viên không vượt tổng lượt mỗi ngày', () => {
@@ -105,6 +118,7 @@ describe('toAiForm / toAiDto', () => {
       explainDailyLimit: 20,
       swGradingDailyLimit: 40,
       analysisDailyLimit: 3,
+      chatDailyLimit: 30,
     };
     expect(toAiForm(dto)).toEqual(VALID);
     expect(toAiDto(toAiForm(dto))).toEqual(dto);

@@ -7,6 +7,7 @@ import { inputClass } from '@/features/question-bank/form/styles';
 import { cn } from '@/lib/utils';
 import type { ScoringSkillMeta } from '../labels';
 import { suggestPoint, type ScoringForm } from '../schemas';
+import { useTranslation } from '@/i18n';
 
 interface ConversionTableProps {
   form: UseFormReturn<ScoringForm>;
@@ -19,6 +20,7 @@ const COLUMNS = 'grid grid-cols-[1fr_1fr_5rem] items-start gap-2';
 
 /** Bảng mốc của một kỹ năng. Mốc đầu và mốc cuối cố định theo thang điểm nên không sửa, không xóa */
 export function ConversionTable({ form, skill, rule, count }: ConversionTableProps) {
+  const { t } = useTranslation();
   const name = skill.value;
   const { fields, insert, remove } = useFieldArray({ control: form.control, name });
   const errors = form.formState.errors[name];
@@ -39,16 +41,16 @@ export function ConversionTable({ form, skill, rule, count }: ConversionTablePro
   return (
     <div>
       <div className={cn(COLUMNS, 'px-1 pb-2 text-xs font-semibold text-foreground')}>
-        <span>{skill.rawLabel}</span>
-        <span>Điểm quy đổi</span>
-        <span className="text-right">Thao tác</span>
+        <span>{t(skill.rawLabel)}</span>
+        <span>{t('Điểm quy đổi')}</span>
+        <span className="text-right">{t('Thao tác')}</span>
       </div>
 
       <ul className="space-y-2">
         {fields.map((field, index) => {
           const fixed = index === 0 || index === last;
           const rowErrors = errors?.[index];
-          const position = `mốc ${index + 1}`;
+          const position = t('mốc {{index}}', { index: index + 1 });
           return (
             <li key={field.id} className={COLUMNS}>
               {(['raw', 'score'] as const).map((column) => (
@@ -57,7 +59,7 @@ export function ConversionTable({ form, skill, rule, count }: ConversionTablePro
                     inputMode="numeric"
                     autoComplete="off"
                     readOnly={fixed}
-                    aria-label={`${column === 'raw' ? skill.rawLabel : 'Điểm quy đổi'}, ${position}`}
+                    aria-label={`${column === 'raw' ? t(skill.rawLabel) : t('Điểm quy đổi')}, ${position}`}
                     aria-invalid={!!rowErrors?.[column]}
                     className={cn(inputClass, 'tabular-nums read-only:bg-surface-low')}
                     {...form.register(`${name}.${index}.${column}`, { onChange: recheck })}
@@ -72,8 +74,8 @@ export function ConversionTable({ form, skill, rule, count }: ConversionTablePro
                     variant="ghost"
                     size="icon"
                     disabled={full}
-                    aria-label={`Chèn mốc sau ${position}`}
-                    title={full ? `Tối đa ${count.max} mốc` : 'Chèn mốc sau'}
+                    aria-label={t('Chèn mốc sau {{position}}', { position })}
+                    title={full ? t('Tối đa {{max}} mốc', { max: count.max }) : t('Chèn mốc sau')}
                     onClick={() => insertAfter(index)}
                   >
                     <Plus />
@@ -81,11 +83,11 @@ export function ConversionTable({ form, skill, rule, count }: ConversionTablePro
                 )}
                 {fixed ? (
                   <span
-                    title="Mốc đầu và mốc cuối cố định"
+                    title={t('Mốc đầu và mốc cuối cố định')}
                     className="flex size-8 items-center justify-center text-subtle"
                   >
                     <Lock aria-hidden className="size-3.5" />
-                    <span className="sr-only">Mốc cố định</span>
+                    <span className="sr-only">{t('Mốc cố định')}</span>
                   </span>
                 ) : (
                   <Button
@@ -93,8 +95,8 @@ export function ConversionTable({ form, skill, rule, count }: ConversionTablePro
                     variant="ghost"
                     size="icon"
                     className="text-destructive hover:bg-danger-soft hover:text-destructive"
-                    aria-label={`Xóa ${position}`}
-                    title="Xóa mốc"
+                    aria-label={t('Xóa {{position}}', { position })}
+                    title={t('Xóa mốc')}
                     onClick={() => {
                       remove(index);
                       recheck();
@@ -110,8 +112,13 @@ export function ConversionTable({ form, skill, rule, count }: ConversionTablePro
       </ul>
 
       <p className="mt-3 px-1 text-xs text-subtle">
-        {fields.length}/{count.max} mốc · điểm từ {rule.minScore} đến {rule.maxScore}, bước{' '}
-        {rule.step}
+        {t('{{fieldsCount}}/{{max}} mốc · điểm từ {{minScore}} đến {{maxScore}}, bước {{step}}', {
+          fieldsCount: fields.length,
+          max: count.max,
+          minScore: rule.minScore,
+          maxScore: rule.maxScore,
+          step: rule.step,
+        })}
       </p>
       <FieldError message={errors?.root?.message ?? errors?.message} />
     </div>

@@ -197,10 +197,10 @@ describe('sourceLabel', () => {
 describe('radarPoints, rateText, trendText', () => {
   it('kỹ năng chưa làm không vẽ (null, không thành 0); ít dữ liệu có nhãn', () => {
     expect(radarPoints(stats().skills)).toEqual([
-      { skill: 'LISTENING', label: 'Listening', value: null, note: 'Chưa làm' },
-      { skill: 'READING', label: 'Reading', value: 25, note: null },
-      { skill: 'SPEAKING', label: 'Speaking', value: null, note: 'Chưa làm' },
-      { skill: 'WRITING', label: 'Writing', value: 40, note: 'Ít dữ liệu' },
+      { skill: 'LISTENING', label: 'Listening', value: null, note: 'Chưa làm', lowData: false },
+      { skill: 'READING', label: 'Reading', value: 25, note: null, lowData: false },
+      { skill: 'SPEAKING', label: 'Speaking', value: null, note: 'Chưa làm', lowData: false },
+      { skill: 'WRITING', label: 'Writing', value: 40, note: 'Ít dữ liệu', lowData: true },
     ]);
   });
 

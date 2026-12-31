@@ -15,9 +15,11 @@ import { cn } from '@/lib/utils';
 import { selectCurrentUser } from '@/store/slice/auth-slice';
 import { NotificationIcon } from './NotificationIcon';
 import { BELL_PAGE_SIZE, notificationLink, timeAgo } from './notification-meta';
+import { useTranslation } from '@/i18n';
 
 /** Chuông ở thanh trên: chấm đỏ số chưa đọc, bấm mở danh sách thông báo mới nhất */
 export function NotificationBell() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { data: unread } = useGetUnreadNotificationCountQuery();
   const count = unread?.data.count ?? 0;
@@ -27,12 +29,14 @@ export function NotificationBell() {
       <Popover.Trigger asChild>
         <button
           type="button"
-          aria-label={count > 0 ? `Thông báo (${count} chưa đọc)` : 'Thông báo'}
-          className="relative flex size-11 items-center justify-center rounded-xl text-foreground lg:bg-white lg:shadow-card outline-none hover:bg-accent hover:text-brand focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent data-[state=open]:text-brand"
+          aria-label={
+            count > 0 ? t('Thông báo ({{total}} chưa đọc)', { total: count }) : t('Thông báo')
+          }
+          className="relative flex size-11 items-center justify-center rounded-xl text-foreground lg:bg-card lg:shadow-card outline-none hover:bg-accent hover:text-brand focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent data-[state=open]:text-brand"
         >
           <Bell className="size-5" />
           {count > 0 && (
-            <span className="absolute top-0.5 right-0.5 flex lg:-top-1 lg:-right-1 h-4.5 min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-bold text-white ring-2 ring-white">
+            <span className="absolute top-0.5 right-0.5 flex lg:-top-1 lg:-right-1 h-4.5 min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-bold text-white ring-2 ring-card">
               {count > 9 ? '9+' : count}
             </span>
           )}
@@ -44,7 +48,7 @@ export function NotificationBell() {
           align="end"
           sideOffset={8}
           collisionPadding={16}
-          className="z-50 flex max-h-[min(32rem,calc(100dvh-6rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-xl shadow-navy/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 flex max-h-[min(32rem,calc(100dvh-6rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xl shadow-navy/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           {/* Chỉ tải danh sách khi mở chuông */}
           <NotificationPanel unreadCount={count} onNavigate={() => setOpen(false)} />
@@ -61,6 +65,7 @@ function NotificationPanel({
   unreadCount: number;
   onNavigate: () => void;
 }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const role = useAppSelector(selectCurrentUser)?.role;
   const { data, error, isLoading, isFetching, refetch } = useListNotificationsQuery(
@@ -84,10 +89,10 @@ function NotificationPanel({
     <>
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <h2 className="font-semibold text-foreground">
-          Thông báo
+          {t('Thông báo')}
           {unreadCount > 0 && (
             <span className="ml-2 rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-destructive">
-              {unreadCount} mới
+              {t('{{unreadCount}} mới', { unreadCount })}
             </span>
           )}
         </h2>
@@ -98,7 +103,7 @@ function NotificationPanel({
           className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-primary hover:bg-accent disabled:pointer-events-none disabled:opacity-40"
         >
           <CheckCheck className="size-4" />
-          Đọc tất cả
+          {t('Đọc tất cả')}
         </button>
       </div>
 
@@ -119,7 +124,7 @@ function NotificationPanel({
               className="mt-3 flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-accent"
             >
               <RotateCw className="size-4" />
-              Thử lại
+              {t('Thử lại')}
             </button>
           </div>
         ) : items.length === 0 ? (
@@ -127,9 +132,9 @@ function NotificationPanel({
             <span className="flex size-12 items-center justify-center rounded-2xl bg-accent text-primary">
               <BellOff className="size-6" />
             </span>
-            <p className="mt-3 font-medium text-foreground">Chưa có thông báo</p>
+            <p className="mt-3 font-medium text-foreground">{t('Chưa có thông báo')}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Khi bài làm được chấm xong hoặc tự nộp lúc hết giờ, thông báo sẽ hiện ở đây.
+              {t('Khi bài làm được chấm xong hoặc tự nộp lúc hết giờ, thông báo sẽ hiện ở đây.')}
             </p>
           </div>
         ) : (
@@ -158,7 +163,7 @@ function NotificationPanel({
                         </span>
                         {!item.readAt && (
                           <span
-                            aria-label="Chưa đọc"
+                            aria-label={t('Chưa đọc')}
                             className="mt-1.5 size-2 shrink-0 rounded-full bg-primary"
                           />
                         )}

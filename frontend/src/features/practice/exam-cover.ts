@@ -10,7 +10,7 @@ interface ExamCover {
 const SKILL_COVERS: Record<Skill, ExamCover> = {
   LISTENING: { icon: Headphones, className: 'bg-skill-listening-ink text-white' },
   READING: { icon: BookOpen, className: 'bg-brand text-white' },
-  SPEAKING: { icon: Mic, className: 'bg-skill-speaking text-white' },
+  SPEAKING: { icon: Mic, className: 'bg-skill-speaking text-white dark:bg-[#7048e8]' },
   WRITING: { icon: PenLine, className: 'bg-skill-writing text-navy' },
 };
 

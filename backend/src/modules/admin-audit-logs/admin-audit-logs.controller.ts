@@ -29,6 +29,8 @@ import { AuditLogQueryDto, ExportAuditLogsDto } from './dto/audit-log-filter.dto
 import { PermissionModule } from '../../common/constants/permissions.js';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
 import { PermissionAction } from '../../generated/prisma/enums.js';
+import { Throttle } from '@nestjs/throttler';
+import { API_THROTTLE } from '../../common/constants/throttle.js';
 
 const BINARY = { schema: { type: 'string', format: 'binary' } } as const;
 const FROM_AFTER_TO = {
@@ -67,6 +69,7 @@ export class AdminAuditLogsController {
   }
 
   @Post('export')
+  @Throttle({ default: API_THROTTLE.heavy })
   @RequirePermission(PermissionModule.AUDIT_LOG, PermissionAction.VIEW)
   @HttpCode(HttpStatus.OK)
   @Audit('audit_log.export')

@@ -8,6 +8,7 @@ import {
   type SettingGroup,
 } from '@/api/generated';
 import { applyFieldErrors } from '@/lib/form-errors';
+import { useTranslation } from '@/i18n';
 
 interface UseSettingsFormOptions<F extends FieldValues> {
   group: SettingGroup;
@@ -33,6 +34,7 @@ export function useSettingsForm<F extends FieldValues>({
   save,
   onDirtyChange,
 }: UseSettingsFormOptions<F>) {
+  const { t } = useTranslation();
   const { refetch } = useGetAdminSettingsQuery();
   const [resetSettings] = useResetSettingsMutation();
   const version = useRef(settings[group].updatedAt);
@@ -76,7 +78,7 @@ export function useSettingsForm<F extends FieldValues>({
     setFlash(undefined);
     try {
       show(await save(values, version.current));
-      setFlash('Đã lưu cấu hình, có hiệu lực ngay.');
+      setFlash(t('Đã lưu cấu hình, có hiệu lực ngay.'));
       return true;
     } catch (cause) {
       fail(cause);
@@ -96,7 +98,7 @@ export function useSettingsForm<F extends FieldValues>({
         resetSettingsDto: { updatedAt: version.current },
       }).unwrap();
       show(data);
-      setFlash('Đã khôi phục giá trị mặc định.');
+      setFlash(t('Đã khôi phục giá trị mặc định.'));
     } catch (cause) {
       fail(cause);
     } finally {

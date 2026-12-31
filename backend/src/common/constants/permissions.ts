@@ -13,6 +13,7 @@ export const PermissionModule = {
   AI_EXPLANATION: 'ai-explanation',
   AI_ANALYSIS: 'ai-analysis',
   AI_PRACTICE: 'ai-practice',
+  AI_CHAT: 'ai-chat',
   REGRADE: 'regrade',
   // Quản trị
   ROLE: 'role',
@@ -22,6 +23,7 @@ export const PermissionModule = {
   SUBJECT: 'subject',
   STATISTIC: 'statistic',
   REPORT: 'report',
+  KNOWLEDGE: 'knowledge',
 } as const;
 
 export type PermissionModule = (typeof PermissionModule)[keyof typeof PermissionModule];
@@ -118,6 +120,13 @@ export const PERMISSION_CATALOG: PermissionModuleDef[] = [
     actions: [VIEW, CREATE, DELETE],
   },
   {
+    module: PermissionModule.AI_CHAT,
+    role: RoleCode.STUDENT,
+    label: 'Trợ giảng AI',
+    description: 'Xem hội thoại của mình, hỏi trợ giảng (Thêm), đổi tên (Sửa), xóa hội thoại',
+    actions: [VIEW, CREATE, UPDATE, DELETE],
+  },
+  {
     module: PermissionModule.REGRADE,
     role: RoleCode.STUDENT,
     label: 'Yêu cầu chấm lại / phúc khảo',
@@ -176,6 +185,13 @@ export const PERMISSION_CATALOG: PermissionModuleDef[] = [
     label: 'Báo cáo',
     description: 'Báo cáo hoạt động học viên, sử dụng nội dung, nội dung AI và xuất CSV/Excel',
     actions: [VIEW],
+  },
+  {
+    module: PermissionModule.KNOWLEDGE,
+    role: RoleCode.ADMIN,
+    label: 'Kho kiến thức',
+    description: 'Ghi chú ngữ pháp, từ vựng, chiến lược làm bài mà chatbot dùng để trả lời',
+    actions: [VIEW, CREATE, UPDATE, DELETE],
   },
 ];
 

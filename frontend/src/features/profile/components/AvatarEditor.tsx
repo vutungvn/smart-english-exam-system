@@ -12,6 +12,7 @@ import { userUpdated } from '@/store/slice/auth-slice';
 import { AVATAR_ACCEPT, describeAvatarError, formatFileSize, validateAvatarFile } from '../avatar';
 import { useSavedFlag } from '../hooks/use-saved-flag';
 import { AppDialog } from '@/components/AppDialog';
+import { useTranslation } from '@/i18n';
 
 // Ảnh vừa chọn, chờ xem trước rồi mới tải lên; id đổi theo mỗi lần chọn để làm mới hộp thoại
 interface PendingImage {
@@ -31,6 +32,7 @@ interface AvatarEditorProps {
 
 // Avatar trên thẻ danh tính kèm nút đổi ảnh: tải ảnh mới (xem trước rồi mới lưu) hoặc xóa ảnh
 export function AvatarEditor({ fullName, avatarUrl }: AvatarEditorProps) {
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<PendingImage | null>(null);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
@@ -65,19 +67,19 @@ export function AvatarEditor({ fullName, avatarUrl }: AvatarEditorProps) {
         <DropdownMenu.Trigger asChild>
           <button
             type="button"
-            aria-label="Đổi ảnh đại diện"
+            aria-label={t('Đổi ảnh đại diện')}
             className="group relative rounded-full outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
           >
             <UserAvatar
               fullName={fullName}
               avatarUrl={avatarUrl}
-              className="size-24 border-4 border-white text-3xl shadow-md"
+              className="size-24 border-4 border-card text-3xl shadow-md"
             />
             {/* Lớp phủ khi rê chuột (máy tính); nút máy ảnh nhỏ luôn hiện cho màn cảm ứng */}
             <span className="absolute inset-1 flex items-center justify-center rounded-full bg-navy/50 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[state=open]:opacity-100">
               <Camera className="size-6" />
             </span>
-            <span className="absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full border-2 border-white bg-primary text-white shadow-md transition-colors group-hover:bg-brand">
+            <span className="absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full border-2 border-card bg-primary text-white shadow-md transition-colors group-hover:bg-brand">
               <Camera className="size-4" />
             </span>
           </button>
@@ -88,7 +90,7 @@ export function AvatarEditor({ fullName, avatarUrl }: AvatarEditorProps) {
             align="center"
             sideOffset={8}
             collisionPadding={16}
-            className="z-50 w-56 rounded-2xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+            className="z-50 w-56 rounded-2xl border border-border bg-card p-1.5 shadow-xl shadow-navy/10 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
           >
             <DropdownMenu.Item
               onSelect={pickFile}
@@ -98,7 +100,7 @@ export function AvatarEditor({ fullName, avatarUrl }: AvatarEditorProps) {
               )}
             >
               <ImageUp className="size-4" />
-              {avatarUrl ? 'Tải ảnh mới' : 'Tải ảnh lên'}
+              {avatarUrl ? t('Tải ảnh mới') : t('Tải ảnh lên')}
             </DropdownMenu.Item>
             {avatarUrl && (
               <DropdownMenu.Item
@@ -106,7 +108,7 @@ export function AvatarEditor({ fullName, avatarUrl }: AvatarEditorProps) {
                 className={cn(menuItemClass, 'text-destructive data-highlighted:bg-danger-soft')}
               >
                 <Trash2 className="size-4" />
-                Xóa ảnh đại diện
+                {t('Xóa ảnh đại diện')}
               </DropdownMenu.Item>
             )}
           </DropdownMenu.Content>
@@ -126,9 +128,9 @@ export function AvatarEditor({ fullName, avatarUrl }: AvatarEditorProps) {
       {/* Nhãn xác nhận nổi trên dải gradient phía trên avatar, không đẩy bố cục */}
       <p role="status" className="absolute -top-9 left-1/2 -translate-x-1/2">
         {saved && (
-          <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold whitespace-nowrap text-success shadow-md motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1">
+          <span className="flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-semibold whitespace-nowrap text-success shadow-md motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1">
             <CircleCheck className="size-3.5" />
-            Đã cập nhật ảnh đại diện
+            {t('Đã cập nhật ảnh đại diện')}
           </span>
         )}
       </p>
@@ -168,6 +170,7 @@ interface UploadDialogProps {
 }
 
 function UploadDialog({ image, fullName, onPickAnother, onClose, onSaved }: UploadDialogProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [uploadAvatar, { isLoading, error, reset }] = useUploadAvatarMutation();
 
@@ -187,8 +190,8 @@ function UploadDialog({ image, fullName, onPickAnother, onClose, onSaved }: Uplo
       open
       onOpenChange={(open) => !open && onClose()}
       busy={isLoading}
-      title="Cập nhật ảnh đại diện"
-      description="Ảnh được cắt vuông ở giữa và hiển thị dạng tròn trên toàn hệ thống."
+      title={t('Cập nhật ảnh đại diện')}
+      description={t('Ảnh được cắt vuông ở giữa và hiển thị dạng tròn trên toàn hệ thống.')}
       footer={
         <>
           <Button
@@ -199,7 +202,7 @@ function UploadDialog({ image, fullName, onPickAnother, onClose, onSaved }: Uplo
             onClick={onPickAnother}
           >
             <ImagePlus />
-            Chọn ảnh khác
+            {t('Chọn ảnh khác')}
           </Button>
           <Button
             type="button"
@@ -208,7 +211,7 @@ function UploadDialog({ image, fullName, onPickAnother, onClose, onSaved }: Uplo
             disabled={isLoading}
             onClick={onClose}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           {!image.error && (
             <SubmitButton
@@ -217,7 +220,7 @@ function UploadDialog({ image, fullName, onPickAnother, onClose, onSaved }: Uplo
               className="h-11 w-auto px-5 text-sm"
               onClick={() => void save()}
             >
-              Lưu ảnh
+              {t('Lưu ảnh')}
             </SubmitButton>
           )}
         </>
@@ -236,8 +239,8 @@ function UploadDialog({ image, fullName, onPickAnother, onClose, onSaved }: Uplo
           <div className="flex items-end gap-6">
             <img
               src={image.previewUrl}
-              alt="Xem trước ảnh đại diện"
-              className="size-40 rounded-full border-4 border-white object-cover shadow-lg ring-1 ring-border"
+              alt={t('Xem trước ảnh đại diện')}
+              className="size-40 rounded-full border-4 border-card object-cover shadow-lg ring-1 ring-border"
             />
             {/* Cỡ nhỏ như trên thanh trên, để biết ảnh còn nhận ra được khi thu nhỏ */}
             <div className="flex flex-col items-center gap-1.5">
@@ -246,7 +249,7 @@ function UploadDialog({ image, fullName, onPickAnother, onClose, onSaved }: Uplo
                 alt=""
                 className="size-10 rounded-full border-2 border-primary object-cover"
               />
-              <span className="text-[11px] text-subtle">Thanh trên</span>
+              <span className="text-[11px] text-subtle">{t('Thanh trên')}</span>
             </div>
           </div>
           <p className="flex max-w-full items-center gap-2 text-xs text-subtle">
@@ -255,7 +258,7 @@ function UploadDialog({ image, fullName, onPickAnother, onClose, onSaved }: Uplo
             </span>
             <span className="shrink-0">· {formatFileSize(image.file.size)}</span>
           </p>
-          <span className="sr-only">Ảnh của {fullName}</span>
+          <span className="sr-only">{t('Ảnh của {{fullName}}', { fullName })}</span>
         </div>
       )}
 
@@ -275,6 +278,7 @@ interface RemoveDialogProps {
 }
 
 function RemoveDialog({ open, onOpenChange, onRemoved }: RemoveDialogProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [removeAvatar, { isLoading, error, reset }] = useRemoveAvatarMutation();
 
@@ -296,8 +300,10 @@ function RemoveDialog({ open, onOpenChange, onRemoved }: RemoveDialogProps) {
         onOpenChange(next);
       }}
       busy={isLoading}
-      title="Xóa ảnh đại diện?"
-      description="Hệ thống sẽ hiển thị chữ cái đầu trong họ tên của bạn thay cho ảnh. Bạn có thể tải ảnh mới bất cứ lúc nào."
+      title={t('Xóa ảnh đại diện?')}
+      description={t(
+        'Hệ thống sẽ hiển thị chữ cái đầu trong họ tên của bạn thay cho ảnh. Bạn có thể tải ảnh mới bất cứ lúc nào.',
+      )}
       footer={
         <>
           <Button
@@ -307,7 +313,7 @@ function RemoveDialog({ open, onOpenChange, onRemoved }: RemoveDialogProps) {
             disabled={isLoading}
             onClick={() => onOpenChange(false)}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <SubmitButton
             type="button"
@@ -316,7 +322,7 @@ function RemoveDialog({ open, onOpenChange, onRemoved }: RemoveDialogProps) {
             onClick={() => void remove()}
           >
             <Trash2 />
-            Xóa ảnh
+            {t('Xóa ảnh')}
           </SubmitButton>
         </>
       }
@@ -324,7 +330,9 @@ function RemoveDialog({ open, onOpenChange, onRemoved }: RemoveDialogProps) {
       {error ? (
         <FormAlert message={describeAvatarError(error)} onClose={reset} />
       ) : (
-        <p className="text-sm text-muted-foreground">Ảnh hiện tại sẽ bị xóa khỏi hệ thống.</p>
+        <p className="text-sm text-muted-foreground">
+          {t('Ảnh hiện tại sẽ bị xóa khỏi hệ thống.')}
+        </p>
       )}
     </AppDialog>
   );

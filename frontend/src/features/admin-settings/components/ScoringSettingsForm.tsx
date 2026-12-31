@@ -17,6 +17,7 @@ import {
 import { ConversionChart } from './ConversionChart';
 import { ConversionTable } from './ConversionTable';
 import { SettingsCard } from './SettingsCard';
+import { useTranslation } from '@/i18n';
 
 interface ScoringSettingsFormProps {
   settings: AdminSettings;
@@ -29,6 +30,7 @@ const toForm = (settings: AdminSettings) => toScoringForm(settings.scoring.value
 
 /** Bảng quy đổi điểm TOEIC của bốn kỹ năng, lưu chung một lần */
 export function ScoringSettingsForm({ settings, active, onDirtyChange }: ScoringSettingsFormProps) {
+  const { t } = useTranslation();
   const { rules, defaults } = settings.scoring;
   const [updateScoring] = useUpdateScoringSettingsMutation();
   const [skill, setSkill] = useState<ScoringSkill>('listening');
@@ -61,8 +63,10 @@ export function ScoringSettingsForm({ settings, active, onDirtyChange }: Scoring
 
   return (
     <SettingsCard
-      title="Quy đổi điểm TOEIC"
-      description="Đổi kết quả làm bài ra thang điểm TOEIC. Giữa hai mốc, hệ thống tự nội suy rồi làm tròn theo bước điểm."
+      title={t('Quy đổi điểm TOEIC')}
+      description={t(
+        'Đổi kết quả làm bài ra thang điểm TOEIC. Giữa hai mốc, hệ thống tự nội suy rồi làm tròn theo bước điểm.',
+      )}
       info={settings.scoring}
       state={state}
       onSubmit={form.handleSubmit(async (values) => {
@@ -75,14 +79,15 @@ export function ScoringSettingsForm({ settings, active, onDirtyChange }: Scoring
       <p className="flex items-start gap-2.5 rounded-2xl bg-accent p-4 text-sm text-foreground">
         <Info className="mt-0.5 size-4 shrink-0 text-brand" />
         <span>
-          Đây là <strong>bảng tham khảo</strong>, không phải bảng chính thức của ETS. Thay đổi chỉ
-          áp dụng cho bài chấm sau khi lưu, điểm cũ giữ nguyên; bài Speaking, Writing được giáo viên
-          chấm lại thì tính theo bảng mới.
+          {t('Đây là')} <strong>{t('bảng tham khảo')}</strong>
+          {t(
+            ', không phải bảng chính thức của ETS. Thay đổi chỉ áp dụng cho bài chấm sau khi lưu, điểm cũ giữ nguyên; bài Speaking, Writing được giáo viên chấm lại thì tính theo bảng mới.',
+          )}
         </span>
       </p>
 
       <SegmentedControl
-        label="Kỹ năng"
+        label={t('Kỹ năng')}
         value={skill}
         onChange={(value) => value && setSkill(value)}
         options={SCORING_SKILLS.map(({ value, label }) => ({
@@ -91,10 +96,10 @@ export function ScoringSettingsForm({ settings, active, onDirtyChange }: Scoring
             <span className="inline-flex items-center gap-1.5">
               {label}
               {errors[value] ? (
-                <span className="size-1.5 rounded-full bg-destructive" title="Có lỗi" />
+                <span className="size-1.5 rounded-full bg-destructive" title={t('Có lỗi')} />
               ) : (
                 dirtyFields[value] && (
-                  <span className="size-1.5 rounded-full bg-primary" title="Chưa lưu" />
+                  <span className="size-1.5 rounded-full bg-primary" title={t('Chưa lưu')} />
                 )
               )}
             </span>
@@ -117,7 +122,7 @@ export function ScoringSettingsForm({ settings, active, onDirtyChange }: Scoring
               points={drawablePoints(rows)}
               defaults={defaults[skill]}
               rule={rules[skill]}
-              rawLabel={meta.rawLabel}
+              rawLabel={t(meta.rawLabel)}
               label={meta.label}
               color={meta.color}
             />

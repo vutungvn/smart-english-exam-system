@@ -8,9 +8,11 @@ import {
   formatClock,
   isPracticeSet,
 } from '../practice-meta';
+import { useTranslation } from '@/i18n';
 
 /** Bài đang làm dở gần nhất: vào lại trang luyện đề là thấy ngay nút "Làm tiếp" */
 export function ContinueBanner({ attempt }: { attempt: InProgressAttempt }) {
+  const { t } = useTranslation();
   const percent = attempt.totalQuestions
     ? Math.round((attempt.answeredCount / attempt.totalQuestions) * 100)
     : 0;
@@ -18,25 +20,34 @@ export function ContinueBanner({ attempt }: { attempt: InProgressAttempt }) {
 
   return (
     <section
-      aria-label="Bài đang làm dở"
+      aria-label={t('Bài đang làm dở')}
       className="flex flex-col gap-4 rounded-3xl bg-warning-soft p-4 text-on-warning-soft shadow-card sm:flex-row sm:items-center sm:p-5"
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-card">
           <Clock3 className="size-6" />
         </span>
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 text-lg font-semibold text-foreground">
-            <span className="min-w-0 wrap-break-word">Bạn đang làm dở {attempt.exam.title}</span>
+            <span className="min-w-0 wrap-break-word">
+              {t('Bạn đang làm dở {{title}}', { title: attempt.exam.title })}
+            </span>
             {attempt.remainingSeconds !== null && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-on-warning-soft tabular-nums">
+              <span className="inline-flex items-center gap-1 rounded-full bg-card px-2.5 py-0.5 text-xs font-semibold text-on-warning-soft tabular-nums">
                 <Timer className="size-3.5" />
-                còn {formatClock(attempt.remainingSeconds)}
+                {t('còn {{remainingSeconds}}', {
+                  remainingSeconds: formatClock(attempt.remainingSeconds),
+                })}
               </span>
             )}
           </p>
           <p className="mt-0.5 text-sm tabular-nums">
-            {scope} · Đã làm {attempt.answeredCount}/{attempt.totalQuestions} câu · {percent}%
+            {t('{{scope}} · Đã làm {{answeredCount}}/{{totalQuestions}} câu · {{percent}}%', {
+              scope,
+              answeredCount: attempt.answeredCount,
+              totalQuestions: attempt.totalQuestions,
+              percent,
+            })}
           </p>
         </div>
       </div>
@@ -44,13 +55,13 @@ export function ContinueBanner({ attempt }: { attempt: InProgressAttempt }) {
         <ButtonLink
           to={examHomePath(attempt.exam)}
           variant="ghost"
-          className="flex-1 bg-white px-4 text-foreground sm:w-auto"
+          className="flex-1 bg-card px-4 text-foreground sm:w-auto"
         >
-          {isPracticeSet(attempt.exam) ? 'Bộ luyện tập' : 'Xem đề'}
+          {isPracticeSet(attempt.exam) ? t('Bộ luyện tập') : t('Xem đề')}
         </ButtonLink>
         <ButtonLink to={attemptPath(attempt.id)} className="flex-1 px-5 sm:w-auto">
           <Play />
-          Làm tiếp
+          {t('Làm tiếp')}
         </ButtonLink>
       </div>
     </section>

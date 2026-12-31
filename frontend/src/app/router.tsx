@@ -19,9 +19,7 @@ import { PERMISSION, type PermissionCode } from '@/features/auth/permissions';
 import { StudentLayout } from './layouts/student/StudentLayout';
 import { TeacherLayout } from './layouts/teacher/TeacherLayout';
 import { AdminLayout } from './layouts/admin/AdminLayout';
-
-// TẠM: các mục menu học viên chưa làm, hiện trang "đang phát triển" trong layout
-const STUDENT_PLACEHOLDERS = [{ path: 'assistant', title: 'Trợ giảng AI' }];
+import { t } from '@/i18n';
 
 /**
  * Tải chậm một trang: mỗi trang thành một chunk riêng, chỉ tải khi vào route đó, để bundle chính
@@ -178,10 +176,16 @@ export const router = createBrowserRouter([
                   'ChangePasswordPage',
                 ),
               },
-              ...STUDENT_PLACEHOLDERS.map(({ path, title }) => ({
-                path,
-                element: <ComingSoonPage title={title} backTo="/app" />,
-              })),
+              withPermission(PERMISSION.AI_CHAT_VIEW, [
+                {
+                  // Có hoặc không có mã hội thoại đều là một trang, chuyển qua lại không dựng lại
+                  path: 'assistant/:id?',
+                  ...lazyPage(
+                    () => import('@/features/ai-chat/pages/AssistantPage'),
+                    'AssistantPage',
+                  ),
+                },
+              ]),
             ],
           },
         ],
@@ -208,7 +212,13 @@ export const router = createBrowserRouter([
             path: '/teacher',
             element: <TeacherLayout />,
             children: [
-              { index: true, element: <Navigate to="questions" replace /> },
+              {
+                index: true,
+                ...lazyPage(
+                  () => import('@/features/teacher-dashboard/pages/TeacherOverviewPage'),
+                  'TeacherOverviewPage',
+                ),
+              },
               withPermission(PERMISSION.QUESTION_VIEW, [
                 {
                   path: 'questions',
@@ -417,6 +427,27 @@ export const router = createBrowserRouter([
                 ),
               },
               {
+                path: 'knowledge',
+                ...lazyPage(
+                  () => import('@/features/admin-knowledge/pages/AdminKnowledgePage'),
+                  'AdminKnowledgePage',
+                ),
+              },
+              {
+                path: 'knowledge/new',
+                ...lazyPage(
+                  () => import('@/features/admin-knowledge/pages/AdminKnowledgeNotePage'),
+                  'AdminKnowledgeNotePage',
+                ),
+              },
+              {
+                path: 'knowledge/:id',
+                ...lazyPage(
+                  () => import('@/features/admin-knowledge/pages/AdminKnowledgeNotePage'),
+                  'AdminKnowledgeNotePage',
+                ),
+              },
+              {
                 path: 'roles',
                 ...lazyPage(
                   () => import('@/features/admin-roles/pages/AdminRolesPage'),
@@ -438,7 +469,7 @@ export const router = createBrowserRouter([
                 path,
                 element: (
                   <ComingSoonPage
-                    title={adminNavItem(path)?.label ?? 'Quản trị'}
+                    title={t(adminNavItem(path)?.label ?? t('Quản trị'))}
                     backTo={ADMIN_HOME}
                   />
                 ),

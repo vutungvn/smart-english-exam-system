@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils';
 import { useFileDownload } from '../hooks/use-file-download';
 import { checkZipFile, formatBytes, IMPORT_LIMITS } from '../import-meta';
 import { CardTitle, ImportCard } from './ImportCard';
+import { msg, translateMessage, useTranslation } from '@/i18n';
 
 interface UploadStepProps {
   /** Thông báo mang từ bước sau quay về (phiên hết hạn, ngân hàng đã đổi…) */
@@ -32,6 +33,7 @@ interface UploadStepProps {
 }
 
 export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
+  const { t } = useTranslation();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -67,7 +69,7 @@ export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
       <ImportCard className="lg:col-span-2">
-        <CardTitle icon={CloudUpload} title="Chọn tệp nhập" />
+        <CardTitle icon={CloudUpload} title={t('Chọn tệp nhập')} />
 
         <div className="space-y-5 p-5 sm:p-6">
           {error && (
@@ -77,13 +79,13 @@ export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
             >
               <CircleAlert className="mt-0.5 size-5 shrink-0 text-destructive" />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-destructive">Không đọc được tệp</p>
+                <p className="text-sm font-semibold text-destructive">{t('Không đọc được tệp')}</p>
                 <p className="mt-0.5 text-sm text-on-danger-soft">{error}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setError(undefined)}
-                aria-label="Đóng thông báo"
+                aria-label={t('Đóng thông báo')}
                 className="rounded-md p-1 text-destructive hover:bg-destructive/10"
               >
                 <X className="size-4" />
@@ -118,8 +120,8 @@ export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
             <span className="flex size-16 items-center justify-center rounded-2xl bg-accent text-primary">
               <CloudUpload className="size-8" />
             </span>
-            <p className="mt-4 font-semibold text-foreground">Kéo thả tệp .zip vào đây</p>
-            <p className="mt-1 text-sm text-subtle">hoặc</p>
+            <p className="mt-4 font-semibold text-foreground">{t('Kéo thả tệp .zip vào đây')}</p>
+            <p className="mt-1 text-sm text-subtle">{t('hoặc')}</p>
             <Button
               type="button"
               disabled={isLoading}
@@ -127,40 +129,40 @@ export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
               className="mt-3 h-11 rounded-xl px-5 font-semibold"
             >
               <FolderOpen />
-              Chọn tệp từ máy
+              {t('Chọn tệp từ máy')}
             </Button>
-            <p className="mt-4 rounded-full border border-border bg-white px-3 py-1 text-xs text-muted-foreground">
-              Chỉ nhận tệp .zip, tối đa 100 MB
+            <p className="mt-4 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
+              {t('Chỉ nhận tệp .zip, tối đa 100 MB')}
             </p>
           </div>
 
           {file && (
             <div className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-accent/60 px-4 py-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-primary">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-card text-primary">
                 <FileArchive className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-foreground">{file.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  Dung lượng: {formatBytes(file.size)}
-                  {!isLoading && <span className="text-success"> · Sẵn sàng kiểm tra</span>}
+                  {t('Dung lượng: {{size}}', { size: formatBytes(file.size) })}
+                  {!isLoading && <span className="text-success"> {t('· Sẵn sàng kiểm tra')}</span>}
                 </p>
               </div>
               <button
                 type="button"
                 disabled={isLoading}
                 onClick={() => inputRef.current?.click()}
-                className="hidden items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-primary hover:bg-white disabled:opacity-40 sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-primary hover:bg-card disabled:opacity-40 sm:inline-flex"
               >
                 <RefreshCw className="size-4" />
-                Đổi tệp
+                {t('Đổi tệp')}
               </button>
               <button
                 type="button"
                 disabled={isLoading}
                 onClick={() => setFile(null)}
-                aria-label="Bỏ chọn tệp"
-                className="rounded-lg p-1.5 text-subtle hover:bg-white hover:text-foreground disabled:opacity-40"
+                aria-label={t('Bỏ chọn tệp')}
+                className="rounded-lg p-1.5 text-subtle hover:bg-card hover:text-foreground disabled:opacity-40"
               >
                 <X className="size-4" />
               </button>
@@ -170,8 +172,9 @@ export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
           <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-start gap-2 text-xs text-subtle">
               <ScanSearch className="mt-0.5 size-4 shrink-0" />
-              Hệ thống chỉ kiểm tra và xem trước, chưa ghi gì vào ngân hàng cho tới khi bạn xác
-              nhận.
+              {t(
+                'Hệ thống chỉ kiểm tra và xem trước, chưa ghi gì vào ngân hàng cho tới khi bạn xác nhận.',
+              )}
             </p>
             <Button
               type="button"
@@ -180,7 +183,7 @@ export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
               className="h-11 shrink-0 rounded-xl px-5 font-semibold"
             >
               {isLoading ? <Loader2 className="animate-spin" /> : <ArrowRight />}
-              {isLoading ? 'Đang kiểm tra tệp…' : 'Tải lên & kiểm tra'}
+              {isLoading ? t('Đang kiểm tra tệp…') : t('Tải lên & kiểm tra')}
             </Button>
           </div>
         </div>
@@ -195,25 +198,27 @@ export function UploadStep({ notice, onPreviewed }: UploadStepProps) {
 }
 
 function TemplateCard() {
+  const { t } = useTranslation();
   const { pending, error, downloadTemplate } = useFileDownload();
 
   return (
     <ImportCard>
-      <CardTitle icon={FileSpreadsheet} title="Tệp mẫu" />
+      <CardTitle icon={FileSpreadsheet} title={t('Tệp mẫu')} />
       <div className="space-y-4 p-5">
         <p className="text-sm text-muted-foreground">
-          Tệp mẫu có sẵn ví dụ đủ 4 kỹ năng và sheet hướng dẫn từng cột. Nhập nguyên tệp mẫu sẽ
-          thành công.
+          {t(
+            'Tệp mẫu có sẵn ví dụ đủ 4 kỹ năng và sheet hướng dẫn từng cột. Nhập nguyên tệp mẫu sẽ thành công.',
+          )}
         </p>
         <Button
           type="button"
           variant="outline"
           disabled={pending === 'template'}
           onClick={() => void downloadTemplate()}
-          className="h-11 w-full rounded-xl bg-white font-semibold"
+          className="h-11 w-full rounded-xl bg-card font-semibold"
         >
           {pending === 'template' ? <Loader2 className="animate-spin" /> : <Download />}
-          Tải tệp mẫu (.zip)
+          {t('Tải tệp mẫu (.zip)')}
         </Button>
         {error && <p className="text-xs text-destructive">{error}</p>}
 
@@ -227,8 +232,9 @@ function TemplateCard() {
           {'\n   ├─ P1-003.mp3\n   └─ W1-01-02.jpg'}
         </pre>
         <p className="text-xs text-subtle">
-          Có thể nén cả thư mục chứa hai mục trên. Ô audio_file, image_file chỉ ghi tên tệp trong
-          media/.
+          {t(
+            'Có thể nén cả thư mục chứa hai mục trên. Ô audio_file, image_file chỉ ghi tên tệp trong media/.',
+          )}
         </p>
       </div>
     </ImportCard>
@@ -248,22 +254,28 @@ const LIMITS = [
     icon: Music,
     text: `Audio MP3 ≤ ${IMPORT_LIMITS.audioMb} MB, ảnh JPG/PNG/WebP ≤ ${IMPORT_LIMITS.imageMb} MB`,
   },
-  { icon: ScanSearch, text: 'Định dạng tệp kiểm tra theo nội dung, đổi đuôi tệp không qua được' },
-  { icon: Hash, text: 'Mã câu (question_code) không trùng trong tệp và với câu đã có' },
-  { icon: Clock, text: 'Bản xem trước giữ trong 1 giờ; tải tệp khác thì bản cũ bị hủy' },
+  {
+    icon: ScanSearch,
+    text: msg('Định dạng tệp kiểm tra theo nội dung, đổi đuôi tệp không qua được'),
+  },
+  { icon: Hash, text: msg('Mã câu (question_code) không trùng trong tệp và với câu đã có') },
+  { icon: Clock, text: msg('Bản xem trước giữ trong 1 giờ; tải tệp khác thì bản cũ bị hủy') },
 ];
 
 function LimitsCard() {
+  const { t } = useTranslation();
   return (
     <ImportCard>
-      <CardTitle icon={ShieldCheck} title="Giới hạn & lưu ý" />
+      <CardTitle icon={ShieldCheck} title={t('Giới hạn & lưu ý')} />
       <ul className="space-y-3 p-5">
         {LIMITS.map(({ icon: Icon, text }) => (
-          <li key={text} className="flex items-start gap-3 text-sm text-muted-foreground">
+          <li key={String(text)} className="flex items-start gap-3 text-sm text-muted-foreground">
             <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
               <Icon className="size-3.5" />
             </span>
-            <span className="pt-0.5">{text}</span>
+            <span className="pt-0.5">
+              {typeof text === 'string' ? translateMessage(text) : t(text)}
+            </span>
           </li>
         ))}
       </ul>

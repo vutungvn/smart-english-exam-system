@@ -11,6 +11,7 @@ import type { AbilitySkill } from '@/api/generated';
 import { SKILL_META } from '@/features/dashboard/skill-meta';
 import { cn } from '@/lib/utils';
 import { radarPoints, rateText, trendText } from '../analysis-meta';
+import { useTranslation } from '@/i18n';
 
 /**
  * Radar 4 kỹ năng: Listening, Reading là % câu đúng; Speaking, Writing là % điểm. Kỹ năng chưa làm
@@ -23,6 +24,7 @@ export function SkillRadarCard({
   skills: AbilitySkill[];
   className?: string;
 }) {
+  const { t } = useTranslation();
   const points = radarPoints(skills);
   const drawn = points.filter((point) => point.value !== null).length;
 
@@ -32,10 +34,10 @@ export function SkillRadarCard({
       className={cn('surface-card p-5 sm:p-6', className)}
     >
       <h2 id="skill-radar-title" className="text-lg font-bold text-foreground">
-        Năng lực 4 kỹ năng
+        {t('Năng lực 4 kỹ năng')}
       </h2>
       <p className="mt-0.5 text-sm text-muted-foreground">
-        Listening, Reading: % câu đúng · Speaking, Writing: % điểm
+        {t('Listening, Reading: % câu đúng · Speaking, Writing: % điểm')}
       </p>
 
       <div aria-hidden className="mt-2 h-60 sm:h-64">
@@ -46,11 +48,11 @@ export function SkillRadarCard({
             <PolarRadiusAxis domain={[0, 100]} tickCount={5} tick={false} axisLine={false} />
             <Radar
               dataKey="value"
-              stroke="var(--primary)"
-              fill="var(--primary)"
+              stroke="var(--chart-primary)"
+              fill="var(--chart-primary)"
               fillOpacity={drawn > 2 ? 0.18 : 0}
               connectNulls
-              dot={{ r: 3, fill: 'var(--primary)' }}
+              dot={{ r: 3, fill: 'var(--chart-primary)' }}
               isAnimationActive={false}
             />
           </RadarChart>
@@ -69,10 +71,10 @@ export function SkillRadarCard({
                 {meta.label}
               </p>
               <p className="mt-0.5 text-sm text-muted-foreground tabular-nums">
-                {skill.dataStatus === 'NONE' ? 'Chưa làm' : rateText(skill.skill, skill.rate)}
-                {point?.note === 'Ít dữ liệu' && (
+                {skill.dataStatus === 'NONE' ? t('Chưa làm') : rateText(skill.skill, skill.rate)}
+                {point?.lowData && (
                   <span className="ml-1.5 rounded-full bg-background px-1.5 py-0.5 text-xs text-subtle">
-                    Ít dữ liệu
+                    {t('Ít dữ liệu')}
                   </span>
                 )}
               </p>

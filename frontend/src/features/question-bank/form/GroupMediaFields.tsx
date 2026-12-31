@@ -11,6 +11,7 @@ import { IMPORT_PATH } from '@/features/question-import/import-meta';
 import type { MediaKind } from '@/lib/media-file';
 import { groupMediaKinds, groupMediaLabel, groupMediaOptional, type PartRule } from '../toeic';
 import type { PendingMedia } from './use-pending-media';
+import { useTranslation } from '@/i18n';
 
 interface GroupMediaFieldsProps {
   rule: PartRule;
@@ -35,6 +36,7 @@ export function GroupMediaFields({
   onPendingChange,
   onSaved,
 }: GroupMediaFieldsProps) {
+  const { t } = useTranslation();
   const [uploadMedia] = useUploadQuestionGroupMediaMutation();
   const [removeMedia] = useRemoveQuestionGroupMediaMutation();
   const kinds = groupMediaKinds(rule.skill, rule.part);
@@ -44,7 +46,7 @@ export function GroupMediaFields({
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <Info className="size-4 shrink-0 text-subtle" />
-        Nhóm Part {rule.part} không dùng âm thanh hay hình ảnh.
+        {t('Nhóm Part {{part}} không dùng âm thanh hay hình ảnh.', { part: rule.part })}
       </p>
     );
   }
@@ -54,7 +56,7 @@ export function GroupMediaFields({
       kind,
       label: groupMediaLabel(rule.skill, rule.part, kind),
       optional: groupMediaOptional(kind),
-      owner: 'nhóm câu',
+      owner: t('nhóm câu'),
       disabled,
     };
     if (group && readOnly) {
@@ -97,19 +99,21 @@ export function GroupMediaFields({
       {listening && (
         <p className="flex items-start gap-2 text-xs text-subtle">
           <Info className="mt-0.5 size-3.5 shrink-0" />
-          Âm thanh phải khớp đúng lời thoại; nhóm thiếu âm thanh vẫn lưu được nhưng đề thi sẽ cảnh
-          báo khi xuất bản. Hình ảnh chỉ cần khi có câu hỏi về biểu đồ, bảng.
+          {t(
+            'Âm thanh phải khớp đúng lời thoại; nhóm thiếu âm thanh vẫn lưu được nhưng đề thi sẽ cảnh báo khi xuất bản. Hình ảnh chỉ cần khi có câu hỏi về biểu đồ, bảng.',
+          )}
         </p>
       )}
 
       {!readOnly && (
         <p className="text-xs text-subtle">
-          {group
-            ? 'Tệp được lưu ngay khi tải lên, không cần bấm Lưu thay đổi. '
-            : 'Tệp được tải lên ngay sau khi tạo nhóm. '}
-          Soạn nhiều nhóm có tệp cùng lúc thì dùng{' '}
+          {t('{{value}}Soạn nhiều nhóm có tệp cùng lúc thì dùng', {
+            value: group
+              ? `${t('Tệp được lưu ngay khi tải lên, không cần bấm Lưu thay đổi.')} `
+              : `${t('Tệp được tải lên ngay sau khi tạo nhóm.')} `,
+          })}{' '}
           <Link to={IMPORT_PATH} className="font-semibold text-primary hover:text-brand">
-            nhập câu hỏi từ tệp .zip
+            {t('nhập câu hỏi từ tệp .zip')}
           </Link>
           .
         </p>

@@ -1,4 +1,6 @@
 import type { ExamKind, ScoringScale } from '@/api/generated';
+import { msg, t, type Msg } from '@/i18n';
+import { currentLocale } from '@/i18n/format';
 
 // Khu học viên: luyện đề và làm bài (SPRINT-54)
 
@@ -9,6 +11,9 @@ export const attemptPath = (id: string) => `/app/attempts/${id}`;
 export const attemptResultPath = (id: string) => `/app/attempts/${id}/result`;
 /** Xem lại đáp án từng câu của bài đã nộp (SPRINT-55) */
 export const attemptReviewPath = (id: string) => `/app/attempts/${id}/review`;
+/** Mở trang xem lại đúng một câu (nguồn tham khảo, thẻ câu của trợ giảng AI) */
+export const reviewQuestionPath = (id: string, examQuestionId: string) =>
+  `${attemptReviewPath(id)}?q=${examQuestionId}`;
 /** Lịch sử làm bài: mục "Kết quả & xem lại" trên sidebar */
 export const RESULTS_PATH = '/app/results';
 export const resultsPath = (examId?: string) =>
@@ -30,18 +35,22 @@ export function attemptScope(attempt: {
   exam: { kind: ExamKind };
   section: { part: number; name: string } | null;
 }): string {
-  if (attempt.section) return `Luyện Part ${attempt.section.part} · ${attempt.section.name}`;
-  return isPracticeSet(attempt.exam) ? 'Luyện tập AI' : 'Làm cả đề';
+  if (attempt.section)
+    return t('Luyện Part {{part}} · {{name}}', {
+      part: attempt.section.part,
+      name: attempt.section.name,
+    });
+  return isPracticeSet(attempt.exam) ? t('Luyện tập AI') : t('Làm cả đề');
 }
 
 /** Tên loại đề cho học viên (giáo viên dùng nhãn ngắn hơn ở EXAM_TYPE_META) */
-export const SCALE_META: Record<ScoringScale, { label: string; pill: string }> = {
-  TOEIC_990: { label: 'TOEIC Listening & Reading', pill: 'bg-accent text-brand-deep' },
+export const SCALE_META: Record<ScoringScale, { label: Msg; pill: string }> = {
+  TOEIC_990: { label: msg('TOEIC Listening & Reading'), pill: 'bg-accent text-brand-deep' },
   TOEIC_SW: {
-    label: 'TOEIC Speaking & Writing',
+    label: msg('TOEIC Speaking & Writing'),
     pill: 'bg-skill-speaking-soft text-skill-speaking-ink',
   },
-  PERCENT: { label: 'Luyện tập', pill: 'bg-surface-low text-muted-foreground' },
+  PERCENT: { label: msg('Luyện tập'), pill: 'bg-surface-low text-muted-foreground' },
 };
 
 export const SCALE_OPTIONS: readonly ScoringScale[] = ['TOEIC_990', 'TOEIC_SW', 'PERCENT'];
@@ -64,10 +73,10 @@ export function countWords(text: string | null | undefined): number {
 /** 14:20 · 16/10/2026 */
 export function formatDateTime(iso: string): string {
   const date = new Date(iso);
-  return `${date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} · ${date.toLocaleDateString('vi-VN')}`;
+  return `${date.toLocaleTimeString(currentLocale(), { hour: '2-digit', minute: '2-digit' })} · ${date.toLocaleDateString(currentLocale())}`;
 }
 
 /** 14:20 (giờ trên máy người xem) */
 export function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleTimeString(currentLocale(), { hour: '2-digit', minute: '2-digit' });
 }

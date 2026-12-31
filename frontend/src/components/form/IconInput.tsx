@@ -18,7 +18,7 @@ export function IconInput({ icon, endAdornment, className, ...props }: IconInput
       </span>
       <Input
         className={cn(
-          'h-11 rounded-xl border-input bg-surface-low pl-10 text-base shadow-xs placeholder:text-subtle focus-visible:border-primary focus-visible:bg-white focus-visible:ring-primary/20 md:text-sm',
+          'h-11 rounded-xl border-input bg-surface-low pl-10 text-base shadow-xs placeholder:text-subtle focus-visible:border-primary focus-visible:bg-card focus-visible:ring-primary/20 md:text-sm',
           'aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive/20',
           endAdornment ? 'pr-11' : 'pr-4',
           className,

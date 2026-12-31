@@ -30,11 +30,14 @@ import { MediaUrlService } from './media-url.service.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { ErrorCode } from '../../common/errors/error-codes.js';
 import type { Response } from 'express';
+import { SkipThrottle } from '@nestjs/throttler';
 
 // Một khoảng byte duy nhất ("bytes=0-1023", "bytes=1024-", "bytes=-500"). Nhiều khoảng hoặc sai
 // cú pháp thì bỏ qua header và trả cả tệp, đúng như RFC 9110 cho phép
 const SINGLE_RANGE = /^bytes=(\d+-\d*|-\d+)$/;
 
+// Một đề có hàng trăm audio, ảnh và cả lớp có thể chung IP: không giới hạn tần suất, URL đã ký và có hạn
+@SkipThrottle()
 @ApiTags('Media')
 @Controller('media')
 export class MediaController {

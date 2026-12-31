@@ -112,7 +112,7 @@ export class ContentUsageReportService {
     const range = resolveRange(query, new Date());
     const startedInRange = inRange(Prisma.sql`a.started_at`, range);
 
-    const [[exams], [questions], topExams, byPart] = await Promise.all([
+    const [[exams], [questions], topExams, partRows] = await Promise.all([
       this.prisma.$queryRaw<
         {
           publishedExams: number;
@@ -129,17 +129,14 @@ export class ContentUsageReportService {
           (COUNT(*) FILTER (WHERE a.status IN ${SUBMITTED}))::int AS "submittedAttempts"
         FROM exam_attempts a
         WHERE ${startedInRange}`,
-      this.prisma.$queryRaw<
-        { activeQuestions: number; unusedQuestions: number; answeredQuestions: number }[]
-      >`
+      this.prisma.$queryRaw<{ activeQuestions: number; unusedQuestions: number }[]>`
         SELECT
           COUNT(*)::int AS "activeQuestions",
           (COUNT(*) FILTER (WHERE NOT EXISTS (
             SELECT 1 FROM exam_questions eq
             JOIN exam_sections s ON s.id = eq.section_id
             JOIN exams e ON e.id = s.exam_id AND e.deleted_at IS NULL AND e.kind = 'STANDARD'
-            WHERE eq.question_id = q.id)))::int AS "unusedQuestions",
-          (SELECT COUNT(DISTINCT question_id) FROM (${answersInRange(range)}) ans)::int AS "answeredQuestions"
+            WHERE eq.question_id = q.id)))::int AS "unusedQuestions"
         FROM questions q
         WHERE q.deleted_at IS NULL AND q.status = 'ACTIVE'`,
       this.prisma.$queryRaw<ExamUsageBrief[]>`
@@ -152,13 +149,24 @@ export class ContentUsageReportService {
         GROUP BY e.id, e.title
         ORDER BY submitted DESC, started DESC, e.title
         LIMIT 10`,
-      this.prisma.$queryRaw<PartUsage[]>`
+      // Gộp theo câu trước rồi mới theo Part: chỉ đọc bảng câu trả lời một lần, và mỗi câu thuộc
+      // đúng một Part nên cộng questions các Part là số câu có người trả lời
+      this.prisma.$queryRaw<(PartUsage & { questions: number })[]>`
         SELECT q.skill::text AS skill, q.part::int AS part,
-          COUNT(*)::int AS answered,
+          COUNT(*)::int AS questions,
+          SUM(ans.answered)::int AS answered,
           (CASE WHEN bool_and(q.type IN ('SINGLE_CHOICE', 'MULTIPLE_CHOICE'))
-            THEN (COUNT(*) FILTER (WHERE ans.is_correct))::float * 100 / COUNT(*)
-            ELSE AVG(ans.score_percent) END)::float AS "scorePercent"
-        FROM (${answersInRange(range)}) ans
+            THEN SUM(ans.correct)::float * 100 / SUM(ans.answered)
+            ELSE SUM(ans.score_sum) / NULLIF(SUM(ans.scored), 0) END)::float AS "scorePercent"
+        FROM (
+          SELECT question_id,
+            COUNT(*) AS answered,
+            COUNT(*) FILTER (WHERE is_correct) AS correct,
+            COUNT(score_percent) AS scored,
+            SUM(score_percent) AS score_sum
+          FROM (${answersInRange(range)}) x
+          GROUP BY question_id
+        ) ans
         JOIN questions q ON q.id = ans.question_id
         GROUP BY q.skill, q.part`,
     ]);
@@ -170,10 +178,16 @@ export class ContentUsageReportService {
         ...exams,
         completionRate: percentOf(exams.submittedAttempts, exams.startedAttempts),
         ...questions,
+        answeredQuestions: partRows.reduce((sum, row) => sum + row.questions, 0),
       },
       topExams,
-      byPart: byPart
-        .map((row) => ({ ...row, scorePercent: round1OrNull(row.scorePercent) }))
+      byPart: partRows
+        .map(({ skill, part, answered, scorePercent }) => ({
+          skill,
+          part,
+          answered,
+          scorePercent: round1OrNull(scorePercent),
+        }))
         .sort(byPartOrder),
     };
   }
@@ -242,21 +256,22 @@ export class ContentUsageReportService {
 /**
  * Câu đã trả lời trong các bài nộp trong kỳ: câu trắc nghiệm đã chọn phương án (is_correct có giá
  * trị), câu Writing có bài viết, câu Speaking có bài nói (kể cả bài nói đã tự xóa theo hạn lưu).
- * score_percent: điểm chính thức của câu Speaking/Writing quy về % thang
+ * score_percent: điểm chính thức của câu Speaking/Writing (bản giáo viên, không có thì bản AI) quy
+ * về % thang. Nối thẳng hai bản chấm (mỗi câu tối đa một bản mỗi loại) thay vì tra từng câu bằng
+ * LATERAL: phần lớn là câu trắc nghiệm, không có bản chấm nào (SPRINT-78)
  */
 function answersInRange(range: DashboardRange): Prisma.Sql {
   return Prisma.sql`
-    SELECT eq.question_id, aa.is_correct, sc.score_percent
+    SELECT eq.question_id, aa.is_correct,
+      (COALESCE(teacher.score / NULLIF(teacher.max_score, 0), ai.score / NULLIF(ai.max_score, 0))
+        * 100)::float AS score_percent
     FROM attempt_answers aa
     JOIN exam_attempts a ON a.id = aa.attempt_id
     JOIN exam_questions eq ON eq.id = aa.exam_question_id
-    LEFT JOIN LATERAL (
-      SELECT (x.score / NULLIF(x.max_score, 0) * 100)::float AS score_percent
-      FROM answer_assessments x
-      WHERE x.attempt_answer_id = aa.id AND x.status = 'DONE'
-      ORDER BY (x.grader = 'TEACHER') DESC
-      LIMIT 1
-    ) sc ON TRUE
+    LEFT JOIN answer_assessments teacher
+      ON teacher.attempt_answer_id = aa.id AND teacher.grader = 'TEACHER' AND teacher.status = 'DONE'
+    LEFT JOIN answer_assessments ai
+      ON ai.attempt_answer_id = aa.id AND ai.grader = 'AI' AND ai.status = 'DONE'
     WHERE a.status IN ${SUBMITTED} AND ${inRange(Prisma.sql`a.submitted_at`, range)}
       AND (aa.is_correct IS NOT NULL OR aa.text_answer IS NOT NULL
         OR aa.audio_key IS NOT NULL OR aa.audio_deleted_at IS NOT NULL)`;

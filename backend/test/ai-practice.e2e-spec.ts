@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { UserThrottlerGuard } from '../src/common/guards/user-throttler.guard.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { catalogCodesOf } from '../src/common/constants/permissions.js';
@@ -56,7 +56,7 @@ describe('Bộ luyện tập AI (e2e, SPRINT-61)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       // Route đăng nhập giới hạn 10 lần/phút mỗi IP: file này đăng nhập nhiều hơn
-      .overrideGuard(ThrottlerGuard)
+      .overrideProvider(UserThrottlerGuard)
       .useValue({ canActivate: () => true })
       .compile();
     app = moduleRef.createNestApplication<INestApplication<App>>();

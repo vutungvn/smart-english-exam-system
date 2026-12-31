@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { AppDialog } from '@/components/AppDialog';
 import { FormAlert } from '@/components/form/FormAlert';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/i18n';
 
 interface BulkDeleteDialogProps {
   open: boolean;
@@ -29,12 +30,13 @@ export function BulkDeleteDialog({
   onConfirm,
   children,
 }: BulkDeleteDialogProps) {
+  const { t } = useTranslation();
   return (
     <AppDialog
       open={open}
       onOpenChange={(next) => !next && onClose()}
       busy={busy}
-      title={`Xóa ${count} ${noun}?`}
+      title={t('Xóa {{total}} {{noun}}?', { total: count, noun })}
       description={description}
       footer={
         <>
@@ -45,7 +47,7 @@ export function BulkDeleteDialog({
             disabled={busy}
             onClick={onClose}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button
             type="button"
@@ -54,7 +56,7 @@ export function BulkDeleteDialog({
             onClick={onConfirm}
           >
             <Trash2 />
-            {busy ? 'Đang xóa…' : `Xóa ${count} ${noun}`}
+            {busy ? t('Đang xóa…') : t('Xóa {{total}} {{noun}}', { total: count, noun })}
           </Button>
         </>
       }

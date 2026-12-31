@@ -33,11 +33,14 @@ import {
   RANGE_LABEL,
   type ProgressRange,
 } from '../progress-meta';
+import { t, useTranslation } from '@/i18n';
+import { currentLocale } from '@/i18n/format';
 
 const RANGES: readonly ProgressRange[] = ['30d', '90d', '1y', 'all'];
 
 /** `/app/progress`: điểm theo thời gian, tỉ lệ đúng theo Part, chủ đề cần luyện thêm */
 export function ProgressPage() {
+  const { t } = useTranslation();
   const [range, setRange] = useState<ProgressRange>('90d');
   const { data, error, isLoading, isFetching, refetch } = useGetProgressSkillsQuery(range);
   // Cùng tham số với biểu đồ bên dưới nên RTK Query dùng chung một lần gọi
@@ -46,15 +49,17 @@ export function ProgressPage() {
 
   return (
     <div className="space-y-6">
-      <title>Tiến độ học tập – Smart English Exam</title>
+      <title>{t('Tiến độ học tập – Smart English Exam')}</title>
       <PageHeader
-        title="Tiến độ học tập"
-        description="Tính từ các bài bạn đã nộp: điểm qua từng lần làm, Part làm tốt và chủ đề cần luyện thêm."
+        title={t('Tiến độ học tập')}
+        description={t(
+          'Tính từ các bài bạn đã nộp: điểm qua từng lần làm, Part làm tốt và chủ đề cần luyện thêm.',
+        )}
         actions={
           <div
             role="radiogroup"
-            aria-label="Khoảng thời gian"
-            className="flex rounded-2xl bg-white shadow-card p-1"
+            aria-label={t('Khoảng thời gian')}
+            className="flex rounded-2xl bg-card shadow-card p-1"
           >
             {RANGES.map((value) => (
               <button
@@ -70,7 +75,7 @@ export function ProgressPage() {
                     : 'text-muted-foreground hover:bg-accent',
                 )}
               >
-                {RANGE_LABEL[value]}
+                {t(RANGE_LABEL[value])}
               </button>
             ))}
           </div>
@@ -89,13 +94,15 @@ export function ProgressPage() {
             icon={ChartNoAxesColumn}
             title={
               range === 'all'
-                ? 'Chưa có dữ liệu tiến độ'
-                : `Chưa có bài nộp trong ${RANGE_LABEL[range].toLowerCase()}`
+                ? t('Chưa có dữ liệu tiến độ')
+                : t('Chưa có bài nộp trong {{range}}', {
+                    range: t(RANGE_LABEL[range]).toLowerCase(),
+                  })
             }
-            description="Làm và nộp bài (cả đề hoặc luyện từng Part), tiến độ sẽ hiện ở đây."
+            description={t('Làm và nộp bài (cả đề hoặc luyện từng Part), tiến độ sẽ hiện ở đây.')}
           >
             <ButtonLink to={PRACTICE_PATH} className="h-11 w-auto px-5">
-              Luyện đề ngay
+              {t('Luyện đề ngay')}
             </ButtonLink>
             {range !== 'all' && (
               <button
@@ -103,7 +110,7 @@ export function ProgressPage() {
                 onClick={() => setRange('all')}
                 className="text-sm font-semibold text-primary hover:text-brand"
               >
-                Xem toàn bộ
+                {t('Xem toàn bộ')}
               </button>
             )}
           </EmptyState>
@@ -117,8 +124,8 @@ export function ProgressPage() {
               points={trendQuery.data?.data.points}
             />
             <ScoreTrendCard
-              title="Điểm qua các lần làm bài"
-              description="Mỗi điểm là một bài đã nộp; rê chuột (hoặc chạm) để xem chi tiết."
+              title={t('Điểm qua các lần làm bài')}
+              description={t('Mỗi điểm là một bài đã nộp; rê chuột (hoặc chạm) để xem chi tiết.')}
               range={range}
             />
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
@@ -131,7 +138,7 @@ export function ProgressPage() {
                 />
               ) : (
                 <section className="surface-card p-6 text-sm text-muted-foreground">
-                  Các bài đã nộp chưa có câu nào để thống kê.
+                  {t('Các bài đã nộp chưa có câu nào để thống kê.')}
                 </section>
               )}
               <WeakTopicsCard data={stats} />
@@ -161,20 +168,24 @@ function swTile(
   if (speaking !== null || writing !== null) {
     return {
       value: `${speaking ?? '—'} · ${writing ?? '—'}`,
-      note: 'Điểm TOEIC SW gần nhất (mỗi kỹ năng 0–200)',
+      note: t('Điểm TOEIC SW gần nhất (mỗi kỹ năng 0–200)'),
     };
   }
   const open = openTotal(openSkills);
   if (open.scored > 0) {
-    const waiting = open.pending ? ` · ${open.pending} câu chờ chấm` : '';
+    const waiting = open.pending
+      ? ` ${t('· {{pending}} câu chờ chấm', { pending: open.pending })}`
+      : '';
     return {
       value: formatPercent(percentOf(open.earned, open.max)),
-      note: `Điểm TB · ${open.scored} câu đã chấm${waiting}`,
+      note: t('Điểm TB · {{scored}} câu đã chấm{{waiting}}', { scored: open.scored, waiting }),
     };
   }
   return {
     value: '—',
-    note: open.pending ? `${open.pending} câu đang chờ AI chấm` : 'Chưa làm câu Speaking/Writing',
+    note: open.pending
+      ? t('{{pending}} câu đang chờ AI chấm', { pending: open.pending })
+      : t('Chưa làm câu Speaking/Writing'),
   };
 }
 
@@ -188,36 +199,45 @@ function OverviewTiles({
   /** undefined khi biểu đồ đang tải: ô Speaking · Writing tạm dùng điểm trung bình */
   points?: ScoreTrendPoint[];
 }) {
+  const { t } = useTranslation();
   const last = overview.lastSubmittedAt ? new Date(overview.lastSubmittedAt) : null;
   const tiles: Tile[] = [
     {
       icon: ClipboardCheck,
-      label: 'Bài đã nộp',
+      label: t('Bài đã nộp'),
       value: `${overview.submittedCount}`,
-      note: `${overview.fullCount} cả đề · ${overview.partCount} luyện Part`,
+      note: t('{{fullCount}} cả đề · {{partCount}} luyện Part', {
+        fullCount: overview.fullCount,
+        partCount: overview.partCount,
+      }),
     },
     {
       icon: Target,
-      label: 'Tỉ lệ đúng L/R',
+      label: t('Tỉ lệ đúng L/R'),
       value: formatPercent(overview.accuracy),
-      note: `${overview.choiceCorrect}/${overview.choiceTotal} câu trắc nghiệm`,
+      note: t('{{choiceCorrect}}/{{choiceTotal}} câu trắc nghiệm', {
+        choiceCorrect: overview.choiceCorrect,
+        choiceTotal: overview.choiceTotal,
+      }),
     },
     {
       icon: Trophy,
-      label: 'Điểm TOEIC LR cao nhất',
+      label: t('Điểm TOEIC LR cao nhất'),
       value: overview.bestToeicScore === null ? '—' : `${overview.bestToeicScore}`,
       note:
         overview.latestToeicScore === null
-          ? 'Làm một đề TOEIC LR đầy đủ để có điểm'
-          : `Gần nhất ${overview.latestToeicScore} / 990`,
+          ? t('Làm một đề TOEIC LR đầy đủ để có điểm')
+          : t('Gần nhất {{latestToeicScore}} / 990', {
+              latestToeicScore: overview.latestToeicScore,
+            }),
     },
     { icon: Mic, label: 'Speaking · Writing', ...swTile(openSkills, points) },
     {
       icon: CalendarClock,
-      label: 'Lần nộp gần nhất',
+      label: t('Lần nộp gần nhất'),
       value: last ? formatShortDate(last.toISOString()) : '—',
       note: last
-        ? `${last.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} · ${last.getFullYear()}`
+        ? `${last.toLocaleTimeString(currentLocale(), { hour: '2-digit', minute: '2-digit' })} · ${last.getFullYear()}`
         : '',
       // Ô thứ 5: trên lưới 2 cột (điện thoại, máy tính bảng) trải hết hàng cho cân
       className: 'col-span-2 xl:col-span-1',

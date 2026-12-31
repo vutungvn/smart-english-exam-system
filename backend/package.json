@@ -28,7 +28,13 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed/index.ts",
     "user:create": "tsx prisma/seed/create-user.ts",
-    "openapi:export": "nest build && node dist/openapi-export.js"
+    "openapi:export": "nest build && node dist/openapi-export.js",
+    "knowledge:eval": "nest build && node dist/knowledge-eval.js",
+    "chat:eval": "nest build && node dist/chat-eval.js",
+    "perf:setup": "tsx perf/setup.ts",
+    "perf:serve": "nest build && tsx perf/serve.ts",
+    "perf:measure": "tsx perf/measure.ts",
+    "perf:k6": "k6 run perf/exam.k6.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1149.0",
@@ -75,14 +81,16 @@
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.0",
     "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^7.0.0",
     "@types/yauzl": "^3.4.0",
     "@types/yazl": "^3.3.1",
-    "@vitest/coverage-v8": "^4.1.2",
+    "@vitest/coverage-v8": "^4.1.12",
     "dotenv": "^18.0.4",
     "eslint": "^10.11.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.12.0",
+    "pg": "^8.23.1",
     "prettier": "^3.9.9",
     "socket.io-client": "^4.8.4",
     "source-map-support": "^0.5.21",
@@ -91,6 +99,18 @@
     "typescript": "~6.0",
     "typescript-eslint": "^8.70.1",
     "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^4.1.2"
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "exceljs": {
+      "unzipper": "^0.12.5",
+      "uuid": "^11.1.1"
+    },
+    "prisma": {
+      "mysql2": "^3.27.0"
+    },
+    "@prisma/config": {
+      "effect": "^3.22.1"
+    }
   }
 }

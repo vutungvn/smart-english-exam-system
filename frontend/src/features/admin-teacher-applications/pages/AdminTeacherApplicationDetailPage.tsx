@@ -32,11 +32,13 @@ import { cn } from '@/lib/utils';
 import { ApplicationStatusBadge } from '../components/ApplicationStatusBadge';
 import { ApproveDialog, RejectDialog } from '../components/ReviewDialogs';
 import { APPLICATIONS_PATH } from '../labels';
+import { useTranslation } from '@/i18n';
 
-const outlineButton = 'h-11 rounded-xl bg-white px-4 font-semibold';
+const outlineButton = 'h-11 rounded-xl bg-card px-4 font-semibold';
 
 // Trang duyệt một hồ sơ `/admin/teacher-applications/:id`
 export function AdminTeacherApplicationDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   // Luôn tải lại khi mở trang: URL ký của tệp minh chứng chỉ có hạn khoảng 30 phút
   const { data, error, isLoading, isFetching, refetch } = useGetTeacherApplicationQuery(
@@ -49,8 +51,8 @@ export function AdminTeacherApplicationDetailPage() {
   const [warning, setWarning] = useState<string>();
 
   const breadcrumbs = [
-    { label: 'Duyệt giáo viên', to: APPLICATIONS_PATH },
-    { label: application?.teacher.fullName ?? 'Chi tiết' },
+    { label: t('Duyệt giáo viên'), to: APPLICATIONS_PATH },
+    { label: application?.teacher.fullName ?? t('Chi tiết') },
   ];
 
   if (isLoading) return <DetailSkeleton />;
@@ -59,26 +61,26 @@ export function AdminTeacherApplicationDetailPage() {
     const apiError = error ? toApiError(error) : undefined;
     return (
       <div className="space-y-6">
-        <title>Duyệt giáo viên – Smart English Exam</title>
+        <title>{t('Duyệt giáo viên – Smart English Exam')}</title>
         <PageHeader
           breadcrumbs={breadcrumbs}
-          title="Hồ sơ giáo viên"
-          description="Nội dung hồ sơ và kết quả xét duyệt"
+          title={t('Hồ sơ giáo viên')}
+          description={t('Nội dung hồ sơ và kết quả xét duyệt')}
         />
         <section className="surface-card">
           {apiError?.code === 'TEACHER_APPLICATION_NOT_FOUND' ? (
             <EmptyState
               icon={FileSearch}
-              title="Không tìm thấy hồ sơ"
-              description="Hồ sơ không tồn tại hoặc đường dẫn không đúng."
+              title={t('Không tìm thấy hồ sơ')}
+              description={t('Hồ sơ không tồn tại hoặc đường dẫn không đúng.')}
             >
               <ButtonLink to={APPLICATIONS_PATH} className="h-11 w-auto px-5">
-                Về danh sách hồ sơ
+                {t('Về danh sách hồ sơ')}
               </ButtonLink>
             </EmptyState>
           ) : (
             <ErrorState
-              message={apiError?.message ?? 'Không tải được dữ liệu'}
+              message={apiError?.message ?? t('Không tải được dữ liệu')}
               onRetry={() => void refetch()}
             />
           )}
@@ -98,25 +100,27 @@ export function AdminTeacherApplicationDetailPage() {
   const stale = (message: string) => {
     setDialog(null);
     setFlash(undefined);
-    setWarning(`${message}. Trang đã được tải lại để hiện kết quả mới nhất.`);
+    setWarning(t('{{message}}. Trang đã được tải lại để hiện kết quả mới nhất.', { message }));
     void refetch();
   };
 
   return (
     <div className="space-y-6">
-      <title>{`${teacher.fullName} – Duyệt giáo viên – Smart English Exam`}</title>
+      <title>
+        {t('{{fullName}} – Duyệt giáo viên – Smart English Exam', { fullName: teacher.fullName })}
+      </title>
       <PageHeader
         breadcrumbs={breadcrumbs}
-        backTo={{ label: 'Danh sách hồ sơ', to: APPLICATIONS_PATH }}
-        title="Hồ sơ giáo viên"
-        description="Kiểm tra thông tin và minh chứng trước khi duyệt hoặc từ chối"
+        backTo={{ label: t('Danh sách hồ sơ'), to: APPLICATIONS_PATH }}
+        title={t('Hồ sơ giáo viên')}
+        description={t('Kiểm tra thông tin và minh chứng trước khi duyệt hoặc từ chối')}
         actions={
           <Link
             to={entityLogsPath('teacher_application', application.id)}
             className={cn(buttonVariants({ variant: 'outline' }), outlineButton)}
           >
             <History />
-            Nhật ký thao tác
+            {t('Nhật ký thao tác')}
           </Link>
         }
       />
@@ -164,7 +168,7 @@ export function AdminTeacherApplicationDetailPage() {
                 onClick={() => setDialog('reject')}
               >
                 <CircleX />
-                Từ chối
+                {t('Từ chối')}
               </Button>
               <Button
                 className="h-11 rounded-xl px-4"
@@ -172,7 +176,7 @@ export function AdminTeacherApplicationDetailPage() {
                 onClick={() => setDialog('approve')}
               >
                 <CircleCheck />
-                Duyệt
+                {t('Duyệt')}
               </Button>
             </div>
           )}
@@ -182,12 +186,12 @@ export function AdminTeacherApplicationDetailPage() {
       </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <SectionCard icon={FileText} title="Nội dung hồ sơ" className="lg:col-span-7">
+        <SectionCard icon={FileText} title={t('Nội dung hồ sơ')} className="lg:col-span-7">
           <div className="flex flex-col gap-3">
             <ApplicationDetails application={application} />
             {application.credentialFiles.length > 0 && (
               <p className="text-xs text-muted-foreground">
-                Liên kết xem tệp có hiệu lực khoảng 30 phút. Không mở được thì tải lại trang.
+                {t('Liên kết xem tệp có hiệu lực khoảng 30 phút. Không mở được thì tải lại trang.')}
               </p>
             )}
           </div>
@@ -196,26 +200,26 @@ export function AdminTeacherApplicationDetailPage() {
         <div className="space-y-6 lg:col-span-5">
           <SectionCard
             icon={UserRound}
-            title="Tài khoản"
+            title={t('Tài khoản')}
             action={
               <Link
                 to={userPath(teacher.id)}
                 className="text-sm font-semibold text-primary hover:text-brand"
               >
-                Xem tài khoản
+                {t('Xem tài khoản')}
               </Link>
             }
           >
             <dl className="-my-3 divide-y divide-border">
-              <InfoRow label="Ngày đăng ký">{formatDateTime(teacher.createdAt)}</InfoRow>
-              <InfoRow label="Xác minh email">
+              <InfoRow label={t('Ngày đăng ký')}>{formatDateTime(teacher.createdAt)}</InfoRow>
+              <InfoRow label={t('Xác minh email')}>
                 {teacher.emailVerifiedAt ? (
                   formatDateTime(teacher.emailVerifiedAt)
                 ) : (
-                  <span className="text-on-warning-soft">Chưa xác minh</span>
+                  <span className="text-on-warning-soft">{t('Chưa xác minh')}</span>
                 )}
               </InfoRow>
-              <InfoRow label="Trạng thái">
+              <InfoRow label={t('Trạng thái')}>
                 <StatusBadge status={teacher.status} />
               </InfoRow>
             </dl>
@@ -224,7 +228,7 @@ export function AdminTeacherApplicationDetailPage() {
           {application.otherApplications.length > 0 && (
             <section className="surface-card p-6">
               <ApplicationHistory
-                title="Các lần gửi khác"
+                title={t('Các lần gửi khác')}
                 applications={application.otherApplications}
               />
             </section>
@@ -250,8 +254,13 @@ export function AdminTeacherApplicationDetailPage() {
 
 /** Kết quả đã xét, hoặc lý do chưa xét được (giáo viên chưa xác minh email) */
 function ReviewResult({ application }: { application: AdminTeacherApplicationDetail }) {
-  const reviewedBy = application.reviewer ? ` bởi ${application.reviewer.fullName}` : '';
-  const reviewedAt = application.reviewedAt ? ` lúc ${formatDateTime(application.reviewedAt)}` : '';
+  const { t } = useTranslation();
+  const reviewedBy = application.reviewer
+    ? ` ${t('bởi {{fullName}}', { fullName: application.reviewer.fullName })}`
+    : '';
+  const reviewedAt = application.reviewedAt
+    ? ` ${t('lúc {{reviewedAt}}', { reviewedAt: formatDateTime(application.reviewedAt) })}`
+    : '';
 
   if (application.status === 'APPROVED') {
     return (
@@ -261,8 +270,8 @@ function ReviewResult({ application }: { application: AdminTeacherApplicationDet
       >
         <CircleCheck className="mt-0.5 size-4 shrink-0" />
         <p>
-          <span className="font-semibold">Đã duyệt{reviewedBy}</span>
-          {reviewedAt}. Giáo viên đã dùng được khu giáo viên.
+          <span className="font-semibold">{t('Đã duyệt{{reviewedBy}}', { reviewedBy })}</span>
+          {t('{{reviewedAt}}. Giáo viên đã dùng được khu giáo viên.', { reviewedAt })}
         </p>
       </div>
     );
@@ -276,8 +285,7 @@ function ReviewResult({ application }: { application: AdminTeacherApplicationDet
       >
         <p className="flex items-center gap-2 font-semibold">
           <CircleX className="size-4 shrink-0" />
-          Đã từ chối{reviewedBy}
-          {reviewedAt}
+          {t('Đã từ chối{{reviewedBy}}{{reviewedAt}}', { reviewedBy, reviewedAt })}
         </p>
         {application.rejectReason && (
           <p className="mt-1.5 break-words whitespace-pre-line">{application.rejectReason}</p>
@@ -294,8 +302,9 @@ function ReviewResult({ application }: { application: AdminTeacherApplicationDet
       >
         <TriangleAlert className="mt-0.5 size-4 shrink-0" />
         <p>
-          Giáo viên chưa xác minh email nên chưa xét duyệt được. Hồ sơ vào hàng chờ khi giáo viên
-          xác minh xong.
+          {t(
+            'Giáo viên chưa xác minh email nên chưa xét duyệt được. Hồ sơ vào hàng chờ khi giáo viên xác minh xong.',
+          )}
         </p>
       </div>
     );

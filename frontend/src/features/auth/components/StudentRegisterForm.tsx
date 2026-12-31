@@ -9,8 +9,10 @@ import { SubmitButton } from '@/components/form/SubmitButton';
 import { applyFieldErrors } from '@/lib/form-errors';
 import { ACCOUNT_FIELDS, registerSchema, type RegisterValues } from '../schemas';
 import { AccountFields, TermsField } from './RegisterFields';
+import { useTranslation } from '@/i18n';
 
 export function StudentRegisterForm() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [registerAccount] = useRegisterMutation();
   const form = useForm({
@@ -59,7 +61,7 @@ export function StudentRegisterForm() {
         )}
 
         <SubmitButton loading={isSubmitting} className="mt-1">
-          Đăng ký tài khoản
+          {t('Đăng ký tài khoản')}
           <ArrowRight className="transition-transform group-hover/button:translate-x-1" />
         </SubmitButton>
       </form>

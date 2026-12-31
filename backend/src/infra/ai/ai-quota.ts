@@ -44,6 +44,9 @@ export const budgetKey = (day: string): string => `ai:budget:${day}`;
 export const featureBudgetKey = (feature: AiFeature, day: string): string =>
   `ai:used:${feature}:${day}`;
 
+/** Số đoạn văn bản đã tạo vector trong ngày: model riêng, hạn mức riêng nên không tính vào budgetKey */
+export const embeddingBudgetKey = (day: string): string => `ai:embedding:${day}`;
+
 /** Lượt của một người dùng cho một tính năng trong ngày */
 export const userQuotaKey = (feature: AiFeature, userId: string, day: string): string =>
   `ai:quota:${feature}:${userId}:${day}`;

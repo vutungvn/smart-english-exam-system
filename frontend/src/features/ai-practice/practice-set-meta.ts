@@ -7,6 +7,7 @@ import type {
   Skill,
 } from '@/api/generated';
 import { newPracticeSetPath, PRACTICE_PATH } from '@/features/practice/practice-meta';
+import { msg, type Msg } from '@/i18n';
 
 // Bộ luyện tập AI (SPRINT-61): hàm thuần để test riêng
 
@@ -30,15 +31,15 @@ export function practiceNowPath(
   return `${PRACTICE_PATH}?skill=${item.skill}`;
 }
 
-export const STATUS_META: Record<PracticeSetStatus, { label: string; pill: string }> = {
-  IN_PROGRESS: { label: 'Đang làm', pill: 'bg-warning-soft text-on-warning-soft' },
-  NOT_SUBMITTED: { label: 'Chưa nộp', pill: 'bg-background text-foreground' },
-  SUBMITTED: { label: 'Đã nộp', pill: 'bg-success-soft text-success' },
+export const STATUS_META: Record<PracticeSetStatus, { label: Msg; pill: string }> = {
+  IN_PROGRESS: { label: msg('Đang làm'), pill: 'bg-warning-soft text-on-warning-soft' },
+  NOT_SUBMITTED: { label: msg('Chưa nộp'), pill: 'bg-background text-foreground' },
+  SUBMITTED: { label: msg('Đã nộp'), pill: 'bg-success-soft text-success' },
 };
 
-export const REASON_LABEL: Record<PracticeSuggestionReason, string> = {
-  WEAK: 'Đang yếu',
-  INSUFFICIENT_DATA: 'Làm thêm để có số liệu',
+export const REASON_LABEL: Record<PracticeSuggestionReason, Msg> = {
+  WEAK: msg('Đang yếu'),
+  INSUFFICIENT_DATA: msg('Làm thêm để có số liệu'),
 };
 
 /** Chủ đề chọn sẵn: chủ đề trên đường dẫn (nếu chọn được), không có thì gợi ý đầu tiên */

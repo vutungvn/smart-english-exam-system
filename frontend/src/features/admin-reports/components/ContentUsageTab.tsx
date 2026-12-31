@@ -66,6 +66,7 @@ import {
   TableSkeleton,
   type Column,
 } from './ReportUi';
+import { msg, t, useTranslation } from '@/i18n';
 
 interface ExamFilters {
   q?: string;
@@ -101,7 +102,7 @@ const Pill = ({ className, children }: { className: string; children: string }) 
 const EXAM_COLUMNS: Column<ExamUsageRow>[] = [
   {
     key: 'title',
-    header: 'Đề thi',
+    header: msg('Đề thi'),
     className: 'max-w-72',
     cell: (row) => (
       <div className="min-w-0">
@@ -109,46 +110,60 @@ const EXAM_COLUMNS: Column<ExamUsageRow>[] = [
           {row.title}
         </p>
         <p className="truncate text-xs text-muted-foreground">
-          {row.authorName} · {row.questionCount} câu
-          {row.publishedAt && ` · xuất bản ${formatDate(row.publishedAt)}`}
+          {t('{{authorName}} · {{questionCount}} câu', {
+            authorName: row.authorName,
+            questionCount: row.questionCount,
+          })}
+          {row.publishedAt &&
+            ` ${t('· xuất bản {{publishedAt}}', { publishedAt: formatDate(row.publishedAt) })}`}
         </p>
       </div>
     ),
   },
   {
     key: 'scale',
-    header: 'Thang điểm',
+    header: msg('Thang điểm'),
     cell: (row) => (
       <div className="flex flex-col items-start gap-1">
         <Pill className={SCALE_META[row.scoringScale].pill}>
-          {SCALE_META[row.scoringScale].short}
+          {t(SCALE_META[row.scoringScale].short)}
         </Pill>
         {row.status !== 'PUBLISHED' && (
           <Pill className={EXAM_STATUS_META[row.status].pill}>
-            {EXAM_STATUS_META[row.status].label}
+            {t(EXAM_STATUS_META[row.status].label)}
           </Pill>
         )}
       </div>
     ),
   },
-  { key: 'started', header: 'Bắt đầu', numeric: true, cell: (row) => formatNumber(row.started) },
+  {
+    key: 'started',
+    header: msg('Bắt đầu'),
+    numeric: true,
+    cell: (row) => formatNumber(row.started),
+  },
   {
     key: 'submitted',
-    header: 'Đã nộp',
+    header: msg('Đã nộp'),
     numeric: true,
     cell: (row) => (
       <span className="font-semibold text-foreground">{formatNumber(row.submitted)}</span>
     ),
   },
-  { key: 'students', header: 'Học viên', numeric: true, cell: (row) => formatNumber(row.students) },
+  {
+    key: 'students',
+    header: msg('Học viên'),
+    numeric: true,
+    cell: (row) => formatNumber(row.students),
+  },
   {
     key: 'completion',
-    header: 'Tỉ lệ nộp',
+    header: msg('Tỉ lệ nộp'),
     cell: (row) => <PercentBar value={row.completionRate} />,
   },
   {
     key: 'score',
-    header: 'Điểm TB',
+    header: msg('Điểm TB'),
     numeric: true,
     cell: (row) =>
       row.averageScore === null
@@ -159,16 +174,19 @@ const EXAM_COLUMNS: Column<ExamUsageRow>[] = [
   },
   {
     key: 'minutes',
-    header: 'Thời gian TB',
+    header: msg('Thời gian TB'),
     numeric: true,
-    cell: (row) => (row.averageMinutes === null ? '—' : `${row.averageMinutes} phút`),
+    cell: (row) =>
+      row.averageMinutes === null
+        ? '—'
+        : t('{{averageMinutes}} phút', { averageMinutes: row.averageMinutes }),
   },
 ];
 
 const QUESTION_COLUMNS: Column<QuestionUsageRow>[] = [
   {
     key: 'question',
-    header: 'Câu hỏi',
+    header: msg('Câu hỏi'),
     className: 'max-w-96',
     cell: (row) => (
       <div className="min-w-0">
@@ -182,7 +200,7 @@ const QUESTION_COLUMNS: Column<QuestionUsageRow>[] = [
   },
   {
     key: 'part',
-    header: 'Part',
+    header: msg('Part'),
     cell: (row) => (
       <span className="whitespace-nowrap" title={partName(row.skill, row.part)}>
         <Pill className={SKILL_META[row.skill].pill}>
@@ -193,17 +211,17 @@ const QUESTION_COLUMNS: Column<QuestionUsageRow>[] = [
   },
   {
     key: 'meta',
-    header: 'Độ khó',
+    header: msg('Độ khó'),
     cell: (row) => (
       <div className="flex flex-col items-start gap-1">
         <Pill className={DIFFICULTY_META[row.difficulty].pill}>
-          {DIFFICULTY_META[row.difficulty].label}
+          {t(DIFFICULTY_META[row.difficulty].label)}
         </Pill>
         {row.deleted ? (
-          <Pill className="bg-danger-soft text-destructive">Đã xóa</Pill>
+          <Pill className="bg-danger-soft text-destructive">{t('Đã xóa')}</Pill>
         ) : (
           row.status !== 'ACTIVE' && (
-            <Pill className={STATUS_META[row.status].pill}>{STATUS_META[row.status].label}</Pill>
+            <Pill className={STATUS_META[row.status].pill}>{t(STATUS_META[row.status].label)}</Pill>
           )
         )}
       </div>
@@ -211,13 +229,13 @@ const QUESTION_COLUMNS: Column<QuestionUsageRow>[] = [
   },
   {
     key: 'answered',
-    header: 'Lượt trả lời',
+    header: msg('Lượt trả lời'),
     numeric: true,
     cell: (row) => formatNumber(row.answered),
   },
   {
     key: 'score',
-    header: 'Đúng / điểm TB',
+    header: msg('Đúng / điểm TB'),
     cell: (row) => <PercentBar value={row.scorePercent} />,
   },
 ];
@@ -228,6 +246,7 @@ interface ContentUsageTabProps {
 
 /** Tab Sử dụng nội dung: số liệu đề, câu hỏi; biểu đồ top đề, tỉ lệ đúng theo Part; hai bảng */
 export function ContentUsageTab({ arg }: ContentUsageTabProps) {
+  const { t } = useTranslation();
   const [exams, setExams] = useState<ExamFilters>(EXAM_INITIAL);
   const [questions, setQuestions] = useState<QuestionFilters>(QUESTION_INITIAL);
   const [table, setTable] = useState<ContentUsageTable>('exams');
@@ -236,7 +255,7 @@ export function ContentUsageTab({ arg }: ContentUsageTabProps) {
   const examList = useListExamUsageQuery({ ...arg, ...exams, q: exams.q || undefined });
   const questionList = useListQuestionUsageQuery({ ...arg, ...questions });
   const [exportReport, { isLoading: exporting }] = useExportContentUsageMutation();
-  const feedback = useExportFeedback('báo cáo sử dụng nội dung');
+  const feedback = useExportFeedback(t('báo cáo sử dụng nội dung'));
 
   const stats = report.data?.data;
   const summary = stats?.summary;
@@ -266,7 +285,7 @@ export function ContentUsageTab({ arg }: ContentUsageTabProps) {
       ) : !summary ? (
         <section className="surface-card">
           <ErrorState
-            message={report.error ? toApiError(report.error).message : 'Không tải được số liệu'}
+            message={report.error ? toApiError(report.error).message : t('Không tải được số liệu')}
             onRetry={() => void report.refetch()}
           />
         </section>
@@ -276,43 +295,47 @@ export function ContentUsageTab({ arg }: ContentUsageTabProps) {
           className={cn(KPI_GRID, 'transition-opacity', report.isFetching && 'opacity-60')}
         >
           <KpiTile
-            label="Đề có lượt làm"
+            label={t('Đề có lượt làm')}
             value={formatNumber(summary.usedExams)}
-            hint={`${formatNumber(summary.publishedExams)} đề đang xuất bản`}
+            hint={t('{{publishedExams}} đề đang xuất bản', {
+              publishedExams: formatNumber(summary.publishedExams),
+            })}
             icon={FileText}
           />
           <KpiTile
-            label="Lượt bắt đầu làm bài"
+            label={t('Lượt bắt đầu làm bài')}
             value={formatNumber(summary.startedAttempts)}
-            hint="Tính cả lượt hủy, lượt làm dở"
+            hint={t('Tính cả lượt hủy, lượt làm dở')}
             icon={PlayCircle}
             tone="bg-accent text-brand-deep"
           />
           <KpiTile
-            label="Tỉ lệ nộp bài"
+            label={t('Tỉ lệ nộp bài')}
             value={formatPct(summary.completionRate)}
-            hint={`${formatNumber(summary.submittedAttempts)} lượt đã nộp`}
+            hint={t('{{submittedAttempts}} lượt đã nộp', {
+              submittedAttempts: formatNumber(summary.submittedAttempts),
+            })}
             icon={BookCheck}
             tone="bg-success-soft text-success"
           />
           <KpiTile
-            label="Câu hỏi đang dùng"
+            label={t('Câu hỏi đang dùng')}
             value={formatNumber(summary.activeQuestions)}
-            hint="Trạng thái ACTIVE trong ngân hàng"
+            hint={t('Trạng thái ACTIVE trong ngân hàng')}
             icon={FileQuestion}
             tone="bg-skill-speaking-soft text-skill-speaking-ink"
           />
           <KpiTile
-            label="Câu có học viên trả lời"
+            label={t('Câu có học viên trả lời')}
             value={formatNumber(summary.answeredQuestions)}
-            hint="Trong các bài nộp trong kỳ"
+            hint={t('Trong các bài nộp trong kỳ')}
             icon={ListChecks}
             tone="bg-warning-soft text-on-warning-soft"
           />
           <KpiTile
-            label="Câu chưa nằm trong đề nào"
+            label={t('Câu chưa nằm trong đề nào')}
             value={formatNumber(summary.unusedQuestions)}
-            hint="Câu đang dùng nhưng chưa được ghép đề"
+            hint={t('Câu đang dùng nhưng chưa được ghép đề')}
             icon={CircleSlash}
             tone="bg-danger-soft text-on-danger-soft"
           />
@@ -321,16 +344,16 @@ export function ContentUsageTab({ arg }: ContentUsageTabProps) {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <ReportCard
-          title="Đề được làm nhiều nhất"
-          description="10 đề có nhiều lượt nộp nhất trong kỳ"
+          title={t('Đề được làm nhiều nhất')}
+          description={t('10 đề có nhiều lượt nộp nhất trong kỳ')}
         >
           {report.isLoading ? (
             <div aria-hidden className="h-64 animate-pulse rounded-2xl bg-border/60" />
           ) : !stats || stats.topExams.length === 0 ? (
             <ChartEmpty
               icon={BarChart3}
-              title="Chưa có lượt làm bài trong kỳ này"
-              description="Thử chọn kỳ dài hơn."
+              title={t('Chưa có lượt làm bài trong kỳ này')}
+              description={t('Thử chọn kỳ dài hơn.')}
             />
           ) : (
             <TopExamsChart exams={stats.topExams} />
@@ -338,16 +361,18 @@ export function ContentUsageTab({ arg }: ContentUsageTabProps) {
         </ReportCard>
 
         <ReportCard
-          title="Tỉ lệ đúng theo Part"
-          description="Listening, Reading: tỉ lệ câu đúng · Speaking, Writing: điểm TB quy về % thang"
+          title={t('Tỉ lệ đúng theo Part')}
+          description={t(
+            'Listening, Reading: tỉ lệ câu đúng · Speaking, Writing: điểm TB quy về % thang',
+          )}
         >
           {report.isLoading ? (
             <div aria-hidden className="h-64 animate-pulse rounded-2xl bg-border/60" />
           ) : !stats || stats.byPart.length === 0 ? (
             <ChartEmpty
               icon={BarChart3}
-              title="Chưa có câu trả lời trong kỳ này"
-              description="Học viên nộp bài thì tỉ lệ đúng từng Part sẽ hiện ở đây."
+              title={t('Chưa có câu trả lời trong kỳ này')}
+              description={t('Học viên nộp bài thì tỉ lệ đúng từng Part sẽ hiện ở đây.')}
             />
           ) : (
             <PartScoreChart rows={stats.byPart} />
@@ -356,12 +381,14 @@ export function ContentUsageTab({ arg }: ContentUsageTabProps) {
       </div>
 
       <ReportCard
-        title="Chi tiết"
-        description="Đề thi: lượt bắt đầu trong kỳ · Câu hỏi: câu có học viên trả lời trong các bài nộp trong kỳ"
+        title={t('Chi tiết')}
+        description={t(
+          'Đề thi: lượt bắt đầu trong kỳ · Câu hỏi: câu có học viên trả lời trong các bài nộp trong kỳ',
+        )}
         actions={
           <ExportMenu
-            label="Xuất báo cáo"
-            note="Excel: tóm tắt, đề thi, câu hỏi, theo Part. CSV: bảng đang xem."
+            label={t('Xuất báo cáo')}
+            note={t('Excel: tóm tắt, đề thi, câu hỏi, theo Part. CSV: bảng đang xem.')}
             exporting={exporting}
             disabled={!summary}
             onExport={handleExport}
@@ -371,12 +398,12 @@ export function ContentUsageTab({ arg }: ContentUsageTabProps) {
       >
         <div className="px-5 pb-4 sm:px-6">
           <SegmentedControl
-            label="Bảng"
+            label={t('Bảng')}
             value={table}
             onChange={(value) => value && setTable(value)}
             options={[
-              { value: 'exams', label: 'Đề thi' },
-              { value: 'questions', label: 'Câu hỏi' },
+              { value: 'exams', label: t('Đề thi') },
+              { value: 'questions', label: t('Câu hỏi') },
             ]}
             className="flex sm:w-72"
           />
@@ -428,6 +455,7 @@ function TableBody<T>({
   empty: ReactNode;
   children: (rows: T[]) => ReactNode;
 }) {
+  const { t } = useTranslation();
   const meta = list.data?.meta;
   // Trang đang xem vượt quá số trang mới (đổi kỳ): lùi về trang cuối có dữ liệu
   useEffect(() => {
@@ -449,7 +477,7 @@ function TableBody<T>({
       {meta && meta.total > 0 && (
         <div className="flex flex-col gap-2 border-t border-border px-5 py-4 sm:px-6">
           <p className="text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground">{meta.total}</span> dòng
+            <span className="font-semibold text-foreground">{meta.total}</span> {t('dòng')}
           </p>
           <Pagination
             page={page}
@@ -478,6 +506,7 @@ function ExamTable({
   onReset: () => void;
   list: ListState<ExamUsageRow>;
 }) {
+  const { t } = useTranslation();
   const hasFilters = Boolean(filters.q || filters.scale);
   return (
     <>
@@ -485,30 +514,30 @@ function ExamTable({
         <SearchInput
           value={filters.q}
           onSearch={(q) => onChange({ q })}
-          placeholder="Tìm theo tên đề…"
+          placeholder={t('Tìm theo tên đề…')}
           className="lg:flex-1"
         />
         <div className="grid grid-cols-2 gap-3 lg:flex lg:w-md">
           <FilterSelect
-            label="Thang điểm"
+            label={t('Thang điểm')}
             value={filters.scale ?? ''}
-            placeholder="Tất cả"
+            placeholder={t('Tất cả')}
             onChange={(value) => onChange({ scale: (value || undefined) as ScoringScale })}
           >
             {SCALES.map((scale) => (
               <option key={scale} value={scale}>
-                {SCALE_META[scale].label}
+                {t(SCALE_META[scale].label)}
               </option>
             ))}
           </FilterSelect>
           <FilterSelect
-            label="Sắp xếp"
+            label={t('Sắp xếp')}
             value={filters.sort}
             onChange={(value) => onChange({ sort: value as ExamUsageSort })}
           >
             {EXAM_SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </FilterSelect>
@@ -523,11 +552,11 @@ function ExamTable({
         empty={
           <EmptyState
             icon={FileText}
-            title={hasFilters ? 'Không có đề phù hợp' : 'Chưa có đề nào'}
+            title={hasFilters ? t('Không có đề phù hợp') : t('Chưa có đề nào')}
             description={
               hasFilters
-                ? 'Thử đổi từ khóa hoặc thang điểm.'
-                : 'Đề đã xuất bản hoặc có lượt làm sẽ hiện ở đây.'
+                ? t('Thử đổi từ khóa hoặc thang điểm.')
+                : t('Đề đã xuất bản hoặc có lượt làm sẽ hiện ở đây.')
             }
           >
             {hasFilters && (
@@ -536,7 +565,7 @@ function ExamTable({
                 onClick={onReset}
                 className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
-                Xóa bộ lọc
+                {t('Xóa bộ lọc')}
               </button>
             )}
           </EmptyState>
@@ -544,7 +573,7 @@ function ExamTable({
       >
         {(rows) => (
           <DataTable
-            caption="Mức độ sử dụng từng đề thi trong kỳ"
+            caption={t('Mức độ sử dụng từng đề thi trong kỳ')}
             columns={EXAM_COLUMNS}
             rows={rows}
             rowKey={(row) => row.examId}
@@ -570,14 +599,15 @@ function QuestionTable({
   onReset: () => void;
   list: ListState<QuestionUsageRow>;
 }) {
+  const { t } = useTranslation();
   const hasFilters = Boolean(filters.skill || filters.part);
   return (
     <>
       <div className="grid grid-cols-1 gap-3 border-b border-border px-5 pb-4 sm:grid-cols-3 sm:px-6">
         <FilterSelect
-          label="Kỹ năng"
+          label={t('Kỹ năng')}
           value={filters.skill ?? ''}
-          placeholder="Tất cả kỹ năng"
+          placeholder={t('Tất cả kỹ năng')}
           // Đổi kỹ năng thì bỏ Part cũ (số Part mỗi kỹ năng khác nhau)
           onChange={(value) => onChange({ skill: (value || undefined) as Skill, part: undefined })}
         >
@@ -590,7 +620,7 @@ function QuestionTable({
         <FilterSelect
           label="Part"
           value={filters.part ? String(filters.part) : ''}
-          placeholder={filters.skill ? 'Tất cả Part' : 'Chọn kỹ năng trước'}
+          placeholder={filters.skill ? t('Tất cả Part') : t('Chọn kỹ năng trước')}
           disabled={!filters.skill}
           onChange={(value) => onChange({ part: value ? Number(value) : undefined })}
         >
@@ -602,13 +632,13 @@ function QuestionTable({
             ))}
         </FilterSelect>
         <FilterSelect
-          label="Sắp xếp"
+          label={t('Sắp xếp')}
           value={filters.sort}
           onChange={(value) => onChange({ sort: value as QuestionUsageSort })}
         >
           {QUESTION_SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {t(option.label)}
             </option>
           ))}
         </FilterSelect>
@@ -622,11 +652,11 @@ function QuestionTable({
         empty={
           <EmptyState
             icon={FileQuestion}
-            title={hasFilters ? 'Không có câu phù hợp' : 'Chưa có câu trả lời trong kỳ này'}
+            title={hasFilters ? t('Không có câu phù hợp') : t('Chưa có câu trả lời trong kỳ này')}
             description={
               hasFilters
-                ? 'Thử chọn kỹ năng, Part khác hoặc kỳ dài hơn.'
-                : 'Học viên nộp bài thì số lượt trả lời và tỉ lệ đúng từng câu sẽ hiện ở đây.'
+                ? t('Thử chọn kỹ năng, Part khác hoặc kỳ dài hơn.')
+                : t('Học viên nộp bài thì số lượt trả lời và tỉ lệ đúng từng câu sẽ hiện ở đây.')
             }
           >
             {hasFilters && (
@@ -635,7 +665,7 @@ function QuestionTable({
                 onClick={onReset}
                 className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
-                Xóa bộ lọc
+                {t('Xóa bộ lọc')}
               </button>
             )}
           </EmptyState>
@@ -643,7 +673,7 @@ function QuestionTable({
       >
         {(rows) => (
           <DataTable
-            caption="Câu hỏi có học viên trả lời trong kỳ"
+            caption={t('Câu hỏi có học viên trả lời trong kỳ')}
             columns={QUESTION_COLUMNS}
             rows={rows}
             rowKey={(row) => row.questionId}
@@ -653,7 +683,9 @@ function QuestionTable({
         )}
       </TableBody>
       <p className="border-t border-border px-5 py-3 text-xs text-muted-foreground sm:px-6">
-        Câu Speaking/Writing lấy điểm chính thức: điểm giáo viên chấm lại nếu có, không thì điểm AI.
+        {t(
+          'Câu Speaking/Writing lấy điểm chính thức: điểm giáo viên chấm lại nếu có, không thì điểm AI.',
+        )}
       </p>
     </>
   );

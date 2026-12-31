@@ -6,7 +6,8 @@ name: smart-exam
 
 services:
   postgres:
-    image: postgres:16-alpine
+    # Có sẵn pgvector: kho kiến thức của chatbot (RAG, SPRINT-64)
+    image: pgvector/pgvector:1.0.0-pg16
     restart: unless-stopped
     environment:
       POSTGRES_USER: smart_exam
@@ -15,7 +16,9 @@ services:
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      # Volume mới từ khi đổi sang image Debian: không gắn dữ liệu của image Alpine (postgres-data) vào
+      # đây, thứ tự sắp xếp chữ khác nhau làm hỏng chỉ mục
+      - postgres-vector-data:/var/lib/postgresql/data
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
@@ -60,6 +63,6 @@ services:
       start_period: 10s
 
 volumes:
-  postgres-data:
+  postgres-vector-data:
   redis-data:
   rustfs-data:

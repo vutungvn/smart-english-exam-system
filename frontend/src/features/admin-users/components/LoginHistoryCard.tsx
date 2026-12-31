@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { SectionCard } from '@/features/profile/components/SectionCard';
 import { describeFailure, describeUserAgent, formatDateTime } from '@/features/profile/format';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 
 const PAGE_SIZE = 10;
 
@@ -13,6 +14,7 @@ const pageButton =
   'inline-flex h-9 items-center gap-1 rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40';
 
 export function LoginHistoryCard({ userId }: { userId: string }) {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const { data, error, isLoading, isFetching, refetch } = useGetAdminUserLoginHistoryQuery({
     id: userId,
@@ -25,12 +27,12 @@ export function LoginHistoryCard({ userId }: { userId: string }) {
   return (
     <SectionCard
       icon={History}
-      title="Lịch sử đăng nhập"
-      description="Mỗi lần đăng nhập thành công hoặc thất bại, mới nhất trước"
+      title={t('Lịch sử đăng nhập')}
+      description={t('Mỗi lần đăng nhập thành công hoặc thất bại, mới nhất trước')}
       action={
         meta && meta.total > 0 ? (
           <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-brand">
-            {meta.total} lần
+            {t('{{total}} lần', { total: meta.total })}
           </span>
         ) : undefined
       }
@@ -51,12 +53,12 @@ export function LoginHistoryCard({ userId }: { userId: string }) {
             className="mt-3 rounded-lg"
             onClick={() => void refetch()}
           >
-            Thử lại
+            {t('Thử lại')}
           </Button>
         </div>
       ) : items.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">
-          Người dùng này chưa đăng nhập lần nào.
+          {t('Người dùng này chưa đăng nhập lần nào.')}
         </p>
       ) : (
         <ul
@@ -77,7 +79,7 @@ export function LoginHistoryCard({ userId }: { userId: string }) {
                   )}
                 >
                   {item.success ? <Check className="size-4" /> : <X className="size-4" />}
-                  <span className="sr-only">{item.success ? 'Thành công' : 'Thất bại'}</span>
+                  <span className="sr-only">{item.success ? t('Thành công') : t('Thất bại')}</span>
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
@@ -85,7 +87,7 @@ export function LoginHistoryCard({ userId }: { userId: string }) {
                     <span className="truncate">{device.label}</span>
                   </p>
                   <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                    {item.ipAddress ?? 'Không rõ IP'}
+                    {item.ipAddress ?? t('Không rõ IP')}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
@@ -98,7 +100,7 @@ export function LoginHistoryCard({ userId }: { userId: string }) {
                       item.success ? 'text-success' : 'text-destructive',
                     )}
                   >
-                    {item.success ? 'Thành công' : describeFailure(item.failureReason)}
+                    {item.success ? t('Thành công') : describeFailure(item.failureReason)}
                   </p>
                 </div>
               </li>
@@ -110,7 +112,8 @@ export function LoginHistoryCard({ userId }: { userId: string }) {
       {meta && meta.totalPages > 1 && (
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4">
           <p className="text-sm text-muted-foreground">
-            Trang <span className="font-semibold text-foreground">{page}</span> / {meta.totalPages}
+            {t('Trang')} <span className="font-semibold text-foreground">{page}</span> /{' '}
+            {meta.totalPages}
           </p>
           <div className="flex gap-1">
             <button
@@ -120,7 +123,7 @@ export function LoginHistoryCard({ userId }: { userId: string }) {
               onClick={() => setPage(page - 1)}
             >
               <ChevronLeft className="size-4" />
-              Trước
+              {t('Trước')}
             </button>
             <button
               type="button"
@@ -128,7 +131,7 @@ export function LoginHistoryCard({ userId }: { userId: string }) {
               disabled={page >= meta.totalPages}
               onClick={() => setPage(page + 1)}
             >
-              Sau
+              {t('Sau')}
               <ChevronRight className="size-4" />
             </button>
           </div>

@@ -10,6 +10,7 @@ import {
   type PartConfig,
   type TopicRow,
 } from './auto-fill-form';
+import { useTranslation } from '@/i18n';
 
 interface MatrixEditorProps {
   parts: AutoFillCoveragePart[];
@@ -23,6 +24,7 @@ const smallInput = cn(inputClass, 'h-9 w-16 px-2 text-center tabular-nums');
 
 /** Ma trận rút đề: mỗi Part một thẻ (số lượng, tỉ lệ độ khó, chủ đề tối thiểu, gợi ý ngân hàng) */
 export function MatrixEditor({ parts, configs, scale, scope, onChange }: MatrixEditorProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-3">
       {parts.map((part) => {
@@ -38,7 +40,7 @@ export function MatrixEditor({ parts, configs, scale, scope, onChange }: MatrixE
           <section
             key={key}
             className={cn(
-              'rounded-2xl border bg-white p-4',
+              'rounded-2xl border bg-card p-4',
               error && config.enabled ? 'border-destructive/40' : 'border-border',
               !config.enabled && 'opacity-60',
             )}
@@ -59,28 +61,43 @@ export function MatrixEditor({ parts, configs, scale, scope, onChange }: MatrixE
                 </label>
                 <p className="mt-1 text-xs text-subtle">
                   {part.reading7Profile
-                    ? '54 câu theo cấu trúc ETS: 4 nhóm 2 câu, 3 nhóm 3 câu, 3 nhóm 4 câu, 5 nhóm 5 câu'
+                    ? t(
+                        '54 câu theo cấu trúc ETS: 4 nhóm 2 câu, 3 nhóm 3 câu, 3 nhóm 4 câu, 5 nhóm 5 câu',
+                      )
                     : part.required !== null
-                      ? `Chuẩn: ${part.required} ${unit}${part.unit === 'GROUP' ? ` (${part.requiredQuestions} câu)` : ''}`
-                      : `Đơn vị: ${unit}`}
+                      ? t('Chuẩn: {{required}} {{unit}}{{value}}', {
+                          required: part.required,
+                          unit,
+                          value:
+                            part.unit === 'GROUP'
+                              ? ` ${t('({{requiredQuestions}} câu)', { requiredQuestions: part.requiredQuestions })}`
+                              : '',
+                        })
+                      : t('Đơn vị: {{unit}}', { unit })}
                 </p>
                 <CoverageHint part={part} />
                 {kept && (
                   <p className="mt-1 text-xs font-semibold text-brand">
-                    Đề đang có {part.current} câu ở Part này: giữ nguyên, không rút
+                    {t('Đề đang có {{current}} câu ở Part này: giữ nguyên, không rút', {
+                      current: part.current,
+                    })}
                   </p>
                 )}
                 {lacking && (
                   <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-on-warning-soft">
                     <TriangleAlert className="size-3.5" />
-                    Ngân hàng chỉ có {part.available}/{needed} {unit}, Part này sẽ thiếu
+                    {t('Ngân hàng chỉ có {{available}}/{{needed}} {{unit}}, Part này sẽ thiếu', {
+                      available: part.available,
+                      needed,
+                      unit,
+                    })}
                   </p>
                 )}
               </div>
 
               {scale === 'PERCENT' && (
                 <label className="text-xs font-semibold text-foreground">
-                  Số {unit}
+                  {t('Số {{unit}}', { unit })}
                   <input
                     type="number"
                     min={1}
@@ -94,10 +111,10 @@ export function MatrixEditor({ parts, configs, scale, scope, onChange }: MatrixE
               )}
 
               <fieldset disabled={!config.enabled || kept} className="flex gap-2">
-                <legend className="sr-only">Tỉ lệ độ khó (%)</legend>
+                <legend className="sr-only">{t('Tỉ lệ độ khó (%)')}</legend>
                 {(['easy', 'medium', 'hard'] as const).map((level) => (
                   <label key={level} className="text-xs font-semibold text-foreground">
-                    {{ easy: 'Dễ %', medium: 'Vừa %', hard: 'Khó %' }[level]}
+                    {{ easy: t('Dễ %'), medium: t('Vừa %'), hard: t('Khó %') }[level]}
                     <input
                       type="number"
                       min={0}
@@ -122,7 +139,7 @@ export function MatrixEditor({ parts, configs, scale, scope, onChange }: MatrixE
                   <ChevronDown
                     className={cn('size-4 transition-transform', config.open && 'rotate-180')}
                   />
-                  Chủ đề tối thiểu
+                  {t('Chủ đề tối thiểu')}
                   {config.topics.length > 0 && ` (${config.topics.length})`}
                 </button>
                 {config.open && (
@@ -146,15 +163,24 @@ export function MatrixEditor({ parts, configs, scale, scope, onChange }: MatrixE
 }
 
 function CoverageHint({ part }: { part: AutoFillCoveragePart }) {
+  const { t } = useTranslation();
   const unit = unitLabel(part);
   return (
     <p className="mt-1 text-xs text-muted-foreground">
-      Ngân hàng: <span className="font-semibold text-foreground">{part.available}</span> {unit} (Dễ{' '}
-      {part.difficulty.easy} · Vừa {part.difficulty.medium} · Khó {part.difficulty.hard}) ·{' '}
-      {part.unused} chưa dùng ở đề khác
+      {t('Ngân hàng:')} <span className="font-semibold text-foreground">{part.available}</span>{' '}
+      {t(
+        '{{unit}} (Dễ {{easy}} · Vừa {{medium}} · Khó {{hard}}) · {{unused}} chưa dùng ở đề khác',
+        {
+          unit,
+          easy: part.difficulty.easy,
+          medium: part.difficulty.medium,
+          hard: part.difficulty.hard,
+          unused: part.unused,
+        },
+      )}
       {part.sizes.length > 0 &&
-        ` · ${part.sizes.map((item) => `${item.count} nhóm ${item.size} câu`).join(', ')}`}
-      {part.graphics > 0 && ` · ${part.graphics} nhóm có biểu đồ`}
+        ` · ${part.sizes.map((item) => t('{{total}} nhóm {{size}} câu', { total: item.count, size: item.size })).join(', ')}`}
+      {part.graphics > 0 && ` ${t('· {{graphics}} nhóm có biểu đồ', { graphics: part.graphics })}`}
     </p>
   );
 }
@@ -168,6 +194,7 @@ function TopicRows({
   rows: TopicRow[];
   onChange: (rows: TopicRow[]) => void;
 }) {
+  const { t } = useTranslation();
   const unit = unitLabel(part);
   const update = (index: number, patch: Partial<TopicRow>) =>
     onChange(rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
@@ -176,18 +203,18 @@ function TopicRows({
     <div className="mt-2 space-y-2 rounded-xl bg-surface-low p-3">
       {rows.length === 0 && (
         <p className="text-xs text-subtle">
-          Chưa đặt chủ đề: hệ thống chọn tự do theo tỉ lệ độ khó.
+          {t('Chưa đặt chủ đề: hệ thống chọn tự do theo tỉ lệ độ khó.')}
         </p>
       )}
       {rows.map((row, index) => (
         <div key={index} className="flex flex-wrap items-center gap-2">
           <select
-            aria-label="Chủ đề"
+            aria-label={t('Chủ đề')}
             value={row.topicId}
             onChange={(event) => update(index, { topicId: event.target.value })}
             className={cn(inputClass, 'h-9 min-w-0 flex-1 basis-48')}
           >
-            <option value="">Chọn chủ đề…</option>
+            <option value="">{t('Chọn chủ đề…')}</option>
             {part.topics.map((topic) => (
               <option key={topic.topicId} value={topic.topicId}>
                 {topic.name} ({topic.count} {unit})
@@ -195,7 +222,7 @@ function TopicRows({
             ))}
           </select>
           <label className="flex items-center gap-1.5 text-xs text-foreground">
-            ít nhất
+            {t('ít nhất')}
             <input
               type="number"
               min={1}
@@ -207,9 +234,9 @@ function TopicRows({
           </label>
           <button
             type="button"
-            aria-label="Xóa chủ đề"
+            aria-label={t('Xóa chủ đề')}
             onClick={() => onChange(rows.filter((_, i) => i !== index))}
-            className="rounded-lg p-1.5 text-subtle hover:bg-white hover:text-destructive"
+            className="rounded-lg p-1.5 text-subtle hover:bg-card hover:text-destructive"
           >
             <Trash2 className="size-4" />
           </button>
@@ -221,7 +248,7 @@ function TopicRows({
         className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
       >
         <Plus className="size-3.5" />
-        Thêm chủ đề
+        {t('Thêm chủ đề')}
       </button>
     </div>
   );

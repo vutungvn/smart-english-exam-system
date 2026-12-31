@@ -26,6 +26,7 @@ import {
   TREND_METRICS,
   type TrendMetric,
 } from '../dashboard-meta';
+import { useTranslation } from '@/i18n';
 
 interface TrendChartCardProps {
   arg: Required<GetOverviewApiArg>;
@@ -39,6 +40,7 @@ interface TrendChartCardProps {
  * nhau), chọn chỉ số và cách gom ở đầu thẻ
  */
 export function TrendChartCard({ arg, by, onByChange, className }: TrendChartCardProps) {
+  const { t } = useTranslation();
   const [metric, setMetric] = useState<TrendMetric>('attempts');
   const { data, error, isLoading, isFetching, refetch } = useGetTrendsQuery({
     ...arg,
@@ -56,27 +58,31 @@ export function TrendChartCard({ arg, by, onByChange, className }: TrendChartCar
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="trend-title" className="text-lg font-bold text-foreground">
-            Xu hướng hoạt động
+            {t('Xu hướng hoạt động')}
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            {meta.label} theo {by === 'day' ? 'ngày' : 'tuần'}
-            {data && ` · tổng ${formatNumber(total)} ${meta.unit} trong kỳ`}
+            {t('{{label}} theo {{value}}', {
+              label: t(meta.label),
+              value: by === 'day' ? t('ngày') : t('tuần'),
+            })}
+            {data &&
+              ` ${t('· tổng {{total}} {{unit}} trong kỳ', { total: formatNumber(total), unit: t(meta.unit) })}`}
           </p>
         </div>
         <SegmentedControl
-          label="Gom theo"
+          label={t('Gom theo')}
           value={by}
           onChange={(value) => value && onByChange(value)}
-          options={GRANULARITIES}
+          options={GRANULARITIES.map(({ value, label }) => ({ value, label: t(label) }))}
           className="flex w-32"
         />
       </div>
 
       <SegmentedControl
-        label="Chỉ số"
+        label={t('Chỉ số')}
         value={metric}
         onChange={(value) => value && setMetric(value)}
-        options={TREND_METRICS.map(({ value, label }) => ({ value, label }))}
+        options={TREND_METRICS.map(({ value, label }) => ({ value, label: t(label) }))}
         className="mt-4 grid grid-cols-2 sm:flex"
       />
 
@@ -90,14 +96,16 @@ export function TrendChartCard({ arg, by, onByChange, className }: TrendChartCar
             onClick={() => void refetch()}
             className="font-semibold text-primary hover:text-brand"
           >
-            Thử lại
+            {t('Thử lại')}
           </button>
         </div>
       ) : total === 0 ? (
         <div className="mt-4 flex h-64 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border px-6 text-center sm:h-72">
           <LineChartIcon className="size-8 text-subtle" />
-          <p className="font-semibold text-foreground">Chưa có {meta.unit} trong kỳ này</p>
-          <p className="text-sm text-muted-foreground">Chọn chỉ số khác hoặc kỳ dài hơn.</p>
+          <p className="font-semibold text-foreground">
+            {t('Chưa có {{unit}} trong kỳ này', { unit: t(meta.unit) })}
+          </p>
+          <p className="text-sm text-muted-foreground">{t('Chọn chỉ số khác hoặc kỳ dài hơn.')}</p>
         </div>
       ) : (
         <div className={cn('transition-opacity', isFetching && 'opacity-60')}>
@@ -117,6 +125,7 @@ function TrendPlot({
   metric: TrendMetric;
   by: DashboardGranularity;
 }) {
+  const { t } = useTranslation();
   const gradientId = useId(); // id riêng cho <linearGradient> khi trang có nhiều biểu đồ
   const meta = TREND_METRICS.find((item) => item.value === metric) ?? TREND_METRICS[0];
   const peak = points.reduce((best, point) => (point[metric] > best[metric] ? point : best));
@@ -125,15 +134,23 @@ function TrendPlot({
     <>
       <div
         role="img"
-        aria-label={`Biểu đồ ${meta.label.toLowerCase()} qua ${points.length} mốc, cao nhất ${peak[metric]} vào ${bucketLabel(peak.bucket, by)}`}
+        aria-label={t(
+          'Biểu đồ {{label}} qua {{pointsCount}} mốc, cao nhất {{peak}} vào {{bucket}}',
+          {
+            label: t(meta.label).toLowerCase(),
+            pointsCount: points.length,
+            peak: peak[metric],
+            bucket: bucketLabel(peak.bucket, by),
+          },
+        )}
         className="mt-4 h-64 sm:h-72"
       >
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={points} margin={{ top: 12, right: 12, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.22} />
-                <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
+                <stop offset="0%" stopColor="var(--chart-primary)" stopOpacity={0.22} />
+                <stop offset="100%" stopColor="var(--chart-primary)" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
@@ -163,17 +180,21 @@ function TrendPlot({
                   by={by}
                 />
               )}
-              cursor={{ stroke: 'var(--primary)', strokeOpacity: 0.3 }}
+              cursor={{ stroke: 'var(--chart-primary)', strokeOpacity: 0.3 }}
             />
             <Area
               type="monotone"
               dataKey={metric}
-              stroke="var(--primary)"
+              stroke="var(--chart-primary)"
               strokeWidth={2}
               fill={`url(#${gradientId})`}
               // Nhiều mốc (90 ngày) thì bỏ chấm cho đỡ rối, vẫn có chấm khi rê chuột
-              dot={points.length <= 31 ? { r: 3, fill: '#fff', stroke: 'var(--primary)' } : false}
-              activeDot={{ r: 5, stroke: '#fff', strokeWidth: 2 }}
+              dot={
+                points.length <= 31
+                  ? { r: 3, fill: 'var(--card)', stroke: 'var(--chart-primary)' }
+                  : false
+              }
+              activeDot={{ r: 5, stroke: 'var(--card)', strokeWidth: 2 }}
               isAnimationActive={false}
             />
           </AreaChart>
@@ -184,11 +205,11 @@ function TrendPlot({
       {/* Bọc bằng div: thẻ <table> bỏ qua width 1px của sr-only nên vẫn chiếm chỗ, làm trang tràn ngang */}
       <div className="sr-only">
         <table>
-          <caption>{meta.label} theo từng mốc</caption>
+          <caption>{t('{{label}} theo từng mốc', { label: t(meta.label) })}</caption>
           <thead>
             <tr>
-              <th>{by === 'day' ? 'Ngày' : 'Tuần'}</th>
-              <th>{meta.label}</th>
+              <th>{by === 'day' ? t('Ngày') : t('Tuần')}</th>
+              <th>{t(meta.label)}</th>
             </tr>
           </thead>
           <tbody>
@@ -216,13 +237,14 @@ function TrendTooltip({
   metric: TrendMetric;
   by: DashboardGranularity;
 }) {
+  const { t } = useTranslation();
   if (!active || !point) return null;
   const meta = TREND_METRICS.find((item) => item.value === metric) ?? TREND_METRICS[0];
   return (
-    <div className="rounded-xl border border-border bg-white px-3 py-2 text-xs shadow-lg shadow-navy/10">
+    <div className="rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-lg shadow-navy/10">
       <p className="text-muted-foreground">{bucketLabel(point.bucket, by)}</p>
       <p className="mt-0.5 text-sm font-bold text-foreground tabular-nums">
-        {formatNumber(point[metric])} {meta.unit}
+        {formatNumber(point[metric])} {t(meta.unit)}
       </p>
     </div>
   );

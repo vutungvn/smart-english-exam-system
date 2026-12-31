@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client.js';
 import { AiFeature } from '../../generated/prisma/enums.js';
+import { AiCacheStatsService } from '../../infra/ai/ai-cache-stats.service.js';
 import { AiGateway } from '../../infra/ai/ai-gateway.service.js';
 import { FAKE_MODEL } from '../../infra/ai/fake-ai.provider.js';
 import { PrismaService } from '../../infra/prisma/prisma.service.js';
@@ -50,6 +51,7 @@ export class AdminAiService {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly ai: AiGateway,
+    private readonly cacheStats: AiCacheStatsService,
     private readonly settings: SystemSettingsService,
   ) {}
 
@@ -58,7 +60,8 @@ export class AdminAiService {
     const unit = query.granularity;
     // Kèm chế độ AI: có/không có key cho số liệu khác nhau (có key thì bỏ lượt "fake")
     const mode = this.ai.usesFake ? 'fake' : 'real';
-    const key = `${DASHBOARD_CACHE_PREFIX}ai-usage:${mode}:${range.from}:${range.to}:${unit}`;
+    // v4: có thêm explanationCache, không đọc lại bản lưu tạm thiếu phần này
+    const key = `${DASHBOARD_CACHE_PREFIX}ai-usage:v4:${mode}:${range.from}:${range.to}:${unit}`;
     const hit = await this.redis.get(key);
     if (hit) return JSON.parse(hit) as AiUsageStats;
 
@@ -76,8 +79,11 @@ export class AdminAiService {
       explanationUsed: usage.byFeature[AiFeature.EXPLANATION],
       explanationCap,
       analysisUsed: usage.byFeature[AiFeature.ANALYSIS],
+      chatUsed: usage.byFeature[AiFeature.CHAT],
       swGradingUsed: usage.byFeature[AiFeature.SW_GRADING],
       swGradingReserved: ai.dailyBudget - explanationCap,
+      embeddingUsed: usage.embedding.used,
+      embeddingLimit: usage.embedding.limit,
       resetAt: usage.resetAt,
       simulated: this.ai.usesFake,
     };
@@ -94,7 +100,7 @@ export class AdminAiService {
     };
     const rawWhere = Prisma.sql`created_at >= ${range.start} AND created_at < ${range.endExclusive}
       ${keepFake ? Prisma.empty : Prisma.sql`AND model <> ${FAKE_MODEL}`}`;
-    const [summaryRows, bucketRows, modelRows, errorRows] = await Promise.all([
+    const [summaryRows, bucketRows, modelRows, errorRows, cache] = await Promise.all([
       // ::float8 để Prisma trả number (SUM của int là bigint); độ trễ chỉ tính lượt thành công
       this.prisma.$queryRaw<SummaryRow[]>`
         SELECT COUNT(*)::int AS calls,
@@ -126,6 +132,7 @@ export class AdminAiService {
         where,
         _count: { _all: true },
       }),
+      this.cacheStats.counts(range.from, range.to),
     ]);
 
     const summary = summaryRows[0];
@@ -138,6 +145,8 @@ export class AdminAiService {
     const explanation = series(AiFeature.EXPLANATION);
     const swGrading = series(AiFeature.SW_GRADING);
     const analysis = series(AiFeature.ANALYSIS);
+    const chat = series(AiFeature.CHAT);
+    const embedding = series(AiFeature.EMBEDDING);
 
     return {
       range: { from: range.from, to: range.to },
@@ -145,11 +154,14 @@ export class AdminAiService {
       generatedAt: new Date().toISOString(),
       simulated: keepFake,
       summary: { ...summary, successRate: percentOf(summary.success, summary.calls) },
+      explanationCache: { ...cache, hitRate: percentOf(cache.hits, cache.hits + cache.misses) },
       points: keys.map((bucket, index) => ({
         bucket,
         explanation: explanation[index],
         swGrading: swGrading[index],
         analysis: analysis[index],
+        chat: chat[index],
+        embedding: embedding[index],
       })),
       models: countModels(
         modelRows.map((row) => ({ model: row.model, status: row.status, count: row._count._all })),

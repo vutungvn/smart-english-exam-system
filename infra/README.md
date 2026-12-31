@@ -127,8 +127,14 @@ echo "$GHCR_READ_TOKEN" | docker login ghcr.io --username "$GHCR_USERNAME" --pas
 Giữ `infra/.env.prod` trên server với `IMAGE_REGISTRY` và `IMAGE_REPOSITORY`; không commit file này.
 
 ## 7. Tài khoản giáo viên
-Chưa có màn admin quản lý người dùng (SPRINT-66) nên tạo giáo viên bằng lệnh; mật khẩu in ra một lần,
-giáo viên đổi ở Hồ sơ → Đổi mật khẩu:
+1. Giáo viên đăng ký tại `https://<hostname>/register?role=teacher` và xác minh email.
+2. Admin mở **Duyệt giáo viên**, xem hồ sơ rồi duyệt, hoặc từ chối kèm lý do.
+3. Được duyệt thì giáo viên dùng được ngay; bị từ chối thì xem lý do và gửi lại hồ sơ.
+
+Admin xem, sửa, khóa và mở khóa tài khoản học viên, giáo viên ở trang **Người dùng**.
+
+Khi cần tạo nhanh một tài khoản không qua đăng ký và duyệt, dùng lệnh sau. Mật khẩu chỉ in ra một lần,
+người dùng phải đổi khi đăng nhập lần đầu:
 ```bash
 docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod run --rm migrate \
   npm run user:create -- --role TEACHER --email gv@example.com --name "Nguyễn Văn A"

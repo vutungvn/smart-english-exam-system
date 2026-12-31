@@ -12,9 +12,11 @@ import { SkillPill } from '@/features/question-bank/components/Pills';
 import { cn } from '@/lib/utils';
 import { lastScore, STATUS_META } from '../practice-set-meta';
 import { usePracticeSetActions } from '../use-practice-set-actions';
+import { useTranslation } from '@/i18n';
 
 /** Danh sách bộ luyện tập kèm thao tác: làm tiếp, xem lại, làm lại, bỏ bộ đang làm dở */
 export function PracticeSetList({ items }: { items: PracticeSetItem[] }) {
+  const { t } = useTranslation();
   const actions = usePracticeSetActions();
   const [discarding, setDiscarding] = useState<PracticeSetItem | null>(null);
 
@@ -47,11 +49,13 @@ export function PracticeSetList({ items }: { items: PracticeSetItem[] }) {
         open={discarding !== null}
         onOpenChange={(open) => !open && closeDialog()}
         busy={actions.discarding}
-        title="Bỏ bộ luyện tập?"
+        title={t('Bỏ bộ luyện tập?')}
         description={
           discarding?.attemptCount
-            ? 'Bài làm lại đang dở sẽ bị hủy. Bộ và kết quả các lần đã nộp vẫn được giữ.'
-            : 'Bộ chưa nộp lần nào sẽ bị xóa, các câu đã trả lời không tính vào số liệu năng lực. Lượt tạo bộ hôm nay không được trả lại.'
+            ? t('Bài làm lại đang dở sẽ bị hủy. Bộ và kết quả các lần đã nộp vẫn được giữ.')
+            : t(
+                'Bộ chưa nộp lần nào sẽ bị xóa, các câu đã trả lời không tính vào số liệu năng lực. Lượt tạo bộ hôm nay không được trả lại.',
+              )
         }
         footer={
           <>
@@ -62,7 +66,7 @@ export function PracticeSetList({ items }: { items: PracticeSetItem[] }) {
               disabled={actions.discarding}
               onClick={closeDialog}
             >
-              Giữ lại
+              {t('Giữ lại')}
             </Button>
             <Button
               type="button"
@@ -74,7 +78,7 @@ export function PracticeSetList({ items }: { items: PracticeSetItem[] }) {
               }}
             >
               {actions.discarding ? <LoaderCircle className="animate-spin" /> : <Trash2 />}
-              Bỏ bộ
+              {t('Bỏ bộ')}
             </Button>
           </>
         }
@@ -101,6 +105,7 @@ function PracticeSetRow({
   onRedo: () => void;
   onDiscard: () => void;
 }) {
+  const { t } = useTranslation();
   const can = useCan();
   const canAttempt = can(PERMISSION.ATTEMPT_CREATE);
   const canRedo = canAttempt && can(PERMISSION.AI_PRACTICE_CREATE);
@@ -115,7 +120,7 @@ function PracticeSetRow({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', status.pill)}>
-            {status.label}
+            {t(status.label)}
           </span>
           {item.skills.map((skill) => (
             <SkillPill key={skill} skill={skill} />
@@ -123,12 +128,16 @@ function PracticeSetRow({
         </div>
         <p className="mt-1.5 font-semibold wrap-break-word text-foreground">{item.title}</p>
         <p className="mt-0.5 text-xs text-subtle tabular-nums">
-          {item.questionCount} câu · tạo lúc {formatDateTime(item.createdAt)}
-          {item.attemptCount > 0 && ` · đã nộp ${item.attemptCount} lần`}
+          {t('{{questionCount}} câu · tạo lúc {{createdAt}}', {
+            questionCount: item.questionCount,
+            createdAt: formatDateTime(item.createdAt),
+          })}
+          {item.attemptCount > 0 &&
+            ` ${t('· đã nộp {{attemptCount}} lần', { attemptCount: item.attemptCount })}`}
           {score && (
             <>
               {' '}
-              · lần gần nhất <span className="font-bold text-foreground">{score}</span>
+              {t('· lần gần nhất')} <span className="font-bold text-foreground">{score}</span>
             </>
           )}
         </p>
@@ -143,18 +152,18 @@ function PracticeSetRow({
             onClick={onDiscard}
           >
             <Trash2 />
-            Bỏ
+            {t('Bỏ')}
           </Button>
         )}
         {item.status === 'IN_PROGRESS' && item.inProgressAttemptId && (
           <ButtonLink to={attemptPath(item.inProgressAttemptId)} className="h-9 w-auto px-4">
-            Làm tiếp
+            {t('Làm tiếp')}
             <ArrowRight />
           </ButtonLink>
         )}
         {item.status === 'NOT_SUBMITTED' && canAttempt && (
           <Button type="button" className="h-9 rounded-xl px-4" disabled={busy} onClick={onResume}>
-            Làm tiếp
+            {t('Làm tiếp')}
             <ArrowRight />
           </Button>
         )}
@@ -162,22 +171,22 @@ function PracticeSetRow({
           <ButtonLink
             to={attemptReviewPath(item.lastResult.attemptId)}
             variant="secondary"
-            className="h-9 w-auto bg-white px-3 ring-1 ring-border"
+            className="h-9 w-auto bg-card px-3 ring-1 ring-border"
           >
             <Eye />
-            Xem lại
+            {t('Xem lại')}
           </ButtonLink>
         )}
         {item.status === 'SUBMITTED' && canRedo && (
           <Button
             type="button"
             variant="secondary"
-            className="h-9 rounded-xl bg-white px-3 ring-1 ring-border"
+            className="h-9 rounded-xl bg-card px-3 ring-1 ring-border"
             disabled={busy}
             onClick={onRedo}
           >
             <ListRestart />
-            Làm lại
+            {t('Làm lại')}
           </Button>
         )}
       </div>

@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { RoleCode } from '../src/common/constants/roles.js';
 import type { PrismaService } from '../src/infra/prisma/prisma.service.js';
 import { SETTING_DEFAULTS } from '../src/infra/settings/settings.schema.js';
+import type { ChatStatus } from '../src/modules/ai-chat/ai-chat.types.js';
 import type { AiQuotas } from '../src/modules/ai-explanations/ai-explanations.types.js';
 import type {
   AdminSettings,
@@ -107,6 +108,7 @@ describe('Cấu hình hệ thống /admin/settings (e2e)', () => {
         explainDailyLimit: 3,
         swGradingDailyLimit: 25,
         analysisDailyLimit: 5,
+        chatDailyLimit: 12,
         updatedAt: ai.updatedAt,
       });
       expect(res.status).toBe(200);
@@ -116,6 +118,7 @@ describe('Cấu hình hệ thống /admin/settings (e2e)', () => {
           explainDailyLimit: 3,
           swGradingDailyLimit: 25,
           analysisDailyLimit: 5,
+          chatDailyLimit: 12,
         },
         defaults: SETTING_DEFAULTS.ai,
         isDefault: false,
@@ -124,6 +127,7 @@ describe('Cấu hình hệ thống /admin/settings (e2e)', () => {
           swGradingReservedPercent: { min: 0, max: 90 },
           swGradingDailyLimit: { min: 1, max: 500 },
           analysisDailyLimit: { min: 1, max: 50 },
+          chatDailyLimit: { min: 1, max: 500 },
         },
       });
 
@@ -131,11 +135,23 @@ describe('Cấu hình hệ thống /admin/settings (e2e)', () => {
       expect(quotas.explanation.limit).toBe(3);
       expect(quotas.swGrading).toMatchObject({ limit: 25, used: 0, remaining: 25 });
       expect(quotas.analysis).toMatchObject({ limit: 5, used: 0, remaining: 5 });
+      const chat = data<ChatStatus>(await student.get('/ai/chat/status'));
+      expect(chat.quota).toMatchObject({ limit: 12, used: 0, remaining: 12 });
 
       expect(await lastLog()).toMatchObject({
         action: 'setting.update',
-        before: { explainDailyLimit: 20, swGradingDailyLimit: 40, analysisDailyLimit: 3 },
-        after: { explainDailyLimit: 3, swGradingDailyLimit: 25, analysisDailyLimit: 5 },
+        before: {
+          explainDailyLimit: 20,
+          swGradingDailyLimit: 40,
+          analysisDailyLimit: 3,
+          chatDailyLimit: 30,
+        },
+        after: {
+          explainDailyLimit: 3,
+          swGradingDailyLimit: 25,
+          analysisDailyLimit: 5,
+          chatDailyLimit: 12,
+        },
         meta: { group: 'ai' },
       });
     });
@@ -174,6 +190,7 @@ describe('Cấu hình hệ thống /admin/settings (e2e)', () => {
         ['ai', aiBody({ dailyBudget: 30, explainDailyLimit: 5 }), 'swGradingDailyLimit'],
         // 50 lượt, giữ 30% → giải thích và phân tích tối đa 35
         ['ai', aiBody({ dailyBudget: 50, analysisDailyLimit: 36 }), 'analysisDailyLimit'],
+        ['ai', aiBody({ dailyBudget: 50, chatDailyLimit: 36 }), 'chatDailyLimit'],
         ['recording', { retentionDays: 31, updatedAt: recording.updatedAt }, 'retentionDays'],
         [
           'scoring',

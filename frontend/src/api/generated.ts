@@ -18,6 +18,8 @@ export const addTagTypes = [
   'AI Explanations',
   'AI Analyses',
   'AI Practice',
+  'Admin Knowledge',
+  'AI Chat',
   'Admin Users',
   'Admin Audit Logs',
   'Admin Dashboard',
@@ -26,6 +28,7 @@ export const addTagTypes = [
   'Admin Settings',
   'Settings',
   'Admin Roles',
+  'Teacher Dashboard',
 ] as const;
 const injectedRtkApi = api
   .enhanceEndpoints({
@@ -823,6 +826,164 @@ const injectedRtkApi = api
         query: (queryArg) => ({ url: `/api/v1/ai/practice-sets/${queryArg}`, method: 'DELETE' }),
         invalidatesTags: ['AI Practice'],
       }),
+      getKnowledgeStats: build.query<GetKnowledgeStatsApiResponse, GetKnowledgeStatsApiArg>({
+        query: () => ({ url: `/api/v1/admin/knowledge/stats` }),
+        providesTags: ['Admin Knowledge'],
+      }),
+      searchKnowledge: build.mutation<SearchKnowledgeApiResponse, SearchKnowledgeApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/knowledge/search`,
+          method: 'POST',
+          body: queryArg,
+        }),
+        invalidatesTags: ['Admin Knowledge'],
+      }),
+      listKnowledgeNotes: build.query<ListKnowledgeNotesApiResponse, ListKnowledgeNotesApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/knowledge/notes`,
+          params: {
+            page: queryArg.page,
+            limit: queryArg.limit,
+            q: queryArg.q,
+            category: queryArg.category,
+            skill: queryArg.skill,
+            status: queryArg.status,
+          },
+        }),
+        providesTags: ['Admin Knowledge'],
+      }),
+      createKnowledgeNote: build.mutation<
+        CreateKnowledgeNoteApiResponse,
+        CreateKnowledgeNoteApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/knowledge/notes`,
+          method: 'POST',
+          body: queryArg,
+        }),
+        invalidatesTags: ['Admin Knowledge'],
+      }),
+      getKnowledgeNote: build.query<GetKnowledgeNoteApiResponse, GetKnowledgeNoteApiArg>({
+        query: (queryArg) => ({ url: `/api/v1/admin/knowledge/notes/${queryArg}` }),
+        providesTags: ['Admin Knowledge'],
+      }),
+      updateKnowledgeNote: build.mutation<
+        UpdateKnowledgeNoteApiResponse,
+        UpdateKnowledgeNoteApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/knowledge/notes/${queryArg.id}`,
+          method: 'PATCH',
+          body: queryArg.updateKnowledgeNoteDto,
+        }),
+        invalidatesTags: ['Admin Knowledge'],
+      }),
+      deleteKnowledgeNote: build.mutation<
+        DeleteKnowledgeNoteApiResponse,
+        DeleteKnowledgeNoteApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/knowledge/notes/${queryArg}`,
+          method: 'DELETE',
+        }),
+        invalidatesTags: ['Admin Knowledge'],
+      }),
+      retryKnowledgeNote: build.mutation<RetryKnowledgeNoteApiResponse, RetryKnowledgeNoteApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/admin/knowledge/notes/${queryArg}/retry`,
+          method: 'POST',
+        }),
+        invalidatesTags: ['Admin Knowledge'],
+      }),
+      getChatStatus: build.query<GetChatStatusApiResponse, GetChatStatusApiArg>({
+        query: () => ({ url: `/api/v1/ai/chat/status` }),
+        providesTags: ['AI Chat'],
+      }),
+      openChatConversation: build.mutation<
+        OpenChatConversationApiResponse,
+        OpenChatConversationApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/ai/chat/conversations`,
+          method: 'POST',
+          body: queryArg,
+        }),
+        invalidatesTags: ['AI Chat'],
+      }),
+      listChatConversations: build.query<
+        ListChatConversationsApiResponse,
+        ListChatConversationsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/ai/chat/conversations`,
+          params: {
+            page: queryArg.page,
+            limit: queryArg.limit,
+          },
+        }),
+        providesTags: ['AI Chat'],
+      }),
+      getChatConversation: build.query<GetChatConversationApiResponse, GetChatConversationApiArg>({
+        query: (queryArg) => ({ url: `/api/v1/ai/chat/conversations/${queryArg}` }),
+        providesTags: ['AI Chat'],
+      }),
+      renameChatConversation: build.mutation<
+        RenameChatConversationApiResponse,
+        RenameChatConversationApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/ai/chat/conversations/${queryArg.id}`,
+          method: 'PATCH',
+          body: queryArg.renameChatConversationDto,
+        }),
+        invalidatesTags: ['AI Chat'],
+      }),
+      deleteChatConversation: build.mutation<
+        DeleteChatConversationApiResponse,
+        DeleteChatConversationApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/ai/chat/conversations/${queryArg}`,
+          method: 'DELETE',
+        }),
+        invalidatesTags: ['AI Chat'],
+      }),
+      listChatMessages: build.query<ListChatMessagesApiResponse, ListChatMessagesApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/ai/chat/conversations/${queryArg.id}/messages`,
+          params: {
+            before: queryArg.before,
+            limit: queryArg.limit,
+          },
+        }),
+        providesTags: ['AI Chat'],
+      }),
+      sendChatMessage: build.mutation<SendChatMessageApiResponse, SendChatMessageApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/ai/chat/conversations/${queryArg.id}/messages`,
+          method: 'POST',
+          body: queryArg.sendChatMessageDto,
+        }),
+        invalidatesTags: ['AI Chat'],
+      }),
+      stopChatReply: build.mutation<StopChatReplyApiResponse, StopChatReplyApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/ai/chat/conversations/${queryArg.id}/messages/${queryArg.messageId}/stop`,
+          method: 'POST',
+        }),
+        invalidatesTags: ['AI Chat'],
+      }),
+      retryChatReply: build.mutation<RetryChatReplyApiResponse, RetryChatReplyApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/ai/chat/conversations/${queryArg.id}/messages/${queryArg.messageId}/retry`,
+          method: 'POST',
+        }),
+        invalidatesTags: ['AI Chat'],
+      }),
+      getChatNoteSource: build.query<GetChatNoteSourceApiResponse, GetChatNoteSourceApiArg>({
+        query: (queryArg) => ({ url: `/api/v1/ai/chat/sources/notes/${queryArg}` }),
+        providesTags: ['AI Chat'],
+      }),
       listAdminUsers: build.query<ListAdminUsersApiResponse, ListAdminUsersApiArg>({
         query: (queryArg) => ({
           url: `/api/v1/admin/users`,
@@ -1141,6 +1302,23 @@ const injectedRtkApi = api
           body: queryArg.updateRolePermissionsDto,
         }),
         invalidatesTags: ['Admin Roles'],
+      }),
+      getTeacherOverview: build.query<GetTeacherOverviewApiResponse, GetTeacherOverviewApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/teacher/dashboard/overview`,
+          params: {
+            from: queryArg['from'],
+            to: queryArg.to,
+          },
+        }),
+        providesTags: ['Teacher Dashboard'],
+      }),
+      refreshTeacherDashboard: build.mutation<
+        RefreshTeacherDashboardApiResponse,
+        RefreshTeacherDashboardApiArg
+      >({
+        query: () => ({ url: `/api/v1/teacher/dashboard/refresh`, method: 'POST' }),
+        invalidatesTags: ['Teacher Dashboard'],
       }),
     }),
     overrideExisting: false,
@@ -2008,6 +2186,153 @@ export type DiscardPracticeSetApiResponse = /** status 200 Thành công */ {
   data: PracticeSetDiscarded;
 };
 export type DiscardPracticeSetApiArg = string;
+export type GetKnowledgeStatsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: KnowledgeStats;
+};
+export type GetKnowledgeStatsApiArg = void;
+export type SearchKnowledgeApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: KnowledgeSearchResult;
+};
+export type SearchKnowledgeApiArg = SearchKnowledgeDto;
+export type ListKnowledgeNotesApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: KnowledgeNoteItem[];
+  meta: PaginationMetaDto;
+};
+export type ListKnowledgeNotesApiArg = {
+  page?: number;
+  limit?: number;
+  /** Tìm theo tiêu đề (không phân biệt hoa thường) */
+  q?: string;
+  category?: KnowledgeNoteCategory;
+  skill?: Skill;
+  status?: KnowledgeNoteStatus;
+};
+export type CreateKnowledgeNoteApiResponse = /** status 201 Thành công */ {
+  success: true;
+  status: number;
+  data: KnowledgeNoteDetail;
+};
+export type CreateKnowledgeNoteApiArg = CreateKnowledgeNoteDto;
+export type GetKnowledgeNoteApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: KnowledgeNoteDetail;
+};
+export type GetKnowledgeNoteApiArg = string;
+export type UpdateKnowledgeNoteApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: KnowledgeNoteDetail;
+};
+export type UpdateKnowledgeNoteApiArg = {
+  id: string;
+  updateKnowledgeNoteDto: UpdateKnowledgeNoteDto;
+};
+export type DeleteKnowledgeNoteApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: object | null;
+};
+export type DeleteKnowledgeNoteApiArg = string;
+export type RetryKnowledgeNoteApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: KnowledgeNoteDetail;
+};
+export type RetryKnowledgeNoteApiArg = string;
+export type GetChatStatusApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: ChatStatus;
+};
+export type GetChatStatusApiArg = void;
+export type OpenChatConversationApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: ChatConversationDetail;
+};
+export type OpenChatConversationApiArg = OpenChatConversationDto;
+export type ListChatConversationsApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: ChatConversationItem[];
+  meta: PaginationMetaDto;
+};
+export type ListChatConversationsApiArg = {
+  page?: number;
+  limit?: number;
+};
+export type GetChatConversationApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: ChatConversationDetail;
+};
+export type GetChatConversationApiArg = string;
+export type RenameChatConversationApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: ChatConversationItem;
+};
+export type RenameChatConversationApiArg = {
+  id: string;
+  renameChatConversationDto: RenameChatConversationDto;
+};
+export type DeleteChatConversationApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: object | null;
+};
+export type DeleteChatConversationApiArg = string;
+export type ListChatMessagesApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: ChatMessagePage;
+};
+export type ListChatMessagesApiArg = {
+  id: string;
+  /** Lấy các tin cũ hơn tin có seq này */
+  before?: number;
+  limit?: number;
+};
+export type SendChatMessageApiResponse = /** status 201 Thành công */ {
+  success: true;
+  status: number;
+  data: ChatExchange;
+};
+export type SendChatMessageApiArg = {
+  id: string;
+  sendChatMessageDto: SendChatMessageDto;
+};
+export type StopChatReplyApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: ChatMessageItem;
+};
+export type StopChatReplyApiArg = {
+  id: string;
+  messageId: string;
+};
+export type RetryChatReplyApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: ChatExchange;
+};
+export type RetryChatReplyApiArg = {
+  id: string;
+  messageId: string;
+};
+export type GetChatNoteSourceApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: ChatNoteSource;
+};
+export type GetChatNoteSourceApiArg = string;
 export type ListAdminUsersApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -2331,6 +2656,23 @@ export type UpdateRolePermissionsApiArg = {
   id: string;
   updateRolePermissionsDto: UpdateRolePermissionsDto;
 };
+export type GetTeacherOverviewApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: TeacherDashboardOverview;
+};
+export type GetTeacherOverviewApiArg = {
+  /** Từ ngày (giờ Việt Nam, tính cả ngày này). Mặc định 29 ngày trước "to". Kỳ tối đa 366 ngày */
+  from?: string;
+  /** Đến ngày (giờ Việt Nam, tính cả ngày này). Mặc định hôm nay */
+  to?: string;
+};
+export type RefreshTeacherDashboardApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: TeacherDashboardRefreshResult;
+};
+export type RefreshTeacherDashboardApiArg = void;
 export type UserStatus = 'PENDING_VERIFICATION' | 'PENDING_APPROVAL' | 'ACTIVE' | 'LOCKED';
 export type RegisterResult = {
   id: string;
@@ -2441,7 +2783,14 @@ export type ErrorCode =
   | 'TEACHER_APPLICATION_ALREADY_REVIEWED'
   | 'TEACHER_APPLICATION_EMAIL_UNVERIFIED'
   | 'TEACHER_APPLICATION_PENDING_EXISTS'
-  | 'TEACHER_APPLICATION_NOT_RESUBMITTABLE';
+  | 'TEACHER_APPLICATION_NOT_RESUBMITTABLE'
+  | 'KNOWLEDGE_NOTE_NOT_FOUND'
+  | 'CHAT_CONVERSATION_NOT_FOUND'
+  | 'CHAT_MESSAGE_NOT_FOUND'
+  | 'CHAT_LOCKED_BY_EXAM'
+  | 'CHAT_LOCKED_BY_PRACTICE'
+  | 'CHAT_REPLY_IN_PROGRESS'
+  | 'CHAT_MESSAGE_NOT_RETRYABLE';
 export type FieldErrorDto = {
   /** Trường lỗi, trường lồng nhau dạng address.city */
   field: string;
@@ -4488,6 +4837,192 @@ export type PracticeSetDiscarded = {
   /** true: bộ chưa nộp lần nào nên bị xóa · false: bộ đã nộp trước đó, chỉ hủy bài làm lại đang dở */
   removed: boolean;
 };
+export type KnowledgeStats = {
+  /** Tổng số ghi chú */
+  notes: number;
+  ready: number;
+  processing: number;
+  failed: number;
+  disabled: number;
+  /** Lời giải thích câu hỏi đã có trong kho */
+  explanations: number;
+};
+export type KnowledgeSearchHit = {
+  noteId: string;
+  title: string;
+  /** Đoạn khớp với câu hỏi */
+  content: string;
+  /** Mức liên quan, càng gần 1 càng liên quan */
+  similarity: number;
+  /** Vượt ngưỡng: chatbot sẽ dùng đoạn này */
+  relevant: boolean;
+};
+export type KnowledgeSearchResult = {
+  /** Ngưỡng liên quan đang dùng */
+  minSimilarity: number;
+  /** Liên quan nhất trước, tối đa 4 đoạn */
+  hits: KnowledgeSearchHit[];
+};
+export type SearchKnowledgeDto = {
+  question: string;
+};
+export type KnowledgeNoteCategory = 'GRAMMAR' | 'VOCABULARY' | 'STRATEGY';
+export type KnowledgeNoteStatus = 'PROCESSING' | 'READY' | 'FAILED' | 'DISABLED';
+export type KnowledgeNoteItem = {
+  id: string;
+  title: string;
+  category: KnowledgeNoteCategory;
+  /** null: dùng chung */
+  skill: Skill | null;
+  part: number | null;
+  /** false: chatbot không dùng */
+  isActive: boolean;
+  /** PROCESSING: chờ tạo vector · READY: chatbot tìm thấy được · FAILED: tự thử lại */
+  status: KnowledgeNoteStatus;
+  /** Gửi lại trong PATCH để kiểm tra xung đột */
+  updatedAt: string;
+};
+export type KnowledgeNoteDetail = {
+  id: string;
+  title: string;
+  category: KnowledgeNoteCategory;
+  /** null: dùng chung */
+  skill: Skill | null;
+  part: number | null;
+  /** false: chatbot không dùng */
+  isActive: boolean;
+  /** PROCESSING: chờ tạo vector · READY: chatbot tìm thấy được · FAILED: tự thử lại */
+  status: KnowledgeNoteStatus;
+  /** Gửi lại trong PATCH để kiểm tra xung đột */
+  updatedAt: string;
+  content: string;
+  createdAt: string;
+};
+export type CreateKnowledgeNoteDto = {
+  title: string;
+  category: KnowledgeNoteCategory;
+  /** null: dùng chung */
+  skill?: Skill | null;
+  /** Phải thuộc kỹ năng đã chọn */
+  part?: number | null;
+  content: string;
+  /** false: lưu nhưng chatbot chưa dùng */
+  isActive?: boolean;
+};
+export type UpdateKnowledgeNoteDto = {
+  title?: string;
+  category?: KnowledgeNoteCategory;
+  /** null: dùng chung */
+  skill?: Skill | null;
+  /** Phải thuộc kỹ năng đã chọn */
+  part?: number | null;
+  content?: string;
+  /** false: lưu nhưng chatbot chưa dùng */
+  isActive?: boolean;
+  /** updatedAt nhận được lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
+  updatedAt: string;
+};
+export type ChatStatus = {
+  /** true: đang thi tính giờ, khóa toàn bộ trợ giảng tới khi nộp bài */
+  lockedByExam: boolean;
+  /** true: chưa có GEMINI_API_KEY, câu trả lời là dữ liệu mẫu */
+  simulated: boolean;
+  quota: AiQuota;
+  /** Hội thoại đang có câu trả lời dở; mỗi lúc chỉ trả lời một câu */
+  activeConversationId: string | null;
+};
+export type ChatQuestionRef = {
+  attemptId: string;
+  examQuestionId: string;
+  skill: Skill;
+  part: number;
+};
+export type ChatConversationDetail = {
+  id: string;
+  /** null: hội thoại chung chưa có tin nào */
+  title: string | null;
+  /** null: hỏi chung */
+  question: ChatQuestionRef | null;
+  /** true: câu này nằm trong bài đang luyện, nộp bài xong mới xem và hỏi tiếp được */
+  locked: boolean;
+  createdAt: string;
+  lastMessageAt: string | null;
+  /** Số câu ở trang xem lại; null: hỏi chung */
+  questionNumber: number | null;
+  /** true: câu trắc nghiệm học viên đã chọn sai (để gợi ý câu hỏi) */
+  answeredWrong: boolean;
+};
+export type OpenChatConversationDto = {
+  /** Bài đã nộp; bỏ trống cả hai trường để hỏi chung */
+  attemptId?: string;
+  /** Câu trong đề của bài làm đó */
+  examQuestionId?: string;
+};
+export type ChatConversationItem = {
+  id: string;
+  /** null: hội thoại chung chưa có tin nào */
+  title: string | null;
+  /** null: hỏi chung */
+  question: ChatQuestionRef | null;
+  /** true: câu này nằm trong bài đang luyện, nộp bài xong mới xem và hỏi tiếp được */
+  locked: boolean;
+  createdAt: string;
+  lastMessageAt: string | null;
+};
+export type RenameChatConversationDto = {
+  title: string;
+};
+export type ChatRole = 'USER' | 'ASSISTANT';
+export type ChatMessageStatus = 'STREAMING' | 'DONE' | 'STOPPED' | 'INCOMPLETE' | 'FAILED';
+export type KnowledgeSource = 'NOTE' | 'EXPLANATION';
+export type ChatSource = {
+  source: KnowledgeSource;
+  /** Id ghi chú hoặc id câu hỏi */
+  id: string;
+  /** Lời giải thích còn xem được: "Câu 112 · tên đề" */
+  title: string;
+  /** false: tài liệu đã bị tắt, bị xóa hoặc hiện không được xem */
+  available: boolean;
+  /** Lời giải thích: bài làm để mở câu này ở trang xem lại */
+  attemptId: string | null;
+  examQuestionId: string | null;
+};
+export type ChatMessageItem = {
+  id: string;
+  /** Thứ tự trong hội thoại, dùng làm con trỏ phân trang (before) */
+  seq: number;
+  role: ChatRole;
+  /** STREAMING: đang trả lời · DONE · STOPPED: học viên bấm dừng · INCOMPLETE: lỗi giữa chừng, giữ phần đã có · FAILED: lỗi khi chưa có chữ, bấm thử lại được */
+  status: ChatMessageStatus;
+  content: string;
+  /** Tài liệu đã đưa cho AI ở câu trả lời này */
+  sources: ChatSource[];
+  createdAt: string;
+};
+export type ChatMessagePage = {
+  /** Cũ trước, mới sau */
+  items: ChatMessageItem[];
+  /** Còn tin cũ hơn: gọi tiếp với before = seq của tin đầu danh sách */
+  hasMore: boolean;
+};
+export type ChatExchange = {
+  /** Tin của học viên */
+  message: ChatMessageItem;
+  /** Câu trả lời, thường ở trạng thái STREAMING; chữ tới qua Socket.IO /chat */
+  reply: ChatMessageItem;
+  quota: AiQuota;
+};
+export type SendChatMessageDto = {
+  /** Trình duyệt sinh cho mỗi lần gửi; gửi lại cùng mã thì trả tin cũ, không tạo thêm */
+  clientId: string;
+  content: string;
+};
+export type ChatNoteSource = {
+  id: string;
+  title: string;
+  /** Markdown */
+  content: string;
+};
 export type ManagedRole = 'STUDENT' | 'TEACHER';
 export type AdminUserListItem = {
   id: string;
@@ -4739,6 +5274,14 @@ export type AiUsageSummary = {
   /** Số học viên đã dùng AI trong kỳ */
   users: number;
 };
+export type AiExplanationCacheStats = {
+  /** Lượt xem lấy lời giải thích có sẵn, không gọi AI */
+  hits: number;
+  /** Lượt xem phải gọi AI */
+  misses: number;
+  /** % lượt lấy từ cache, làm tròn 1 chữ số; null khi chưa có lượt nào */
+  hitRate: number | null;
+};
 export type AiUsagePoint = {
   /** Ngày đầu mốc (giờ Việt Nam) */
   bucket: string;
@@ -4748,6 +5291,10 @@ export type AiUsagePoint = {
   swGrading: number;
   /** Lượt gọi cho phân tích năng lực */
   analysis: number;
+  /** Lượt gọi để trợ giảng AI trả lời */
+  chat: number;
+  /** Lượt gọi để tạo vector cho kho kiến thức, mỗi lượt gồm nhiều đoạn */
+  embedding: number;
 };
 export type AiModelRole = 'PRIMARY' | 'FALLBACK' | 'OTHER';
 export type AiModelUsage = {
@@ -4757,9 +5304,10 @@ export type AiModelUsage = {
   calls: number;
   success: number;
 };
-export type AiErrorType = 'RATE_LIMITED' | 'SERVER_ERROR' | 'TIMEOUT' | 'INVALID_OUTPUT' | 'OTHER';
+export type AiErrorType =
+  'RATE_LIMITED' | 'SERVER_ERROR' | 'TIMEOUT' | 'NETWORK' | 'INVALID_OUTPUT' | 'OTHER';
 export type AiErrorCount = {
-  /** RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác */
+  /** RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · TIMEOUT: quá thời gian chờ · NETWORK: mất kết nối · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác */
   type: AiErrorType;
   count: number;
 };
@@ -4770,6 +5318,8 @@ export type AiUsageStats = {
   /** true: chưa có GEMINI_API_KEY, kết quả AI là dữ liệu giả lập */
   simulated: boolean;
   summary: AiUsageSummary;
+  /** Giải thích đáp án: lời giải thích đã có thì dùng lại cho mọi học viên */
+  explanationCache: AiExplanationCacheStats;
   /** Tăng dần, đủ mọi mốc trong kỳ */
   points: AiUsagePoint[];
   /** Nhiều lượt nhất đứng trước */
@@ -4783,13 +5333,19 @@ export type AiTodayStats = {
   /** Tổng lượt AI mỗi ngày đang cấu hình */
   budget: number;
   explanationUsed: number;
-  /** Giải thích đáp án và phân tích năng lực dừng khi tổng lượt đã dùng chạm mức này */
+  /** Giải thích đáp án, phân tích năng lực và trợ giảng dừng khi tổng lượt đã dùng chạm mức này */
   explanationCap: number;
   /** Lượt dùng cho phân tích năng lực */
   analysisUsed: number;
+  /** Số tin trợ giảng AI đã trả lời */
+  chatUsed: number;
   swGradingUsed: number;
   /** Số lượt giữ riêng cho chấm Speaking/Writing */
   swGradingReserved: number;
+  /** Số đoạn đã tạo vector cho kho kiến thức, hạn mức riêng nên không nằm trong used */
+  embeddingUsed: number;
+  /** Số đoạn được tạo vector mỗi ngày */
+  embeddingLimit: number;
   /** Lúc bộ đếm về 0: 0h giờ Thái Bình Dương (14h hoặc 15h giờ Việt Nam) */
   resetAt: string;
   /** true: chưa có GEMINI_API_KEY, kết quả AI là dữ liệu giả lập */
@@ -5158,6 +5714,8 @@ export type AiSettingsDto = {
   swGradingDailyLimit: number;
   /** Lượt phân tích năng lực bằng AI của mỗi học viên mỗi ngày; dùng chung phần ngân sách với giải thích đáp án */
   analysisDailyLimit: number;
+  /** Số tin gửi trợ giảng AI của mỗi học viên mỗi ngày; dùng chung phần ngân sách với giải thích đáp án */
+  chatDailyLimit: number;
 };
 export type AiRanges = {
   dailyBudget: SettingRange;
@@ -5165,6 +5723,7 @@ export type AiRanges = {
   swGradingReservedPercent: SettingRange;
   swGradingDailyLimit: SettingRange;
   analysisDailyLimit: SettingRange;
+  chatDailyLimit: SettingRange;
 };
 export type AiSettingsView = {
   /** true: đang dùng đúng giá trị mặc định */
@@ -5223,6 +5782,8 @@ export type UpdateAiSettingsDto = {
   swGradingDailyLimit: number;
   /** Lượt phân tích năng lực bằng AI của mỗi học viên mỗi ngày; dùng chung phần ngân sách với giải thích đáp án */
   analysisDailyLimit: number;
+  /** Số tin gửi trợ giảng AI của mỗi học viên mỗi ngày; dùng chung phần ngân sách với giải thích đáp án */
+  chatDailyLimit: number;
   /** updatedAt nhận được lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
   updatedAt: string;
 };
@@ -5270,6 +5831,7 @@ export type PermissionModule =
   | 'ai-explanation'
   | 'ai-analysis'
   | 'ai-practice'
+  | 'ai-chat'
   | 'regrade'
   | 'role'
   | 'user'
@@ -5277,7 +5839,8 @@ export type PermissionModule =
   | 'audit-log'
   | 'subject'
   | 'statistic'
-  | 'report';
+  | 'report'
+  | 'knowledge';
 export type PermissionCell = {
   action: PermissionAction;
   /** null: hành động không áp dụng cho phân hệ (ô hiện mờ) */
@@ -5304,6 +5867,80 @@ export type UpdateRolePermissionsDto = {
   permissions: string[];
   /** updatedAt của vai trò lần đọc gần nhất; đã có người sửa sau đó thì trả 409 */
   updatedAt: string;
+};
+export type TeacherAttemptStats = {
+  /** Lượt bắt đầu trong kỳ, tính cả lượt đã hủy */
+  started: number;
+  /** Trong số đó, lượt đã nộp bài */
+  completed: number;
+  /** completed / started (%); null khi chưa có lượt nào */
+  completionRate: number | null;
+  /** Số học viên khác nhau có làm bài trong kỳ */
+  students: number;
+};
+export type TeacherSkillResult = {
+  skill: Skill;
+  /** Listening/Reading: % câu đúng; Speaking/Writing: % điểm đạt được. Câu bỏ trống tính 0, câu chờ chấm chưa tính; null khi chưa có dữ liệu */
+  percent: number | null;
+  /** Số lượt câu đã tính vào percent */
+  scored: number;
+  /** Số lượt câu Speaking/Writing chờ chấm, chưa tính */
+  pending: number;
+};
+export type TeacherExamOverview = {
+  /** Đề của giáo viên, số hiện tại */
+  exams: DashboardExamStats;
+  attempts: TeacherAttemptStats;
+  /** Luôn đủ 4 kỹ năng */
+  skills: TeacherSkillResult[];
+};
+export type TeacherWrongQuestion = {
+  questionId: string;
+  code: string | null;
+  skill: Skill;
+  part: number;
+  /** Nội dung câu, tối đa 160 ký tự */
+  excerpt: string;
+  topicName: string;
+  /** Lượt trả lời (không tính bỏ trống) */
+  answered: number;
+  wrong: number;
+  /** wrong / answered (%) */
+  wrongPercent: number;
+};
+export type TeacherBankPart = {
+  skill: Skill;
+  part: number;
+  /** Số câu dùng được để ghép đề trong ngân hàng chung */
+  available: number;
+  /** Trong số đó, câu do giáo viên này soạn */
+  mine: number;
+  /** Số câu của Part trong một đề TOEIC đầy đủ */
+  required: number;
+};
+export type TeacherQuestionOverview = {
+  /** Câu trắc nghiệm có tỉ lệ sai cao nhất trong các đề của giáo viên, trong kỳ */
+  mostWrong: TeacherWrongQuestion[];
+  /** Đủ mọi Part, theo thứ tự chuẩn */
+  bank: TeacherBankPart[];
+};
+export type TeacherGradingOverview = {
+  /** Số câu ở hàng chờ trang Chấm lại bài (mọi đề) */
+  waiting: number;
+};
+export type TeacherDashboardOverview = {
+  range: DashboardRangeInfo;
+  /** Thời điểm tổng hợp số liệu trong kỳ (có thể lấy từ cache) */
+  generatedAt: string;
+  /** null khi không có quyền xem đề thi */
+  exam: TeacherExamOverview | null;
+  /** null khi không có quyền xem câu hỏi */
+  question: TeacherQuestionOverview | null;
+  /** null khi không có quyền xem bài cần chấm */
+  grading: TeacherGradingOverview | null;
+};
+export type TeacherDashboardRefreshResult = {
+  refreshedAt: string;
 };
 export const {
   useRegisterMutation,
@@ -5412,6 +6049,25 @@ export const {
   useCreatePracticeSetMutation,
   useListPracticeSetsQuery,
   useDiscardPracticeSetMutation,
+  useGetKnowledgeStatsQuery,
+  useSearchKnowledgeMutation,
+  useListKnowledgeNotesQuery,
+  useCreateKnowledgeNoteMutation,
+  useGetKnowledgeNoteQuery,
+  useUpdateKnowledgeNoteMutation,
+  useDeleteKnowledgeNoteMutation,
+  useRetryKnowledgeNoteMutation,
+  useGetChatStatusQuery,
+  useOpenChatConversationMutation,
+  useListChatConversationsQuery,
+  useGetChatConversationQuery,
+  useRenameChatConversationMutation,
+  useDeleteChatConversationMutation,
+  useListChatMessagesQuery,
+  useSendChatMessageMutation,
+  useStopChatReplyMutation,
+  useRetryChatReplyMutation,
+  useGetChatNoteSourceQuery,
   useListAdminUsersQuery,
   useExportAdminUsersMutation,
   useGetAdminUserQuery,
@@ -5447,4 +6103,6 @@ export const {
   useListAdminRolesQuery,
   useGetRolePermissionsQuery,
   useUpdateRolePermissionsMutation,
+  useGetTeacherOverviewQuery,
+  useRefreshTeacherDashboardMutation,
 } = injectedRtkApi;

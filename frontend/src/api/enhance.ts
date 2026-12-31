@@ -1,3 +1,4 @@
+import { mergeLatest } from '@/features/ai-chat/messages';
 import { downloadResponse } from '@/lib/download';
 import { api, type AdminSettings } from './generated';
 
@@ -11,14 +12,17 @@ function toFormData(file: Blob): FormData {
 
 const SUBJECT_TAGS = ['Admin Subjects', 'Subjects', 'Admin Audit Logs'] as const;
 
+const KNOWLEDGE_TAGS = ['Admin Knowledge', 'Admin Audit Logs'] as const;
+
 /**
- * Sửa cấu hình: số ngày giữ ghi âm công khai, lượt AI của học viên (cả lượt phân tích), khối "Hôm nay" ở trang
+ * Sửa cấu hình: số ngày giữ ghi âm công khai, lượt AI của học viên (cả lượt phân tích, trợ giảng), khối "Hôm nay" ở trang
  * Thống kê AI, nhật ký kiểm toán đổi theo
  */
 const SETTINGS_TAGS = [
   'Settings',
   'AI Explanations',
   'AI Analyses',
+  'AI Chat',
   'Admin AI',
   'Admin Audit Logs',
 ] as const;
@@ -47,6 +51,7 @@ async function storeAdminSettings(
  * nên các hook lấy từ generated.ts (useUploadAvatarMutation...) dùng luôn bản đã sửa.
  */
 export const enhancedApi = api.enhanceEndpoints({
+  addTagTypes: ['Chat List', 'Chat Detail'],
   endpoints: {
     // Đăng ký giáo viên: multipart, các trường chữ kèm tệp minh chứng (field "credentials", tùy chọn)
     registerTeacher: {
@@ -145,13 +150,16 @@ export const enhancedApi = api.enhanceEndpoints({
       }),
       invalidatesTags: [],
     },
+    // (cả trợ giảng AI: khóa khi đang làm bài, nộp hoặc hủy thì mở lại)
     // Bài làm của bộ luyện tập AI đổi trạng thái bộ ở mục "Bộ luyện tập của tôi"
-    startAttempt: { invalidatesTags: ['Attempts', 'Exam Catalog', 'AI Practice'] },
+    startAttempt: { invalidatesTags: ['Attempts', 'Exam Catalog', 'AI Practice', 'AI Chat'] },
     // Nộp bài làm đổi điểm, tỉ lệ đúng ở trang Tiến độ và Trang chủ, gợi ý chủ đề cần luyện
-    submitAttempt: { invalidatesTags: ['Attempts', 'Exam Catalog', 'Progress', 'AI Practice'] },
+    submitAttempt: {
+      invalidatesTags: ['Attempts', 'Exam Catalog', 'Progress', 'AI Practice', 'AI Chat'],
+    },
     // Đổi điểm mục tiêu thì đường mục tiêu trên biểu đồ điểm đổi theo
     updateProfile: { invalidatesTags: ['Me', 'Progress'] },
-    cancelAttempt: { invalidatesTags: ['Attempts', 'Exam Catalog', 'AI Practice'] },
+    cancelAttempt: { invalidatesTags: ['Attempts', 'Exam Catalog', 'AI Practice', 'AI Chat'] },
     // Tạo, bỏ bộ luyện tập kèm bắt đầu, hủy bài làm: mục "Làm tiếp" đổi theo
     createPracticeSet: { invalidatesTags: ['AI Practice', 'Attempts'] },
     discardPracticeSet: { invalidatesTags: ['AI Practice', 'Attempts'] },
@@ -194,6 +202,24 @@ export const enhancedApi = api.enhanceEndpoints({
         }
       },
     },
+
+    // Trợ giảng AI: chữ trả lời tới qua Socket.IO và được ghi thẳng vào cache (features/ai-chat), nên
+    // gửi, dừng, thử lại không tải lại tin nhắn; chỉ tên và thứ tự hội thoại đổi theo
+    listChatConversations: { providesTags: ['AI Chat', 'Chat List'] },
+    getChatConversation: { providesTags: ['AI Chat', 'Chat Detail'] },
+    listChatMessages: {
+      merge: (current, incoming) => ({
+        ...incoming,
+        data: mergeLatest(current.data, incoming.data),
+      }),
+    },
+    openChatConversation: { invalidatesTags: [] },
+    sendChatMessage: { invalidatesTags: ['Chat List', 'Chat Detail'] },
+    stopChatReply: { invalidatesTags: [] },
+    retryChatReply: { invalidatesTags: [] },
+    renameChatConversation: { invalidatesTags: ['Chat List', 'Chat Detail'] },
+    // Không tải lại hội thoại vừa xóa: khung đang mở sẽ báo nhầm là "không còn"
+    deleteChatConversation: { invalidatesTags: ['Chat List'] },
 
     // Giáo viên chấm lại một câu: ghi ngay bản server trả về vào màn chấm (không nháy dữ liệu cũ),
     // hàng đợi tải lại theo tag
@@ -251,6 +277,12 @@ export const enhancedApi = api.enhanceEndpoints({
     createTopic: { invalidatesTags: SUBJECT_TAGS },
     updateTopic: { invalidatesTags: SUBJECT_TAGS },
     deleteTopic: { invalidatesTags: SUBJECT_TAGS },
+
+    // Ghi chú của chatbot. Thử tìm kiếm không đổi ghi chú, chỉ tốn lượt tạo vector ở trang Thống kê AI
+    createKnowledgeNote: { invalidatesTags: KNOWLEDGE_TAGS },
+    updateKnowledgeNote: { invalidatesTags: KNOWLEDGE_TAGS },
+    deleteKnowledgeNote: { invalidatesTags: KNOWLEDGE_TAGS },
+    searchKnowledge: { invalidatesTags: ['Admin AI'] },
 
     // Ma trận quyền: danh sách vai trò (số quyền), ma trận và nhật ký cùng đổi
     updateRolePermissions: { invalidatesTags: ['Admin Roles', 'Admin Audit Logs'] },

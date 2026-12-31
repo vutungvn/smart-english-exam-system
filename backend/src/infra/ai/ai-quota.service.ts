@@ -9,18 +9,18 @@ const KEY_TTL_SECONDS = 2 * 24 * 60 * 60;
 export class AiQuotaService {
   constructor(private readonly redis: RedisService) {}
 
-  /** Lấy một lượt nếu còn; false khi đã đủ limit (bộ đếm giữ nguyên) */
-  async take(key: string, limit: number): Promise<boolean> {
-    const used = await this.redis.incr(key);
-    if (used === 1) await this.redis.expire(key, KEY_TTL_SECONDS);
+  /** Lấy amount lượt nếu còn đủ; false khi vượt limit (bộ đếm giữ nguyên) */
+  async take(key: string, limit: number, amount = 1): Promise<boolean> {
+    const used = await this.redis.incrby(key, amount);
+    if (used === amount) await this.redis.expire(key, KEY_TTL_SECONDS);
     if (used <= limit) return true;
-    await this.redis.decr(key);
+    await this.redis.decrby(key, amount);
     return false;
   }
 
   /** Trả lại lượt đã lấy khi gọi AI thất bại */
-  async give(key: string): Promise<void> {
-    await this.redis.decr(key);
+  async give(key: string, amount = 1): Promise<void> {
+    await this.redis.decrby(key, amount);
   }
 
   async used(key: string): Promise<number> {

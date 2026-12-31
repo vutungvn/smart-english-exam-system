@@ -13,6 +13,8 @@ import { AiExplanationsService } from './ai-explanations.service.js';
 import { PermissionModule } from '../../common/constants/permissions.js';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
 import { PermissionAction } from '../../generated/prisma/enums.js';
+import { Throttle } from '@nestjs/throttler';
+import { API_THROTTLE } from '../../common/constants/throttle.js';
 
 @ApiTags('AI Explanations')
 @ApiBearerAuth()
@@ -22,6 +24,7 @@ export class AiExplanationsController {
   constructor(private readonly explanations: AiExplanationsService) {}
 
   @Get('attempts/:id/questions/:examQuestionId/ai-explanation')
+  @Throttle({ default: API_THROTTLE.ai })
   @RequirePermission(PermissionModule.AI_EXPLANATION, PermissionAction.VIEW)
   @ApiOperation({
     summary: 'Giải thích đáp án bằng AI',

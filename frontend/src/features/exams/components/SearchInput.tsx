@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 
 interface SearchInputProps {
   /** Giá trị đang áp dụng (trên URL hoặc state của nơi gọi) */
@@ -15,6 +16,7 @@ interface SearchInputProps {
  * Giá trị bị đổi từ nơi khác (nút Xóa bộ lọc, Back) thì ô nhập cập nhật theo.
  */
 export function SearchInput({ value, onSearch, placeholder, className }: SearchInputProps) {
+  const { t } = useTranslation();
   const [text, setText] = useState(value ?? '');
   const [synced, setSynced] = useState(value);
 
@@ -45,7 +47,7 @@ export function SearchInput({ value, onSearch, placeholder, className }: SearchI
       {text && (
         <button
           type="button"
-          aria-label="Xóa từ khóa"
+          aria-label={t('Xóa từ khóa')}
           onClick={() => setText('')}
           className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-subtle hover:bg-accent hover:text-foreground"
         >

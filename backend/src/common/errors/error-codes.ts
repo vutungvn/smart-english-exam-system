@@ -140,6 +140,17 @@ export const ErrorCode = {
   TEACHER_APPLICATION_EMAIL_UNVERIFIED: 'TEACHER_APPLICATION_EMAIL_UNVERIFIED',
   TEACHER_APPLICATION_PENDING_EXISTS: 'TEACHER_APPLICATION_PENDING_EXISTS',
   TEACHER_APPLICATION_NOT_RESUBMITTABLE: 'TEACHER_APPLICATION_NOT_RESUBMITTABLE',
+
+  // Kho kiến thức của chatbot
+  KNOWLEDGE_NOTE_NOT_FOUND: 'KNOWLEDGE_NOTE_NOT_FOUND',
+
+  // Trợ giảng AI
+  CHAT_CONVERSATION_NOT_FOUND: 'CHAT_CONVERSATION_NOT_FOUND',
+  CHAT_MESSAGE_NOT_FOUND: 'CHAT_MESSAGE_NOT_FOUND',
+  CHAT_LOCKED_BY_EXAM: 'CHAT_LOCKED_BY_EXAM',
+  CHAT_LOCKED_BY_PRACTICE: 'CHAT_LOCKED_BY_PRACTICE',
+  CHAT_REPLY_IN_PROGRESS: 'CHAT_REPLY_IN_PROGRESS',
+  CHAT_MESSAGE_NOT_RETRYABLE: 'CHAT_MESSAGE_NOT_RETRYABLE',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -579,6 +590,36 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorDefinition> = {
   [ErrorCode.TEACHER_APPLICATION_NOT_RESUBMITTABLE]: {
     status: HttpStatus.CONFLICT,
     message: 'Chỉ gửi lại được khi hồ sơ gần nhất bị từ chối',
+  },
+  [ErrorCode.KNOWLEDGE_NOTE_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Không tìm thấy ghi chú',
+  },
+
+  // Trợ giảng AI
+  [ErrorCode.CHAT_CONVERSATION_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Không tìm thấy hội thoại',
+  },
+  [ErrorCode.CHAT_MESSAGE_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Không tìm thấy tin nhắn',
+  },
+  [ErrorCode.CHAT_LOCKED_BY_EXAM]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Trợ giảng AI tạm khóa khi bạn đang thi, nộp bài xong sẽ dùng lại được',
+  },
+  [ErrorCode.CHAT_LOCKED_BY_PRACTICE]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Câu này nằm trong bài bạn đang luyện, nộp bài xong mới hỏi được',
+  },
+  [ErrorCode.CHAT_REPLY_IN_PROGRESS]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Trợ giảng đang trả lời, hãy chờ xong hoặc bấm dừng rồi gửi tiếp',
+  },
+  [ErrorCode.CHAT_MESSAGE_NOT_RETRYABLE]: {
+    status: HttpStatus.CONFLICT,
+    message: 'Chỉ thử lại được câu trả lời bị lỗi gần nhất',
   },
 };
 

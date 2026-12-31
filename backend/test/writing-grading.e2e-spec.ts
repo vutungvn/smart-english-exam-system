@@ -1,9 +1,10 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { RoleCode } from '../src/common/constants/roles.js';
 import { AssessmentStatus } from '../src/generated/prisma/enums.js';
+import { AiProvider } from '../src/infra/ai/ai-provider.js';
 import type { PrismaService } from '../src/infra/prisma/prisma.service.js';
 import type { AiQuotas } from '../src/modules/ai-explanations/ai-explanations.types.js';
 import type { QuestionAssessment } from '../src/modules/assessments/assessments.types.js';
@@ -141,6 +142,35 @@ describe('Chấm Writing bằng AI (e2e, FakeAiProvider)', () => {
     ]);
     expect(first.feedback).toBeTruthy();
     expect(first.corrections.length).toBeGreaterThan(0);
+  });
+
+  it('bài viết gửi AI đã che họ tên, email, số điện thoại; bài lưu của học viên giữ nguyên', async () => {
+    const user = await createUser(prisma, RoleCode.STUDENT);
+    await prisma.user.update({ where: { id: user.id }, data: { fullName: 'Nguyễn Thanh Mai' } });
+    const learner = api(app, await login(app, user.email));
+    const letter =
+      `Dear Manager, please call me at 0912 345 678 or write to ${user.email}. ` +
+      'Best regards, Nguyen Thanh Mai';
+    const exam = await createWritingExam(prisma, teacherId);
+    const attemptId = await startAndWrite(exam, [null, letter, null], undefined, learner);
+
+    const generate = vi.spyOn(app.get(AiProvider), 'generateJson');
+    try {
+      await submit(attemptId, learner);
+      await waitForResult(attemptId, (result) => result.status === 'GRADED', 25_000, learner);
+
+      const sent = generate.mock.calls.map(([request]) => request.prompt).join('\n');
+      expect(sent).toContain('call me at [số điện thoại] or write to [email]');
+      expect(sent).toContain('Best regards, [tên]');
+      for (const secret of ['0912 345 678', user.email, 'Thanh Mai', user.id, attemptId]) {
+        expect(sent).not.toContain(secret);
+      }
+    } finally {
+      generate.mockRestore();
+    }
+
+    const review = data<AttemptReview>(await learner.get(`/attempts/${attemptId}/review`));
+    expect(JSON.stringify(review)).toContain(letter);
   });
 
   it('câu bỏ trống không gọi AI, tính 0 điểm; bài ngắn được điểm thấp hơn', async () => {

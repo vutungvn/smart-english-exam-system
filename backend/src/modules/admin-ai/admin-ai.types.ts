@@ -54,6 +54,22 @@ export class AiUsageSummary {
   users: number;
 }
 
+export class AiExplanationCacheStats {
+  @ApiProperty({ description: 'Lượt xem lấy lời giải thích có sẵn, không gọi AI', example: 120 })
+  hits: number;
+
+  @ApiProperty({ description: 'Lượt xem phải gọi AI', example: 40 })
+  misses: number;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: '% lượt lấy từ cache, làm tròn 1 chữ số; null khi chưa có lượt nào',
+    example: 75,
+  })
+  hitRate: number | null;
+}
+
 export class AiUsagePoint {
   @ApiProperty({ format: 'date', description: 'Ngày đầu mốc (giờ Việt Nam)' })
   bucket: string;
@@ -66,6 +82,14 @@ export class AiUsagePoint {
 
   @ApiProperty({ description: 'Lượt gọi cho phân tích năng lực' })
   analysis: number;
+
+  @ApiProperty({ description: 'Lượt gọi để trợ giảng AI trả lời' })
+  chat: number;
+
+  @ApiProperty({
+    description: 'Lượt gọi để tạo vector cho kho kiến thức, mỗi lượt gồm nhiều đoạn',
+  })
+  embedding: number;
 }
 
 export class AiModelUsage {
@@ -92,7 +116,7 @@ export class AiErrorCount {
     enumName: 'AiErrorType',
     description:
       'RATE_LIMITED: hết lượt Google (429) · SERVER_ERROR: máy chủ AI lỗi/quá tải (5xx) · ' +
-      'TIMEOUT: quá thời gian chờ · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác',
+      'TIMEOUT: quá thời gian chờ · NETWORK: mất kết nối · INVALID_OUTPUT: sai cấu trúc · OTHER: lỗi khác',
   })
   type: AiErrorType;
 
@@ -117,6 +141,12 @@ export class AiUsageStats {
   @ApiProperty({ type: AiUsageSummary })
   summary: AiUsageSummary;
 
+  @ApiProperty({
+    type: AiExplanationCacheStats,
+    description: 'Giải thích đáp án: lời giải thích đã có thì dùng lại cho mọi học viên',
+  })
+  explanationCache: AiExplanationCacheStats;
+
   @ApiProperty({ type: [AiUsagePoint], description: 'Tăng dần, đủ mọi mốc trong kỳ' })
   points: AiUsagePoint[];
 
@@ -139,7 +169,8 @@ export class AiTodayStats {
   explanationUsed: number;
 
   @ApiProperty({
-    description: 'Giải thích đáp án và phân tích năng lực dừng khi tổng lượt đã dùng chạm mức này',
+    description:
+      'Giải thích đáp án, phân tích năng lực và trợ giảng dừng khi tổng lượt đã dùng chạm mức này',
     example: 700,
   })
   explanationCap: number;
@@ -147,11 +178,23 @@ export class AiTodayStats {
   @ApiProperty({ description: 'Lượt dùng cho phân tích năng lực', example: 15 })
   analysisUsed: number;
 
+  @ApiProperty({ description: 'Số tin trợ giảng AI đã trả lời', example: 60 })
+  chatUsed: number;
+
   @ApiProperty({ example: 120 })
   swGradingUsed: number;
 
   @ApiProperty({ description: 'Số lượt giữ riêng cho chấm Speaking/Writing', example: 300 })
   swGradingReserved: number;
+
+  @ApiProperty({
+    description: 'Số đoạn đã tạo vector cho kho kiến thức, hạn mức riêng nên không nằm trong used',
+    example: 422,
+  })
+  embeddingUsed: number;
+
+  @ApiProperty({ description: 'Số đoạn được tạo vector mỗi ngày', example: 900 })
+  embeddingLimit: number;
 
   @ApiProperty({
     format: 'date-time',

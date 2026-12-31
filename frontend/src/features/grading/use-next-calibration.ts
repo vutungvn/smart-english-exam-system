@@ -4,6 +4,7 @@ import { toApiError } from '@/api/errors';
 import { api, type GetNextCalibrationApiArg } from '@/api/generated';
 import { useAppDispatch } from '@/hooks/hooks';
 import { gradingDetailPath } from './grading-meta';
+import { useTranslation } from '@/i18n';
 
 /** Đường dẫn màn chấm ở chế độ chấm đối chiếu (ẩn điểm AI) */
 export const blindGradingPath = (answerId: string) => `${gradingDetailPath(answerId)}?blind=1`;
@@ -13,6 +14,7 @@ export const blindGradingPath = (answerId: string) => `${gradingDetailPath(answe
  * (SPRINT-90). Hết câu thì trả thông báo để hiện cho giáo viên
  */
 export function useNextCalibration() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -27,7 +29,8 @@ export function useNextCalibration() {
         api.endpoints.getNextCalibration.initiate(arg, { subscribe: false, forceRefetch: true }),
       ).unwrap();
       if (data.answerId) void navigate(blindGradingPath(data.answerId));
-      else setMessage('Đã hết câu để chấm đối chiếu: mọi câu AI đã chấm đều đã có giáo viên chấm.');
+      else
+        setMessage(t('Đã hết câu để chấm đối chiếu: mọi câu AI đã chấm đều đã có giáo viên chấm.'));
     } catch (error) {
       setMessage(toApiError(error).message);
     } finally {

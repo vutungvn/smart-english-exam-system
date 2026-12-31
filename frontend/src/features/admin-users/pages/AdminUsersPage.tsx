@@ -20,6 +20,7 @@ import { EditUserDialog, LockUserDialog, UnlockUserDialog } from '../components/
 import { UserFilters } from '../components/UserFilters';
 import { UserTable, UserTableSkeleton } from '../components/UserTable';
 import { PAGE_SIZES, toListArg, useUserFilters } from '../hooks/use-user-filters';
+import { useTranslation } from '@/i18n';
 
 type Action = { kind: 'edit' | 'lock' | 'unlock'; user: AdminUserListItem };
 
@@ -27,6 +28,7 @@ const FORMAT_NAMES: Record<ExportFormat, string> = { xlsx: 'Excel', csv: 'CSV' }
 
 // Trang Quản lý người dùng `/admin/users`: học viên và giáo viên (admin không nằm trong danh sách)
 export function AdminUsersPage() {
+  const { t } = useTranslation();
   const { filters, update, hasFilters, clear } = useUserFilters();
   const { data, error, isLoading, isFetching, refetch } = useListAdminUsersQuery(
     toListArg(filters),
@@ -59,7 +61,11 @@ export function AdminUsersPage() {
     const { q, role, status, sort } = toListArg(filters);
     try {
       await exportUsers({ q, role, status, sort, format }).unwrap();
-      setFlash(`Đã tải xuống danh sách người dùng dạng ${FORMAT_NAMES[format]}.`);
+      setFlash(
+        t('Đã tải xuống danh sách người dùng dạng {{fileType}}.', {
+          fileType: FORMAT_NAMES[format],
+        }),
+      );
     } catch (err) {
       setExportError(toApiError(err).message);
     }
@@ -67,13 +73,15 @@ export function AdminUsersPage() {
 
   return (
     <div className="space-y-6">
-      <title>Người dùng – Smart English Exam</title>
+      <title>{t('Người dùng – Smart English Exam')}</title>
       <PageHeader
-        title="Người dùng"
-        description="Quản lý tài khoản học viên và giáo viên: tìm kiếm, chỉnh sửa, khóa hoặc mở khóa."
+        title={t('Người dùng')}
+        description={t(
+          'Quản lý tài khoản học viên và giáo viên: tìm kiếm, chỉnh sửa, khóa hoặc mở khóa.',
+        )}
         actions={
           <ExportMenu
-            label="Xuất danh sách"
+            label={t('Xuất danh sách')}
             exporting={exporting}
             disabled={!meta || meta.total === 0}
             onExport={(format) => void handleExport(format)}
@@ -86,12 +94,12 @@ export function AdminUsersPage() {
 
       <UserFilters filters={filters} hasFilters={hasFilters} onChange={update} onClear={clear} />
 
-      <section aria-label="Danh sách người dùng" className="overflow-hidden surface-card">
+      <section aria-label={t('Danh sách người dùng')} className="overflow-hidden surface-card">
         <div className="flex items-center gap-3 px-5 py-4 sm:px-6">
-          <h2 className="text-lg font-semibold text-foreground">Danh sách người dùng</h2>
+          <h2 className="text-lg font-semibold text-foreground">{t('Danh sách người dùng')}</h2>
           {meta && (
             <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-brand-deep tabular-nums">
-              {meta.total} người dùng
+              {t('{{total}} người dùng', { total: meta.total })}
             </span>
           )}
         </div>
@@ -103,22 +111,22 @@ export function AdminUsersPage() {
         ) : users.length === 0 ? (
           hasFilters ? (
             <EmptyState
-              title="Không có người dùng phù hợp"
-              description="Thử bỏ bớt điều kiện lọc hoặc đổi từ khóa tìm kiếm."
+              title={t('Không có người dùng phù hợp')}
+              description={t('Thử bỏ bớt điều kiện lọc hoặc đổi từ khóa tìm kiếm.')}
             >
               <button
                 type="button"
                 onClick={clear}
                 className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
-                Xóa bộ lọc
+                {t('Xóa bộ lọc')}
               </button>
             </EmptyState>
           ) : (
             <EmptyState
               icon={Users}
-              title="Chưa có người dùng nào"
-              description="Học viên và giáo viên tự đăng ký tài khoản sẽ hiện ở đây."
+              title={t('Chưa có người dùng nào')}
+              description={t('Học viên và giáo viên tự đăng ký tài khoản sẽ hiện ở đây.')}
             />
           )
         ) : (

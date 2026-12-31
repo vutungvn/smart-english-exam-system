@@ -24,6 +24,12 @@ export default defineConfig(
     },
   },
 
+  // Script tĩnh chạy thẳng trong trình duyệt, không qua Vite
+  {
+    files: ['public/**/*.js'],
+    languageOptions: { globals: globals.browser },
+  },
+
   // File do shadcn sinh export kèm hằng số (buttonVariants)
   {
     files: ['src/components/ui/**/*.tsx'],

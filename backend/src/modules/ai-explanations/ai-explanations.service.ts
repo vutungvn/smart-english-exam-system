@@ -1,15 +1,16 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { AppException } from '../../common/errors/app.exception.js';
 import { ErrorCode } from '../../common/errors/error-codes.js';
 import type { AuthUser } from '../../common/types/auth-user.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { AiFeature, AttemptStatus, QuestionType } from '../../generated/prisma/enums.js';
+import { AiCacheStatsService } from '../../infra/ai/ai-cache-stats.service.js';
 import { AiGateway } from '../../infra/ai/ai-gateway.service.js';
-import type { AiAttachment } from '../../infra/ai/ai.types.js';
 import { FAKE_MODEL } from '../../infra/ai/fake-ai.provider.js';
 import { PrismaService } from '../../infra/prisma/prisma.service.js';
 import { SystemSettingsService } from '../../infra/settings/system-settings.service.js';
 import { StorageService } from '../../infra/storage/storage.service.js';
+import { loadQuestionImage } from './question-image.js';
 import type { AiExplanation, AiQuota, AiQuotas } from './ai-explanations.types.js';
 import {
   contentHashOf,
@@ -22,7 +23,6 @@ import {
 } from './explanation.js';
 
 const SUBMITTED: AttemptStatus[] = [AttemptStatus.SUBMITTED, AttemptStatus.GRADED];
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const questionSelect = {
   id: true,
@@ -45,11 +45,10 @@ const questionSelect = {
  */
 @Injectable()
 export class AiExplanationsService {
-  private readonly logger = new Logger(AiExplanationsService.name);
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly ai: AiGateway,
+    private readonly cacheStats: AiCacheStatsService,
     private readonly storage: StorageService,
     private readonly settings: SystemSettingsService,
   ) {}
@@ -91,6 +90,7 @@ export class AiExplanationsService {
     if (cached?.contentHash === contentHash && (cached.model === FAKE_MODEL) === this.ai.usesFake) {
       const parsed = schema.safeParse(cached.content);
       if (parsed.success) {
+        await this.cacheStats.record('hits');
         return this.toExplanation(examQuestionId, parsed.data, cached.model, cached.updatedAt, {
           cached: true,
           quota: await this.quota(user),
@@ -98,7 +98,7 @@ export class AiExplanationsService {
       }
     }
 
-    const image = await this.loadImage(question.imageKey ?? question.group?.imageKey ?? null);
+    const image = await loadQuestionImage(this.storage, question);
     const { explainDailyLimit, swGradingReservedPercent } = await this.settings.get('ai');
     const result = await this.ai.generate({
       feature: AiFeature.EXPLANATION,
@@ -119,6 +119,7 @@ export class AiExplanationsService {
       update: { contentHash, content: result.data, model: result.model },
       select: { updatedAt: true },
     });
+    await this.cacheStats.record('misses');
     return this.toExplanation(examQuestionId, result.data, result.model, saved.updatedAt, {
       cached: false,
       quota: await this.quota(user),
@@ -151,25 +152,6 @@ export class AiExplanationsService {
     });
     if (!item) throw new AppException(ErrorCode.ATTEMPT_QUESTION_NOT_FOUND);
     return item.question;
-  }
-
-  /** Ảnh của câu (Part 1) hoặc của nhóm; không đọc được thì giải thích không kèm ảnh */
-  private async loadImage(key: string | null): Promise<AiAttachment | null> {
-    if (!key) return null;
-    try {
-      const object = await this.storage.get(key);
-      if (!object) return null;
-      if ((object.contentLength ?? 0) > MAX_IMAGE_BYTES) {
-        object.body.destroy();
-        return null;
-      }
-      const chunks: Buffer[] = [];
-      for await (const chunk of object.body) chunks.push(chunk as Buffer);
-      return { mimeType: object.contentType ?? 'image/jpeg', data: Buffer.concat(chunks) };
-    } catch (error) {
-      this.logger.warn(`Không đọc được ảnh ${key}: ${(error as Error).message}`);
-      return null;
-    }
   }
 
   private toExplanation(

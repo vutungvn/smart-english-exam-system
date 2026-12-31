@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatPct, scoreTone } from '../report-meta';
+import { useTranslation, type Msg } from '@/i18n';
 
 /** Khung trắng bo góc của mỗi khối báo cáo */
 export function ReportCard({
@@ -125,7 +126,7 @@ export function PercentBar({
 
 export interface Column<T> {
   key: string;
-  header: ReactNode;
+  header: Msg;
   cell: (row: T) => ReactNode;
   /** Cột số: căn phải */
   numeric?: boolean;
@@ -151,6 +152,7 @@ export function DataTable<T>({
   minWidth?: string;
   caption: string;
 }) {
+  const { t } = useTranslation();
   return (
     <div
       aria-busy={fetching}
@@ -172,7 +174,7 @@ export function DataTable<T>({
                   column.className,
                 )}
               >
-                {column.header}
+                {t(column.header)}
               </th>
             ))}
           </tr>
@@ -185,7 +187,7 @@ export function DataTable<T>({
                   key={column.key}
                   className={cn(
                     'px-4 py-3 text-foreground',
-                    index === 0 && 'sticky left-0 z-10 bg-white pl-5 group-hover:bg-surface-low',
+                    index === 0 && 'sticky left-0 z-10 bg-card pl-5 group-hover:bg-surface-low',
                     index === columns.length - 1 && 'pr-5',
                     column.numeric && 'text-right whitespace-nowrap tabular-nums',
                     column.className,

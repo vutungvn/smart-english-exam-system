@@ -1,6 +1,7 @@
 import type { ReviewSection } from '@/api/generated';
 import { cn } from '@/lib/utils';
 import { OUTCOME_META, questionCell } from './review-meta';
+import { useTranslation } from '@/i18n';
 
 interface ReviewNavigatorProps {
   sections: ReviewSection[];
@@ -9,6 +10,7 @@ interface ReviewNavigatorProps {
 
 /** Bảng số câu theo Part, tô màu theo kết quả; chấm cam ở góc là câu đã đánh dấu */
 export function ReviewNavigator({ sections, onJump }: ReviewNavigatorProps) {
+  const { t } = useTranslation();
   // Chú thích chỉ gồm các loại kết quả có trong bài (đề Writing không có Đúng/Sai)
   const present = new Set(
     sections.flatMap((section) =>
@@ -34,7 +36,11 @@ export function ReviewNavigator({ sections, onJump }: ReviewNavigatorProps) {
                     key={question.examQuestionId}
                     type="button"
                     onClick={() => onJump(question.examQuestionId)}
-                    aria-label={`Câu ${question.number}, ${meta.label.toLowerCase()}${question.isFlagged ? ', đã đánh dấu' : ''}`}
+                    aria-label={t('Câu {{number}}, {{label}}{{value}}', {
+                      number: question.number,
+                      label: t(meta.label).toLowerCase(),
+                      value: question.isFlagged ? t(', đã đánh dấu') : '',
+                    })}
                     className={cn(
                       'relative flex size-9 items-center justify-center rounded-lg border text-xs font-bold tabular-nums transition-opacity hover:opacity-80',
                       questionCell(question),
@@ -42,7 +48,7 @@ export function ReviewNavigator({ sections, onJump }: ReviewNavigatorProps) {
                   >
                     {question.number}
                     {question.isFlagged && (
-                      <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-warning ring-2 ring-white" />
+                      <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-warning ring-2 ring-card" />
                     )}
                   </button>
                 );
@@ -56,11 +62,11 @@ export function ReviewNavigator({ sections, onJump }: ReviewNavigatorProps) {
         {legend.map((outcome) => (
           <li key={outcome} className="flex items-center gap-2">
             <span className={cn('size-3 rounded border', OUTCOME_META[outcome].cell)} />
-            {OUTCOME_META[outcome].label}
+            {t(OUTCOME_META[outcome].label)}
           </li>
         ))}
         <li className="col-span-2 flex items-center gap-2">
-          <span className="size-2.5 rounded-full bg-warning" /> Đã đánh dấu
+          <span className="size-2.5 rounded-full bg-warning" /> {t('Đã đánh dấu')}
         </li>
       </ul>
     </div>

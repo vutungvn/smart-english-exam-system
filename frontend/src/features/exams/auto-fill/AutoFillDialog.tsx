@@ -27,6 +27,7 @@ import {
 } from './auto-fill-form';
 import { MatrixEditor } from './MatrixEditor';
 import { PreviewParts } from './PreviewParts';
+import { useTranslation } from '@/i18n';
 
 interface AutoFillDialogProps {
   exam: ExamDetail;
@@ -44,6 +45,7 @@ const primaryButton = 'h-11 rounded-xl px-5 font-semibold';
  * đang có; bước 2 xem trước (không ghi gì), rút lại với seed khác, áp dụng đúng các câu đã xem
  */
 export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDialogProps) {
+  const { t } = useTranslation();
   const coverageQuery = useGetAutoFillCoverageQuery(exam.id, { refetchOnMountOrArgChange: true });
   const coverage = coverageQuery.data?.data;
   const [previewAutoFill, previewState] = usePreviewAutoFillMutation();
@@ -92,12 +94,12 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
       return !kept && configError(part, configs[partKey(part)], scale);
     });
     if (invalid) {
-      setError('Ma trận còn lỗi, xem dòng báo đỏ ở Part tương ứng');
+      setError(t('Ma trận còn lỗi, xem dòng báo đỏ ở Part tương ứng'));
       return;
     }
     const body = toPreviewParts(parts, configs, scale);
     if (body.length === 0) {
-      setError('Chọn ít nhất một Part để rút');
+      setError(t('Chọn ít nhất một Part để rút'));
       return;
     }
     try {
@@ -124,12 +126,16 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
         id: exam.id,
         autoFillApplyDto: toApplyBody(preview, exam.updatedAt),
       }).unwrap();
-      onApplied(`Đã rút đề tự động: đề có ${preview.totalQuestions} câu`);
+      onApplied(
+        t('Đã rút đề tự động: đề có {{totalQuestions}} câu', {
+          totalQuestions: preview.totalQuestions,
+        }),
+      );
     } catch (cause) {
       const apiError = toApiError(cause);
       setError(
         apiError.code === 'VERSION_CONFLICT'
-          ? 'Đề vừa thay đổi ở nơi khác. Hãy xem trước lại rồi áp dụng.'
+          ? t('Đề vừa thay đổi ở nơi khác. Hãy xem trước lại rồi áp dụng.')
           : (apiError.fieldErrors[0]?.message ?? apiError.message),
       );
       if (apiError.code === 'VERSION_CONFLICT' || apiError.code === 'VALIDATION_ERROR') {
@@ -149,7 +155,7 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
         className="h-11 rounded-xl px-4"
       >
         <ArrowLeft />
-        Sửa ma trận
+        {t('Sửa ma trận')}
       </Button>
       <Button
         type="button"
@@ -159,11 +165,11 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
         className="h-11 rounded-xl px-4"
       >
         {previewState.isLoading ? <Loader2 className="animate-spin" /> : <Dices />}
-        Rút lại
+        {t('Rút lại')}
       </Button>
       <Button type="button" disabled={busy} onClick={() => void apply()} className={primaryButton}>
         {applyState.isLoading ? <Loader2 className="animate-spin" /> : <Sparkles />}
-        {confirmAll ? 'Xác nhận thay toàn bộ' : 'Áp dụng'}
+        {confirmAll ? t('Xác nhận thay toàn bộ') : t('Áp dụng')}
       </Button>
     </>
   ) : (
@@ -175,7 +181,7 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
         onClick={onClose}
         className="h-11 rounded-xl px-4"
       >
-        Hủy
+        {t('Hủy')}
       </Button>
       <Button
         type="button"
@@ -184,7 +190,7 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
         className={primaryButton}
       >
         {previewState.isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
-        Xem trước
+        {t('Xem trước')}
       </Button>
     </>
   );
@@ -195,24 +201,28 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
       onOpenChange={(open) => !open && onClose()}
       size="xl"
       busy={busy}
-      title="Rút đề tự động"
+      title={t('Rút đề tự động')}
       description={
         preview
-          ? 'Kiểm tra kết quả, chưa có gì được ghi vào đề. Bấm "Rút lại" để thử bộ câu khác.'
-          : 'Đặt ma trận số lượng, độ khó, chủ đề cho từng Part; hệ thống chọn câu từ ngân hàng.'
+          ? t('Kiểm tra kết quả, chưa có gì được ghi vào đề. Bấm "Rút lại" để thử bộ câu khác.')
+          : t('Đặt ma trận số lượng, độ khó, chủ đề cho từng Part; hệ thống chọn câu từ ngân hàng.')
       }
       footer={footer}
     >
       <div className="space-y-4">
         {error && <FormAlert message={error} onClose={() => setError(undefined)} />}
         {confirmAll && (
-          <FormAlert message="Rút lại cả đề sẽ xóa toàn bộ câu đang có trong đề rồi ghi các câu vừa xem trước. Bấm “Xác nhận thay toàn bộ” để tiếp tục." />
+          <FormAlert
+            message={t(
+              'Rút lại cả đề sẽ xóa toàn bộ câu đang có trong đề rồi ghi các câu vừa xem trước. Bấm “Xác nhận thay toàn bộ” để tiếp tục.',
+            )}
+          />
         )}
 
         {coverageQuery.isLoading ? (
           <p className="flex items-center gap-2 py-10 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" />
-            Đang đọc ngân hàng câu hỏi…
+            {t('Đang đọc ngân hàng câu hỏi…')}
           </p>
         ) : !coverage ? (
           <ErrorState
@@ -225,11 +235,13 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
           <>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <fieldset className="rounded-2xl border border-border p-3">
-                <legend className="px-1 text-xs font-semibold text-foreground">Phạm vi</legend>
+                <legend className="px-1 text-xs font-semibold text-foreground">
+                  {t('Phạm vi')}
+                </legend>
                 {(
                   [
-                    ['EMPTY_PARTS', 'Chỉ các Part còn trống', 'Part đã có câu giữ nguyên'],
-                    ['ALL', 'Rút lại cả đề', 'Xóa toàn bộ câu đang có rồi rút lại'],
+                    ['EMPTY_PARTS', t('Chỉ các Part còn trống'), t('Part đã có câu giữ nguyên')],
+                    ['ALL', t('Rút lại cả đề'), t('Xóa toàn bộ câu đang có rồi rút lại')],
                   ] as const
                 ).map(([value, label, hint]) => (
                   <label key={value} className="flex cursor-pointer items-start gap-2 py-1 text-sm">
@@ -252,14 +264,14 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
               </fieldset>
               <div className="space-y-3 rounded-2xl border border-border p-3">
                 <ToggleSwitch
-                  label="Ưu tiên câu chưa dùng ở đề khác"
+                  label={t('Ưu tiên câu chưa dùng ở đề khác')}
                   checked={preferUnused}
                   onChange={setPreferUnused}
                 />
                 <div className="flex flex-wrap items-end gap-2">
                   {(['easy', 'medium', 'hard'] as const).map((level) => (
                     <label key={level} className="text-xs font-semibold text-foreground">
-                      {{ easy: 'Dễ %', medium: 'Vừa %', hard: 'Khó %' }[level]}
+                      {{ easy: t('Dễ %'), medium: t('Vừa %'), hard: t('Khó %') }[level]}
                       <input
                         type="number"
                         min={0}
@@ -276,7 +288,7 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
                     onClick={applyRatioToAll}
                     className="h-9 rounded-xl px-3 text-xs"
                   >
-                    Áp cho mọi Part
+                    {t('Áp cho mọi Part')}
                   </Button>
                 </div>
               </div>
@@ -284,7 +296,7 @@ export function AutoFillDialog({ exam, onClose, onApplied, onStale }: AutoFillDi
 
             {parts.length === 0 ? (
               <p className="rounded-2xl bg-surface-low px-4 py-6 text-center text-sm text-muted-foreground">
-                Loại đề này chưa có Part nào để rút.
+                {t('Loại đề này chưa có Part nào để rút.')}
               </p>
             ) : (
               <MatrixEditor

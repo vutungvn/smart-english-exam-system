@@ -24,6 +24,9 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'role.update': 'Sửa ma trận quyền của vai trò',
   'teacher_application.approve': 'Duyệt hồ sơ giáo viên',
   'teacher_application.reject': 'Từ chối hồ sơ giáo viên',
+  'knowledge_note.create': 'Thêm ghi chú kiến thức',
+  'knowledge_note.update': 'Sửa ghi chú kiến thức',
+  'knowledge_note.delete': 'Xóa ghi chú kiến thức',
 };
 
 export const AUDIT_ENTITY_LABELS: Record<string, string> = {
@@ -36,6 +39,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   topic: 'Chủ đề',
   role: 'Vai trò',
   teacher_application: 'Hồ sơ giáo viên',
+  knowledge_note: 'Ghi chú kiến thức',
 };
 
 export const ROLE_LABELS: Record<RoleCode, string> = {

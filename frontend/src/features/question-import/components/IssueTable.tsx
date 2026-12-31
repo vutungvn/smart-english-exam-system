@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ImportIssue } from '@/api/generated';
 import { cn } from '@/lib/utils';
 import { SHEET_META, SHEET_ORDER, type IssueSheet } from '../import-meta';
+import { useTranslation } from '@/i18n';
 
 interface IssueTableProps {
   issues: ImportIssue[];
@@ -12,6 +13,7 @@ interface IssueTableProps {
 
 /** Danh sách lỗi/cảnh báo, lọc theo sheet. Màn rộng là bảng, màn hẹp là thẻ */
 export function IssueTable({ issues, total, tone }: IssueTableProps) {
+  const { t } = useTranslation();
   const [sheet, setSheet] = useState<IssueSheet>();
   const counts = SHEET_ORDER.map((key) => ({
     key,
@@ -24,7 +26,7 @@ export function IssueTable({ issues, total, tone }: IssueTableProps) {
   if (issues.length === 0) {
     return (
       <p className="px-5 py-12 text-center text-sm text-subtle sm:px-6">
-        {tone === 'error' ? 'Không có lỗi nào.' : 'Không có cảnh báo nào.'}
+        {tone === 'error' ? t('Không có lỗi nào.') : t('Không có cảnh báo nào.')}
       </p>
     );
   }
@@ -33,10 +35,10 @@ export function IssueTable({ issues, total, tone }: IssueTableProps) {
     <div>
       <div className="flex flex-wrap gap-2 px-5 pt-4 sm:px-6">
         {[
-          { key: undefined, label: `Tất cả (${issues.length})` },
+          { key: undefined, label: t('Tất cả ({{issuesCount}})', { issuesCount: issues.length }) },
           ...counts.map(({ key, count }) => ({
             key,
-            label: `${key === 'media' ? 'Thư mục media' : key === 'file' ? 'Cấu trúc tệp' : `Sheet ${key}`} (${count})`,
+            label: `${key === 'media' ? t('Thư mục media') : key === 'file' ? t('Cấu trúc tệp') : `Sheet ${key}`} (${count})`,
           })),
         ].map((chip) => (
           <button
@@ -48,7 +50,7 @@ export function IssueTable({ issues, total, tone }: IssueTableProps) {
               'rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
               sheet === chip.key
                 ? 'border-primary bg-accent text-brand'
-                : 'border-border bg-white text-muted-foreground hover:border-primary/40',
+                : 'border-border bg-card text-muted-foreground hover:border-primary/40',
             )}
           >
             {chip.label}
@@ -62,9 +64,9 @@ export function IssueTable({ issues, total, tone }: IssueTableProps) {
           <thead>
             <tr className="border-b border-border bg-surface-low text-left text-xs font-semibold text-muted-foreground">
               <th className="px-6 py-3 font-semibold">Sheet</th>
-              <th className="px-3 py-3 text-right font-semibold">Dòng</th>
-              <th className="px-3 py-3 font-semibold">Cột</th>
-              <th className="px-6 py-3 font-semibold">Nội dung</th>
+              <th className="px-3 py-3 text-right font-semibold">{t('Dòng')}</th>
+              <th className="px-3 py-3 font-semibold">{t('Cột')}</th>
+              <th className="px-6 py-3 font-semibold">{t('Nội dung')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -99,7 +101,9 @@ export function IssueTable({ issues, total, tone }: IssueTableProps) {
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <SheetPill sheet={issue.sheet} />
               {issue.row !== null && (
-                <span className="font-semibold text-foreground">Dòng {issue.row}</span>
+                <span className="font-semibold text-foreground">
+                  {t('Dòng {{row}}', { row: issue.row })}
+                </span>
               )}
               {issue.column && (
                 <code className={cn('rounded-md px-2 py-0.5 font-mono', columnPill)}>
@@ -114,7 +118,10 @@ export function IssueTable({ issues, total, tone }: IssueTableProps) {
 
       {total > issues.length && (
         <p className="border-t border-border px-5 py-3 text-xs text-subtle sm:px-6">
-          Đang hiện {issues.length}/{total} dòng đầu. Tải tệp danh sách để xem đầy đủ.
+          {t('Đang hiện {{issuesCount}}/{{total}} dòng đầu. Tải tệp danh sách để xem đầy đủ.', {
+            issuesCount: issues.length,
+            total,
+          })}
         </p>
       )}
     </div>
@@ -122,6 +129,7 @@ export function IssueTable({ issues, total, tone }: IssueTableProps) {
 }
 
 function SheetPill({ sheet }: { sheet: IssueSheet }) {
+  const { t } = useTranslation();
   const meta = SHEET_META[sheet];
   return (
     <span
@@ -130,7 +138,7 @@ function SheetPill({ sheet }: { sheet: IssueSheet }) {
         meta.pill,
       )}
     >
-      {meta.label}
+      {t(meta.label)}
     </span>
   );
 }

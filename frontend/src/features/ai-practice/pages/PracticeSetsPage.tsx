@@ -11,9 +11,11 @@ import { newPracticeSetPath } from '@/features/practice/practice-meta';
 import { EmptyState, ErrorState } from '@/features/question-bank/components/ListStates';
 import { PracticeSetList } from '../components/PracticeSetList';
 import { PRACTICE_SETS_PAGE_SIZES } from '../practice-set-meta';
+import { useTranslation } from '@/i18n';
 
 /** `/app/ai-practice`: mọi bộ luyện tập của học viên, mới nhất trước */
 export function PracticeSetsPage() {
+  const { t } = useTranslation();
   const canCreate = useCan()(PERMISSION.AI_PRACTICE_CREATE);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState<number>(PRACTICE_SETS_PAGE_SIZES[0]);
@@ -39,12 +41,14 @@ export function PracticeSetsPage() {
     body = (
       <EmptyState
         icon={Layers}
-        title="Chưa có bộ luyện tập nào"
-        description="Bộ luyện tập gồm câu Listening/Reading theo chủ đề bạn đang yếu, tạo từ trang Phân tích năng lực."
+        title={t('Chưa có bộ luyện tập nào')}
+        description={t(
+          'Bộ luyện tập gồm câu Listening/Reading theo chủ đề bạn đang yếu, tạo từ trang Phân tích năng lực.',
+        )}
       >
         {canCreate && (
           <ButtonLink to={newPracticeSetPath()} className="h-11 w-auto px-5">
-            Tạo bộ luyện tập
+            {t('Tạo bộ luyện tập')}
           </ButtonLink>
         )}
       </EmptyState>
@@ -59,19 +63,21 @@ export function PracticeSetsPage() {
 
   return (
     <div className="space-y-6">
-      <title>Bộ luyện tập của tôi – Smart English Exam</title>
+      <title>{t('Bộ luyện tập của tôi – Smart English Exam')}</title>
       <PageHeader
         breadcrumbs={[
-          { label: 'Phân tích năng lực', to: ANALYSIS_PATH },
-          { label: 'Bộ luyện tập của tôi' },
+          { label: t('Phân tích năng lực'), to: ANALYSIS_PATH },
+          { label: t('Bộ luyện tập của tôi') },
         ]}
-        title="Bộ luyện tập của tôi"
-        description="Các bộ bạn đã tạo, mới nhất trước. Làm lại bao nhiêu lần cũng được, mỗi lần là một bài làm mới."
+        title={t('Bộ luyện tập của tôi')}
+        description={t(
+          'Các bộ bạn đã tạo, mới nhất trước. Làm lại bao nhiêu lần cũng được, mỗi lần là một bài làm mới.',
+        )}
         actions={
           canCreate && (
             <ButtonLink to={newPracticeSetPath()} className="h-11 w-auto px-4">
               <Plus />
-              Tạo bộ mới
+              {t('Tạo bộ mới')}
             </ButtonLink>
           )
         }

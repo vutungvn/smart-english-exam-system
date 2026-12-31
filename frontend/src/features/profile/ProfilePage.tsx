@@ -10,20 +10,22 @@ import { useAreaPath } from '@/features/auth/home-path';
 import { PersonalInfoCard } from './components/PersonalInfoCard';
 import { SecurityCard } from './components/SecurityCard';
 import { TargetScoreCard } from './components/TargetScoreCard';
+import { useTranslation } from '@/i18n';
 
 // Trang Hồ sơ cá nhân `/app/profile` (theo Stitch): GET/PATCH /me, GET /me/login-history
 export function ProfilePage() {
+  const { t } = useTranslation();
   const { data, isLoading, error, refetch, isFetching } = useGetProfileQuery();
   const profile = data?.data;
   const areaPath = useAreaPath();
 
   return (
     <div className="mx-auto max-w-300 space-y-6">
-      <title>Hồ sơ cá nhân – Smart English Exam</title>
+      <title>{t('Hồ sơ cá nhân – Smart English Exam')}</title>
       <PageHeader
-        breadcrumbs={[{ label: 'Trang chủ', to: areaPath }, { label: 'Hồ sơ cá nhân' }]}
-        title="Hồ sơ cá nhân"
-        description="Quản lý thông tin tài khoản và mục tiêu luyện thi của bạn"
+        breadcrumbs={[{ label: t('Trang chủ'), to: areaPath }, { label: t('Hồ sơ cá nhân') }]}
+        title={t('Hồ sơ cá nhân')}
+        description={t('Quản lý thông tin tài khoản và mục tiêu luyện thi của bạn')}
       />
 
       {isLoading && <ProfileSkeleton />}
@@ -31,7 +33,7 @@ export function ProfilePage() {
       {error && !profile && (
         <div className="flex flex-col items-center surface-card px-6 py-14 text-center">
           <CircleAlert className="size-10 text-destructive" />
-          <p className="mt-3 font-semibold text-foreground">Không tải được hồ sơ</p>
+          <p className="mt-3 font-semibold text-foreground">{t('Không tải được hồ sơ')}</p>
           <p className="mt-1 text-sm text-muted-foreground">{toApiError(error).message}</p>
           <Button
             type="button"
@@ -41,7 +43,7 @@ export function ProfilePage() {
             onClick={() => void refetch()}
           >
             <RotateCw className={cn(isFetching && 'animate-spin')} />
-            Thử lại
+            {t('Thử lại')}
           </Button>
         </div>
       )}

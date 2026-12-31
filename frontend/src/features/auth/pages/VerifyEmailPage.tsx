@@ -5,6 +5,7 @@ import { toApiError } from '@/api/errors';
 import { useVerifyEmailMutation, type UserStatus } from '@/api/generated';
 import { ButtonLink } from '@/components/ButtonLink';
 import { ResultCard } from '../components/ResultCard';
+import { useTranslation } from '@/i18n';
 
 type VerifyState =
   | { status: 'verifying' }
@@ -24,6 +25,7 @@ export function VerifyEmailPage() {
 }
 
 function VerifyWithToken({ token }: { token: string }) {
+  const { t } = useTranslation();
   const [verifyEmail] = useVerifyEmailMutation();
   const [state, setState] = useState<VerifyState>({ status: 'verifying' });
   // Token chỉ dùng được một lần: StrictMode chạy effect 2 lần sẽ làm lần thứ hai báo lỗi
@@ -44,8 +46,8 @@ function VerifyWithToken({ token }: { token: string }) {
       <ResultCard
         tone="info"
         icon={<LoaderCircle className="animate-spin" />}
-        title="Đang xác minh email..."
-        description="Vui lòng chờ trong giây lát."
+        title={t('Đang xác minh email...')}
+        description={t('Vui lòng chờ trong giây lát.')}
       />
     );
   }
@@ -58,11 +60,13 @@ function VerifyWithToken({ token }: { token: string }) {
       <ResultCard
         tone="success"
         icon={<Hourglass />}
-        title="Email đã được xác minh"
-        description="Hồ sơ giáo viên của bạn đang chờ quản trị viên phê duyệt. Bạn sẽ nhận được email khi có kết quả, hoặc đăng nhập để theo dõi trạng thái hồ sơ."
+        title={t('Email đã được xác minh')}
+        description={t(
+          'Hồ sơ giáo viên của bạn đang chờ quản trị viên phê duyệt. Bạn sẽ nhận được email khi có kết quả, hoặc đăng nhập để theo dõi trạng thái hồ sơ.',
+        )}
       >
         <ButtonLink to="/login">
-          Đăng nhập để xem hồ sơ <ArrowRight />
+          {t('Đăng nhập để xem hồ sơ')} <ArrowRight />
         </ButtonLink>
       </ResultCard>
     );
@@ -72,30 +76,33 @@ function VerifyWithToken({ token }: { token: string }) {
     <ResultCard
       tone="success"
       icon={<Check />}
-      title="Xác thực thành công!"
-      description="Tài khoản của bạn đã được kích hoạt. Đăng nhập để bắt đầu luyện thi TOEIC."
+      title={t('Xác thực thành công!')}
+      description={t('Tài khoản của bạn đã được kích hoạt. Đăng nhập để bắt đầu luyện thi TOEIC.')}
     >
       <ButtonLink to="/login">
-        Đến trang Đăng nhập <ArrowRight />
+        {t('Đến trang Đăng nhập')} <ArrowRight />
       </ButtonLink>
     </ResultCard>
   );
 }
 
 function VerifyFailed({ message }: { message?: string }) {
+  const { t } = useTranslation();
   return (
     <ResultCard
       tone="error"
       icon={<CircleX />}
-      title="Không thể xác minh email"
+      title={t('Không thể xác minh email')}
       description={
         <>
-          {message ?? 'Liên kết không hợp lệ hoặc đã hết hạn.'} Hãy đăng nhập bằng email đã đăng ký,
-          hệ thống sẽ cho bạn gửi lại email xác minh.
+          {t(
+            '{{message}} Hãy đăng nhập bằng email đã đăng ký, hệ thống sẽ cho bạn gửi lại email xác minh.',
+            { message: message ?? t('Liên kết không hợp lệ hoặc đã hết hạn.') },
+          )}
         </>
       }
     >
-      <ButtonLink to="/login">Đến trang Đăng nhập</ButtonLink>
+      <ButtonLink to="/login">{t('Đến trang Đăng nhập')}</ButtonLink>
     </ResultCard>
   );
 }

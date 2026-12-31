@@ -46,12 +46,14 @@ import {
 } from '../exam-meta';
 import { EXAM_PAGE_SIZES, toExamListArg, useExamFilters } from '../hooks/use-exam-filters';
 import { examPath, examPreviewPath } from '../paths';
+import { msg, useTranslation } from '@/i18n';
 
 export interface ExamsLocationState {
   flash?: string;
 }
 
 export function ExamsPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { filters, update, hasFilters, clear } = useExamFilters();
@@ -98,7 +100,7 @@ export function ExamsPage() {
       setBulkOpen(false);
       selection.clear();
       setFlash(undefined);
-      setOutcome(toOutcome(result, 'đề thi'));
+      setOutcome(toOutcome(result, t('đề thi')));
     } catch (err) {
       setBulkError(toApiError(err).message);
     }
@@ -110,7 +112,7 @@ export function ExamsPage() {
     try {
       await deleteExam(pendingDelete.id).unwrap();
       setPendingDelete(null);
-      setFlash('Đã xóa đề thi');
+      setFlash(t('Đã xóa đề thi'));
     } catch (err) {
       const apiError = toApiError(err);
       if (apiError.code === 'EXAM_NOT_FOUND') {
@@ -123,10 +125,10 @@ export function ExamsPage() {
 
   return (
     <div className="space-y-6">
-      <title>Đề thi – Smart English Exam</title>
+      <title>{t('Đề thi – Smart English Exam')}</title>
       <PageHeader
-        title="Đề thi"
-        description="Soạn đề từ ngân hàng câu hỏi, kiểm tra cấu trúc và xuất bản cho học viên."
+        title={t('Đề thi')}
+        description={t('Soạn đề từ ngân hàng câu hỏi, kiểm tra cấu trúc và xuất bản cho học viên.')}
         actions={
           canCreate && (
             <Button
@@ -136,7 +138,7 @@ export function ExamsPage() {
               className="h-11 rounded-xl px-4 font-semibold"
             >
               <Plus />
-              Tạo đề thi
+              {t('Tạo đề thi')}
             </Button>
           )
         }
@@ -146,16 +148,19 @@ export function ExamsPage() {
       {outcome && <BulkResultBanner outcome={outcome} onClose={() => setOutcome(undefined)} />}
 
       <section
-        aria-label="Bộ lọc đề thi"
+        aria-label={t('Bộ lọc đề thi')}
         className="flex flex-col gap-3 surface-card p-4 sm:p-5 xl:flex-row xl:items-center"
       >
         <SegmentedControl<ExamStatus>
-          label="Trạng thái"
+          label={t('Trạng thái')}
           value={filters.status}
           onChange={(status) => update({ status })}
           options={[
-            { label: 'Tất cả' },
-            ...EXAM_STATUSES.map((item) => ({ value: item, label: EXAM_STATUS_META[item].label })),
+            { label: t('Tất cả') },
+            ...EXAM_STATUSES.map((item) => ({
+              value: item,
+              label: t(EXAM_STATUS_META[item].label),
+            })),
           ]}
           className="grid grid-cols-2 sm:flex xl:shrink-0"
         />
@@ -163,20 +168,20 @@ export function ExamsPage() {
           <SearchInput
             value={filters.q}
             onSearch={(q) => update({ q })}
-            placeholder="Tìm theo tên đề…"
+            placeholder={t('Tìm theo tên đề…')}
           />
           <div className="[&>div>label]:sr-only">
             <FilterSelect
-              label="Loại đề"
+              label={t('Loại đề')}
               value={filters.scoringScale ?? ''}
-              placeholder="Mọi loại đề"
+              placeholder={t('Mọi loại đề')}
               onChange={(value) =>
                 update({ scoringScale: (value || undefined) as ScoringScale | undefined })
               }
             >
               {SCALES.map((item) => (
                 <option key={item} value={item}>
-                  {EXAM_TYPE_META[item].title}
+                  {t(EXAM_TYPE_META[item].title)}
                 </option>
               ))}
             </FilterSelect>
@@ -184,15 +189,15 @@ export function ExamsPage() {
         </div>
       </section>
 
-      <section aria-label="Danh sách đề" className="overflow-hidden surface-card">
+      <section aria-label={t('Danh sách đề')} className="overflow-hidden surface-card">
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-foreground">
             <PencilRuler className="size-5 text-primary" />
-            Danh sách đề
+            {t('Danh sách đề')}
           </h2>
           {meta && (
             <span className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">{meta.total}</span> đề
+              <span className="font-semibold text-foreground">{meta.total}</span> {t('đề')}
             </span>
           )}
         </div>
@@ -203,21 +208,24 @@ export function ExamsPage() {
           <ErrorState message={toApiError(error).message} onRetry={() => void refetch()} />
         ) : exams.length === 0 ? (
           hasFilters ? (
-            <EmptyState title="Không có đề phù hợp" description="Thử bỏ bớt điều kiện lọc.">
+            <EmptyState
+              title={t('Không có đề phù hợp')}
+              description={t('Thử bỏ bớt điều kiện lọc.')}
+            >
               <Button variant="outline" className="h-11 rounded-xl px-4" onClick={clear}>
-                Xóa bộ lọc
+                {t('Xóa bộ lọc')}
               </Button>
             </EmptyState>
           ) : (
             <EmptyState
               icon={FilePlus2}
-              title="Chưa có đề thi nào"
-              description="Tạo đề, thêm các Part rồi chọn câu từ ngân hàng câu hỏi."
+              title={t('Chưa có đề thi nào')}
+              description={t('Tạo đề, thêm các Part rồi chọn câu từ ngân hàng câu hỏi.')}
             >
               {canCreate && (
                 <Button className="h-11 rounded-xl px-5" onClick={openCreate} disabled={!toeicId}>
                   <Plus />
-                  Tạo đề thi
+                  {t('Tạo đề thi')}
                 </Button>
               )}
             </EmptyState>
@@ -262,7 +270,7 @@ export function ExamsPage() {
 
       <BulkActionBar
         count={selection.count}
-        noun="đề"
+        noun={t('đề')}
         onClear={selection.clear}
         onDelete={() => {
           setBulkError(undefined);
@@ -273,8 +281,10 @@ export function ExamsPage() {
       <BulkDeleteDialog
         open={bulkOpen}
         count={selection.count}
-        noun="đề thi"
-        description="Đề bị xóa không còn trong danh sách. Bài làm cũ của học viên (nếu có) vẫn được giữ. Đề đang xuất bản sẽ được bỏ qua."
+        noun={t('đề thi')}
+        description={t(
+          'Đề bị xóa không còn trong danh sách. Bài làm cũ của học viên (nếu có) vẫn được giữ. Đề đang xuất bản sẽ được bỏ qua.',
+        )}
         busy={bulkDeleting}
         error={bulkError}
         onClose={() => setBulkOpen(false)}
@@ -298,7 +308,7 @@ export function ExamsPage() {
               shuffleQuestions: values.shuffleQuestions,
             }).unwrap();
             const state: ExamsLocationState = {
-              flash: 'Đã tạo đề, hãy thêm các Part và câu hỏi',
+              flash: t('Đã tạo đề, hãy thêm các Part và câu hỏi'),
             };
             void navigate(examPath(created.id), { state });
           }}
@@ -314,8 +324,10 @@ export function ExamsPage() {
           }
         }}
         busy={deleting}
-        title="Xóa đề thi?"
-        description="Đề sẽ không còn trong danh sách. Bài làm cũ của học viên (nếu có) vẫn được giữ."
+        title={t('Xóa đề thi?')}
+        description={t(
+          'Đề sẽ không còn trong danh sách. Bài làm cũ của học viên (nếu có) vẫn được giữ.',
+        )}
         footer={
           <>
             <Button
@@ -324,7 +336,7 @@ export function ExamsPage() {
               disabled={deleting}
               onClick={() => setPendingDelete(null)}
             >
-              Hủy
+              {t('Hủy')}
             </Button>
             <Button
               className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
@@ -332,7 +344,7 @@ export function ExamsPage() {
               onClick={() => void confirmDelete()}
             >
               <Trash2 />
-              {deleting ? 'Đang xóa…' : 'Xóa đề'}
+              {deleting ? t('Đang xóa…') : t('Xóa đề')}
             </Button>
           </>
         }
@@ -355,6 +367,7 @@ export function ExamsPage() {
  * nên đề Speaking/Writing và đề luyện tập chỉ ghi số câu; số chuẩn xem ở màn soạn đề.
  */
 function Structure({ exam }: { exam: ExamSummary }) {
+  const { t } = useTranslation();
   const expected = expectedTotal(exam);
   const done = expected !== null && exam.questionCount === expected;
   const percent = expected ? Math.min(100, Math.round((exam.questionCount / expected) * 100)) : 0;
@@ -363,7 +376,9 @@ function Structure({ exam }: { exam: ExamSummary }) {
       <p className="text-sm font-semibold whitespace-nowrap text-foreground">
         {exam.sectionCount} Part ·{' '}
         <span className={cn(expected && !done && 'text-on-warning-soft')}>
-          {expected ? `${exam.questionCount}/${expected}` : exam.questionCount} câu
+          {t('{{value}} câu', {
+            value: expected ? `${exam.questionCount}/${expected}` : exam.questionCount,
+          })}
         </span>
       </p>
       {expected ? (
@@ -379,7 +394,7 @@ function Structure({ exam }: { exam: ExamSummary }) {
 }
 
 /** Đề đang xuất bản không xóa được: ô chọn bị khóa */
-const PUBLISHED_REASON = 'Gỡ xuất bản trước khi xóa';
+const PUBLISHED_REASON = msg('Gỡ xuất bản trước khi xóa');
 
 function deletableIds(exams: ExamSummary[]): string[] {
   return exams.filter((exam) => exam.status !== 'PUBLISHED').map((exam) => exam.id);
@@ -387,6 +402,7 @@ function deletableIds(exams: ExamSummary[]): string[] {
 
 /** Ô "chọn cả trang" cho dạng thẻ trên màn hẹp */
 function SelectPageRow({ exams, selection }: { exams: ExamSummary[]; selection: Selection }) {
+  const { t } = useTranslation();
   const ids = deletableIds(exams);
   if (ids.length === 0) return null;
   return (
@@ -394,10 +410,10 @@ function SelectPageRow({ exams, selection }: { exams: ExamSummary[]; selection: 
       <SelectCheckbox
         checked={ids.every((id) => selection.has(id))}
         indeterminate={selection.count > 0}
-        label="Chọn tất cả đề có thể xóa trong trang"
+        label={t('Chọn tất cả đề có thể xóa trong trang')}
         onChange={(checked) => selection.setMany(ids, checked)}
       />
-      Chọn tất cả đề chưa xuất bản ({ids.length})
+      {t('Chọn tất cả đề chưa xuất bản ({{idsCount}})', { idsCount: ids.length })}
     </div>
   );
 }
@@ -412,6 +428,7 @@ function ExamTable({
   onDelete?: (exam: ExamSummary) => void;
   selection?: Selection;
 }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const ids = deletableIds(exams);
   return (
@@ -425,32 +442,32 @@ function ExamTable({
                   checked={ids.length > 0 && ids.every((id) => selection.has(id))}
                   indeterminate={selection.count > 0}
                   disabled={ids.length === 0}
-                  disabledReason="Mọi đề trong trang đang xuất bản"
-                  label="Chọn tất cả đề có thể xóa trong trang"
+                  disabledReason={t('Mọi đề trong trang đang xuất bản')}
+                  label={t('Chọn tất cả đề có thể xóa trong trang')}
                   onChange={(checked) => selection.setMany(ids, checked)}
                 />
               </th>
             )}
             <th scope="col" className={cn('py-3 pr-4', selection ? 'pl-2' : 'pl-5')}>
-              Tên đề
+              {t('Tên đề')}
             </th>
             <th scope="col" className="px-4 py-3">
-              Loại đề
+              {t('Loại đề')}
             </th>
             <th scope="col" className="px-4 py-3">
-              Cấu trúc
+              {t('Cấu trúc')}
             </th>
             <th scope="col" className="px-4 py-3">
-              Thời gian
+              {t('Thời gian')}
             </th>
             <th scope="col" className="px-4 py-3">
-              Trạng thái
+              {t('Trạng thái')}
             </th>
             <th scope="col" className="px-4 py-3">
-              Cập nhật
+              {t('Cập nhật')}
             </th>
             <th scope="col" className="w-14 py-3 pr-5 pl-2">
-              <span className="sr-only">Thao tác</span>
+              <span className="sr-only">{t('Thao tác')}</span>
             </th>
           </tr>
         </thead>
@@ -469,8 +486,8 @@ function ExamTable({
                   <SelectCheckbox
                     checked={selection.has(exam.id)}
                     disabled={exam.status === 'PUBLISHED'}
-                    disabledReason={PUBLISHED_REASON}
-                    label={`Chọn đề ${exam.title}`}
+                    disabledReason={t(PUBLISHED_REASON)}
+                    label={t('Chọn đề {{title}}', { title: exam.title })}
                     onChange={() => selection.toggle(exam.id)}
                   />
                 </td>
@@ -494,7 +511,7 @@ function ExamTable({
                 <Structure exam={exam} />
               </td>
               <td className="px-4 py-4 whitespace-nowrap text-muted-foreground">
-                {exam.durationMinutes} phút
+                {t('{{durationMinutes}} phút', { durationMinutes: exam.durationMinutes })}
               </td>
               <td className="px-4 py-4">
                 <ExamStatusPill status={exam.status} />
@@ -525,6 +542,7 @@ function ExamCard({
   onDelete?: () => void;
   selection?: Selection;
 }) {
+  const { t } = useTranslation();
   return (
     <li
       className={cn(
@@ -537,8 +555,8 @@ function ExamCard({
         <SelectCheckbox
           checked={selection.has(exam.id)}
           disabled={exam.status === 'PUBLISHED'}
-          disabledReason={PUBLISHED_REASON}
-          label={`Chọn đề ${exam.title}`}
+          disabledReason={t(PUBLISHED_REASON)}
+          label={t('Chọn đề {{title}}', { title: exam.title })}
           onChange={() => selection.toggle(exam.id)}
         />
       )}
@@ -553,7 +571,10 @@ function ExamCard({
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3 text-xs text-subtle">
           <Structure exam={exam} />
           <span>
-            {exam.durationMinutes} phút · {formatDate(exam.updatedAt)}
+            {t('{{durationMinutes}} phút · {{updatedAt}}', {
+              durationMinutes: exam.durationMinutes,
+              updatedAt: formatDate(exam.updatedAt),
+            })}
           </span>
         </div>
       </div>
@@ -566,12 +587,13 @@ const menuItem =
   'flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm outline-none select-none data-highlighted:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-50';
 
 function RowMenu({ exam, onDelete }: { exam: ExamSummary; onDelete?: () => void }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const published = exam.status === 'PUBLISHED';
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        aria-label={`Thao tác với ${exam.title}`}
+        aria-label={t('Thao tác với {{title}}', { title: exam.title })}
         className="h-fit rounded-lg p-2 text-subtle transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent"
       >
         <MoreVertical className="size-4" />
@@ -581,18 +603,18 @@ function RowMenu({ exam, onDelete }: { exam: ExamSummary; onDelete?: () => void 
           align="end"
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 w-52 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-52 rounded-xl border border-border bg-card p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           <DropdownMenu.Item onSelect={() => void navigate(examPath(exam.id))} className={menuItem}>
             <PencilRuler className="size-4 text-subtle" />
-            {published ? 'Mở đề' : 'Soạn đề'}
+            {published ? t('Mở đề') : t('Soạn đề')}
           </DropdownMenu.Item>
           <DropdownMenu.Item
             onSelect={() => void navigate(examPreviewPath(exam.id))}
             className={menuItem}
           >
             <Eye className="size-4 text-subtle" />
-            Xem trước
+            {t('Xem trước')}
           </DropdownMenu.Item>
           {onDelete && (
             <>
@@ -604,10 +626,10 @@ function RowMenu({ exam, onDelete }: { exam: ExamSummary; onDelete?: () => void 
               >
                 <Trash2 className="size-4" />
                 <span className="min-w-0">
-                  Xóa đề
+                  {t('Xóa đề')}
                   {published && (
                     <span className="block text-[11px] font-normal text-subtle">
-                      Gỡ xuất bản trước khi xóa
+                      {t('Gỡ xuất bản trước khi xóa')}
                     </span>
                   )}
                 </span>

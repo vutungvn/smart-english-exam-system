@@ -8,7 +8,7 @@ import type {
   SettingConversionRule,
   SettingRange,
 } from '@/api/generated';
-import { rangeHint, SCORING_SKILLS } from './labels';
+import { rangeMessage, SCORING_SKILLS } from './labels';
 
 // Luật khớp settings.schema.ts ở backend; khoảng hợp lệ lấy từ API nên không viết cứng ở đây.
 // Ô số giữ dạng chuỗi để ô trống không thành NaN
@@ -23,7 +23,7 @@ function integerInRange(range: SettingRange) {
     .refine(isInteger, 'Nhập một số nguyên')
     .refine(
       (value) => !isInteger(value) || (Number(value) >= range.min && Number(value) <= range.max),
-      rangeHint(range),
+      rangeMessage(range),
     );
 }
 

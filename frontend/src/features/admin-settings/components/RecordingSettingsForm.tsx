@@ -10,6 +10,7 @@ import { rangeHint } from '../labels';
 import { recordingSchema, toRecordingForm, type RecordingForm } from '../schemas';
 import { RecordingImpactDialog, type RecordingImpactState } from './RecordingImpactDialog';
 import { SettingsCard } from './SettingsCard';
+import { useTranslation } from '@/i18n';
 
 interface SettingsFormProps {
   settings: AdminSettings;
@@ -20,6 +21,7 @@ const toForm = (settings: AdminSettings) => toRecordingForm(settings.recording.v
 
 /** Số ngày giữ bản ghi âm Speaking; giảm số ngày thì hỏi lại vì bản ghi quá hạn bị xóa vĩnh viễn */
 export function RecordingSettingsForm({ settings, onDirtyChange }: SettingsFormProps) {
+  const { t } = useTranslation();
   const { ranges, values: saved } = settings.recording;
   const dispatch = useAppDispatch();
   const [updateRecording] = useUpdateRecordingSettingsMutation();
@@ -70,8 +72,10 @@ export function RecordingSettingsForm({ settings, onDirtyChange }: SettingsFormP
   return (
     <>
       <SettingsCard
-        title="Ghi âm Speaking"
-        description="Bài nói là dữ liệu cá nhân nên chỉ giữ trong thời gian có hạn, quá hạn hệ thống tự xóa lúc 3 giờ sáng mỗi ngày."
+        title={t('Ghi âm Speaking')}
+        description={t(
+          'Bài nói là dữ liệu cá nhân nên chỉ giữ trong thời gian có hạn, quá hạn hệ thống tự xóa lúc 3 giờ sáng mỗi ngày.',
+        )}
         info={settings.recording}
         state={{ ...state, busy: state.busy || counting }}
         onSubmit={form.handleSubmit(submit)}
@@ -79,7 +83,7 @@ export function RecordingSettingsForm({ settings, onDirtyChange }: SettingsFormP
         <div className="max-w-md">
           <FormField
             id="recording-retention-days"
-            label="Số ngày giữ bản ghi âm sau khi nộp bài"
+            label={t('Số ngày giữ bản ghi âm sau khi nộp bài')}
             required
             hint={<span className="text-xs text-subtle">{rangeHint(ranges.retentionDays)}</span>}
             error={error}
@@ -94,8 +98,10 @@ export function RecordingSettingsForm({ settings, onDirtyChange }: SettingsFormP
             />
           </FormField>
           <p className="mt-1.5 px-1 text-xs text-subtle">
-            Áp dụng cả cho bản ghi cũ. Học viên đã đồng ý lưu tối đa {ranges.retentionDays.max} ngày
-            nên không đặt dài hơn được.
+            {t(
+              'Áp dụng cả cho bản ghi cũ. Học viên đã đồng ý lưu tối đa {{max}} ngày nên không đặt dài hơn được.',
+              { max: ranges.retentionDays.max },
+            )}
           </p>
         </div>
       </SettingsCard>

@@ -31,6 +31,7 @@ import {
   type OpenSkill,
 } from '../grading-meta';
 import { useNextCalibration } from '../use-next-calibration';
+import { useTranslation } from '@/i18n';
 
 /** Bộ lọc nằm trên URL: tải lại trang, quay lại từ màn chấm vẫn giữ nguyên */
 function useGradingFilters() {
@@ -64,6 +65,7 @@ function useGradingFilters() {
  * yêu cầu chấm lại; mọi giáo viên chấm được mọi đề, lọc "Đề của tôi" khi cần
  */
 export function GradingQueuePage() {
+  const { t } = useTranslation();
   const { filters, update } = useGradingFilters();
   const { data, error, isLoading, isFetching, refetch } = useListTeacherAssessmentsQuery(filters, {
     refetchOnMountOrArgChange: true,
@@ -75,10 +77,12 @@ export function GradingQueuePage() {
 
   return (
     <div className="space-y-6">
-      <title>Chấm lại bài – Smart English Exam</title>
+      <title>{t('Chấm lại bài – Smart English Exam')}</title>
       <PageHeader
-        title="Chấm lại bài"
-        description="Câu Speaking/Writing AI chấm lỗi hoặc học viên yêu cầu giáo viên chấm lại. Điểm giáo viên là điểm chính thức, thay cho điểm AI."
+        title={t('Chấm lại bài')}
+        description={t(
+          'Câu Speaking/Writing AI chấm lỗi hoặc học viên yêu cầu giáo viên chấm lại. Điểm giáo viên là điểm chính thức, thay cho điểm AI.',
+        )}
         actions={
           <div className="flex flex-wrap gap-2">
             <ButtonLink
@@ -87,17 +91,17 @@ export function GradingQueuePage() {
               className="h-11 w-auto rounded-xl px-4"
             >
               <ChartColumn className="size-4" />
-              Độ lệch AI chấm
+              {t('Độ lệch AI chấm')}
             </ButtonLink>
             <Button
               type="button"
               onClick={() => void next.start({ scope: filters.scope, skill: filters.skill })}
               disabled={next.loading}
-              title="Chấm ngẫu nhiên một câu AI đã chấm mà chưa thấy điểm AI, để đo độ lệch"
+              title={t('Chấm ngẫu nhiên một câu AI đã chấm mà chưa thấy điểm AI, để đo độ lệch')}
               className="h-11 rounded-xl px-4"
             >
               {next.loading ? <Loader2 className="animate-spin" /> : <EyeOff />}
-              Chấm đối chiếu
+              {t('Chấm đối chiếu')}
             </Button>
           </div>
         }
@@ -106,34 +110,34 @@ export function GradingQueuePage() {
       {next.message && <FormAlert message={next.message} onClose={next.clearMessage} />}
 
       <section
-        aria-label="Bộ lọc"
+        aria-label={t('Bộ lọc')}
         className="flex flex-col gap-3 surface-card p-4 sm:p-5 lg:flex-row lg:items-end"
       >
         <SegmentedControl<GradingTab>
-          label="Trạng thái"
+          label={t('Trạng thái')}
           value={filters.tab}
           onChange={(tab) => update({ tab: tab ?? 'WAITING' })}
           options={[
-            { value: 'WAITING', label: 'Chờ chấm' },
-            { value: 'REVIEWED', label: 'Đã chấm' },
+            { value: 'WAITING', label: t('Chờ chấm') },
+            { value: 'REVIEWED', label: t('Đã chấm') },
           ]}
           className="grid grid-cols-2 sm:flex lg:shrink-0"
         />
         <SegmentedControl<GradingScope>
-          label="Phạm vi đề"
+          label={t('Phạm vi đề')}
           value={filters.scope}
           onChange={(scope) => update({ scope: scope ?? 'ALL' })}
           options={[
-            { value: 'ALL', label: 'Mọi đề' },
-            { value: 'MINE', label: 'Đề của tôi' },
+            { value: 'ALL', label: t('Mọi đề') },
+            { value: 'MINE', label: t('Đề của tôi') },
           ]}
           className="grid grid-cols-2 sm:flex lg:shrink-0"
         />
         <div className="sm:w-56 [&>div>label]:sr-only">
           <FilterSelect
-            label="Kỹ năng"
+            label={t('Kỹ năng')}
             value={filters.skill ?? ''}
-            placeholder="Speaking và Writing"
+            placeholder={t('Speaking và Writing')}
             onChange={(value) => update({ skill: (value || undefined) as OpenSkill | undefined })}
           >
             {(['SPEAKING', 'WRITING'] as const).map((skill) => (
@@ -146,18 +150,18 @@ export function GradingQueuePage() {
       </section>
 
       <section
-        aria-label="Danh sách câu"
+        aria-label={t('Danh sách câu')}
         aria-busy={isFetching}
         className="overflow-hidden surface-card"
       >
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-foreground">
             <ClipboardCheck className="size-5 text-primary" />
-            {waiting ? 'Câu chờ giáo viên chấm' : 'Câu đã chấm'}
+            {waiting ? t('Câu chờ giáo viên chấm') : t('Câu đã chấm')}
           </h2>
           {meta && (
             <span className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">{meta.total}</span> câu
+              <span className="font-semibold text-foreground">{meta.total}</span> {t('câu')}
             </span>
           )}
         </div>
@@ -175,11 +179,11 @@ export function GradingQueuePage() {
         ) : items.length === 0 ? (
           <EmptyState
             icon={Inbox}
-            title={waiting ? 'Không có câu nào chờ chấm' : 'Chưa chấm câu nào'}
+            title={waiting ? t('Không có câu nào chờ chấm') : t('Chưa chấm câu nào')}
             description={
               waiting
-                ? 'Câu AI chấm lỗi hoặc học viên yêu cầu chấm lại sẽ hiện ở đây.'
-                : 'Các câu giáo viên đã chấm lại sẽ hiện ở đây.'
+                ? t('Câu AI chấm lỗi hoặc học viên yêu cầu chấm lại sẽ hiện ở đây.')
+                : t('Các câu giáo viên đã chấm lại sẽ hiện ở đây.')
             }
           />
         ) : (
@@ -208,6 +212,7 @@ export function GradingQueuePage() {
 }
 
 function QueueRow({ item }: { item: TeacherReviewItem }) {
+  const { t } = useTranslation();
   const reviewed = item.teacherScore !== null;
   return (
     <li>
@@ -225,19 +230,22 @@ function QueueRow({ item }: { item: TeacherReviewItem }) {
                   REASON_META[reason].className,
                 )}
               >
-                {REASON_META[reason].label}
+                {t(REASON_META[reason].label)}
               </span>
             ))}
             {item.isMyExam && (
               <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-primary">
-                Đề của tôi
+                {t('Đề của tôi')}
               </span>
             )}
           </div>
           <p className="mt-1 truncate font-semibold text-foreground">{item.examTitle}</p>
           <p className="text-sm text-muted-foreground">
-            {questionLabel(item.skill, item.part, item.questionNumber)} · {item.studentCode} · nộp{' '}
-            {formatDateTime(item.submittedAt)}
+            {t('{{skill}} · {{studentCode}} · nộp {{submittedAt}}', {
+              skill: questionLabel(item.skill, item.part, item.questionNumber),
+              studentCode: item.studentCode,
+              submittedAt: formatDateTime(item.submittedAt),
+            })}
           </p>
           {item.requestNote && (
             <p className="mt-1 line-clamp-2 text-sm text-skill-speaking-ink italic">
@@ -264,7 +272,7 @@ function QueueRow({ item }: { item: TeacherReviewItem }) {
             )}
           </div>
           <span className="ml-auto flex items-center gap-1 rounded-xl bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary sm:ml-0">
-            {reviewed ? 'Xem' : 'Chấm'}
+            {reviewed ? 'Xem' : t('Chấm')}
             <ChevronRight className="size-4" />
           </span>
         </div>

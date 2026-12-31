@@ -3,6 +3,7 @@ import { LoaderCircle } from 'lucide-react';
 import { GoogleIcon } from '@/components/icons/GoogleIcon';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { t, useTranslation } from '@/i18n';
 
 // Chuyển cả trang sang backend (không gọi fetch): backend chuyển tiếp sang Google,
 // xong thì đặt refresh cookie và đưa về /app, restoreSession() tự lấy lại phiên
@@ -14,7 +15,8 @@ interface GoogleButtonProps {
 }
 
 // Đăng nhập Google chỉ dành cho học viên; email mới sẽ được tạo tài khoản học viên ngay
-export function GoogleButton({ label = 'Tiếp tục với Google', className }: GoogleButtonProps) {
+export function GoogleButton({ label = t('Tiếp tục với Google'), className }: GoogleButtonProps) {
+  const { t } = useTranslation();
   const [redirecting, setRedirecting] = useState(false);
 
   // Bấm Back từ trang Google: trình duyệt khôi phục trang từ bộ nhớ đệm (bfcache) với
@@ -33,7 +35,7 @@ export function GoogleButton({ label = 'Tiếp tục với Google', className }:
         asChild
         variant="outline"
         className={cn(
-          'h-11 w-full gap-3 rounded-xl border-border bg-white text-sm font-semibold text-foreground hover:bg-surface-low hover:shadow-xs',
+          'h-11 w-full gap-3 rounded-xl border-border bg-card text-sm font-semibold text-foreground hover:bg-surface-low hover:shadow-xs',
           redirecting && 'pointer-events-none opacity-70',
         )}
       >
@@ -55,10 +57,11 @@ export function GoogleButton({ label = 'Tiếp tục với Google', className }:
         </a>
       </Button>
       <p className="text-center text-[11px] leading-relaxed text-subtle">
-        Khi tiếp tục bằng Google, bạn đồng ý với{' '}
-        <span className="font-semibold text-muted-foreground">Điều khoản sử dụng</span> và{' '}
+        {t('Khi tiếp tục bằng Google, bạn đồng ý với')}{' '}
+        <span className="font-semibold text-muted-foreground">{t('Điều khoản sử dụng')}</span>{' '}
+        {t('và')}{' '}
         <span className="font-semibold text-muted-foreground">
-          Chính sách xử lý dữ liệu cá nhân
+          {t('Chính sách xử lý dữ liệu cá nhân')}
         </span>
         .
       </p>

@@ -1,0 +1,107 @@
+export const adminUsers: Record<string, string> = {
+  'Thông tin tài khoản': 'Account information',
+  'Ngày tạo': 'Created on',
+  'Đã xác minh · {{emailVerifiedAt}}': 'Verified · {{emailVerifiedAt}}',
+  'Đồng ý điều khoản': 'Accepted terms',
+  'Chưa ghi nhận': 'Not recorded',
+  'Phương thức đăng nhập': 'Sign-in methods',
+  'Mật khẩu': 'Password',
+  'Đăng nhập gần nhất': 'Last sign-in',
+  'Chưa đăng nhập': 'Never signed in',
+  'Phải đổi khi đăng nhập': 'Must change on sign-in',
+  'Chưa duyệt': 'Not approved',
+  'Hồ sơ học viên': 'Student profile',
+  'Điểm hiện tại': 'Current score',
+  'Mục tiêu': 'Goal',
+  'Trình độ': 'Level',
+  'Chưa làm bài đánh giá': 'No assessment taken yet',
+  'Đồng ý ghi âm (Speaking)': 'Recording consent (Speaking)',
+  'Đã đồng ý · {{voiceConsentAt}}': 'Agreed · {{voiceConsentAt}}',
+  'Chưa đồng ý': 'Not agreed',
+  'Lịch sử đăng nhập': 'Sign-in history',
+  'Mỗi lần đăng nhập thành công hoặc thất bại, mới nhất trước':
+    'Every successful or failed sign-in, newest first',
+  '{{total}} lần': '{{total}} sign-in{{total, s}}',
+  'Người dùng này chưa đăng nhập lần nào.': 'This user has never signed in.',
+  'Thành công': 'Success',
+  'Thất bại': 'Failed',
+  'Không rõ IP': 'Unknown IP',
+  'Họ tên dài từ 2 đến 100 ký tự': 'Name must be 2 to 100 characters',
+  'Điểm mục tiêu từ 10 đến 990, bước 5 điểm': 'Target score must be 10 to 990, in steps of 5',
+  'Đơn vị công tác dài từ 2 đến 255 ký tự': 'Organization must be 2 to 255 characters',
+  'Chuyên môn dài từ 2 đến 255 ký tự': 'Specialization must be 2 to 255 characters',
+  'Sửa thông tin người dùng': 'Edit user information',
+  'Thay đổi được lưu ngay và ghi vào nhật ký kiểm toán.':
+    'Changes are saved right away and recorded in the audit log.',
+  'Đã lưu thông tin của {{fullName}}': "Saved {{fullName}}'s information",
+  'Thông tin đã được thay đổi ở nơi khác. Tải bản mới nhất rồi sửa lại; thay đổi chưa lưu ở đây sẽ mất.':
+    'This information was changed elsewhere. Load the latest version and edit again; unsaved changes here will be lost.',
+  'Email và vai trò không đổi được · {{value}}': "Email and role can't be changed · {{value}}",
+  'Họ và tên': 'Full name',
+  'Điểm mục tiêu TOEIC': 'TOEIC target score',
+  'Từ 10 đến 990, bước 5': '10 to 990, in steps of 5',
+  'Ví dụ: 750': 'Example: 750',
+  'Đã khóa tài khoản {{fullName}}': "Locked {{fullName}}'s account",
+  'Tài khoản {{fullName}} đã bị khóa': "{{fullName}}'s account has been locked",
+  'Khóa tài khoản?': 'Lock this account?',
+  'Người dùng bị đăng xuất khỏi mọi thiết bị ngay lập tức và không đăng nhập được cho tới khi được mở khóa.':
+    "The user is signed out of all devices immediately and can't sign in until the account is unlocked.",
+  'Đang khóa…': 'Locking…',
+  'Khóa tài khoản': 'Lock account',
+  'Lý do (không bắt buộc)': 'Reason (optional)',
+  'Ví dụ: chia sẻ tài khoản cho người khác, đăng nhập bất thường…':
+    'Example: sharing the account with others, unusual sign-ins…',
+  'Lý do chỉ lưu trong nhật ký kiểm toán, người dùng không nhìn thấy.':
+    "The reason is only stored in the audit log; the user can't see it.",
+  'Đã mở khóa tài khoản {{fullName}}': "Unlocked {{fullName}}'s account",
+  'Tài khoản {{fullName}} đã được mở khóa': "{{fullName}}'s account has been unlocked",
+  'Mở khóa tài khoản?': 'Unlock this account?',
+  'Người dùng đăng nhập lại được ngay sau khi mở khóa.':
+    'The user can sign in again right after unlocking.',
+  'Mở khóa': 'Unlock',
+  'Sau khi mở khóa, tài khoản trở về trạng thái':
+    'After unlocking, the account goes back to the status',
+  'vì chưa xác minh email. Người dùng cần xác minh email trước khi đăng nhập.':
+    "because the email isn't verified. The user must verify their email before signing in.",
+  'vì hồ sơ giáo viên chưa được duyệt. Duyệt hồ sơ ở mục Duyệt giáo viên.':
+    "because the teacher application isn't approved. Approve it under Teacher approval.",
+  'Bộ lọc người dùng': 'User filters',
+  'Tất cả trạng thái': 'All statuses',
+  'Đăng nhập:': 'Signed in:',
+  'Thao tác với {{fullName}}': 'Actions for {{fullName}}',
+  'Chỉnh sửa': 'Edit',
+  'Mới tạo nhất': 'Newest',
+  'Cũ nhất': 'Oldest',
+  'Đăng nhập gần đây': 'Recently signed in',
+  'Tên A → Z': 'Name A → Z',
+  'Người dùng – Smart English Exam': 'Users – Smart English Exam',
+  'Chi tiết người dùng': 'User details',
+  'Thông tin tài khoản và lịch sử đăng nhập': 'Account information and sign-in history',
+  'Không xem được tài khoản quản trị': "Admin accounts can't be viewed",
+  'Không tìm thấy người dùng': 'User not found',
+  'Trang này chỉ quản lý tài khoản học viên và giáo viên.':
+    'This page only manages student and teacher accounts.',
+  'Tài khoản không tồn tại hoặc đường dẫn không đúng.':
+    "The account doesn't exist or the link is incorrect.",
+  'Về danh sách người dùng': 'Back to users',
+  '{{fullName}} – Người dùng – Smart English Exam': '{{fullName}} – Users – Smart English Exam',
+  'Danh sách người dùng': 'User list',
+  'Thông tin tài khoản, hồ sơ và lịch sử đăng nhập':
+    'Account information, profile and sign-in history',
+  'Sửa thông tin': 'Edit information',
+  'Tài khoản đang bị khóa.': 'This account is locked.',
+  'Người dùng không đăng nhập được cho tới khi được mở khóa. Lý do khóa được ghi trong nhật ký kiểm toán.':
+    "The user can't sign in until the account is unlocked. The reason is recorded in the audit log.",
+  'Đã tải xuống danh sách người dùng dạng {{fileType}}.':
+    'Downloaded the user list as {{fileType}}.',
+  'Quản lý tài khoản học viên và giáo viên: tìm kiếm, chỉnh sửa, khóa hoặc mở khóa.':
+    'Manage student and teacher accounts: search, edit, lock or unlock.',
+  'Xuất danh sách': 'Export list',
+  '{{total}} người dùng': '{{total}} user{{total, s}}',
+  'Không có người dùng phù hợp': 'No matching users',
+  'Thử bỏ bớt điều kiện lọc hoặc đổi từ khóa tìm kiếm.':
+    'Try removing some filters or using another keyword.',
+  'Chưa có người dùng nào': 'No users yet',
+  'Học viên và giáo viên tự đăng ký tài khoản sẽ hiện ở đây.':
+    'Students and teachers who register will appear here.',
+};

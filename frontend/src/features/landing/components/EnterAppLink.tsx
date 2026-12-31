@@ -22,7 +22,7 @@ export function EnterAppLink({ to, label, tone = 'primary', className }: EnterAp
         'group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl font-semibold whitespace-nowrap transition duration-300 motion-safe:hover:-translate-y-0.5 active:translate-y-0',
         tone === 'primary'
           ? 'bg-primary text-white shadow-md shadow-primary/30 hover:shadow-lg hover:shadow-primary/40'
-          : 'bg-white text-brand shadow-lg shadow-black/10 hover:bg-accent',
+          : 'bg-white text-(color:--brand) shadow-lg shadow-black/10 hover:bg-accent dark:hover:bg-white/90',
         className,
       )}
     >

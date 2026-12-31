@@ -17,6 +17,7 @@ import type {
 } from '../src/modules/notifications/notifications.types.js';
 import {
   api,
+  createAdmin,
   createExam,
   createSpeakingSwExam,
   createTestApp,
@@ -285,4 +286,22 @@ describe('Thông báo: REST /me/notifications và Socket.IO /notifications (e2e)
   async function loginOther(): Promise<string> {
     return login(app, (await createUser(prisma, RoleCode.STUDENT)).email);
   }
+
+  it('admin khóa tài khoản: ngắt ngay mọi kết nối của người đó, không nối lại được; người khác vẫn nối', async () => {
+    const user = await createUser(prisma, RoleCode.STUDENT);
+    const lockedToken = await login(app, user.email);
+    const tabs = [await connect({ token: lockedToken }), await connect({ token: lockedToken })];
+    const bystander = await connect({ token });
+    const closed = Promise.all(
+      tabs.map((tab) => new Promise((resolve) => tab.once('disconnect', resolve))),
+    );
+
+    const admin = api(app, await login(app, (await createAdmin(prisma)).email));
+    expect((await admin.post(`/admin/users/${user.id}/lock`, {})).status).toBe(200);
+
+    await closed;
+    expect(tabs.every((tab) => !tab.connected)).toBe(true);
+    expect(bystander.connected).toBe(true);
+    await expect(connect({ token: lockedToken })).rejects.toThrow('UNAUTHORIZED');
+  });
 });

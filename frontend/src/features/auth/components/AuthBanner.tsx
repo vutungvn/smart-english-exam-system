@@ -3,6 +3,7 @@ import heroImage from '@/assets/auth/banner-hero.jpg';
 import speakingImage from '@/assets/auth/banner-speaking.jpg';
 import logo from '@/assets/logo.svg';
 import { cn } from '@/lib/utils';
+import { msg, useTranslation } from '@/i18n';
 
 // Báo cáo mẫu minh họa, không phải dữ liệu thật. Dùng đúng thang điểm TOEIC (D13):
 // Listening/Reading 5–495 (cộng lại thành tổng 990), Speaking/Writing 0–200
@@ -19,18 +20,18 @@ const LR_TOTAL = SKILLS.slice(0, 2).reduce((sum, s) => sum + s.score, 0);
 const FEATURES = [
   {
     icon: Mic,
-    title: 'AI chấm Speaking & Writing',
-    description: 'Nhận xét, sửa lỗi theo từng tiêu chí chấm',
+    title: msg('AI chấm Speaking & Writing'),
+    description: msg('Nhận xét, sửa lỗi theo từng tiêu chí chấm'),
   },
   {
     icon: MapIcon,
-    title: 'Lộ trình học cá nhân hóa',
-    description: 'Tối ưu hóa theo mục tiêu điểm và thời gian',
+    title: msg('Lộ trình học cá nhân hóa'),
+    description: msg('Tối ưu hóa theo mục tiêu điểm và thời gian'),
   },
   {
     icon: Monitor,
-    title: 'Trợ giảng AI 24/7',
-    description: 'Giải đề chi tiết mọi lúc, phân tích bẫy đề thi',
+    title: msg('Trợ giảng AI 24/7'),
+    description: msg('Giải đề chi tiết mọi lúc, phân tích bẫy đề thi'),
   },
 ];
 
@@ -40,6 +41,7 @@ const FEATURES = [
  * `tall:` (cao ≥ 821px) nới rộng, `tiny:` (cao ≤ 700px) ẩn khối giữa.
  */
 export function AuthBanner() {
+  const { t } = useTranslation();
   return (
     <aside className="relative z-10 hidden overflow-hidden bg-linear-to-br from-brand to-brand-deep px-10 py-8 text-white shadow-2xl gap-5 lg:flex lg:h-dvh lg:flex-col lg:justify-between xl:px-12 tall:gap-6 tall:py-10">
       {/* Họa tiết nền: lưới chấm và quầng sáng */}
@@ -65,25 +67,28 @@ export function AuthBanner() {
           <div>
             <p className="text-xl font-bold tracking-tight">Smart English Exam</p>
             <p className="text-xs font-medium tracking-wide text-white/85">
-              Luyện thi TOEIC thông minh cùng AI
+              {t('Luyện thi TOEIC thông minh cùng AI')}
             </p>
           </div>
         </div>
 
         <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-sm">
-          <span className="size-2 shrink-0 animate-pulse rounded-full bg-highlight" />✨ Nền tảng
-          luyện thi TOEIC ứng dụng AI • Theo cấu trúc đề hiện hành
+          <span className="size-2 shrink-0 animate-pulse rounded-full bg-highlight" />
+          {t('✨ Nền tảng luyện thi TOEIC ứng dụng AI • Theo cấu trúc đề hiện hành')}
         </span>
 
         <div className="max-w-2xl space-y-3">
           <h2 className="text-4xl leading-tight font-extrabold tracking-tight tall:xl:text-5xl">
-            Chinh phục TOEIC <br />
-            <span className="font-black text-highlight drop-shadow-sm">đủ 4 kỹ năng</span> cùng trợ
-            lý AI
+            {t('Chinh phục TOEIC')} <br />
+            <span className="font-black text-highlight drop-shadow-sm">
+              {t('đủ 4 kỹ năng')}
+            </span>{' '}
+            {t('cùng trợ lý AI')}
           </h2>
           <p className="max-w-xl text-sm leading-relaxed text-white/85 tall:text-base">
-            Luyện Listening, Reading, Speaking, Writing theo cấu trúc đề TOEIC. AI chấm bài, nhận
-            xét chi tiết, phân tích năng lực và gợi ý lộ trình riêng cho bạn.
+            {t(
+              'Luyện Listening, Reading, Speaking, Writing theo cấu trúc đề TOEIC. AI chấm bài, nhận xét chi tiết, phân tích năng lực và gợi ý lộ trình riêng cho bạn.',
+            )}
           </p>
         </div>
       </div>
@@ -94,7 +99,7 @@ export function AuthBanner() {
           <div className="group relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-white/25 bg-navy/30 shadow-2xl">
             <img
               src={heroImage}
-              alt="Học viên luyện thi TOEIC cùng giao diện AI"
+              alt={t('Học viên luyện thi TOEIC cùng giao diện AI')}
               className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105"
             />
             <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-navy/70 via-transparent to-transparent" />
@@ -105,9 +110,9 @@ export function AuthBanner() {
             <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between gap-2 rounded-xl border border-white/20 bg-navy/60 px-3 py-2 text-xs backdrop-blur-md">
               <span className="flex items-center gap-1.5 font-semibold text-highlight">
                 <span className="size-2 animate-ping rounded-full bg-highlight" />
-                Mô phỏng phòng thi 4 kỹ năng
+                {t('Mô phỏng phòng thi 4 kỹ năng')}
               </span>
-              <span className="font-medium text-white/75">Giáo viên có thể chấm lại</span>
+              <span className="font-medium text-white/75">{t('Giáo viên có thể chấm lại')}</span>
             </div>
           </div>
 
@@ -121,18 +126,18 @@ export function AuthBanner() {
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-bold">Hệ thống luyện 4 kỹ năng AI</span>
+                <span className="text-xs font-bold">{t('Hệ thống luyện 4 kỹ năng AI')}</span>
                 <span className="rounded border border-highlight/30 bg-highlight/20 px-1.5 py-0.5 text-[10px] font-semibold text-highlight">
                   Speaking &amp; Writing
                 </span>
               </div>
               <p className="mt-0.5 truncate text-[11px] text-white/85">
-                Nhận xét phát âm, ngữ điệu, từ vựng theo từng tiêu chí
+                {t('Nhận xét phát âm, ngữ điệu, từ vựng theo từng tiêu chí')}
               </p>
             </div>
             <div className="shrink-0 pr-1 text-right">
               <span className="block text-xs font-extrabold text-highlight">6</span>
-              <span className="text-[10px] text-white/75">tiêu chí</span>
+              <span className="text-[10px] text-white/75">{t('tiêu chí')}</span>
             </div>
           </div>
         </div>
@@ -141,11 +146,11 @@ export function AuthBanner() {
         <div className="hidden min-h-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/25 bg-white/12 p-4 shadow-xl backdrop-blur-lg xl:col-span-5 xl:flex tall:p-5">
           <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-2.5">
             <span className="text-[11px] font-bold tracking-wider text-white/75 uppercase">
-              Báo cáo mẫu
+              {t('Báo cáo mẫu')}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-highlight/30 bg-highlight/20 px-2 py-0.5 text-[11px] font-semibold text-highlight">
               <Check className="size-3" strokeWidth={2.5} />
-              AI vừa chấm Speaking
+              {t('AI vừa chấm Speaking')}
             </span>
           </div>
 
@@ -187,7 +192,7 @@ export function AuthBanner() {
           </div>
 
           <p className="mt-2 text-[10px] text-white/75">
-            Số liệu minh họa · Điểm Speaking/Writing là điểm ước lượng do AI chấm
+            {t('Số liệu minh họa · Điểm Speaking/Writing là điểm ước lượng do AI chấm')}
           </p>
         </div>
       </div>
@@ -196,15 +201,15 @@ export function AuthBanner() {
       <ul className="relative grid shrink-0 grid-cols-3 gap-3.5">
         {FEATURES.map(({ icon: Icon, title, description }) => (
           <li
-            key={title}
+            key={String(title)}
             className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/8 p-3 backdrop-blur-md transition-all duration-200 hover:border-white/30 hover:bg-white/15 tall:block tall:p-3.5"
           >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/20 tall:mb-2">
               <Icon className="size-4" />
             </span>
             <div>
-              <h3 className="text-xs font-bold">{title}</h3>
-              <p className="mt-0.5 hidden text-[11px] text-white/80 tall:block">{description}</p>
+              <h3 className="text-xs font-bold">{t(title)}</h3>
+              <p className="mt-0.5 hidden text-[11px] text-white/80 tall:block">{t(description)}</p>
             </div>
           </li>
         ))}

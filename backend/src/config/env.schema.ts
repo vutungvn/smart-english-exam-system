@@ -54,6 +54,8 @@ export const envSchema = z
     GEMINI_MODEL: z.string().min(1).default('gemini-3.5-flash-lite'),
     // Model chính báo hết lượt (429) thì chuyển sang model này; để trống thì không dùng model dự phòng
     GEMINI_FALLBACK_MODEL: z.string().default('gemini-3.1-flash-lite'),
+    // Tạo vector cho kho kiến thức của chatbot (RAG). Đổi model thì cả kho được tạo lại
+    GEMINI_EMBEDDING_MODEL: z.string().min(1).default('gemini-embedding-2'),
   })
   .refine((env) => env.JWT_ACCESS_SECRET !== env.JWT_REFRESH_SECRET, {
     message: 'JWT_ACCESS_SECRET và JWT_REFRESH_SECRET phải khác nhau',

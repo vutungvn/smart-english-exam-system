@@ -19,11 +19,12 @@ import heroImage from '@/assets/landing/hero-student.jpg';
 import { cn } from '@/lib/utils';
 import { BrandPattern } from '@/components/brand/BrandPattern';
 import { useLandingSession } from '../use-landing-session';
+import { msg, useTranslation } from '@/i18n';
 
 const HIGHLIGHTS = [
-  'Miễn phí cho học viên',
-  'Chấm Speaking & Writing bằng AI',
-  'Lộ trình theo mục tiêu điểm',
+  msg('Miễn phí cho học viên'),
+  msg('Chấm Speaking & Writing bằng AI'),
+  msg('Lộ trình theo mục tiêu điểm'),
 ];
 
 // Báo cáo minh họa (không phải dữ liệu thật); thanh màu nhạt để nổi trên nền gradient
@@ -37,13 +38,26 @@ const REPORT_SKILLS = [
 // Số liệu theo kế hoạch: đề TOEIC LR 7 Part, SW 19 câu (11 Speaking + 8 Writing);
 // ngân hàng 300 câu LR + 76 đề bài SW (Ke_hoach_soan_cau_hoi.md)
 const STATS = [
-  { icon: Layers, value: '4 kỹ năng', label: 'Listening, Reading, Speaking, Writing' },
-  { icon: ListChecks, value: '7 Part + 19 câu', label: 'Đúng cấu trúc đề TOEIC LR và SW' },
-  { icon: Library, value: '376 câu & đề', label: '300 câu LR, 76 đề bài SW có đáp án mẫu' },
-  { icon: Zap, value: 'Chấm tức thì', label: 'Trắc nghiệm có điểm ngay, AI chấm Speaking/Writing' },
+  { icon: Layers, value: msg('4 kỹ năng'), label: 'Listening, Reading, Speaking, Writing' },
+  {
+    icon: ListChecks,
+    value: msg('7 Part + 19 câu'),
+    label: msg('Đúng cấu trúc đề TOEIC LR và SW'),
+  },
+  {
+    icon: Library,
+    value: msg('376 câu & đề'),
+    label: msg('300 câu LR, 76 đề bài SW có đáp án mẫu'),
+  },
+  {
+    icon: Zap,
+    value: msg('Chấm tức thì'),
+    label: msg('Trắc nghiệm có điểm ngay, AI chấm Speaking/Writing'),
+  },
 ];
 
 export function HeroSection() {
+  const { t } = useTranslation();
   const session = useLandingSession();
   const signedIn = session.state === 'signed-in';
 
@@ -68,22 +82,22 @@ export function HeroSection() {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-accent px-3.5 py-1.5 text-xs font-semibold text-brand">
               <span className="size-1.5 rounded-full bg-primary" />
-              Luyện thi TOEIC 4 kỹ năng · Chuẩn cấu trúc đề ETS
+              {t('Luyện thi TOEIC 4 kỹ năng · Chuẩn cấu trúc đề ETS')}
             </span>
 
             <h1 className="mt-6 text-4xl leading-[1.1] font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-[52px]">
-              Chinh phục TOEIC
+              {t('Chinh phục TOEIC')}
               <br />
               <span className="bg-linear-to-r from-skill-listening to-highlight bg-clip-text whitespace-nowrap text-transparent">
-                4 kỹ năng
+                {t('4 kỹ năng')}
               </span>{' '}
-              cùng trợ lý AI
+              {t('cùng trợ lý AI')}
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Làm đề Listening, Reading theo cấu trúc chuẩn với đồng hồ tính giờ như thi thật. AI
-              chấm bài Speaking, Writing theo tiêu chí, phân tích điểm yếu và gợi ý bài luyện riêng
-              cho bạn.
+              {t(
+                'Làm đề Listening, Reading theo cấu trúc chuẩn với đồng hồ tính giờ như thi thật. AI chấm bài Speaking, Writing theo tiêu chí, phân tích điểm yếu và gợi ý bài luyện riêng cho bạn.',
+              )}
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -91,24 +105,27 @@ export function HeroSection() {
                 to={signedIn ? session.homePath : '/register'}
                 className="inline-flex h-13 items-center justify-center gap-2 rounded-xl bg-primary px-7 font-semibold whitespace-nowrap text-white shadow-lg shadow-primary/30 transition hover:bg-brand active:scale-[0.99]"
               >
-                {signedIn ? 'Tiếp tục luyện thi' : 'Bắt đầu luyện thi'}
+                {signedIn ? t('Tiếp tục luyện thi') : t('Bắt đầu luyện thi')}
                 <ArrowRight className="size-4" />
               </Link>
               {/* TẠM: chưa có trang đề thi công khai, dẫn tới phần giới thiệu 4 kỹ năng */}
               <a
                 href="#ky-nang"
-                className="inline-flex h-13 items-center justify-center gap-2 rounded-xl border border-border bg-white px-7 font-semibold whitespace-nowrap text-foreground shadow-2xs transition hover:bg-accent"
+                className="inline-flex h-13 items-center justify-center gap-2 rounded-xl border border-border bg-card px-7 font-semibold whitespace-nowrap text-foreground shadow-2xs transition hover:bg-accent"
               >
                 <Play className="size-4 fill-primary text-primary" />
-                Xem đề thi mẫu
+                {t('Xem đề thi mẫu')}
               </a>
             </div>
 
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5">
               {HIGHLIGHTS.map((text) => (
-                <li key={text} className="flex items-center gap-2 text-sm text-muted-foreground">
+                <li
+                  key={String(text)}
+                  className="flex items-center gap-2 text-sm text-muted-foreground"
+                >
                   <CircleCheck className="size-4 shrink-0 text-skill-listening" />
-                  {text}
+                  {t(text)}
                 </li>
               ))}
             </ul>
@@ -122,15 +139,18 @@ export function HeroSection() {
       <div className="relative z-10 mx-auto -mt-16 w-full max-w-300 px-4 sm:px-6 lg:-mt-20">
         <ul className="grid grid-cols-1 gap-6 surface-card p-6 sm:grid-cols-2 xl:grid-cols-4 xl:gap-0 xl:divide-x xl:divide-border xl:p-8">
           {STATS.map(({ icon: Icon, value, label }) => (
-            <li key={value} className="flex items-start gap-3.5 xl:px-6 xl:first:pl-0 xl:last:pr-0">
+            <li
+              key={String(value)}
+              className="flex items-start gap-3.5 xl:px-6 xl:first:pl-0 xl:last:pr-0"
+            >
               <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
                 <Icon className="size-5" />
               </span>
               <div>
                 <p className="text-xl font-extrabold tracking-tight whitespace-nowrap text-foreground">
-                  {value}
+                  {t(value)}
                 </p>
-                <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{label}</p>
+                <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{t(label)}</p>
               </div>
             </li>
           ))}
@@ -144,13 +164,14 @@ export function HeroSection() {
 // học viên; thẻ báo cáo chỉ hiện từ sm vì màn hẹp sẽ che gần hết ảnh.
 // sm:pb chừa chỗ cho thẻ báo cáo tràn xuống dưới ảnh, không chạm dải số liệu
 function HeroVisual() {
+  const { t } = useTranslation();
   return (
     <div className="mx-auto w-full max-w-130 sm:pb-10 xl:mr-0">
       <div className="relative">
-        <div className="relative aspect-4/3 overflow-hidden rounded-[28px] shadow-2xl shadow-primary/25 ring-1 ring-white">
+        <div className="relative aspect-4/3 overflow-hidden rounded-[28px] shadow-2xl shadow-primary/25 ring-1 ring-card">
           <img
             src={heroImage}
-            alt="Học viên đeo tai nghe luyện thi TOEIC cùng giao diện trợ lý AI"
+            alt={t('Học viên đeo tai nghe luyện thi TOEIC cùng giao diện trợ lý AI')}
             className="size-full object-cover object-[72%_center]"
             fetchPriority="high"
           />
@@ -166,7 +187,7 @@ function HeroVisual() {
           <div className="relative">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold tracking-wider text-white/85 uppercase">
-                Báo cáo năng lực
+                {t('Báo cáo năng lực')}
               </span>
               <span className="inline-flex items-center gap-1 rounded-md border border-highlight/40 bg-highlight/25 px-1.5 py-0.5 text-xs font-bold">
                 <TrendingUp className="size-3.5 text-highlight" />
@@ -175,7 +196,7 @@ function HeroVisual() {
             </div>
             <p className="mt-2">
               <span className="text-3xl font-extrabold tracking-tight">785</span>
-              <span className="text-sm font-medium text-white/85"> / 990 điểm ước tính</span>
+              <span className="text-sm font-medium text-white/85"> {t('/ 990 điểm ước tính')}</span>
             </p>
 
             <ul className="mt-3 space-y-2">
@@ -201,7 +222,7 @@ function HeroVisual() {
         </div>
 
         {/* Thẻ nổi góc trên trái */}
-        <div className="absolute -top-5 -left-3 flex items-center gap-3 rounded-2xl bg-white p-3 pr-4 shadow-xl ring-1 ring-border sm:-left-8">
+        <div className="absolute -top-5 -left-3 flex items-center gap-3 rounded-2xl bg-card p-3 pr-4 shadow-xl ring-1 ring-border sm:-left-8">
           <span className="relative flex size-10 items-center justify-center rounded-xl bg-skill-listening/12 text-skill-listening">
             {/* Sóng lan ra như radar ngắm mục tiêu; tắt khi người dùng chọn giảm chuyển động */}
             <span
@@ -211,14 +232,14 @@ function HeroVisual() {
             <Target className="relative size-5 motion-safe:animate-heartbeat" />
           </span>
           <div>
-            <p className="text-sm font-bold text-foreground">Mục tiêu 850+</p>
-            <p className="text-xs text-subtle">Còn 65 điểm</p>
+            <p className="text-sm font-bold text-foreground">{t('Mục tiêu 850+')}</p>
+            <p className="text-xs text-subtle">{t('Còn 65 điểm')}</p>
           </div>
         </div>
 
-        <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-skill-speaking-ink shadow-lg ring-1 ring-border backdrop-blur-sm">
+        <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-card/90 px-3 py-1.5 text-xs font-semibold text-skill-speaking-ink shadow-lg ring-1 ring-border backdrop-blur-sm">
           <Sparkles className="size-3.5" />
-          AI vừa chấm Speaking
+          {t('AI vừa chấm Speaking')}
         </span>
       </div>
     </div>

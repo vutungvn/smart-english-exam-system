@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { RecordingSettingsForm } from '../components/RecordingSettingsForm';
 import { ScoringSettingsForm } from '../components/ScoringSettingsForm';
 import { SETTING_TABS } from '../labels';
+import { useTranslation } from '@/i18n';
 
 /** Nhóm có form trên trang này; hạn mức AI nằm ở trang Thống kê AI */
 type PageGroup = Exclude<SettingGroup, 'ai'>;
@@ -23,6 +24,7 @@ const NO_CHANGES: Record<PageGroup, boolean> = { scoring: false, recording: fals
  * Hạn mức AI chuyển sang trang Thống kê AI (SPRINT-71). Các form luôn được gắn vào trang, đổi tab chỉ ẩn/hiện nên không mất phần đang sửa
  */
 export function AdminSettingsPage() {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const tab = SETTING_TABS.find(({ value }) => value === params.get('tab'))?.value ?? 'scoring';
   // Cấu hình có thể vừa được sửa ở tab khác: mở trang là tải lại
@@ -58,20 +60,22 @@ export function AdminSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <title>Cấu hình hệ thống – Smart English Exam</title>
+      <title>{t('Cấu hình hệ thống – Smart English Exam')}</title>
       <PageHeader
-        title="Cấu hình hệ thống"
-        description="Chỉnh tham số vận hành. Lưu là có hiệu lực ngay và được ghi vào nhật ký kiểm toán."
+        title={t('Cấu hình hệ thống')}
+        description={t(
+          'Chỉnh tham số vận hành. Lưu là có hiệu lực ngay và được ghi vào nhật ký kiểm toán.',
+        )}
         actions={
           <Link
             to={`${AUDIT_LOGS_PATH}?entity=setting`}
             className={cn(
               buttonVariants({ variant: 'outline' }),
-              'h-11 rounded-xl bg-white px-4 font-semibold',
+              'h-11 rounded-xl bg-card px-4 font-semibold',
             )}
           >
             <History />
-            Nhật ký thay đổi
+            {t('Nhật ký thay đổi')}
           </Link>
         }
       />
@@ -81,7 +85,7 @@ export function AdminSettingsPage() {
       ) : !settings ? (
         <section className="surface-card">
           <ErrorState
-            message={error ? toApiError(error).message : 'Không tải được dữ liệu'}
+            message={error ? toApiError(error).message : t('Không tải được dữ liệu')}
             onRetry={() => void refetch()}
           />
         </section>
@@ -89,8 +93,8 @@ export function AdminSettingsPage() {
         <>
           <div
             role="tablist"
-            aria-label="Nhóm cấu hình"
-            className="flex gap-0.5 overflow-x-auto rounded-2xl bg-white shadow-card p-1.5 sm:gap-1"
+            aria-label={t('Nhóm cấu hình')}
+            className="flex gap-0.5 overflow-x-auto rounded-2xl bg-card shadow-card p-1.5 sm:gap-1"
           >
             {SETTING_TABS.map(({ value, label, icon: Icon }) => (
               <button
@@ -109,9 +113,12 @@ export function AdminSettingsPage() {
                 )}
               >
                 <Icon className="hidden size-4 sm:block" />
-                {label}
+                {t(label)}
                 {dirty[value] && (
-                  <span className="size-1.5 rounded-full bg-warning" title="Có thay đổi chưa lưu" />
+                  <span
+                    className="size-1.5 rounded-full bg-warning"
+                    title={t('Có thay đổi chưa lưu')}
+                  />
                 )}
               </button>
             ))}
@@ -143,8 +150,8 @@ export function AdminSettingsPage() {
       <AppDialog
         open={blocker.state === 'blocked'}
         onOpenChange={(open) => !open && blocker.reset?.()}
-        title="Rời trang khi chưa lưu?"
-        description="Thay đổi cấu hình chưa lưu sẽ mất."
+        title={t('Rời trang khi chưa lưu?')}
+        description={t('Thay đổi cấu hình chưa lưu sẽ mất.')}
         footer={
           <>
             <Button
@@ -153,24 +160,24 @@ export function AdminSettingsPage() {
               className="h-11 rounded-xl px-4"
               onClick={() => blocker.reset?.()}
             >
-              Ở lại
+              {t('Ở lại')}
             </Button>
             <Button
               type="button"
               className="h-11 rounded-xl bg-destructive px-4 text-white hover:bg-destructive/90"
               onClick={() => blocker.proceed?.()}
             >
-              Rời trang
+              {t('Rời trang')}
             </Button>
           </>
         }
       >
         <p className="text-sm text-muted-foreground">
-          Nhóm chưa lưu:{' '}
-          {SETTING_TABS.filter(({ value }) => dirty[value])
-            .map(({ label }) => label)
-            .join(', ')}
-          .
+          {t('Nhóm chưa lưu: {{value}}.', {
+            value: SETTING_TABS.filter(({ value }) => dirty[value])
+              .map(({ label }) => t(label))
+              .join(', '),
+          })}
         </p>
       </AppDialog>
     </div>

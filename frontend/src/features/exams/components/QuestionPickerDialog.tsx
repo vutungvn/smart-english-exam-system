@@ -32,6 +32,7 @@ import { cn } from '@/lib/utils';
 import { selectCurrentUser } from '@/store/slice/auth-slice';
 import { quotaOf, sectionTitle } from '../exam-meta';
 import { SearchInput } from './SearchInput';
+import { useTranslation } from '@/i18n';
 
 interface QuestionPickerDialogProps {
   section: ExamSectionItem;
@@ -60,6 +61,7 @@ export function QuestionPickerDialog({
   onClose,
   onConfirm,
 }: QuestionPickerDialogProps) {
+  const { t } = useTranslation();
   const user = useAppSelector(selectCurrentUser);
   const grouped = findPartRule(section.skill, section.part)?.group === 'required';
   const [q, setQ] = useState<string>();
@@ -133,11 +135,14 @@ export function QuestionPickerDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-navy/50 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         {/* Màn hẹp: toàn màn hình; từ sm: hộp thoại giữa màn, tối đa 85% chiều cao */}
-        <Dialog.Content className="fixed inset-0 z-50 flex flex-col bg-white shadow-2xl shadow-navy/20 outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85dvh] sm:w-[calc(100%-2rem)] sm:max-w-4xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:border sm:border-border">
+        <Dialog.Content className="fixed inset-0 z-50 flex flex-col bg-card shadow-2xl shadow-navy/20 outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85dvh] sm:w-[calc(100%-2rem)] sm:max-w-4xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:border sm:border-border">
           <div className="flex items-start gap-4 border-b border-border px-5 pt-5 pb-4 sm:px-6">
             <div className="min-w-0 flex-1">
               <Dialog.Title className="flex flex-wrap items-center gap-2 text-lg font-bold text-foreground">
-                Thêm {grouped ? 'nhóm' : 'câu'} vào {sectionTitle(section.skill, section.part)}
+                {t('Thêm {{value}} vào {{skill}}', {
+                  value: grouped ? t('nhóm') : t('câu'),
+                  skill: sectionTitle(section.skill, section.part),
+                })}
                 <span
                   className={cn(
                     'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold',
@@ -150,12 +155,14 @@ export function QuestionPickerDialog({
               </Dialog.Title>
               <Dialog.Description className="mt-1 text-sm text-muted-foreground">
                 {grouped
-                  ? 'Thêm theo nhóm: mọi câu trong nhóm vào đề cùng lúc, đúng thứ tự trong nhóm.'
-                  : `Chỉ hiện câu thuộc Part ${section.part}. Câu đã có trong đề không chọn lại được.`}
+                  ? t('Thêm theo nhóm: mọi câu trong nhóm vào đề cùng lúc, đúng thứ tự trong nhóm.')
+                  : t('Chỉ hiện câu thuộc Part {{part}}. Câu đã có trong đề không chọn lại được.', {
+                      part: section.part,
+                    })}
               </Dialog.Description>
             </div>
             <Dialog.Close
-              aria-label="Đóng"
+              aria-label={t('Đóng')}
               disabled={submitting}
               className="-mt-1 -mr-1 rounded-lg p-1.5 text-subtle transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
             >
@@ -169,9 +176,9 @@ export function QuestionPickerDialog({
               {grouped ? (
                 <div className="[&_label]:sr-only">
                   <FilterSelect
-                    label="Chủ đề"
+                    label={t('Chủ đề')}
                     value={topicId}
-                    placeholder="Mọi chủ đề"
+                    placeholder={t('Mọi chủ đề')}
                     onChange={(value) => filter(() => setTopicId(value))}
                   >
                     {topics.map((topic) => (
@@ -185,11 +192,11 @@ export function QuestionPickerDialog({
                 <SearchInput
                   value={q}
                   onSearch={(next) => filter(() => setQ(next))}
-                  placeholder="Tìm theo nội dung câu hỏi…"
+                  placeholder={t('Tìm theo nội dung câu hỏi…')}
                 />
               )}
               <ToggleSwitch
-                label={grouped ? 'Chỉ nhóm của tôi' : 'Chỉ câu của tôi'}
+                label={grouped ? t('Chỉ nhóm của tôi') : t('Chỉ câu của tôi')}
                 checked={mine}
                 onChange={(checked) => filter(() => setMine(checked))}
               />
@@ -204,9 +211,9 @@ export function QuestionPickerDialog({
                 <>
                   <div className="col-span-2 md:col-span-1">
                     <FilterSelect
-                      label="Chủ đề"
+                      label={t('Chủ đề')}
                       value={topicId}
-                      placeholder="Mọi chủ đề"
+                      placeholder={t('Mọi chủ đề')}
                       onChange={(value) => filter(() => setTopicId(value))}
                     >
                       {topics.map((topic) => (
@@ -217,14 +224,14 @@ export function QuestionPickerDialog({
                     </FilterSelect>
                   </div>
                   <FilterSelect
-                    label="Độ khó"
+                    label={t('Độ khó')}
                     value={difficulty}
-                    placeholder="Mọi độ khó"
+                    placeholder={t('Mọi độ khó')}
                     onChange={(value) => filter(() => setDifficulty(value as Difficulty | ''))}
                   >
                     {(Object.keys(DIFFICULTY_META) as Difficulty[]).map((key) => (
                       <option key={key} value={key}>
-                        {DIFFICULTY_META[key].label}
+                        {t(DIFFICULTY_META[key].label)}
                       </option>
                     ))}
                   </FilterSelect>
@@ -232,12 +239,12 @@ export function QuestionPickerDialog({
               )}
               {/* Câu, nhóm Ngừng dùng không thêm vào đề được nên không có trong bộ lọc */}
               <FilterSelect
-                label="Trạng thái"
+                label={t('Trạng thái')}
                 value={status}
                 onChange={(value) => filter(() => setStatus(value as QuestionStatus))}
               >
-                <option value="ACTIVE">Đang dùng</option>
-                <option value="DRAFT">Nháp</option>
+                <option value="ACTIVE">{t('Đang dùng')}</option>
+                <option value="DRAFT">{t('Nháp')}</option>
               </FilterSelect>
             </div>
           </div>
@@ -256,13 +263,16 @@ export function QuestionPickerDialog({
               />
             ) : !meta || meta.total === 0 ? (
               <EmptyState
-                title={grouped ? 'Không có nhóm phù hợp' : 'Không có câu phù hợp'}
-                description="Thử đổi bộ lọc, hoặc soạn thêm ở Ngân hàng câu hỏi."
+                title={grouped ? t('Không có nhóm phù hợp') : t('Không có câu phù hợp')}
+                description={t('Thử đổi bộ lọc, hoặc soạn thêm ở Ngân hàng câu hỏi.')}
               />
             ) : (
               <div className={cn('transition-opacity', list.isFetching && 'opacity-60')}>
                 <p className="mb-3 text-xs text-subtle">
-                  {meta.total} {grouped ? 'nhóm' : 'câu'} phù hợp
+                  {t('{{total}} {{value}} phù hợp', {
+                    total: meta.total,
+                    value: grouped ? t('nhóm') : t('câu'),
+                  })}
                 </p>
                 {grouped ? (
                   <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -312,11 +322,14 @@ export function QuestionPickerDialog({
             )}
             <div className="flex flex-wrap items-center gap-3">
               <p className="min-w-0 flex-1 text-sm text-foreground">
-                Đã chọn{' '}
+                {t('Đã chọn')}{' '}
                 <span className="font-semibold text-brand">
                   {grouped
-                    ? `${selected.size} nhóm (${selectedCount} câu)`
-                    : `${selectedCount} câu`}
+                    ? t('{{size}} nhóm ({{selectedCount}} câu)', {
+                        size: selected.size,
+                        selectedCount,
+                      })
+                    : t('{{selectedCount}} câu', { selectedCount })}
                 </span>
                 {selectedCount > 0 && (
                   <span
@@ -328,9 +341,9 @@ export function QuestionPickerDialog({
                     )}
                   >
                     {over && <CircleAlert className="size-3.5" />}
-                    Part {section.part} sẽ có {after}
-                    {expected !== null && `/${expected}`} câu
-                    {over && ` (vượt ${overBy} câu)`}
+                    {t('Part {{part}} sẽ có {{after}}', { part: section.part, after })}
+                    {expected !== null && `/${expected}`} {t('câu')}
+                    {over && ` ${t('(vượt {{overBy}} câu)', { overBy })}`}
                   </span>
                 )}
               </p>
@@ -342,7 +355,7 @@ export function QuestionPickerDialog({
                   disabled={submitting}
                   onClick={onClose}
                 >
-                  Hủy
+                  {t('Hủy')}
                 </Button>
                 <Button
                   type="button"
@@ -351,8 +364,13 @@ export function QuestionPickerDialog({
                   className="h-11 flex-1 rounded-xl px-5 font-semibold sm:flex-none"
                 >
                   {submitting
-                    ? 'Đang thêm…'
-                    : `Thêm ${selectedCount > 0 ? `${selectedCount} câu ` : ''}vào đề`}
+                    ? t('Đang thêm…')
+                    : t('Thêm {{value}}vào đề', {
+                        value:
+                          selectedCount > 0
+                            ? `${t('{{selectedCount}} câu', { selectedCount })} `
+                            : '',
+                      })}
                 </Button>
               </div>
             </div>
@@ -376,6 +394,7 @@ function QuestionOption({
   checked: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <li>
       <label
@@ -402,7 +421,7 @@ function QuestionOption({
             <span>#{question.topic.name}</span>
             <span aria-hidden>·</span>
             {mine ? (
-              <span className="font-semibold text-primary">Bạn</span>
+              <span className="font-semibold text-primary">{t('Bạn')}</span>
             ) : (
               <span>{question.author.fullName}</span>
             )}
@@ -410,13 +429,13 @@ function QuestionOption({
             <StatusPill status={question.status} />
             {used && (
               <span className="rounded-full bg-background px-2 py-0.5 font-semibold text-muted-foreground">
-                Đã có trong đề
+                {t('Đã có trong đề')}
               </span>
             )}
           </span>
           {question.status === 'DRAFT' && !used && (
             <span className="mt-1.5 block text-xs text-on-warning-soft">
-              Câu Nháp vẫn thêm được, nhưng phải chuyển sang Đang dùng trước khi xuất bản đề.
+              {t('Câu Nháp vẫn thêm được, nhưng phải chuyển sang Đang dùng trước khi xuất bản đề.')}
             </span>
           )}
         </span>
@@ -436,6 +455,7 @@ function GroupOption({
   checked: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useTranslation();
   const size = groupSize(group.skill, group.part);
   const badSize = size && (group.questionCount < size.min || group.questionCount > size.max);
   const empty = group.questionCount === 0;
@@ -464,28 +484,28 @@ function GroupOption({
             <span className="truncate">{group.topic.name}</span>
           </span>
           <span className="mt-1.5 line-clamp-3 block text-sm whitespace-pre-line text-muted-foreground">
-            {groupText(group) || 'Chưa có nội dung'}
+            {groupText(group) || t('Chưa có nội dung')}
           </span>
           <span className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 font-semibold text-foreground ring-1 ring-border">
+            <span className="inline-flex items-center gap-1 rounded-full bg-card px-2 py-0.5 font-semibold text-foreground ring-1 ring-border">
               <ListChecks className="size-3.5" />
-              {group.questionCount} câu hỏi
+              {t('{{questionCount}} câu hỏi', { questionCount: group.questionCount })}
             </span>
             <StatusPill status={group.status} />
             {size && badSize && !empty && (
               <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 font-semibold text-on-warning-soft">
                 <CircleAlert className="size-3.5" />
-                Chuẩn {groupSizeLabel(size)}
+                {t('Chuẩn {{size}}', { size: groupSizeLabel(size) })}
               </span>
             )}
             {empty && (
               <span className="rounded-full bg-background px-2 py-0.5 font-semibold text-muted-foreground">
-                Nhóm chưa có câu
+                {t('Nhóm chưa có câu')}
               </span>
             )}
             {used && (
               <span className="rounded-full bg-background px-2 py-0.5 font-semibold text-muted-foreground">
-                Đã có trong đề
+                {t('Đã có trong đề')}
               </span>
             )}
           </span>

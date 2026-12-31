@@ -137,6 +137,10 @@ enum AiFeature {
   SW_GRADING
   /// Phân tích năng lực (SPRINT-60)
   ANALYSIS
+  /// Tạo vector cho kho kiến thức và câu hỏi của chatbot (RAG, SPRINT-64)
+  EMBEDDING
+  /// Trợ giảng AI trả lời học viên (SPRINT-64)
+  CHAT
 
   @@map("ai_feature")
 }
@@ -290,11 +294,12 @@ model Student {
   /// Lúc đồng ý cho hệ thống ghi âm và xử lý giọng nói (D19); null: chưa đồng ý, chưa làm được Speaking
   voiceConsentAt DateTime? @map("voice_consent_at") @db.Timestamptz(6)
 
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_students_user_id")
-  attempts     ExamAttempt[]
-  aiAnalyses   AiAnalysis[]
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_students_user_id")
+  attempts      ExamAttempt[]
+  aiAnalyses    AiAnalysis[]
   /// Bộ luyện tập AI của học viên (SPRINT-61)
-  practiceSets Exam[]
+  practiceSets  Exam[]
+  conversations ChatConversation[]
 
   @@map("students")
 }
@@ -517,12 +522,13 @@ model Question {
   updatedAt       DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt       DateTime?      @map("deleted_at") @db.Timestamptz(6)
 
-  topic         Topic            @relation(fields: [topicId], references: [id], onDelete: Restrict, map: "fk_questions_topic_id")
-  author        Teacher          @relation(fields: [authorId], references: [userId], onDelete: Restrict, map: "fk_questions_author_id")
-  group         QuestionGroup?   @relation(fields: [groupId], references: [id], onDelete: Restrict, map: "fk_questions_group_id")
-  options       QuestionOption[]
-  examQuestions ExamQuestion[]
-  aiExplanation AiExplanation?
+  topic           Topic            @relation(fields: [topicId], references: [id], onDelete: Restrict, map: "fk_questions_topic_id")
+  author          Teacher          @relation(fields: [authorId], references: [userId], onDelete: Restrict, map: "fk_questions_author_id")
+  group           QuestionGroup?   @relation(fields: [groupId], references: [id], onDelete: Restrict, map: "fk_questions_group_id")
+  options         QuestionOption[]
+  examQuestions   ExamQuestion[]
+  aiExplanation   AiExplanation?
+  knowledgeChunks KnowledgeChunk[]
 
   @@index([topicId], map: "ix_questions_topic_id")
   @@index([authorId], map: "ix_questions_author_id")
@@ -618,9 +624,10 @@ model ExamQuestion {
   questionId String @map("question_id") @db.Uuid
   orderIndex Int    @map("order_index")
 
-  section  ExamSection     @relation(fields: [sectionId], references: [id], onDelete: Cascade, map: "fk_exam_questions_section_id")
-  question Question        @relation(fields: [questionId], references: [id], onDelete: Restrict, map: "fk_exam_questions_question_id")
-  answers  AttemptAnswer[]
+  section       ExamSection        @relation(fields: [sectionId], references: [id], onDelete: Cascade, map: "fk_exam_questions_section_id")
+  question      Question           @relation(fields: [questionId], references: [id], onDelete: Restrict, map: "fk_exam_questions_question_id")
+  answers       AttemptAnswer[]
+  conversations ChatConversation[]
 
   @@unique([sectionId, questionId], map: "uq_exam_questions_section_question")
   @@index([questionId], map: "ix_exam_questions_question_id")
@@ -656,10 +663,11 @@ model ExamAttempt {
   /// Điểm từng kỹ năng: [{ skill, correct, wrong, skipped, total, openCount, scaled }]
   skillScores  Json?         @map("skill_scores")
 
-  student Student         @relation(fields: [studentId], references: [userId], onDelete: Restrict, map: "fk_exam_attempts_student_id")
-  exam    Exam            @relation(fields: [examId], references: [id], onDelete: Restrict, map: "fk_exam_attempts_exam_id")
-  section ExamSection?    @relation(fields: [sectionId], references: [id], onDelete: Restrict, map: "fk_exam_attempts_section_id")
-  answers AttemptAnswer[]
+  student       Student            @relation(fields: [studentId], references: [userId], onDelete: Restrict, map: "fk_exam_attempts_student_id")
+  exam          Exam               @relation(fields: [examId], references: [id], onDelete: Restrict, map: "fk_exam_attempts_exam_id")
+  section       ExamSection?       @relation(fields: [sectionId], references: [id], onDelete: Restrict, map: "fk_exam_attempts_section_id")
+  answers       AttemptAnswer[]
+  conversations ChatConversation[]
 
   @@index([studentId, examId], map: "ix_exam_attempts_student_exam")
   /// Lịch sử làm bài, biểu đồ điểm theo thời gian: bài đã nộp của một học viên, mới nhất trước
@@ -798,6 +806,176 @@ model AiExplanation {
   question Question @relation(fields: [questionId], references: [id], onDelete: Cascade, map: "fk_ai_explanations_question_id")
 
   @@map("ai_explanations")
+}
+
+/// NOTE: ghi chú ngữ pháp, chiến lược làm bài, mọi học viên dùng được
+/// EXPLANATION: lời giải thích của giáo viên, có đáp án nên chỉ học viên đã nộp bài có câu đó dùng được
+enum KnowledgeSource {
+  NOTE
+  EXPLANATION
+
+  @@map("knowledge_source")
+}
+
+/// Nhóm của ghi chú: ngữ pháp, từ vựng, chiến lược làm bài
+enum KnowledgeNoteCategory {
+  GRAMMAR
+  VOCABULARY
+  STRATEGY
+
+  @@map("knowledge_note_category")
+}
+
+/// Tiến độ tạo vector của ghi chú. PENDING: đang chờ · READY: chatbot tìm thấy được · FAILED: lỗi,
+/// tự thử lại sau 10 phút. Ghi chú đang tắt (is_active = false) không được xử lý
+enum KnowledgeIndexStatus {
+  PENDING
+  READY
+  FAILED
+
+  @@map("knowledge_index_status")
+}
+
+/// Ghi chú kiến thức cho chatbot, admin quản lý. Tiêu đề không trùng, không phân biệt hoa thường:
+/// chỉ mục uq_knowledge_notes_title trên lower(title) viết tay trong migration
+model KnowledgeNote {
+  id            String                @id(map: "pk_knowledge_notes") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title         String                @db.VarChar(200)
+  category      KnowledgeNoteCategory
+  /// NULL: dùng chung cho mọi kỹ năng
+  skill         Skill?
+  /// Chỉ có khi đã chọn kỹ năng (ck_knowledge_notes_part)
+  part          Int?                  @db.SmallInt
+  content       String
+  isActive      Boolean               @default(true) @map("is_active")
+  indexStatus   KnowledgeIndexStatus  @default(PENDING) @map("index_status")
+  /// Lần tạo vector lỗi gần nhất, dùng để hẹn thử lại
+  indexFailedAt DateTime?             @map("index_failed_at") @db.Timestamptz(6)
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// Chỉ đổi khi admin sửa (khóa lạc quan). Không dùng @updatedAt: việc tạo vector chạy nền cũng ghi
+  /// vào bảng này, tự tăng thì admin đang mở form sẽ bị báo xung đột
+  updatedAt     DateTime              @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  chunks KnowledgeChunk[]
+  seed   KnowledgeNoteSeed?
+
+  @@index([category], map: "ix_knowledge_notes_category")
+  @@map("knowledge_notes")
+}
+
+/// Ghi chú soạn sẵn đã nạp: mỗi mã chỉ nạp một lần, nên deploy lại không ghi đè bài admin đã sửa và
+/// không tạo lại bài đã xóa (khi đó note_id về NULL)
+model KnowledgeNoteSeed {
+  code      String   @id(map: "pk_knowledge_note_seeds") @db.VarChar(20)
+  noteId    String?  @unique(map: "uq_knowledge_note_seeds_note_id") @map("note_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  note KnowledgeNote? @relation(fields: [noteId], references: [id], onDelete: SetNull, map: "fk_knowledge_note_seeds_note_id")
+
+  @@map("knowledge_note_seeds")
+}
+
+/// Kho kiến thức của chatbot (RAG, D28): mỗi dòng là một đoạn văn bản và vector của nó. Bảng này sinh
+/// từ dữ liệu khác, xóa hết thì hệ thống tự tạo lại. Không có chỉ mục HNSW: vài trăm đoạn thì quét
+/// toàn bộ vẫn nhanh và không bỏ sót kết quả khi lọc theo quyền
+model KnowledgeChunk {
+  id          String                     @id(map: "pk_knowledge_chunks") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  source      KnowledgeSource
+  /// question:<id câu> hoặc note:<id ghi chú>#<số thứ tự đoạn>
+  sourceKey   String                     @unique(map: "uq_knowledge_chunks_source_key") @map("source_key") @db.VarChar(150)
+  /// Có khi và chỉ khi source = EXPLANATION (ck_knowledge_chunks_source)
+  questionId  String?                    @map("question_id") @db.Uuid
+  /// Có khi và chỉ khi source = NOTE; xóa ghi chú thì đoạn mất ngay
+  noteId      String?                    @map("note_id") @db.Uuid
+  title       String                     @db.VarChar(255)
+  content     String
+  /// SHA-256 của nội dung: khác bản hiện tại thì tạo lại vector
+  contentHash String                     @map("content_hash") @db.Char(64)
+  /// Model đã tạo vector; vector của hai model khác nhau không so sánh được
+  model       String                     @db.VarChar(100)
+  embedding   Unsupported("vector(768)")
+  createdAt   DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime                   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  question Question?      @relation(fields: [questionId], references: [id], onDelete: Cascade, map: "fk_knowledge_chunks_question_id")
+  note     KnowledgeNote? @relation(fields: [noteId], references: [id], onDelete: Cascade, map: "fk_knowledge_chunks_note_id")
+
+  @@index([questionId], map: "ix_knowledge_chunks_question_id")
+  @@index([noteId], map: "ix_knowledge_chunks_note_id")
+  @@map("knowledge_chunks")
+}
+
+enum ChatRole {
+  USER
+  ASSISTANT
+
+  @@map("chat_role")
+}
+
+/// Trạng thái câu trả lời của AI (tin của học viên luôn DONE). STREAMING: đang trả lời · STOPPED: học
+/// viên bấm dừng · INCOMPLETE: lỗi hoặc bị ngắt giữa chừng, giữ phần đã có · FAILED: lỗi khi chưa có chữ
+enum ChatMessageStatus {
+  STREAMING
+  DONE
+  STOPPED
+  INCOMPLETE
+  FAILED
+
+  @@map("chat_message_status")
+}
+
+/// Hội thoại với trợ giảng AI (SPRINT-64): hỏi chung, hoặc gắn với một câu trong bài đã nộp (khi đó có
+/// cả attempt_id và exam_question_id: ck_chat_conversations_question). Mỗi câu của mỗi bài làm tối đa
+/// một hội thoại, mở lại thì vào tiếp
+model ChatConversation {
+  id             String    @id(map: "pk_chat_conversations") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId      String    @map("student_id") @db.Uuid
+  /// Hỏi chung: NULL tới khi có tin đầu tiên
+  title          String?   @db.VarChar(100)
+  attemptId      String?   @map("attempt_id") @db.Uuid
+  examQuestionId String?   @map("exam_question_id") @db.Uuid
+  /// NULL: chưa có tin nào, không hiện trong danh sách
+  lastMessageAt  DateTime? @map("last_message_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  student      Student       @relation(fields: [studentId], references: [userId], onDelete: Cascade, map: "fk_chat_conversations_student_id")
+  attempt      ExamAttempt?  @relation(fields: [attemptId], references: [id], onDelete: Cascade, map: "fk_chat_conversations_attempt_id")
+  examQuestion ExamQuestion? @relation(fields: [examQuestionId], references: [id], onDelete: Cascade, map: "fk_chat_conversations_exam_question_id")
+  messages     ChatMessage[]
+
+  @@unique([attemptId, examQuestionId], map: "uq_chat_conversations_attempt_question")
+  @@index([studentId, lastMessageAt(sort: Desc)], map: "ix_chat_conversations_student_last_message")
+  @@index([examQuestionId], map: "ix_chat_conversations_exam_question_id")
+  @@map("chat_conversations")
+}
+
+/// Tin nhắn. Mỗi tin của học viên có đúng một câu trả lời (reply_to_id), tạo cùng lúc ở trạng thái
+/// STREAMING; thử lại thì ghi đè lên chính câu trả lời đó nên không sinh tin trùng
+model ChatMessage {
+  id             String            @id(map: "pk_chat_messages") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId String            @map("conversation_id") @db.Uuid
+  /// Thứ tự trong hội thoại: hai tin tạo cùng giao dịch có thể trùng created_at
+  seq            Int               @default(autoincrement())
+  role           ChatRole
+  status         ChatMessageStatus @default(DONE)
+  content        String
+  /// Mã do trình duyệt sinh cho mỗi lần gửi: gửi lại cùng mã thì không tạo tin mới
+  clientId       String?           @map("client_id") @db.Uuid
+  replyToId      String?           @unique(map: "uq_chat_messages_reply_to_id") @map("reply_to_id") @db.Uuid
+  /// Tài liệu đã đưa cho AI: [{ source, id, title }]
+  sources        Json              @default("[]")
+  model          String?           @db.VarChar(100)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// Khi STREAMING được cập nhật vài giây một lần; ngừng cập nhật là máy chủ đã tắt giữa chừng
+  updatedAt      DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  conversation ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade, map: "fk_chat_messages_conversation_id")
+  replyTo      ChatMessage?     @relation("ChatReply", fields: [replyToId], references: [id], onDelete: Cascade, map: "fk_chat_messages_reply_to_id")
+  reply        ChatMessage?     @relation("ChatReply")
+
+  @@unique([conversationId, clientId], map: "uq_chat_messages_conversation_client")
+  @@index([conversationId, seq], map: "ix_chat_messages_conversation_seq")
+  @@map("chat_messages")
 }
 
 /// PENDING: đang chờ hàng đợi xử lý · DONE: đã có nội dung (do AI viết hoặc theo quy tắc)

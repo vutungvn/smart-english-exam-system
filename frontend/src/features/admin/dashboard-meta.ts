@@ -1,19 +1,21 @@
 import type { DashboardGranularity, DashboardTrendPoint, GetOverviewApiArg } from '@/api/generated';
 import { todayVn } from '@/features/admin-audit-logs/labels';
+import { msg, t, type Msg } from '@/i18n';
+import { localDateTimeFormat, localNumberFormat } from '@/i18n/format';
 
 /** Kỳ xem chọn nhanh trên dashboard (không có "Hôm nay": biểu đồ chỉ còn 1 mốc) */
 export const DASHBOARD_RANGES = [
-  { key: '7d', label: '7 ngày', days: 7 },
-  { key: '30d', label: '30 ngày', days: 30 },
-  { key: '90d', label: '90 ngày', days: 90 },
-  { key: 'month', label: 'Tháng này' },
+  { key: '7d', label: msg('7 ngày'), days: 7 },
+  { key: '30d', label: msg('30 ngày'), days: 30 },
+  { key: '90d', label: msg('90 ngày'), days: 90 },
+  { key: 'month', label: msg('Tháng này') },
 ] as const;
 export type DashboardRange = (typeof DASHBOARD_RANGES)[number]['key'];
 export const DEFAULT_RANGE: DashboardRange = '30d';
 
-export const GRANULARITIES: { value: DashboardGranularity; label: string }[] = [
-  { value: 'day', label: 'Ngày' },
-  { value: 'week', label: 'Tuần' },
+export const GRANULARITIES: { value: DashboardGranularity; label: Msg }[] = [
+  { value: 'day', label: msg('Ngày') },
+  { value: 'week', label: msg('Tuần') },
 ];
 
 /** Kỳ dài thì gom theo tuần cho biểu đồ đỡ dày */
@@ -31,14 +33,14 @@ export function rangeToArg(range: DashboardRange): Required<GetOverviewApiArg> {
 
 export type TrendMetric = Exclude<keyof DashboardTrendPoint, 'bucket'>;
 
-export const TREND_METRICS: { value: TrendMetric; label: string; unit: string }[] = [
-  { value: 'attempts', label: 'Lượt làm bài', unit: 'lượt làm bài' },
-  { value: 'newUsers', label: 'Người dùng mới', unit: 'người dùng mới' },
-  { value: 'logins', label: 'Lượt đăng nhập', unit: 'lượt đăng nhập' },
-  { value: 'aiCalls', label: 'Lượt gọi AI', unit: 'lượt gọi AI' },
+export const TREND_METRICS: { value: TrendMetric; label: Msg; unit: Msg }[] = [
+  { value: 'attempts', label: msg('Lượt làm bài'), unit: msg('lượt làm bài') },
+  { value: 'newUsers', label: msg('Người dùng mới'), unit: msg('người dùng mới') },
+  { value: 'logins', label: msg('Lượt đăng nhập'), unit: msg('lượt đăng nhập') },
+  { value: 'aiCalls', label: msg('Lượt gọi AI'), unit: msg('lượt gọi AI') },
 ];
 
-const numberFormat = new Intl.NumberFormat('vi-VN');
+const numberFormat = localNumberFormat();
 
 export function formatNumber(value: number): string {
   return numberFormat.format(value);
@@ -59,17 +61,17 @@ export function formatBucket(bucket: string): string {
 export function bucketLabel(bucket: string, granularity: DashboardGranularity): string {
   const [year, month, day] = bucket.split('-');
   const date = `${day}/${month}/${year}`;
-  return granularity === 'week' ? `Tuần từ ${date}` : date;
+  return granularity === 'week' ? t('Tuần từ {{date}}', { date }) : date;
 }
 
 const TIME_ZONE = 'Asia/Ho_Chi_Minh';
-const timeFormat = new Intl.DateTimeFormat('vi-VN', {
+const timeFormat = localDateTimeFormat({
   hour: '2-digit',
   minute: '2-digit',
   hourCycle: 'h23',
   timeZone: TIME_ZONE,
 });
-const dayFormat = new Intl.DateTimeFormat('vi-VN', {
+const dayFormat = localDateTimeFormat({
   day: '2-digit',
   month: '2-digit',
   timeZone: TIME_ZONE,

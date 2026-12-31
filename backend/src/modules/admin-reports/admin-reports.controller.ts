@@ -50,6 +50,8 @@ import {
   StudentActivityQueryDto,
 } from './dto/report-query.dto.js';
 import { StudentActivityReportService } from './student-activity.service.js';
+import { Throttle } from '@nestjs/throttler';
+import { API_THROTTLE } from '../../common/constants/throttle.js';
 
 const BINARY = { schema: { type: 'string', format: 'binary' } } as const;
 const INVALID_RANGE = {
@@ -129,6 +131,7 @@ export class AdminReportsController {
   }
 
   @Post('student-activity/export')
+  @Throttle({ default: API_THROTTLE.heavy })
   @ApiExportFile(
     'Xuất báo cáo hoạt động học viên ra CSV hoặc Excel',
     'Excel: sheet Tóm tắt, Học viên, Theo ngày/tuần; CSV: bảng học viên.',
@@ -173,6 +176,7 @@ export class AdminReportsController {
   }
 
   @Post('content-usage/export')
+  @Throttle({ default: API_THROTTLE.heavy })
   @ApiExportFile(
     'Xuất báo cáo mức độ sử dụng nội dung ra CSV hoặc Excel',
     'Excel: sheet Tóm tắt, Đề thi, Câu hỏi, Theo Part; CSV: bảng chọn ở table.',
@@ -197,6 +201,7 @@ export class AdminReportsController {
   }
 
   @Post('ai-content/export')
+  @Throttle({ default: API_THROTTLE.heavy })
   @ApiExportFile(
     'Xuất báo cáo nội dung AI ra CSV hoặc Excel',
     'Excel: sheet Tóm tắt, Chấm theo Part, Giải thích theo Part; CSV: bảng chọn ở table.',

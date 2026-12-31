@@ -41,17 +41,19 @@ import { PageHeader } from '@/components/PageHeader';
 import { useAreaPath } from '@/features/auth/home-path';
 import { SectionCard } from './components/SectionCard';
 import { changePasswordSchema, type ChangePasswordValues } from './schemas';
+import { msg, useTranslation } from '@/i18n';
 
 const TIPS = [
-  'Dùng ít nhất 12 ký tự',
-  'Kết hợp chữ hoa, chữ thường và số',
-  'Không dùng lại mật khẩu ở trang web khác',
-  'Không dùng thông tin cá nhân như ngày sinh',
+  msg('Dùng ít nhất 12 ký tự'),
+  msg('Kết hợp chữ hoa, chữ thường và số'),
+  msg('Không dùng lại mật khẩu ở trang web khác'),
+  msg('Không dùng thông tin cá nhân như ngày sinh'),
 ];
 
 // Trang Đổi mật khẩu `/app/profile/password` (theo Stitch): PATCH /me/password.
 // Tài khoản tạo bằng Google chưa có mật khẩu (hasPassword = false): tạo qua email đặt lại mật khẩu
 export function ChangePasswordPage() {
+  const { t } = useTranslation();
   const areaPath = useAreaPath();
   const user = useAppSelector(selectCurrentUser);
   const { data, isLoading } = useGetProfileQuery();
@@ -60,7 +62,7 @@ export function ChangePasswordPage() {
   const forced = user?.mustChangePassword === true;
   // Lỗi tải hồ sơ thì vẫn hiện form: backend tự trả AUTH_PASSWORD_NOT_SET nếu chưa có mật khẩu
   const noPassword = data?.data.hasPassword === false;
-  const title = noPassword ? 'Tạo mật khẩu' : 'Đổi mật khẩu';
+  const title = noPassword ? t('Tạo mật khẩu') : t('Đổi mật khẩu');
   const email = user?.email ?? data?.data.email ?? '';
 
   let content;
@@ -82,16 +84,18 @@ export function ChangePasswordPage() {
           forced
             ? undefined
             : [
-                { label: 'Trang chủ', to: areaPath },
-                { label: 'Hồ sơ cá nhân', to: `${areaPath}/profile` },
+                { label: t('Trang chủ'), to: areaPath },
+                { label: t('Hồ sơ cá nhân'), to: `${areaPath}/profile` },
                 { label: title },
               ]
         }
-        backTo={forced ? undefined : { label: 'Quay lại hồ sơ', to: `${areaPath}/profile` }}
+        backTo={forced ? undefined : { label: t('Quay lại hồ sơ'), to: `${areaPath}/profile` }}
         title={title}
         description={
           <>
-            {noPassword ? 'Thêm mật khẩu đăng nhập' : 'Cập nhật mật khẩu đăng nhập'} cho tài khoản{' '}
+            {t('{{value}} cho tài khoản', {
+              value: noPassword ? t('Thêm mật khẩu đăng nhập') : t('Cập nhật mật khẩu đăng nhập'),
+            })}{' '}
             <span className="font-semibold break-all text-foreground">{email}</span>
           </>
         }
@@ -104,8 +108,9 @@ export function ChangePasswordPage() {
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           <span>
-            Tài khoản của bạn đang dùng mật khẩu được cấp sẵn. Vui lòng đặt mật khẩu mới trước khi
-            tiếp tục sử dụng hệ thống.
+            {t(
+              'Tài khoản của bạn đang dùng mật khẩu được cấp sẵn. Vui lòng đặt mật khẩu mới trước khi tiếp tục sử dụng hệ thống.',
+            )}
           </span>
         </p>
       )}
@@ -119,6 +124,7 @@ export function ChangePasswordPage() {
 }
 
 function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () => void }) {
+  const { t } = useTranslation();
   const areaPath = useAreaPath();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -185,16 +191,16 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <SectionCard
         icon={KeyRound}
-        title="Thiết lập mật khẩu mới"
-        description="Bảo vệ tài khoản học tập với mật khẩu đạt độ bảo mật cao"
+        title={t('Thiết lập mật khẩu mới')}
+        description={t('Bảo vệ tài khoản học tập với mật khẩu đạt độ bảo mật cao')}
         footer={
           <>
             {!forced && (
               <Link
                 to={`${areaPath}/profile`}
-                className="inline-flex h-11 items-center rounded-xl border border-border bg-white px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+                className="inline-flex h-11 items-center rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent"
               >
-                Hủy
+                {t('Hủy')}
               </Link>
             )}
             <SubmitButton
@@ -203,7 +209,7 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
               className="h-11 w-auto px-5 text-sm"
             >
               <ShieldCheck />
-              Đổi mật khẩu
+              {t('Đổi mật khẩu')}
             </SubmitButton>
           </>
         }
@@ -211,7 +217,7 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
         <div className="space-y-5">
           <FormField
             id="currentPassword"
-            label="Mật khẩu hiện tại"
+            label={t('Mật khẩu hiện tại')}
             required
             error={errors.currentPassword?.message}
             hint={
@@ -219,7 +225,7 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
                 to="/forgot-password"
                 className="text-xs font-semibold text-primary hover:text-brand hover:underline"
               >
-                Quên mật khẩu?
+                {t('Quên mật khẩu?')}
               </Link>
             }
           >
@@ -227,7 +233,7 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
               id="currentPassword"
               required
               autoComplete="current-password"
-              placeholder="Nhập mật khẩu đang dùng"
+              placeholder={t('Nhập mật khẩu đang dùng')}
               aria-invalid={!!errors.currentPassword}
               {...register('currentPassword')}
             />
@@ -235,7 +241,7 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
 
           <FormField
             id="newPassword"
-            label="Mật khẩu mới"
+            label={t('Mật khẩu mới')}
             required
             error={errors.newPassword?.message}
           >
@@ -243,7 +249,7 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
               id="newPassword"
               required
               autoComplete="new-password"
-              placeholder="Tạo mật khẩu mới"
+              placeholder={t('Tạo mật khẩu mới')}
               aria-invalid={!!errors.newPassword}
               {...register('newPassword', {
                 // Sửa mật khẩu mới sau khi đã nhập ô xác nhận thì kiểm tra lại ô xác nhận
@@ -257,7 +263,7 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
 
           <FormField
             id="confirmPassword"
-            label="Xác nhận mật khẩu mới"
+            label={t('Xác nhận mật khẩu mới')}
             required
             error={errors.confirmPassword?.message}
           >
@@ -266,7 +272,7 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
               required
               icon={passwordsMatch ? <CircleCheck className="text-success" /> : <LockKeyhole />}
               autoComplete="new-password"
-              placeholder="Nhập lại mật khẩu mới"
+              placeholder={t('Nhập lại mật khẩu mới')}
               aria-invalid={!!errors.confirmPassword}
               className={cn(
                 passwordsMatch &&
@@ -279,8 +285,9 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
 
           <p className="flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning-soft p-4 text-sm text-on-warning-soft">
             <TriangleAlert className="mt-0.5 size-4 shrink-0 text-on-warning-soft" />
-            Sau khi đổi mật khẩu, bạn sẽ được đăng xuất khỏi tất cả thiết bị khác. Trên thiết bị
-            này, hệ thống tự đăng nhập lại bằng mật khẩu mới.
+            {t(
+              'Sau khi đổi mật khẩu, bạn sẽ được đăng xuất khỏi tất cả thiết bị khác. Trên thiết bị này, hệ thống tự đăng nhập lại bằng mật khẩu mới.',
+            )}
           </p>
 
           {formError?.message && (
@@ -293,6 +300,7 @@ function ChangePasswordForm({ forced, onDone }: { forced: boolean; onDone: () =>
 }
 
 function ChangePasswordDone() {
+  const { t } = useTranslation();
   const areaPath = useAreaPath();
   return (
     <section className="flex flex-col items-center surface-card px-6 py-12 text-center">
@@ -300,19 +308,20 @@ function ChangePasswordDone() {
         <Check className="size-6" />
       </span>
       <h2 className="mt-5 text-2xl font-semibold tracking-tight text-foreground">
-        Đổi mật khẩu thành công!
+        {t('Đổi mật khẩu thành công!')}
       </h2>
       <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-        Các thiết bị khác đã được đăng xuất. Bạn vẫn tiếp tục học trên thiết bị này với mật khẩu
-        mới.
+        {t(
+          'Các thiết bị khác đã được đăng xuất. Bạn vẫn tiếp tục học trên thiết bị này với mật khẩu mới.',
+        )}
       </p>
       <div className="mt-6 flex w-full max-w-xs flex-col gap-3">
         <ButtonLink to={`${areaPath}/profile`}>
           <ArrowLeft />
-          Về hồ sơ cá nhân
+          {t('Về hồ sơ cá nhân')}
         </ButtonLink>
         <ButtonLink to={areaPath} variant="ghost">
-          Về trang chủ
+          {t('Về trang chủ')}
         </ButtonLink>
       </div>
     </section>
@@ -320,14 +329,15 @@ function ChangePasswordDone() {
 }
 
 const CREATE_PASSWORD_STEPS = [
-  'Bấm "Gửi liên kết tạo mật khẩu" bên dưới',
-  'Mở email từ Smart English Exam, bấm liên kết (hiệu lực 15 phút)',
-  'Đặt mật khẩu mới, sau đó đăng nhập lại',
+  msg('Bấm "Gửi liên kết tạo mật khẩu" bên dưới'),
+  msg('Mở email từ Smart English Exam, bấm liên kết (hiệu lực 15 phút)'),
+  msg('Đặt mật khẩu mới, sau đó đăng nhập lại'),
 ];
 
 // Không có mật khẩu hiện tại để nhập, nên dùng lại luồng Quên mật khẩu: gửi liên kết tới email,
 // đặt mật khẩu ở trang /reset-password (backend đăng xuất mọi thiết bị sau khi đặt xong)
 function CreatePasswordCard({ email }: { email: string }) {
+  const { t } = useTranslation();
   const areaPath = useAreaPath();
   const [forgotPassword, { isLoading, isSuccess, error, reset }] = useForgotPasswordMutation();
   const mailbox = getMailbox(email, MAIL_SUBJECTS.resetPassword);
@@ -335,15 +345,15 @@ function CreatePasswordCard({ email }: { email: string }) {
   return (
     <SectionCard
       icon={KeyRound}
-      title="Tạo mật khẩu đăng nhập"
-      description="Tài khoản được tạo bằng Google nên chưa có mật khẩu"
+      title={t('Tạo mật khẩu đăng nhập')}
+      description={t('Tài khoản được tạo bằng Google nên chưa có mật khẩu')}
       footer={
         <>
           <Link
             to={`${areaPath}/profile`}
-            className="inline-flex h-11 items-center rounded-xl border border-border bg-white px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="inline-flex h-11 items-center rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Quay lại
+            {t('Quay lại')}
           </Link>
           <SubmitButton
             type="button"
@@ -352,7 +362,7 @@ function CreatePasswordCard({ email }: { email: string }) {
             onClick={() => void forgotPassword({ email })}
           >
             <Send />
-            {isSuccess ? 'Gửi lại liên kết' : 'Gửi liên kết tạo mật khẩu'}
+            {isSuccess ? t('Gửi lại liên kết') : t('Gửi liên kết tạo mật khẩu')}
           </SubmitButton>
         </>
       }
@@ -361,25 +371,27 @@ function CreatePasswordCard({ email }: { email: string }) {
         <p className="flex items-start gap-3 rounded-xl bg-surface-low p-4 text-sm leading-relaxed text-foreground">
           <GoogleIcon className="mt-0.5 size-4 shrink-0" />
           <span>
-            Bạn vẫn đăng nhập bằng Google như bình thường. Tạo thêm mật khẩu nếu muốn đăng nhập bằng
-            email <span className="font-semibold break-all">{email}</span> và mật khẩu.
+            {t(
+              'Bạn vẫn đăng nhập bằng Google như bình thường. Tạo thêm mật khẩu nếu muốn đăng nhập bằng email',
+            )}{' '}
+            <span className="font-semibold break-all">{email}</span> {t('và mật khẩu.')}
           </span>
         </p>
 
         <ol className="space-y-3 text-sm text-foreground">
           {CREATE_PASSWORD_STEPS.map((step, index) => (
-            <li key={step} className="flex items-start gap-3">
+            <li key={String(step)} className="flex items-start gap-3">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-primary">
                 {index + 1}
               </span>
-              <span className="pt-0.5">{step}</span>
+              <span className="pt-0.5">{t(step)}</span>
             </li>
           ))}
         </ol>
 
         <p className="flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning-soft p-4 text-sm text-on-warning-soft">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-on-warning-soft" />
-          Đặt mật khẩu xong, bạn sẽ được đăng xuất khỏi tất cả thiết bị và cần đăng nhập lại.
+          {t('Đặt mật khẩu xong, bạn sẽ được đăng xuất khỏi tất cả thiết bị và cần đăng nhập lại.')}
         </p>
 
         {isSuccess && (
@@ -390,15 +402,15 @@ function CreatePasswordCard({ email }: { email: string }) {
             <p className="flex items-start gap-2.5 text-foreground">
               <MailCheck className="mt-0.5 size-4 shrink-0 text-success" />
               <span>
-                Đã gửi liên kết tới <span className="font-semibold break-all">{email}</span>. Không
-                thấy thư? Hãy xem thêm mục <b>Spam</b>.
+                {t('Đã gửi liên kết tới')} <span className="font-semibold break-all">{email}</span>
+                {t('. Không thấy thư? Hãy xem thêm mục')} <b>Spam</b>.
               </span>
             </p>
             {mailbox && (
               <Button asChild variant="outline" size="sm" className="shrink-0 rounded-lg">
                 <a href={mailbox.url} target="_blank" rel="noreferrer">
                   <ExternalLink />
-                  Mở {mailbox.name}
+                  {t('Mở {{name}}', { name: mailbox.name })}
                 </a>
               </Button>
             )}
@@ -412,25 +424,26 @@ function CreatePasswordCard({ email }: { email: string }) {
 }
 
 function PasswordTips() {
+  const { t } = useTranslation();
   return (
-    <aside className="rounded-3xl bg-white shadow-card p-6">
+    <aside className="rounded-3xl bg-card shadow-card p-6">
       <h2 className="flex items-center gap-3 font-bold text-foreground">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-white text-primary">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-card text-primary">
           <Lightbulb className="size-5" />
         </span>
-        Mẹo tạo mật khẩu an toàn
+        {t('Mẹo tạo mật khẩu an toàn')}
       </h2>
       <ul className="mt-5 space-y-3">
         {TIPS.map((tip) => (
-          <li key={tip} className="flex items-start gap-2.5 text-sm text-foreground">
+          <li key={String(tip)} className="flex items-start gap-2.5 text-sm text-foreground">
             <CircleCheck className="mt-0.5 size-4 shrink-0 text-skill-listening" />
-            {tip}
+            {t(tip)}
           </li>
         ))}
       </ul>
       <p className="mt-6 flex items-center gap-1.5 border-t border-primary/15 pt-4 text-xs text-subtle">
         <Clock className="size-3.5" />
-        Đổi xong, các thiết bị khác cần đăng nhập lại
+        {t('Đổi xong, các thiết bị khác cần đăng nhập lại')}
       </p>
     </aside>
   );

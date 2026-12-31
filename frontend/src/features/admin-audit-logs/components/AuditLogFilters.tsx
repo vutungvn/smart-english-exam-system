@@ -9,6 +9,7 @@ import {
 } from '../hooks/use-audit-log-filters';
 import type { AuditFilterOption } from '@/api/generated';
 import { SORT_OPTIONS, type AuditLogSort } from '../labels';
+import { useTranslation } from '@/i18n';
 
 interface AuditLogFiltersProps {
   filters: Filters;
@@ -67,39 +68,40 @@ export function AuditLogFilters({
   onQuickRange,
   onClear,
 }: AuditLogFiltersProps) {
+  const { t } = useTranslation();
   return (
-    <section aria-label="Bộ lọc nhật ký" className="space-y-4 surface-card p-4 sm:p-5">
+    <section aria-label={t('Bộ lọc nhật ký')} className="space-y-4 surface-card p-4 sm:p-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
         <SearchInput
           value={filters.q}
           onSearch={(q) => onChange({ q })}
-          placeholder="Tìm người thực hiện theo họ tên hoặc email…"
+          placeholder={t('Tìm người thực hiện theo họ tên hoặc email…')}
           className="lg:flex-1"
         />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:w-xl">
           <FilterSelect
-            label="Hành động"
+            label={t('Hành động')}
             value={filters.action ?? ''}
             disabled={optionsLoading}
-            placeholder="Tất cả hành động"
+            placeholder={t('Tất cả hành động')}
             onChange={(value) => onChange({ action: value || undefined })}
           >
             {options.actions.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </FilterSelect>
           <FilterSelect
-            label="Đối tượng"
+            label={t('Đối tượng')}
             value={filters.entity ?? ''}
             disabled={optionsLoading}
-            placeholder="Tất cả đối tượng"
+            placeholder={t('Tất cả đối tượng')}
             onChange={(value) => onChange({ entity: value || undefined, entityId: undefined })}
           >
             {options.entities.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </FilterSelect>
@@ -108,14 +110,14 @@ export function AuditLogFilters({
 
       <div className="flex flex-col gap-3 border-t border-border pt-4 lg:flex-row lg:items-end">
         <div className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-xs font-semibold text-foreground">Thời gian</span>
+          <span className="text-xs font-semibold text-foreground">{t('Thời gian')}</span>
           <SegmentedControl
-            label="Khoảng thời gian"
+            label={t('Khoảng thời gian')}
             value={quickRange}
             onChange={onQuickRange}
             options={[
-              { label: 'Tất cả' },
-              ...QUICK_RANGES.map((range) => ({ value: range.key, label: range.label })),
+              { label: t('Tất cả') },
+              ...QUICK_RANGES.map((range) => ({ value: range.key, label: t(range.label) })),
             ]}
             className="flex lg:w-80"
           />
@@ -123,26 +125,26 @@ export function AuditLogFilters({
 
         <div className="grid grid-cols-2 gap-3 lg:flex lg:flex-1">
           <DateField
-            label="Từ ngày"
+            label={t('Từ ngày')}
             value={filters.from}
             max={filters.to}
             onChange={(from) => onChange({ from })}
           />
           <DateField
-            label="Đến ngày"
+            label={t('Đến ngày')}
             value={filters.to}
             min={filters.from}
             onChange={(to) => onChange({ to })}
           />
           <div className="col-span-2 lg:w-48">
             <FilterSelect
-              label="Sắp xếp"
+              label={t('Sắp xếp')}
               value={filters.sort}
               onChange={(value) => onChange({ sort: value as AuditLogSort })}
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {t(option.label)}
                 </option>
               ))}
             </FilterSelect>
@@ -156,7 +158,7 @@ export function AuditLogFilters({
             className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold whitespace-nowrap text-primary transition-colors hover:bg-accent"
           >
             <RotateCcw className="size-4" />
-            Xóa bộ lọc
+            {t('Xóa bộ lọc')}
           </button>
         )}
       </div>

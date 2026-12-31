@@ -25,6 +25,7 @@ import { QuestionFilters } from '../components/QuestionFilters';
 import { QuestionTable, QuestionTableSkeleton } from '../components/QuestionTable';
 import { SkillStatCards } from '../components/SkillStatCards';
 import { PAGE_SIZES, toListArg, useQuestionFilters } from '../hooks/use-question-filters';
+import { useTranslation } from '@/i18n';
 
 /** Trang tạo/sửa câu gửi kèm thông báo khi quay về danh sách */
 export interface QuestionBankLocationState {
@@ -34,6 +35,7 @@ export interface QuestionBankLocationState {
 }
 
 export function QuestionBankPage() {
+  const { t } = useTranslation();
   const user = useAppSelector(selectCurrentUser);
   const location = useLocation();
   const navigate = useNavigate();
@@ -57,7 +59,7 @@ export function QuestionBankPage() {
       setBulkOpen(false);
       selection.clear();
       setFlash(undefined);
-      setOutcome(toOutcome(result, 'câu hỏi'));
+      setOutcome(toOutcome(result, t('câu hỏi')));
     } catch (err) {
       setBulkError(toApiError(err).message);
     }
@@ -90,33 +92,33 @@ export function QuestionBankPage() {
 
   return (
     <div className="space-y-6">
-      <title>Ngân hàng câu hỏi – Smart English Exam</title>
+      <title>{t('Ngân hàng câu hỏi – Smart English Exam')}</title>
       <PageHeader
-        title="Ngân hàng câu hỏi"
-        description="Soạn và quản lý câu hỏi TOEIC 4 kỹ năng dùng để tạo đề thi."
+        title={t('Ngân hàng câu hỏi')}
+        description={t('Soạn và quản lý câu hỏi TOEIC 4 kỹ năng dùng để tạo đề thi.')}
         actions={
           <>
             <ButtonLink
               to="/teacher/question-groups"
               variant="secondary"
-              className="h-11 w-auto bg-white px-4 ring-1 ring-border"
+              className="h-11 w-auto bg-card px-4 ring-1 ring-border"
             >
               <Layers />
-              Nhóm câu hỏi
+              {t('Nhóm câu hỏi')}
             </ButtonLink>
             {canCreate && (
               <>
                 <ButtonLink
                   to={IMPORT_PATH}
                   variant="secondary"
-                  className="h-11 w-auto bg-white px-4 ring-1 ring-border"
+                  className="h-11 w-auto bg-card px-4 ring-1 ring-border"
                 >
                   <FileUp />
-                  Nhập từ tệp
+                  {t('Nhập từ tệp')}
                 </ButtonLink>
                 <ButtonLink to={createPath} className="h-11 w-auto px-4">
                   <Plus />
-                  Tạo câu hỏi
+                  {t('Tạo câu hỏi')}
                 </ButtonLink>
               </>
             )}
@@ -136,15 +138,15 @@ export function QuestionBankPage() {
         onClear={clear}
       />
 
-      <section aria-label="Danh sách câu hỏi" className="overflow-hidden surface-card">
+      <section aria-label={t('Danh sách câu hỏi')} className="overflow-hidden surface-card">
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <h2 className="flex items-center gap-2 font-bold text-foreground">
             <ListChecks className="size-5 text-primary" />
-            Danh sách câu hỏi
+            {t('Danh sách câu hỏi')}
           </h2>
           {meta && (
             <span className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">{meta.total}</span> câu
+              <span className="font-semibold text-foreground">{meta.total}</span> {t('câu')}
             </span>
           )}
         </div>
@@ -156,27 +158,27 @@ export function QuestionBankPage() {
         ) : questions.length === 0 ? (
           hasFilters ? (
             <EmptyState
-              title="Không có câu hỏi phù hợp"
-              description="Thử bỏ bớt điều kiện lọc hoặc đổi từ khóa tìm kiếm."
+              title={t('Không có câu hỏi phù hợp')}
+              description={t('Thử bỏ bớt điều kiện lọc hoặc đổi từ khóa tìm kiếm.')}
             >
               <button
                 type="button"
                 onClick={clear}
                 className="h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground hover:bg-accent"
               >
-                Xóa bộ lọc
+                {t('Xóa bộ lọc')}
               </button>
             </EmptyState>
           ) : (
             <EmptyState
               icon={FilePlus2}
-              title="Ngân hàng chưa có câu hỏi"
-              description="Tạo câu hỏi đầu tiên để bắt đầu xây dựng đề thi TOEIC."
+              title={t('Ngân hàng chưa có câu hỏi')}
+              description={t('Tạo câu hỏi đầu tiên để bắt đầu xây dựng đề thi TOEIC.')}
             >
               {canCreate && (
                 <ButtonLink to={createPath} className="h-11 w-auto px-5">
                   <Plus />
-                  Tạo câu hỏi
+                  {t('Tạo câu hỏi')}
                 </ButtonLink>
               )}
             </EmptyState>
@@ -207,7 +209,7 @@ export function QuestionBankPage() {
 
       <BulkActionBar
         count={selection.count}
-        noun="câu hỏi"
+        noun={t('câu hỏi')}
         onClear={selection.clear}
         onDelete={() => {
           setBulkError(undefined);
@@ -218,8 +220,10 @@ export function QuestionBankPage() {
       <BulkDeleteDialog
         open={bulkOpen}
         count={selection.count}
-        noun="câu hỏi"
-        description="Câu bị xóa không còn trong ngân hàng. Câu đang nằm trong đề đã xuất bản sẽ được bỏ qua; đề nháp có chứa câu bị xóa sẽ báo lỗi ở màn soạn đề cho tới khi bạn gỡ câu đó."
+        noun={t('câu hỏi')}
+        description={t(
+          'Câu bị xóa không còn trong ngân hàng. Câu đang nằm trong đề đã xuất bản sẽ được bỏ qua; đề nháp có chứa câu bị xóa sẽ báo lỗi ở màn soạn đề cho tới khi bạn gỡ câu đó.',
+        )}
         busy={bulkDeleting}
         error={bulkError}
         onClose={() => setBulkOpen(false)}
@@ -231,7 +235,7 @@ export function QuestionBankPage() {
         onClose={() => setPendingDelete(null)}
         onDeleted={() => {
           setPendingDelete(null);
-          setFlash('Đã xóa câu hỏi');
+          setFlash(t('Đã xóa câu hỏi'));
         }}
       />
     </div>

@@ -8,22 +8,24 @@ import { defaultContent, isDefaultContent, OPTION_LABELS, type PartRule } from '
 import { LockedArea } from './LockedArea';
 import { CONTENT_MAX, SAMPLE_ANSWER_MAX, type QuestionFormValues } from './question-form';
 import { inputClass, textareaClass } from './styles';
+import { t, useTranslation } from '@/i18n';
 
 /** Gợi ý nội dung câu hỏi theo dạng Part */
 function contentPlaceholder(rule?: PartRule): string {
-  if (!rule) return 'Chọn kỹ năng và Part trước để biết cần nhập gì…';
+  if (!rule) return t('Chọn kỹ năng và Part trước để biết cần nhập gì…');
   if (rule.skill === 'LISTENING' && rule.part <= 2)
-    return 'Ví dụ: Look at the picture and choose the statement that best describes it.';
+    return t('Ví dụ: Look at the picture and choose the statement that best describes it.');
   if (rule.skill === 'READING' && rule.part === 5)
-    return 'Ví dụ: The manager asked ___ to finish the report by Friday.';
-  if (rule.skill === 'SPEAKING' && rule.part === 1) return 'Đoạn văn học viên đọc to…';
-  if (rule.type === 'WRITTEN_RESPONSE') return 'Đề bài học viên cần viết…';
-  return 'Nội dung câu hỏi…';
+    return t('Ví dụ: The manager asked ___ to finish the report by Friday.');
+  if (rule.skill === 'SPEAKING' && rule.part === 1) return t('Đoạn văn học viên đọc to…');
+  if (rule.type === 'WRITTEN_RESPONSE') return t('Đề bài học viên cần viết…');
+  return t('Nội dung câu hỏi…');
 }
 
 // Khối 2: nội dung câu hỏi + phần trả lời (phương án trắc nghiệm hoặc câu trả lời mẫu).
 // locked: câu đang được làm bài, khóa nội dung, phương án, thời gian (câu trả lời mẫu vẫn sửa được)
 export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked?: boolean }) {
+  const { t } = useTranslation();
   const {
     register,
     getValues,
@@ -54,7 +56,9 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
         <FormField
           id="content"
           label={
-            rule?.skill === 'SPEAKING' && rule.part === 1 ? 'Đoạn văn cần đọc' : 'Nội dung câu hỏi'
+            rule?.skill === 'SPEAKING' && rule.part === 1
+              ? t('Đoạn văn cần đọc')
+              : t('Nội dung câu hỏi')
           }
           required
           error={errors.content?.message}
@@ -72,10 +76,11 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
             <p className="flex items-start gap-1.5 px-1 text-xs text-subtle">
               <Info className="mt-0.5 size-3.5 shrink-0" />
               <span>
-                Đề thật không in câu hỏi cho Part này; nội dung được điền sẵn làm nhãn để phân biệt
-                các câu, bạn sửa được.
+                {t(
+                  'Đề thật không in câu hỏi cho Part này; nội dung được điền sẵn làm nhãn để phân biệt các câu, bạn sửa được.',
+                )}
                 {skill === 'READING' &&
-                  ' Số trong [ ] tự đổi theo Thứ tự trong nhóm, khớp dấu [n] ___ trong đoạn văn của nhóm.'}
+                  ` ${t('Số trong [ ] tự đổi theo Thứ tự trong nhóm, khớp dấu [n] ___ trong đoạn văn của nhóm.')}`}
               </span>
             </p>
           )}
@@ -85,10 +90,10 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
           <fieldset className="space-y-3">
             <legend className="mb-2 flex w-full items-center justify-between gap-2 text-sm font-semibold text-foreground">
               <span className="shrink-0">
-                Phương án <span className="text-destructive">*</span>
+                {t('Phương án')} <span className="text-destructive">*</span>
               </span>
               <span className="text-xs font-normal text-muted-foreground">
-                Chọn ô tròn bên trái để đặt đáp án đúng
+                {t('Chọn ô tròn bên trái để đặt đáp án đúng')}
               </span>
             </legend>
             {OPTION_LABELS.slice(0, rule.optionCount).map((label, index) => {
@@ -107,13 +112,13 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
                   >
                     <label
                       className="flex shrink-0 cursor-pointer items-center gap-2"
-                      title={`Đặt ${label} là đáp án đúng`}
+                      title={t('Đặt {{label}} là đáp án đúng', { label })}
                     >
                       <input
                         type="radio"
                         value={label}
                         className="size-4 accent-success"
-                        aria-label={`Đáp án đúng là ${label}`}
+                        aria-label={t('Đáp án đúng là {{label}}', { label })}
                         {...register('correct')}
                       />
                       <span
@@ -121,7 +126,7 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
                           'flex size-7 items-center justify-center rounded-full text-xs font-semibold',
                           isCorrect
                             ? 'bg-success text-white'
-                            : 'border border-border bg-white text-foreground',
+                            : 'border border-border bg-card text-foreground',
                         )}
                       >
                         {label}
@@ -129,16 +134,16 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
                     </label>
                     <input
                       id={`option-${label}`}
-                      placeholder={`Nội dung phương án ${label}`}
-                      aria-label={`Nội dung phương án ${label}`}
+                      placeholder={t('Nội dung phương án {{label}}', { label })}
+                      aria-label={t('Nội dung phương án {{label}}', { label })}
                       aria-invalid={!!error}
-                      className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-white px-3.5 text-sm outline-none placeholder:text-subtle focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 disabled:cursor-not-allowed aria-invalid:border-destructive"
+                      className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-card px-3.5 text-sm outline-none placeholder:text-subtle focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20 disabled:cursor-not-allowed aria-invalid:border-destructive"
                       {...register(`options.${index}.content`)}
                     />
                     {isCorrect && (
-                      <span className="hidden shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-success sm:inline-flex">
+                      <span className="hidden shrink-0 items-center gap-1 rounded-full bg-card px-3 py-1 text-xs font-semibold text-success sm:inline-flex">
                         <CircleCheck className="size-4" />
-                        Đáp án đúng
+                        {t('Đáp án đúng')}
                       </span>
                     )}
                   </div>
@@ -155,7 +160,7 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
         <>
           <FormField
             id="sampleAnswer"
-            label="Câu trả lời mẫu"
+            label={t('Câu trả lời mẫu')}
             required
             error={errors.sampleAnswer?.message}
             hint={<Counter value={sampleAnswer.length} max={SAMPLE_ANSWER_MAX} />}
@@ -163,7 +168,9 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
             <textarea
               id="sampleAnswer"
               rows={4}
-              placeholder="Câu trả lời đạt điểm cao; học viên xem khi xem lại bài, AI dùng làm mốc khi chấm"
+              placeholder={t(
+                'Câu trả lời đạt điểm cao; học viên xem khi xem lại bài, AI dùng làm mốc khi chấm',
+              )}
               aria-invalid={!!errors.sampleAnswer}
               className={textareaClass}
               {...register('sampleAnswer')}
@@ -174,7 +181,7 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
             <LockedArea locked={locked} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <FormField
                 id="prepSeconds"
-                label="Thời gian chuẩn bị (giây)"
+                label={t('Thời gian chuẩn bị (giây)')}
                 required
                 error={errors.prepSeconds?.message}
               >
@@ -191,7 +198,7 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
               </FormField>
               <FormField
                 id="responseSeconds"
-                label="Thời gian trả lời (giây)"
+                label={t('Thời gian trả lời (giây)')}
                 required
                 error={errors.responseSeconds?.message}
               >
@@ -207,14 +214,16 @@ export function AnswerFields({ rule, locked = false }: { rule?: PartRule; locked
                 />
               </FormField>
               <p className="text-xs text-subtle sm:col-span-2">
-                Đã điền sẵn theo chuẩn TOEIC của Part {rule.part} ({rule.defaultSeconds?.prep}s
-                chuẩn bị, {rule.defaultSeconds?.response}s trả lời).
+                {t('Đã điền sẵn theo chuẩn TOEIC của Part {{part}} (', { part: rule.part })}
+                {rule.defaultSeconds?.prep}
+                {t('s chuẩn bị,')} {rule.defaultSeconds?.response}
+                {t('s trả lời).')}
               </p>
             </LockedArea>
           )}
           {rule.skill === 'WRITING' && (
             <p className="text-xs text-subtle">
-              Writing tính giờ theo cả phần thi khi tạo đề, không đặt thời gian cho từng câu.
+              {t('Writing tính giờ theo cả phần thi khi tạo đề, không đặt thời gian cho từng câu.')}
             </p>
           )}
         </>

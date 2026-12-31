@@ -24,6 +24,13 @@ if [[ "$NO_PULL" != true ]]; then
   git pull --ff-only
 fi
 
+# SPRINT-64: PostgreSQL đổi image và volume. Chưa chuyển dữ liệu mà deploy thì hệ thống chạy với CSDL trống
+if docker volume inspect smart-exam-prod_postgres-data >/dev/null 2>&1 \
+  && ! docker volume inspect smart-exam-prod_postgres-vector-data >/dev/null 2>&1; then
+  echo "Chưa chuyển dữ liệu sang PostgreSQL có pgvector: dừng deploy, hệ thống cũ vẫn chạy" >&2
+  exit 1
+fi
+
 echo "== Pull image $IMAGE_TAG"
 compose pull
 

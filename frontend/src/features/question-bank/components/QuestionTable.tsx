@@ -7,6 +7,7 @@ import type { Selection } from '@/components/bulk/use-selection';
 import { formatDate } from '@/features/profile/format';
 import { cn } from '@/lib/utils';
 import { DifficultyPill, SkillPill, StatusPill } from './Pills';
+import { useTranslation } from '@/i18n';
 
 interface QuestionTableProps {
   questions: QuestionSummary[];
@@ -29,6 +30,7 @@ export function QuestionTable({
   onDelete,
   selection,
 }: QuestionTableProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const myIds = questions
     .filter((question) => question.author.id === currentUserId)
@@ -50,32 +52,32 @@ export function QuestionTable({
                   checked={allSelected}
                   indeterminate={selection.count > 0}
                   disabled={myIds.length === 0}
-                  disabledReason="Trang này không có câu do bạn tạo"
-                  label="Chọn tất cả câu của bạn trong trang"
+                  disabledReason={t('Trang này không có câu do bạn tạo')}
+                  label={t('Chọn tất cả câu của bạn trong trang')}
                   onChange={(checked) => selection.setMany(myIds, checked)}
                 />
               </th>
             )}
             <th scope="col" className={cn('py-3 pr-4', selection ? 'pl-2' : 'pl-5')}>
-              Câu hỏi
+              {t('Câu hỏi')}
             </th>
             <th scope="col" className="px-4 py-3">
-              Kỹ năng · Part
+              {t('Kỹ năng · Part')}
             </th>
             <th scope="col" className="px-4 py-3">
-              Độ khó
+              {t('Độ khó')}
             </th>
             <th scope="col" className="px-4 py-3">
-              Trạng thái
+              {t('Trạng thái')}
             </th>
             <th scope="col" className="px-4 py-3">
-              Người tạo
+              {t('Người tạo')}
             </th>
             <th scope="col" className="px-4 py-3">
-              Cập nhật
+              {t('Cập nhật')}
             </th>
             <th scope="col" className="w-14 py-3 pr-5 pl-2">
-              <span className="sr-only">Thao tác</span>
+              <span className="sr-only">{t('Thao tác')}</span>
             </th>
           </tr>
         </thead>
@@ -97,8 +99,10 @@ export function QuestionTable({
                     <SelectCheckbox
                       checked={selection.has(question.id)}
                       disabled={!mine}
-                      disabledReason="Câu của giáo viên khác"
-                      label={`Chọn câu ${question.code ?? question.content.slice(0, 30)}`}
+                      disabledReason={t('Câu của giáo viên khác')}
+                      label={t('Chọn câu {{code}}', {
+                        code: question.code ?? question.content.slice(0, 30),
+                      })}
                       onChange={() => selection.toggle(question.id)}
                     />
                   </td>
@@ -117,7 +121,7 @@ export function QuestionTable({
                     {question.groupId && (
                       <span className="inline-flex items-center gap-1 rounded-md bg-background px-1.5 py-0.5 font-medium text-muted-foreground">
                         <Layers className="size-3" />
-                        Nhóm · câu {question.orderInGroup}
+                        {t('Nhóm · câu')} {question.orderInGroup}
                       </span>
                     )}
                   </p>
@@ -136,7 +140,7 @@ export function QuestionTable({
                 </td>
                 <td className="px-4 py-4 whitespace-nowrap">
                   {mine ? (
-                    <span className="font-semibold text-primary">Bạn</span>
+                    <span className="font-semibold text-primary">{t('Bạn')}</span>
                   ) : (
                     <span className="text-foreground">{question.author.fullName}</span>
                   )}
@@ -172,10 +176,11 @@ function RowMenu({
   onView: () => void;
   onDelete?: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        aria-label="Thao tác"
+        aria-label={t('Thao tác')}
         className="rounded-lg p-2 text-subtle transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-primary/30 data-[state=open]:bg-accent"
       >
         <MoreVertical className="size-4" />
@@ -185,7 +190,7 @@ function RowMenu({
           align="end"
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 w-44 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 w-44 rounded-xl border border-border bg-card p-1.5 shadow-xl shadow-navy/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           {/* Câu của người khác: chỉ xem, quyền sửa/xóa backend cũng chặn */}
           <DropdownMenu.Item onSelect={onView} className={cn(menuItem, 'text-foreground')}>
@@ -194,7 +199,7 @@ function RowMenu({
             ) : (
               <Eye className="size-4 text-subtle" />
             )}
-            {mine ? 'Xem & sửa' : 'Xem chi tiết'}
+            {mine ? t('Xem & sửa') : t('Xem chi tiết')}
           </DropdownMenu.Item>
           {mine && onDelete && (
             <>
@@ -204,7 +209,7 @@ function RowMenu({
                 className={cn(menuItem, 'text-destructive data-highlighted:bg-danger-soft')}
               >
                 <Trash2 className="size-4" />
-                Xóa câu hỏi
+                {t('Xóa câu hỏi')}
               </DropdownMenu.Item>
             </>
           )}

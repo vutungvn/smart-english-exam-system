@@ -10,6 +10,8 @@ import {
 } from '@/api/generated';
 import { fillBlankNumbers } from '@/features/question-bank/blanks';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
+import { currentLocale } from '@/i18n/format';
 
 interface AiExplanationPanelProps {
   attemptId: string;
@@ -39,6 +41,7 @@ function withBlankNumbers(
  * mới thì tốn 1 lượt trong ngày, câu đã có lời giải thích sẵn (người khác hỏi trước) thì không tốn
  */
 export function AiExplanationPanel({ attemptId, question, blanks }: AiExplanationPanelProps) {
+  const { t } = useTranslation();
   const [requested, setRequested] = useState(false);
   const { data, error, isFetching, refetch } = useGetAiExplanationQuery(
     { id: attemptId, examQuestionId: question.examQuestionId },
@@ -58,16 +61,16 @@ export function AiExplanationPanel({ attemptId, question, blanks }: AiExplanatio
       <div
         role="status"
         aria-live="polite"
-        className="mt-4 rounded-2xl border border-primary/20 bg-accent/40 px-4 py-3"
+        className="w-full rounded-2xl border border-primary/20 bg-accent/40 px-4 py-3"
       >
         <p className="flex items-center gap-2 text-sm font-semibold text-brand">
           <LoaderCircle className="size-4 animate-spin" />
-          AI đang viết lời giải thích…
+          {t('AI đang viết lời giải thích…')}
         </p>
         <div className="mt-3 space-y-2" aria-hidden>
-          <div className="h-3 w-11/12 animate-pulse rounded bg-white" />
-          <div className="h-3 w-4/5 animate-pulse rounded bg-white" />
-          <div className="h-3 w-2/3 animate-pulse rounded bg-white" />
+          <div className="h-3 w-11/12 animate-pulse rounded bg-card" />
+          <div className="h-3 w-4/5 animate-pulse rounded bg-card" />
+          <div className="h-3 w-2/3 animate-pulse rounded bg-card" />
         </div>
       </div>
     );
@@ -81,7 +84,7 @@ export function AiExplanationPanel({ attemptId, question, blanks }: AiExplanatio
       <div
         role="alert"
         className={cn(
-          'mt-4 flex flex-wrap items-start gap-x-3 gap-y-2 rounded-2xl px-4 py-3 text-sm',
+          'flex w-full flex-wrap items-start gap-x-3 gap-y-2 rounded-2xl px-4 py-3 text-sm',
           quotaExceeded
             ? 'bg-warning-soft text-on-warning-soft'
             : 'bg-danger-soft text-destructive',
@@ -96,7 +99,7 @@ export function AiExplanationPanel({ attemptId, question, blanks }: AiExplanatio
             className="inline-flex items-center gap-1 font-semibold hover:underline"
           >
             <RotateCw className="size-3.5" />
-            Thử lại
+            {t('Thử lại')}
           </button>
         )}
       </div>
@@ -104,14 +107,14 @@ export function AiExplanationPanel({ attemptId, question, blanks }: AiExplanatio
   }
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <button
         type="button"
         onClick={() => setRequested(true)}
         className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-accent px-3.5 py-2 text-sm font-semibold text-brand transition-colors hover:border-primary/60"
       >
         <Sparkles className="size-4" />
-        Giải thích bằng AI
+        {t('Giải thích bằng AI')}
       </button>
       {quota && <QuotaHint quota={quota} />}
     </div>
@@ -119,17 +122,22 @@ export function AiExplanationPanel({ attemptId, question, blanks }: AiExplanatio
 }
 
 function QuotaHint({ quota }: { quota: AiQuota }) {
+  const { t } = useTranslation();
   if (quota.remaining > 0) {
     return (
       <span className="text-xs text-subtle tabular-nums">
-        Còn {quota.remaining}/{quota.limit} lượt hôm nay
+        {t('Còn {{remaining}}/{{limit}} lượt hôm nay', {
+          remaining: quota.remaining,
+          limit: quota.limit,
+        })}
       </span>
     );
   }
   return (
     <span className="text-xs text-on-warning-soft">
-      Hết lượt hôm nay (lượt mới lúc {formatTime(quota.resetAt)}); câu đã có lời giải thích sẵn vẫn
-      xem được
+      {t('Hết lượt hôm nay (lượt mới lúc {{resetAt}}); câu đã có lời giải thích sẵn vẫn xem được', {
+        resetAt: formatTime(quota.resetAt),
+      })}
     </span>
   );
 }
@@ -141,18 +149,19 @@ function ExplanationView({
   explanation: AiExplanation;
   question: ReviewQuestion;
 }) {
+  const { t } = useTranslation();
   const { quota } = explanation;
   return (
     <section
-      aria-label={`Giải thích bằng AI câu ${question.number}`}
-      className="mt-4 rounded-2xl border border-primary/20 bg-accent/40 px-4 py-3 text-sm leading-relaxed"
+      aria-label={t('Giải thích bằng AI câu {{number}}', { number: question.number })}
+      className="w-full rounded-2xl border border-primary/20 bg-accent/40 px-4 py-3 text-sm leading-relaxed"
     >
       <h3 className="flex flex-wrap items-center gap-2 font-semibold text-brand">
         <Sparkles className="size-4" />
-        Giải thích bằng AI
+        {t('Giải thích bằng AI')}
         {explanation.model === 'fake' && (
           <span className="rounded-full bg-warning/20 px-2 py-0.5 text-xs font-semibold text-on-warning-soft">
-            Dữ liệu mẫu
+            {t('Dữ liệu mẫu')}
           </span>
         )}
       </h3>
@@ -160,7 +169,7 @@ function ExplanationView({
         {explanation.summary}
       </p>
 
-      <ul aria-label="Từng phương án" className="mt-3 space-y-2">
+      <ul aria-label={t('Từng phương án')} className="mt-3 space-y-2">
         {explanation.options.map((item) => {
           const option = question.options.find((o) => o.label === item.label);
           const correct = option?.isCorrect ?? false;
@@ -170,14 +179,14 @@ function ExplanationView({
               key={item.label}
               className={cn(
                 'flex gap-3 rounded-xl px-3 py-2',
-                correct ? 'bg-success-soft' : chosen ? 'bg-danger-soft' : 'bg-white',
+                correct ? 'bg-success-soft' : chosen ? 'bg-danger-soft' : 'bg-card',
               )}
             >
               <span
                 className={cn(
                   'flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold',
                   correct
-                    ? 'bg-skill-listening text-white'
+                    ? 'bg-skill-listening text-white dark:bg-success'
                     : chosen
                       ? 'bg-destructive text-white'
                       : 'bg-background text-muted-foreground',
@@ -193,7 +202,7 @@ function ExplanationView({
                       correct ? 'text-success' : 'text-destructive',
                     )}
                   >
-                    Bạn chọn ·
+                    {t('Bạn chọn ·')}
                   </span>
                 )}
                 {item.reason}
@@ -205,7 +214,7 @@ function ExplanationView({
 
       {explanation.keyPoints.length > 0 && (
         <div className="mt-3">
-          <p className="text-xs font-semibold text-subtle">Từ vựng, ngữ pháp cần nhớ</p>
+          <p className="text-xs font-semibold text-subtle">{t('Từ vựng, ngữ pháp cần nhớ')}</p>
           <ul className="mt-1.5 space-y-1">
             {explanation.keyPoints.map((point) => (
               <li key={point.term} className="wrap-break-word text-foreground">
@@ -217,21 +226,27 @@ function ExplanationView({
       )}
 
       {explanation.tip && (
-        <p className="mt-3 flex gap-2 rounded-xl bg-white px-3 py-2 text-foreground">
+        <p className="mt-3 flex gap-2 rounded-xl bg-card px-3 py-2 text-foreground">
           <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" />
           <span className="min-w-0 wrap-break-word">
-            <span className="font-semibold text-foreground">Mẹo: </span>
+            <span className="font-semibold text-foreground">{t('Mẹo:')} </span>
             {explanation.tip}
           </span>
         </p>
       )}
 
       <p className="mt-3 text-xs text-subtle">
-        Nội dung do AI tạo, có thể chưa chính xác; hãy đối chiếu với đáp án và giải thích của giáo
-        viên.{' '}
-        {explanation.cached
-          ? 'Lời giải thích có sẵn, không tính lượt.'
-          : `Còn ${quota.remaining}/${quota.limit} lượt hôm nay.`}
+        {t(
+          'Nội dung do AI tạo, có thể chưa chính xác; hãy đối chiếu với đáp án và giải thích của giáo viên. {{value}}',
+          {
+            value: explanation.cached
+              ? t('Lời giải thích có sẵn, không tính lượt.')
+              : t('Còn {{remaining}}/{{limit}} lượt hôm nay.', {
+                  remaining: quota.remaining,
+                  limit: quota.limit,
+                }),
+          },
+        )}
       </p>
     </section>
   );
@@ -239,5 +254,5 @@ function ExplanationView({
 
 /** "14:00" theo giờ máy học viên */
 function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleTimeString(currentLocale(), { hour: '2-digit', minute: '2-digit' });
 }

@@ -42,13 +42,8 @@ const passwordsMatch = (data: { password: string; confirmPassword: string }) =>
 const PASSWORD_MISMATCH = { path: ['confirmPassword'], error: 'Xác nhận mật khẩu không khớp' };
 
 /** Đơn vị công tác, chuyên môn: khớp RegisterTeacherDto (2–255 ký tự sau khi cắt khoảng trắng) */
-const profileField = (label: string) =>
-  z
-    .string()
-    .trim()
-    .min(1, `Vui lòng nhập ${label.toLowerCase()}`)
-    .min(2, `${label} dài từ 2 đến 255 ký tự`)
-    .max(255, `${label} dài từ 2 đến 255 ký tự`);
+const profileField = (required: string, length: string) =>
+  z.string().trim().min(1, required).min(2, length).max(255, length);
 
 /** Các trường tài khoản trên form, dùng để gắn lỗi VALIDATION_ERROR của server */
 export const ACCOUNT_FIELDS = [
@@ -64,8 +59,11 @@ export const registerSchema = z.object(accountFields).refine(passwordsMatch, PAS
 export const teacherRegisterSchema = z
   .object({
     ...accountFields,
-    organization: profileField('Đơn vị công tác'),
-    specialization: profileField('Chuyên môn'),
+    organization: profileField(
+      'Vui lòng nhập đơn vị công tác',
+      'Đơn vị công tác dài từ 2 đến 255 ký tự',
+    ),
+    specialization: profileField('Vui lòng nhập chuyên môn', 'Chuyên môn dài từ 2 đến 255 ký tự'),
     // Không bắt buộc; loại, dung lượng từng tệp kiểm tra lúc chọn (credential-files.ts)
     credentials: z
       .array(z.instanceof(File))

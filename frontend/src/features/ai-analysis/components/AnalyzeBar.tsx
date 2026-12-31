@@ -5,6 +5,7 @@ import { toApiError } from '@/api/errors';
 import { useRequestAnalysisMutation, type AiQuota } from '@/api/generated';
 import { Button } from '@/components/ui/button';
 import { formatResetTime, type AnalyzeAction } from '../analysis-meta';
+import { useTranslation } from '@/i18n';
 
 interface AnalyzeBarProps {
   action: AnalyzeAction;
@@ -16,6 +17,7 @@ interface AnalyzeBarProps {
  * và tự hỏi lại tới khi xong; số liệu không đổi thì máy chủ trả kết quả cũ, không tính lượt
  */
 export function AnalyzeBar({ action, quota }: AnalyzeBarProps) {
+  const { t } = useTranslation();
   const [requestAnalysis, { isLoading }] = useRequestAnalysisMutation();
   const [error, setError] = useState<string | null>(null);
 
@@ -27,7 +29,9 @@ export function AnalyzeBar({ action, quota }: AnalyzeBarProps) {
       const { data } = await requestAnalysis().unwrap();
       if (data.reused) {
         toast.info(
-          'Số liệu chưa đổi so với lần phân tích trước: đây là kết quả gần nhất, không tính lượt.',
+          t(
+            'Số liệu chưa đổi so với lần phân tích trước: đây là kết quả gần nhất, không tính lượt.',
+          ),
         );
       }
     } catch (caught) {
@@ -48,7 +52,7 @@ export function AnalyzeBar({ action, quota }: AnalyzeBarProps) {
         ) : (
           <Sparkles />
         )}
-        {isLoading ? 'Đang gửi…' : action.label}
+        {isLoading ? t('Đang gửi…') : action.label}
       </Button>
       <Hint action={action} quota={quota} />
       {error && (
@@ -65,22 +69,30 @@ export function AnalyzeBar({ action, quota }: AnalyzeBarProps) {
 }
 
 function Hint({ action, quota }: AnalyzeBarProps) {
+  const { t } = useTranslation();
   if (action.kind === 'UP_TO_DATE') {
     return (
-      <p className="text-xs text-subtle sm:text-right">Kết quả đã cập nhật theo số liệu mới nhất</p>
+      <p className="text-xs text-subtle sm:text-right">
+        {t('Kết quả đã cập nhật theo số liệu mới nhất')}
+      </p>
     );
   }
   if (!quota) return null;
   if (quota.remaining <= 0) {
     return (
       <p className="text-xs text-on-warning-soft sm:text-right">
-        Hết lượt hôm nay · lượt mới lúc {formatResetTime(quota.resetAt)}
+        {t('Hết lượt hôm nay · lượt mới lúc {{resetAt}}', {
+          resetAt: formatResetTime(quota.resetAt),
+        })}
       </p>
     );
   }
   return (
     <p className="text-xs text-subtle tabular-nums sm:text-right">
-      Còn {quota.remaining}/{quota.limit} lượt hôm nay
+      {t('Còn {{remaining}}/{{limit}} lượt hôm nay', {
+        remaining: quota.remaining,
+        limit: quota.limit,
+      })}
     </p>
   );
 }

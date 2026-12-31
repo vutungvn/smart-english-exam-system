@@ -27,8 +27,10 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { forgotPasswordSchema, type ForgotPasswordValues } from '../schemas';
 import { useState } from 'react';
+import { useTranslation } from '@/i18n';
 
 export function ForgotPasswordPage() {
+  const { t } = useTranslation();
   const cooldown = useCooldown();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [resendError, setResendError] = useState<string | null>(null);
@@ -81,20 +83,22 @@ export function ForgotPasswordPage() {
       <ResultCard
         tone="info"
         icon={<MailCheck />}
-        title="Kiểm tra email của bạn"
+        title={t('Kiểm tra email của bạn')}
         description={
           <>
-            Nếu <b className="font-semibold break-all text-brand">{sentTo}</b> đã đăng ký tài khoản,
-            chúng tôi đã gửi thư <b>“{MAIL_SUBJECTS.resetPassword}”</b>. Liên kết có hiệu lực trong{' '}
-            <b className="font-semibold text-brand">15 phút</b>. Không thấy thư? Hãy xem thêm mục{' '}
-            <b>Spam</b> hoặc <b>Quảng cáo</b>.
+            {t('Nếu')} <b className="font-semibold break-all text-brand">{sentTo}</b>{' '}
+            {t('đã đăng ký tài khoản, chúng tôi đã gửi thư')} <b>“{MAIL_SUBJECTS.resetPassword}”</b>
+            {t('. Liên kết có hiệu lực trong')}{' '}
+            <b className="font-semibold text-brand">{t('15 phút')}</b>
+            {t('. Không thấy thư? Hãy xem thêm mục')} <b>Spam</b> {t('hoặc')}{' '}
+            <b>{t('Quảng cáo')}</b>.
           </>
         }
       >
         {mailbox && (
           <ButtonLink to={mailbox.url} target="_blank" rel="noreferrer">
             <ExternalLink />
-            Mở {mailbox.name}
+            {t('Mở {{name}}', { name: mailbox.name })}
           </ButtonLink>
         )}
 
@@ -108,10 +112,10 @@ export function ForgotPasswordPage() {
         >
           <RotateCw className={cn(sending && 'animate-spin')} />
           {sending
-            ? 'Đang gửi...'
+            ? t('Đang gửi...')
             : cooldown.remaining > 0
-              ? `Gửi lại sau ${cooldown.remaining}s`
-              : 'Gửi lại liên kết'}
+              ? t('Gửi lại sau {{remaining}}s', { remaining: cooldown.remaining })
+              : t('Gửi lại liên kết')}
         </Button>
 
         {resendError && (
@@ -130,11 +134,11 @@ export function ForgotPasswordPage() {
             className="flex items-center gap-1 hover:text-brand"
           >
             <PencilLine className="size-3" />
-            Dùng email khác
+            {t('Dùng email khác')}
           </button>
           <Link to="/login" className="flex items-center gap-1 hover:text-brand">
             <ArrowLeft className="size-3" />
-            Quay lại đăng nhập
+            {t('Quay lại đăng nhập')}
           </Link>
         </div>
       </ResultCard>
@@ -144,16 +148,16 @@ export function ForgotPasswordPage() {
   return (
     <>
       <AuthHeader
-        badge="Bảo mật tài khoản"
-        title="Quên mật khẩu?"
-        description="Nhập email đã đăng ký, chúng tôi sẽ gửi hướng dẫn đặt lại mật khẩu."
+        badge={t('Bảo mật tài khoản')}
+        title={t('Quên mật khẩu?')}
+        description={t('Nhập email đã đăng ký, chúng tôi sẽ gửi hướng dẫn đặt lại mật khẩu.')}
       />
 
       <AuthCard accent className="pt-7">
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
           <FormField
             id="email"
-            label="Email đăng ký tài khoản"
+            label={t('Email đăng ký tài khoản')}
             required
             error={errors.email?.message}
           >
@@ -175,7 +179,7 @@ export function ForgotPasswordPage() {
           )}
 
           <SubmitButton loading={isSubmitting}>
-            Gửi yêu cầu <ArrowRight />
+            {t('Gửi yêu cầu')} <ArrowRight />
           </SubmitButton>
 
           <Link
@@ -183,7 +187,7 @@ export function ForgotPasswordPage() {
             className="flex items-center justify-center gap-1.5 pt-2 text-sm font-semibold text-brand hover:underline"
           >
             <ArrowLeft className="size-3.5" />
-            Quay lại Đăng nhập
+            {t('Quay lại Đăng nhập')}
           </Link>
         </form>
       </AuthCard>

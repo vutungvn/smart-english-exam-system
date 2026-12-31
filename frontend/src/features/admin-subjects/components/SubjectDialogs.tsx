@@ -23,6 +23,7 @@ import { applyFieldErrors } from '@/lib/form-errors';
 import { cn } from '@/lib/utils';
 import { CATEGORIES, CATEGORY_META, formatCount, SUBJECT_CODE_PATTERN } from '../labels';
 import { ConfirmDialog } from './ConfirmDialog';
+import { useTranslation } from '@/i18n';
 
 // ---------------------------------------------------------------------------------------------
 // Thêm, sửa tên
@@ -55,6 +56,7 @@ interface SubjectFormDialogProps {
 }
 
 export function SubjectFormDialog({ subject, onClose, onDone }: SubjectFormDialogProps) {
+  const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const editing = Boolean(subject);
 
@@ -63,11 +65,11 @@ export function SubjectFormDialog({ subject, onClose, onDone }: SubjectFormDialo
       open={subject !== undefined}
       onOpenChange={(open) => !open && onClose()}
       busy={busy}
-      title={editing ? 'Sửa chương trình thi' : 'Thêm chương trình thi'}
+      title={editing ? t('Sửa chương trình thi') : t('Thêm chương trình thi')}
       description={
         editing
-          ? 'Mã và loại không đổi được sau khi tạo.'
-          : 'Mã dùng trong tệp nhập câu hỏi, không đổi được sau khi tạo.'
+          ? t('Mã và loại không đổi được sau khi tạo.')
+          : t('Mã dùng trong tệp nhập câu hỏi, không đổi được sau khi tạo.')
       }
       footer={
         <>
@@ -78,11 +80,11 @@ export function SubjectFormDialog({ subject, onClose, onDone }: SubjectFormDialo
             disabled={busy}
             onClick={onClose}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <SubmitButton form="subject-form" loading={busy} className="h-11 w-auto px-5 text-sm">
             {!busy && <Save />}
-            {editing ? 'Lưu thay đổi' : 'Thêm chương trình'}
+            {editing ? t('Lưu thay đổi') : t('Thêm chương trình')}
           </SubmitButton>
         </>
       }
@@ -103,6 +105,7 @@ function CreateSubjectForm({
   onBusy: (busy: boolean) => void;
   onDone: SubjectFormDialogProps['onDone'];
 }) {
+  const { t } = useTranslation();
   const [createSubject] = useCreateSubjectMutation();
   const {
     register,
@@ -118,7 +121,7 @@ function CreateSubjectForm({
     onBusy(true);
     try {
       const { data } = await createSubject(values).unwrap();
-      onDone(`Đã thêm chương trình ${data.code}`, data);
+      onDone(t('Đã thêm chương trình {{code}}', { code: data.code }), data);
     } catch (cause) {
       const apiError = toApiError(cause);
       if (apiError.code === 'SUBJECT_CODE_EXISTS') {
@@ -135,17 +138,22 @@ function CreateSubjectForm({
     <form id="subject-form" noValidate onSubmit={handleSubmit(submit)} className="space-y-5">
       {errors.root?.server && <FormAlert message={errors.root.server.message ?? ''} />}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <FormField id="subject-code" label="Mã" required error={errors.code?.message}>
+        <FormField id="subject-code" label={t('Mã')} required error={errors.code?.message}>
           <input
             id="subject-code"
             autoComplete="off"
-            placeholder="Ví dụ: IELTS_ACADEMIC"
+            placeholder={t('Ví dụ: IELTS_ACADEMIC')}
             aria-invalid={!!errors.code}
             className={cn(inputClass, 'uppercase placeholder:normal-case')}
             {...register('code')}
           />
         </FormField>
-        <FormField id="subject-category" label="Loại" required error={errors.category?.message}>
+        <FormField
+          id="subject-category"
+          label={t('Loại')}
+          required
+          error={errors.category?.message}
+        >
           <NativeSelect id="subject-category" {...register('category')}>
             {CATEGORIES.map((category: SubjectCategory) => (
               <option key={category} value={category}>
@@ -155,19 +163,20 @@ function CreateSubjectForm({
           </NativeSelect>
         </FormField>
       </div>
-      <FormField id="subject-name" label="Tên" required error={errors.name?.message}>
+      <FormField id="subject-name" label={t('Tên')} required error={errors.name?.message}>
         <input
           id="subject-name"
           autoComplete="off"
-          placeholder="Ví dụ: IELTS Academic"
+          placeholder={t('Ví dụ: IELTS Academic')}
           aria-invalid={!!errors.name}
           className={inputClass}
           {...register('name')}
         />
       </FormField>
       <p className="text-xs text-subtle">
-        Chương trình loại IELTS tạo được nhưng chưa thêm chủ đề, soạn câu hỏi được (hệ thống mới hỗ
-        trợ cấu trúc đề TOEIC).
+        {t(
+          'Chương trình loại IELTS tạo được nhưng chưa thêm chủ đề, soạn câu hỏi được (hệ thống mới hỗ trợ cấu trúc đề TOEIC).',
+        )}
       </p>
     </form>
   );
@@ -182,6 +191,7 @@ function EditSubjectForm({
   onBusy: (busy: boolean) => void;
   onDone: SubjectFormDialogProps['onDone'];
 }) {
+  const { t } = useTranslation();
   const [updateSubject] = useUpdateSubjectMutation();
   const [loadLatest, { isFetching: reloading }] = api.useLazyGetAdminSubjectQuery();
   const [version, setVersion] = useState(subject.updatedAt);
@@ -202,7 +212,7 @@ function EditSubjectForm({
         id: subject.id,
         updateSubjectDto: { name, updatedAt: version },
       }).unwrap();
-      onDone(`Đã lưu chương trình ${subject.code}`);
+      onDone(t('Đã lưu chương trình {{code}}', { code: subject.code }));
     } catch (cause) {
       const apiError = toApiError(cause);
       if (apiError.code === 'VERSION_CONFLICT') setConflict(true);
@@ -233,7 +243,7 @@ function EditSubjectForm({
         <span className="font-semibold text-foreground">{subject.code}</span>
         <span className="text-subtle">· {CATEGORY_META[subject.category].label}</span>
       </div>
-      <FormField id="subject-name" label="Tên" required error={errors.name?.message}>
+      <FormField id="subject-name" label={t('Tên')} required error={errors.name?.message}>
         <input
           id="subject-name"
           autoComplete="off"
@@ -253,8 +263,13 @@ export function ConflictAlert({
   reloading: boolean;
   onReload: () => void;
 }) {
+  const { t } = useTranslation();
   return (
-    <FormAlert message="Dữ liệu đã được sửa ở nơi khác. Tải bản mới nhất rồi sửa lại; thay đổi chưa lưu ở đây sẽ mất.">
+    <FormAlert
+      message={t(
+        'Dữ liệu đã được sửa ở nơi khác. Tải bản mới nhất rồi sửa lại; thay đổi chưa lưu ở đây sẽ mất.',
+      )}
+    >
       <button
         type="button"
         disabled={reloading}
@@ -262,7 +277,7 @@ export function ConflictAlert({
         className="inline-flex items-center gap-1 underline-offset-4 hover:underline disabled:opacity-60"
       >
         <RotateCw className={cn('size-3.5', reloading && 'animate-spin')} />
-        {reloading ? 'Đang tải…' : 'Tải bản mới nhất'}
+        {reloading ? t('Đang tải…') : t('Tải bản mới nhất')}
       </button>
     </FormAlert>
   );
@@ -278,6 +293,7 @@ interface SubjectActionProps {
 }
 
 export function ToggleSubjectDialog({ subject, onClose, onDone }: SubjectActionProps) {
+  const { t } = useTranslation();
   const [updateSubject, { isLoading }] = useUpdateSubjectMutation();
   const [error, setError] = useState<string>();
   const hiding = subject?.isActive ?? false;
@@ -295,12 +311,17 @@ export function ToggleSubjectDialog({ subject, onClose, onDone }: SubjectActionP
         id: subject.id,
         updateSubjectDto: { isActive: !hiding, updatedAt: subject.updatedAt },
       }).unwrap();
-      onDone(`Đã ${hiding ? 'ẩn' : 'hiện lại'} chương trình ${subject.code}`);
+      onDone(
+        t('Đã {{value}} chương trình {{code}}', {
+          value: hiding ? t('ẩn') : t('hiện lại'),
+          code: subject.code,
+        }),
+      );
     } catch (cause) {
       const apiError = toApiError(cause);
       setError(
         apiError.code === 'VERSION_CONFLICT'
-          ? 'Chương trình vừa được sửa ở nơi khác. Đóng hộp thoại rồi thử lại.'
+          ? t('Chương trình vừa được sửa ở nơi khác. Đóng hộp thoại rồi thử lại.')
           : apiError.message,
       );
     }
@@ -309,9 +330,9 @@ export function ToggleSubjectDialog({ subject, onClose, onDone }: SubjectActionP
   return (
     <ConfirmDialog
       open={subject !== null}
-      title={hiding ? 'Ẩn chương trình thi?' : 'Dùng lại chương trình thi?'}
+      title={hiding ? t('Ẩn chương trình thi?') : t('Dùng lại chương trình thi?')}
       description={subject ? `${subject.code} · ${subject.name}` : ''}
-      confirmLabel={hiding ? 'Ẩn chương trình' : 'Dùng lại'}
+      confirmLabel={hiding ? t('Ẩn chương trình') : t('Dùng lại')}
       icon={hiding ? <EyeOff /> : <Eye />}
       tone={hiding ? 'danger' : 'primary'}
       busy={isLoading}
@@ -321,12 +342,12 @@ export function ToggleSubjectDialog({ subject, onClose, onDone }: SubjectActionP
     >
       {hiding ? (
         <ul className="list-disc space-y-1.5 pl-5">
-          <li>Không còn trong danh sách chương trình thi của học viên, khách.</li>
-          <li>Giáo viên không chọn được khi tạo đề, soạn câu hỏi, nhập tệp.</li>
-          <li>Đề thi, câu hỏi đã có giữ nguyên; dùng lại được bất cứ lúc nào.</li>
+          <li>{t('Không còn trong danh sách chương trình thi của học viên, khách.')}</li>
+          <li>{t('Giáo viên không chọn được khi tạo đề, soạn câu hỏi, nhập tệp.')}</li>
+          <li>{t('Đề thi, câu hỏi đã có giữ nguyên; dùng lại được bất cứ lúc nào.')}</li>
         </ul>
       ) : (
-        <p>Chương trình hiện lại cho học viên và giáo viên chọn được.</p>
+        <p>{t('Chương trình hiện lại cho học viên và giáo viên chọn được.')}</p>
       )}
     </ConfirmDialog>
   );
@@ -336,6 +357,7 @@ export function ToggleSubjectDialog({ subject, onClose, onDone }: SubjectActionP
 // Xóa
 
 export function DeleteSubjectDialog({ subject, onClose, onDone }: SubjectActionProps) {
+  const { t } = useTranslation();
   const [deleteSubject, { isLoading }] = useDeleteSubjectMutation();
   const [error, setError] = useState<string>();
   const inUse = subject ? subject.examCount + subject.questionCount > 0 : false;
@@ -351,7 +373,7 @@ export function DeleteSubjectDialog({ subject, onClose, onDone }: SubjectActionP
     setError(undefined);
     try {
       await deleteSubject(subject.id).unwrap();
-      onDone(`Đã xóa chương trình ${subject.code}`);
+      onDone(t('Đã xóa chương trình {{code}}', { code: subject.code }));
     } catch (cause) {
       setError(toApiError(cause).message);
     }
@@ -360,9 +382,9 @@ export function DeleteSubjectDialog({ subject, onClose, onDone }: SubjectActionP
   return (
     <ConfirmDialog
       open={subject !== null}
-      title={canDelete ? 'Xóa chương trình thi?' : 'Không xóa được chương trình'}
+      title={canDelete ? t('Xóa chương trình thi?') : t('Không xóa được chương trình')}
       description={subject ? `${subject.code} · ${subject.name}` : ''}
-      confirmLabel="Xóa vĩnh viễn"
+      confirmLabel={t('Xóa vĩnh viễn')}
       icon={<Trash2 />}
       tone="danger"
       busy={isLoading}
@@ -373,20 +395,25 @@ export function DeleteSubjectDialog({ subject, onClose, onDone }: SubjectActionP
     >
       {subject?.isProtected ? (
         <p>
-          TOEIC là chương trình hệ thống: giao diện giáo viên và tệp nhập câu hỏi đang dùng nên
-          không xóa được.
+          {t(
+            'TOEIC là chương trình hệ thống: giao diện giáo viên và tệp nhập câu hỏi đang dùng nên không xóa được.',
+          )}
         </p>
       ) : inUse && subject ? (
         <p>
-          Chương trình đang có {formatCount(subject.examCount)} đề thi,{' '}
-          {formatCount(subject.questionCount)} câu hỏi. Hãy <strong>ẩn</strong> chương trình thay vì
-          xóa.
+          {t('Chương trình đang có {{examCount}} đề thi, {{questionCount}} câu hỏi. Hãy', {
+            examCount: formatCount(subject.examCount),
+            questionCount: formatCount(subject.questionCount),
+          })}{' '}
+          <strong>{t('ẩn')}</strong> {t('chương trình thay vì xóa.')}
         </p>
       ) : (
         subject && (
           <p>
-            {formatCount(subject.topicCount)} chủ đề của chương trình cũng bị xóa theo. Không khôi
-            phục lại được.
+            {t(
+              '{{topicCount}} chủ đề của chương trình cũng bị xóa theo. Không khôi phục lại được.',
+              { topicCount: formatCount(subject.topicCount) },
+            )}
           </p>
         )
       )}

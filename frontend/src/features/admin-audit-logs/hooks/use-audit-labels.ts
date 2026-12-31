@@ -1,4 +1,5 @@
 import { useGetAuditLogFiltersQuery } from '@/api/generated';
+import { useTranslation } from '@/i18n';
 
 /**
  * Nhãn tiếng Việt của hành động, đối tượng lấy từ GET /admin/audit-logs/filters (backend là nguồn
@@ -6,11 +7,12 @@ import { useGetAuditLogFiltersQuery } from '@/api/generated';
  * Đang tải hoặc mã chưa có nhãn thì hiện chính mã đó.
  */
 export function useAuditLabels() {
+  const { t } = useTranslation();
   const { data, isLoading } = useGetAuditLogFiltersQuery();
   const options = data?.data;
 
-  const actions = new Map(options?.actions.map((item) => [item.value, item.label]));
-  const entities = new Map(options?.entities.map((item) => [item.value, item.label]));
+  const actions = new Map(options?.actions.map((item) => [item.value, t(item.label)]));
+  const entities = new Map(options?.entities.map((item) => [item.value, t(item.label)]));
 
   return {
     options: options ?? { actions: [], entities: [] },

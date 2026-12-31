@@ -30,6 +30,7 @@ import { ImportCard } from './ImportCard';
 import { ImportQuestionTable } from './ImportQuestionTable';
 import { IssueTable } from './IssueTable';
 import { PartSummary } from './PartSummary';
+import { useTranslation } from '@/i18n';
 
 type Tab = 'errors' | 'warnings' | 'questions';
 
@@ -47,6 +48,7 @@ function issuesOf(cause: unknown): ImportIssue[] {
 }
 
 export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
+  const { t } = useTranslation();
   // Lúc xác nhận server kiểm tra lại: ngân hàng đổi (có người nhập trùng mã) thì có lỗi mới
   const [newErrors, setNewErrors] = useState<ImportIssue[] | null>(null);
   const errors = newErrors ?? preview.errors;
@@ -63,7 +65,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
   const openConfirm = () => {
     // Bản xem trước chỉ giữ 1 giờ ở server: hết hạn thì không mở hộp thoại cho mất công
     if (Date.now() > Date.parse(preview.expiresAt)) {
-      onBack('Bản xem trước đã hết hạn (giữ trong 1 giờ). Hãy tải tệp lên lại.');
+      onBack(t('Bản xem trước đã hết hạn (giữ trong 1 giờ). Hãy tải tệp lên lại.'));
       return;
     }
     setConfirmError(undefined);
@@ -81,7 +83,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
     } catch (cause) {
       const error = toApiError(cause);
       if (error.code === 'QUESTION_IMPORT_NOT_FOUND') {
-        onBack('Bản xem trước đã hết hạn hoặc đã được nhập. Hãy tải tệp lên lại.');
+        onBack(t('Bản xem trước đã hết hạn hoặc đã được nhập. Hãy tải tệp lên lại.'));
       } else if (error.code === 'QUESTION_IMPORT_HAS_ERRORS') {
         setNewErrors(issuesOf(cause));
         setTab('errors');
@@ -94,9 +96,9 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
   };
 
   const tabs: { id: Tab; label: string; count: number; dot?: string }[] = [
-    { id: 'errors', label: 'Lỗi', count: errorCount, dot: 'bg-destructive' },
-    { id: 'warnings', label: 'Cảnh báo', count: preview.warningCount, dot: 'bg-warning' },
-    { id: 'questions', label: 'Câu sẽ nhập', count: preview.questionCount },
+    { id: 'errors', label: t('Lỗi'), count: errorCount, dot: 'bg-destructive' },
+    { id: 'warnings', label: t('Cảnh báo'), count: preview.warningCount, dot: 'bg-warning' },
+    { id: 'questions', label: t('Câu sẽ nhập'), count: preview.questionCount },
   ];
 
   return (
@@ -114,24 +116,24 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
                 variant="outline"
                 disabled={download.pending === 'issues'}
                 onClick={() => void download.downloadIssues(preview.token)}
-                className="h-11 rounded-xl bg-white px-4 font-semibold"
+                className="h-11 rounded-xl bg-card px-4 font-semibold"
               >
                 {download.pending === 'issues' ? (
                   <Loader2 className="animate-spin" />
                 ) : (
                   <Download />
                 )}
-                {errorCount > 0 ? 'Tải danh sách lỗi (.xlsx)' : 'Tải danh sách cảnh báo'}
+                {errorCount > 0 ? t('Tải danh sách lỗi (.xlsx)') : t('Tải danh sách cảnh báo')}
               </Button>
             )}
             <Button
               type="button"
               variant="outline"
               onClick={() => onBack()}
-              className="h-11 rounded-xl bg-white px-4 font-semibold"
+              className="h-11 rounded-xl bg-card px-4 font-semibold"
             >
               <RefreshCw />
-              Chọn tệp khác
+              {t('Chọn tệp khác')}
             </Button>
           </>
         }
@@ -143,7 +145,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
       )}
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        <Stat label="Tệp đã tải" wide>
+        <Stat label={t('Tệp đã tải')} wide>
           <span className="flex items-center gap-2">
             <FileArchive className="size-4 shrink-0 text-primary" />
             <span className="truncate text-sm font-semibold" title={preview.fileName}>
@@ -152,16 +154,16 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
           </span>
           <span className="mt-1 flex items-center gap-1 text-xs font-normal text-subtle">
             <Clock className="size-3" />
-            Hết hạn lúc {formatTime(preview.expiresAt)}
+            {t('Hết hạn lúc {{expiresAt}}', { expiresAt: formatTime(preview.expiresAt) })}
           </span>
         </Stat>
-        <Stat label="Nhóm hợp lệ">{preview.groupCount}</Stat>
-        <Stat label="Câu hợp lệ">{preview.questionCount}</Stat>
-        <Stat label="Tệp media">{preview.mediaCount}</Stat>
-        <Stat label="Lỗi" tone={errorCount > 0 ? 'error' : undefined}>
+        <Stat label={t('Nhóm hợp lệ')}>{preview.groupCount}</Stat>
+        <Stat label={t('Câu hợp lệ')}>{preview.questionCount}</Stat>
+        <Stat label={t('Tệp media')}>{preview.mediaCount}</Stat>
+        <Stat label={t('Lỗi')} tone={errorCount > 0 ? 'error' : undefined}>
           {errorCount}
         </Stat>
-        <Stat label="Cảnh báo" tone={preview.warningCount > 0 ? 'warning' : undefined}>
+        <Stat label={t('Cảnh báo')} tone={preview.warningCount > 0 ? 'warning' : undefined}>
           {preview.warningCount}
         </Stat>
       </dl>
@@ -211,25 +213,27 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
       </div>
 
       {/* Thanh hành động bám đáy màn hình khi cuộn bảng dài */}
-      <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-3xl bg-white/95 p-4 shadow-lg shadow-navy/10 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+      <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-3xl bg-card/95 p-4 shadow-lg shadow-navy/10 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
         {canConfirm ? (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-            <span className="text-sm font-semibold text-foreground">Trạng thái sau khi nhập</span>
+            <span className="text-sm font-semibold text-foreground">
+              {t('Trạng thái sau khi nhập')}
+            </span>
             <SegmentedControl<ImportStatus>
-              label="Trạng thái sau khi nhập"
+              label={t('Trạng thái sau khi nhập')}
               className="flex sm:w-64"
               value={status}
               onChange={(value) => value && setStatus(value)}
               options={[
-                { value: 'DRAFT', label: 'Nháp' },
-                { value: 'ACTIVE', label: 'Đang dùng' },
+                { value: 'DRAFT', label: t('Nháp') },
+                { value: 'ACTIVE', label: t('Đang dùng') },
               ]}
             />
           </div>
         ) : (
           <p className="flex items-center gap-2 text-sm font-semibold text-destructive">
             <CircleAlert className="size-4 shrink-0" />
-            Còn {errorCount} lỗi cần sửa trước khi nhập
+            {t('Còn {{errorCount}} lỗi cần sửa trước khi nhập', { errorCount })}
           </p>
         )}
         <div className="flex gap-3">
@@ -237,9 +241,9 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
             type="button"
             variant="outline"
             onClick={() => onBack()}
-            className="h-11 flex-1 rounded-xl bg-white px-4 font-semibold sm:flex-none"
+            className="h-11 flex-1 rounded-xl bg-card px-4 font-semibold sm:flex-none"
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button
             type="button"
@@ -248,7 +252,9 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
             className="h-11 flex-1 rounded-xl px-5 font-semibold sm:flex-none"
           >
             {canConfirm ? <Upload /> : <Lock />}
-            {canConfirm ? `Xác nhận nhập ${preview.questionCount} câu` : 'Xác nhận nhập'}
+            {canConfirm
+              ? t('Xác nhận nhập {{questionCount}} câu', { questionCount: preview.questionCount })
+              : t('Xác nhận nhập')}
           </Button>
         </div>
       </div>
@@ -257,8 +263,12 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         busy={isLoading}
-        title={`Nhập ${preview.questionCount} câu vào ngân hàng?`}
-        description="Mọi nhóm, câu và tệp media được ghi trong một lần: có lỗi thì không câu nào được nhập."
+        title={t('Nhập {{questionCount}} câu vào ngân hàng?', {
+          questionCount: preview.questionCount,
+        })}
+        description={t(
+          'Mọi nhóm, câu và tệp media được ghi trong một lần: có lỗi thì không câu nào được nhập.',
+        )}
         footer={
           <>
             <Button
@@ -268,7 +278,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
               onClick={() => setDialogOpen(false)}
               className="h-11 rounded-xl px-4 font-semibold"
             >
-              Quay lại kiểm tra
+              {t('Quay lại kiểm tra')}
             </Button>
             <Button
               type="button"
@@ -277,19 +287,19 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
               className="h-11 rounded-xl px-5 font-semibold"
             >
               {isLoading ? <Loader2 className="animate-spin" /> : <Upload />}
-              {isLoading ? 'Đang nhập…' : 'Nhập ngay'}
+              {isLoading ? t('Đang nhập…') : t('Nhập ngay')}
             </Button>
           </>
         }
       >
         <dl className="grid grid-cols-2 gap-2 rounded-2xl bg-accent/70 p-3 sm:grid-cols-4">
           {[
-            { label: 'Nhóm', value: preview.groupCount },
-            { label: 'Câu hỏi', value: preview.questionCount },
-            { label: 'Media', value: `${preview.mediaCount} tệp` },
-            { label: 'Trạng thái', value: STATUS_META[status].label },
+            { label: t('Nhóm'), value: preview.groupCount },
+            { label: t('Câu hỏi'), value: preview.questionCount },
+            { label: 'Media', value: t('{{mediaCount}} tệp', { mediaCount: preview.mediaCount }) },
+            { label: t('Trạng thái'), value: t(STATUS_META[status].label) },
           ].map((item) => (
-            <div key={item.label} className="rounded-xl bg-white px-3 py-2 text-center">
+            <div key={item.label} className="rounded-xl bg-card px-3 py-2 text-center">
               <dt className="text-xs text-subtle">{item.label}</dt>
               <dd className="mt-0.5 text-sm font-bold whitespace-nowrap text-brand">
                 {item.value}
@@ -299,7 +309,7 @@ export function PreviewStep({ preview, onBack, onImported }: PreviewStepProps) {
         </dl>
         {status === 'ACTIVE' && (
           <p className="mt-3 text-xs text-muted-foreground">
-            Câu ở trạng thái Đang dùng thêm được ngay vào đề để xuất bản.
+            {t('Câu ở trạng thái Đang dùng thêm được ngay vào đề để xuất bản.')}
           </p>
         )}
         {confirmError && (
@@ -329,20 +339,24 @@ function StatusBanner({
   changed: boolean;
   actions: ReactNode;
 }) {
+  const { t } = useTranslation();
   const ok = canConfirm;
   const Icon = ok ? CircleCheck : CircleX;
   const title = ok
-    ? 'Tệp hợp lệ, sẵn sàng nhập'
+    ? t('Tệp hợp lệ, sẵn sàng nhập')
     : changed
-      ? 'Ngân hàng câu hỏi đã thay đổi từ lúc xem trước'
-      : `Tệp còn ${errorCount} lỗi, chưa thể nhập`;
+      ? t('Ngân hàng câu hỏi đã thay đổi từ lúc xem trước')
+      : t('Tệp còn {{errorCount}} lỗi, chưa thể nhập', { errorCount });
   const text = ok
     ? warningCount > 0
-      ? `Không có lỗi. Có ${warningCount} cảnh báo, bạn vẫn có thể nhập.`
-      : 'Không có lỗi hay cảnh báo nào.'
+      ? t('Không có lỗi. Có {{warningCount}} cảnh báo, bạn vẫn có thể nhập.', { warningCount })
+      : t('Không có lỗi hay cảnh báo nào.')
     : changed
-      ? `Lúc xác nhận, hệ thống kiểm tra lại và thấy ${errorCount} lỗi mới (thường là mã câu vừa có người nhập). Sửa tệp rồi tải lên lại.`
-      : 'Sửa các ô bị lỗi trong Excel rồi tải tệp lên lại. Cảnh báo không chặn việc nhập.';
+      ? t(
+          'Lúc xác nhận, hệ thống kiểm tra lại và thấy {{errorCount}} lỗi mới (thường là mã câu vừa có người nhập). Sửa tệp rồi tải lên lại.',
+          { errorCount },
+        )
+      : t('Sửa các ô bị lỗi trong Excel rồi tải tệp lên lại. Cảnh báo không chặn việc nhập.');
 
   return (
     <div
@@ -378,7 +392,7 @@ function Stat({
   return (
     <div
       className={cn(
-        'min-w-0 rounded-2xl bg-white shadow-card px-4 py-3',
+        'min-w-0 rounded-2xl bg-card shadow-card px-4 py-3',
         wide && 'col-span-2 sm:col-span-3 xl:col-span-1',
       )}
     >

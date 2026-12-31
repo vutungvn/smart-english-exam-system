@@ -8,10 +8,13 @@ import { ApiErrors } from '../../common/swagger/api-errors.decorator.js';
 import { TopicQueryDto } from './dto/topic-query.dto.js';
 import { SubjectsService } from './subjects.service.js';
 import { SubjectItem, TopicItem } from './subjects.types.js';
+import { Throttle } from '@nestjs/throttler';
+import { API_THROTTLE } from '../../common/constants/throttle.js';
 
 // Công khai theo thiết kế API: trang chủ, bộ lọc đề thi cũng cần danh sách chương trình thi
 @ApiTags('Subjects')
 @IsPublic()
+@Throttle({ default: API_THROTTLE.public })
 @Controller('subjects')
 export class SubjectsController {
   constructor(private readonly subjectsService: SubjectsService) {}

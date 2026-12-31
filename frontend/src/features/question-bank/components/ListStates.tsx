@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { CircleCheck, CloudOff, RotateCw, SearchX, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/i18n';
 
 // Các trạng thái dùng chung của trang danh sách: rỗng, lỗi, thông báo thành công
 
@@ -28,22 +29,24 @@ export function EmptyState({
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
+  const { t } = useTranslation();
   return (
     <div role="alert" className="flex flex-col items-center px-6 py-16 text-center">
       <span className="flex size-14 items-center justify-center rounded-2xl bg-danger-soft text-destructive">
         <CloudOff className="size-7" />
       </span>
-      <h2 className="mt-4 text-lg font-bold text-foreground">Không tải được dữ liệu</h2>
+      <h2 className="mt-4 text-lg font-bold text-foreground">{t('Không tải được dữ liệu')}</h2>
       <p className="mt-1 max-w-sm text-sm text-muted-foreground">{message}</p>
       <Button variant="outline" className="mt-5 h-11 rounded-xl px-4" onClick={onRetry}>
         <RotateCw />
-        Thử lại
+        {t('Thử lại')}
       </Button>
     </div>
   );
 }
 
 export function SuccessBanner({ message, onClose }: { message: string; onClose: () => void }) {
+  const { t } = useTranslation();
   return (
     <div
       role="status"
@@ -54,7 +57,7 @@ export function SuccessBanner({ message, onClose }: { message: string; onClose: 
       <button
         type="button"
         onClick={onClose}
-        aria-label="Đóng thông báo"
+        aria-label={t('Đóng thông báo')}
         className="rounded-md p-1 hover:bg-success/10"
       >
         <X className="size-4" />

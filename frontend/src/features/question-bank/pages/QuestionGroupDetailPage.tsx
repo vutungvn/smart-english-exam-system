@@ -46,9 +46,11 @@ import {
   SKILL_META,
 } from '../toeic';
 import type { QuestionBankLocationState } from './QuestionBankPage';
+import { useTranslation } from '@/i18n';
 
 /** `/teacher/question-groups/:id`: nội dung dùng chung bên trái, các câu trong nhóm bên phải */
 export function QuestionGroupDetailPage() {
+  const { t } = useTranslation();
   const { id = '' } = useParams();
   const { data, error, isLoading, refetch } = useGetQuestionGroupQuery(id);
 
@@ -60,11 +62,11 @@ export function QuestionGroupDetailPage() {
         {apiError.code === 'QUESTION_GROUP_NOT_FOUND' || apiError.code === 'VALIDATION_ERROR' ? (
           <EmptyState
             icon={Layers}
-            title="Không tìm thấy nhóm câu"
-            description="Nhóm không tồn tại hoặc đã bị xóa."
+            title={t('Không tìm thấy nhóm câu')}
+            description={t('Nhóm không tồn tại hoặc đã bị xóa.')}
           >
             <ButtonLink to={GROUP_LIST_PATH} className="h-11 w-auto px-5">
-              Về danh sách nhóm
+              {t('Về danh sách nhóm')}
             </ButtonLink>
           </EmptyState>
         ) : (
@@ -78,6 +80,7 @@ export function QuestionGroupDetailPage() {
 }
 
 function GroupDetail({ group }: { group: QuestionGroupDetail }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const user = useAppSelector(selectCurrentUser);
@@ -109,7 +112,7 @@ function GroupDetail({ group }: { group: QuestionGroupDetail }) {
       <title>{`${title} – Smart English Exam`}</title>
       <PageHeader
         breadcrumbs={[
-          { label: 'Nhóm câu hỏi', to: GROUP_LIST_PATH },
+          { label: t('Nhóm câu hỏi'), to: GROUP_LIST_PATH },
           { label: `${skillLabel} · Part ${group.part}` },
         ]}
         title={title}
@@ -117,11 +120,13 @@ function GroupDetail({ group }: { group: QuestionGroupDetail }) {
           <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
             <StatusPill status={group.status} />
             <span className="text-foreground">
-              Chủ đề: <span className="font-semibold">{group.topic.name}</span>
+              {t('Chủ đề:')} <span className="font-semibold">{group.topic.name}</span>
             </span>
             <span className="text-subtle">
-              {mine ? 'Bạn' : group.author.fullName} tạo · Cập nhật{' '}
-              {formatDateTime(group.updatedAt)}
+              {t('{{value}} tạo · Cập nhật {{updatedAt}}', {
+                value: mine ? t('Bạn') : group.author.fullName,
+                updatedAt: formatDateTime(group.updatedAt),
+              })}
             </span>
           </span>
         }
@@ -131,10 +136,10 @@ function GroupDetail({ group }: { group: QuestionGroupDetail }) {
               <ButtonLink
                 to={groupEditPath(group.id)}
                 variant="secondary"
-                className="h-11 w-auto bg-white px-4 ring-1 ring-border"
+                className="h-11 w-auto bg-card px-4 ring-1 ring-border"
               >
                 <Pencil />
-                Sửa nhóm
+                {t('Sửa nhóm')}
               </ButtonLink>
               {/* Nhóm còn câu thì hộp thoại xác nhận xóa kèm các câu trong nhóm */}
               <Button
@@ -144,7 +149,7 @@ function GroupDetail({ group }: { group: QuestionGroupDetail }) {
                 onClick={() => setDeletingGroup(true)}
               >
                 <Trash2 />
-                Xóa nhóm
+                {t('Xóa nhóm')}
               </Button>
             </>
           )
@@ -154,8 +159,10 @@ function GroupDetail({ group }: { group: QuestionGroupDetail }) {
       {!mine && (
         <p className="flex items-start gap-2.5 rounded-2xl border border-primary/20 bg-accent px-4 py-3 text-sm text-foreground">
           <Eye className="mt-0.5 size-4 shrink-0 text-primary" />
-          Nhóm của {group.author.fullName}. Bạn xem được, nhưng chỉ tác giả mới sửa, thêm câu hoặc
-          xóa được.
+          {t(
+            'Nhóm của {{fullName}}. Bạn xem được, nhưng chỉ tác giả mới sửa, thêm câu hoặc xóa được.',
+            { fullName: group.author.fullName },
+          )}
         </p>
       )}
 
@@ -170,7 +177,10 @@ function GroupDetail({ group }: { group: QuestionGroupDetail }) {
       {flash && <SuccessBanner message={flash} onClose={() => setFlash(undefined)} />}
       {mediaError && (
         <FormAlert
-          message={`Chưa tải được tệp (${mediaError}). Hãy tải lại ở khung "Nội dung dùng chung".`}
+          message={t(
+            'Chưa tải được tệp ({{mediaError}}). Hãy tải lại ở khung "Nội dung dùng chung".',
+            { mediaError },
+          )}
           onClose={() => setMediaError(undefined)}
         />
       )}
@@ -181,12 +191,12 @@ function GroupDetail({ group }: { group: QuestionGroupDetail }) {
 
         <section className="surface-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="font-bold text-foreground">Câu hỏi trong nhóm</h2>
+            <h2 className="font-bold text-foreground">{t('Câu hỏi trong nhóm')}</h2>
             <CountPill count={group.questionCount} size={size} />
             {mine && hasQuestions && (
               <ButtonLink to={addPath} className="ml-auto h-11 w-auto px-4">
                 <Plus />
-                Thêm câu vào nhóm
+                {t('Thêm câu vào nhóm')}
               </ButtonLink>
             )}
           </div>
@@ -206,17 +216,20 @@ function GroupDetail({ group }: { group: QuestionGroupDetail }) {
             <div className="mt-5 rounded-2xl border border-dashed border-border">
               <EmptyState
                 icon={FileQuestion}
-                title="Nhóm chưa có câu hỏi"
+                title={t('Nhóm chưa có câu hỏi')}
                 description={
                   size
-                    ? `Part ${group.part} thường có ${groupSizeLabel(size)} mỗi nhóm. Thêm câu hỏi dùng chung nội dung bên trái.`
-                    : 'Thêm câu hỏi dùng chung nội dung bên trái.'
+                    ? t(
+                        'Part {{part}} thường có {{size}} mỗi nhóm. Thêm câu hỏi dùng chung nội dung bên trái.',
+                        { part: group.part, size: groupSizeLabel(size) },
+                      )
+                    : t('Thêm câu hỏi dùng chung nội dung bên trái.')
                 }
               >
                 {mine && (
                   <ButtonLink to={addPath} className="h-11 w-auto px-5">
                     <ListPlus />
-                    Thêm câu đầu tiên
+                    {t('Thêm câu đầu tiên')}
                   </ButtonLink>
                 )}
               </EmptyState>
@@ -229,7 +242,7 @@ function GroupDetail({ group }: { group: QuestionGroupDetail }) {
         group={deletingGroup ? { id: group.id, title, questionCount: group.questionCount } : null}
         onClose={() => setDeletingGroup(false)}
         onDeleted={() => {
-          const state: QuestionBankLocationState = { flash: 'Đã xóa nhóm câu' };
+          const state: QuestionBankLocationState = { flash: t('Đã xóa nhóm câu') };
           void navigate(GROUP_LIST_PATH, { state });
         }}
       />
@@ -238,7 +251,7 @@ function GroupDetail({ group }: { group: QuestionGroupDetail }) {
         onClose={() => setPendingQuestion(null)}
         onDeleted={() => {
           setPendingQuestion(null);
-          setFlash('Đã xóa câu hỏi khỏi nhóm');
+          setFlash(t('Đã xóa câu hỏi khỏi nhóm'));
         }}
       />
     </div>
@@ -255,6 +268,7 @@ function SharedContentCard({
   /** Tác giả nhóm: tải lên, thay, gỡ audio/ảnh ngay tại đây */
   editable: boolean;
 }) {
+  const { t } = useTranslation();
   const listening = group.skill === 'LISTENING';
   const text = listening ? group.transcript : group.passage;
   const [uploadMedia] = useUploadQuestionGroupMediaMutation();
@@ -265,7 +279,7 @@ function SharedContentCard({
     <section className="space-y-5 surface-card p-5 sm:p-6 lg:sticky lg:top-24">
       <h2 className="flex items-center gap-2 font-bold text-foreground">
         <Layers className="size-5 text-primary" />
-        Nội dung dùng chung
+        {t('Nội dung dùng chung')}
       </h2>
 
       {kinds.map((kind) => {
@@ -278,7 +292,7 @@ function SharedContentCard({
               label={groupMediaLabel(group.skill, group.part, kind)}
               url={url}
               optional={groupMediaOptional(kind)}
-              owner="nhóm câu"
+              owner={t('nhóm câu')}
               onSelect={(file) => uploadMedia({ id: group.id, kind, body: { file } }).unwrap()}
               onRemove={() => removeMedia({ id: group.id, kind }).unwrap()}
             />
@@ -300,21 +314,21 @@ function SharedContentCard({
         <div className="mb-3 flex items-center justify-between gap-3">
           <h3 className="text-sm font-semibold text-foreground">
             {listening
-              ? 'Lời thoại (transcript)'
+              ? t('Lời thoại (transcript)')
               : group.skill === 'SPEAKING'
-                ? 'Thông tin cho học viên'
-                : 'Đoạn văn'}
+                ? t('Thông tin cho học viên')
+                : t('Đoạn văn')}
           </h3>
         </div>
         {listening && (
           <p className="mb-3 flex items-start gap-2 rounded-xl bg-surface-low px-3 py-2 text-xs text-subtle">
             <EyeOff className="mt-0.5 size-3.5 shrink-0" />
-            Học viên chỉ thấy lời thoại ở màn xem lại, không thấy khi đang làm bài.
+            {t('Học viên chỉ thấy lời thoại ở màn xem lại, không thấy khi đang làm bài.')}
           </p>
         )}
         <div className="max-h-[60vh] overflow-y-auto rounded-2xl border border-border p-4">
           {!text ? (
-            <p className="text-sm text-subtle italic">Chưa có nội dung</p>
+            <p className="text-sm text-subtle italic">{t('Chưa có nội dung')}</p>
           ) : listening ? (
             <TranscriptView text={text} />
           ) : (
@@ -326,7 +340,10 @@ function SharedContentCard({
       {size && (
         <p className="flex items-start gap-2 text-xs text-subtle">
           <Info className="mt-0.5 size-3.5 shrink-0" />
-          Theo định dạng TOEIC, mỗi nhóm Part {group.part} có {groupSizeLabel(size)} hỏi.
+          {t('Theo định dạng TOEIC, mỗi nhóm Part {{part}} có {{size}} hỏi.', {
+            part: group.part,
+            size: groupSizeLabel(size),
+          })}
         </p>
       )}
     </section>
@@ -335,20 +352,23 @@ function SharedContentCard({
 
 /** "3/3 câu": xanh khi đủ, cam khi còn thiếu hoặc vượt số câu chuẩn */
 function CountPill({ count, size }: { count: number; size?: { min: number; max: number } }) {
+  const { t } = useTranslation();
   if (!size) {
-    return <span className="text-sm text-muted-foreground">{count} câu</span>;
+    return (
+      <span className="text-sm text-muted-foreground">{t('{{total}} câu', { total: count })}</span>
+    );
   }
   const ok = count >= size.min && count <= size.max;
   const target = size.min === size.max ? `${size.max}` : `${size.min}–${size.max}`;
   return (
     <span
-      title={`Chuẩn TOEIC: ${groupSizeLabel(size)} mỗi nhóm`}
+      title={t('Chuẩn TOEIC: {{size}} mỗi nhóm', { size: groupSizeLabel(size) })}
       className={cn(
         'rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums',
         ok ? 'bg-success-soft text-success' : 'bg-warning-soft text-on-warning-soft',
       )}
     >
-      {count}/{target} câu
+      {t('{{total}}/{{target}} câu', { total: count, target })}
     </span>
   );
 }
@@ -362,6 +382,7 @@ function QuestionRow({
   editable: boolean;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const path = questionPath(question.id);
 
@@ -390,14 +411,14 @@ function QuestionRow({
         <div className="flex shrink-0 gap-1" onClick={(event) => event.stopPropagation()}>
           <Link
             to={path}
-            aria-label={`Sửa câu ${question.orderInGroup}`}
+            aria-label={t('Sửa câu {{orderInGroup}}', { orderInGroup: question.orderInGroup })}
             className="rounded-lg p-2 text-subtle transition-colors hover:bg-accent hover:text-brand"
           >
             <Pencil className="size-4" />
           </Link>
           <button
             type="button"
-            aria-label={`Xóa câu ${question.orderInGroup}`}
+            aria-label={t('Xóa câu {{orderInGroup}}', { orderInGroup: question.orderInGroup })}
             onClick={onDelete}
             className="rounded-lg p-2 text-subtle transition-colors hover:bg-danger-soft hover:text-destructive"
           >

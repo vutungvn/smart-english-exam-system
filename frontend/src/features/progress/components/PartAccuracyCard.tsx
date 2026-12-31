@@ -8,6 +8,7 @@ import type {
 } from '@/api/generated';
 import { SkillPill } from '@/features/question-bank/components/Pills';
 import { formatPercent } from '../progress-meta';
+import { useTranslation } from '@/i18n';
 
 interface PartAccuracyCardProps {
   skills: SkillProgress[];
@@ -25,12 +26,14 @@ const formatScore = (value: number) => `${Number(value.toFixed(1))}`;
  * (không cần hover); một màu cho mọi thanh vì cùng là %, độ dài đã thể hiện mức cao thấp
  */
 export function PartAccuracyCard({ skills, parts, openSkills, openParts }: PartAccuracyCardProps) {
+  const { t } = useTranslation();
   return (
     <section className="surface-card p-6">
-      <h2 className="text-lg font-bold text-foreground">Năng lực theo Part</h2>
+      <h2 className="text-lg font-bold text-foreground">{t('Năng lực theo Part')}</h2>
       <p className="mt-0.5 text-sm text-muted-foreground">
-        Listening, Reading: tỉ lệ câu đúng, bỏ trống tính là sai. Speaking, Writing: điểm chấm so
-        với điểm tối đa, bỏ trống 0 điểm.
+        {t(
+          'Listening, Reading: tỉ lệ câu đúng, bỏ trống tính là sai. Speaking, Writing: điểm chấm so với điểm tối đa, bỏ trống 0 điểm.',
+        )}
       </p>
 
       <div className="mt-5 space-y-6">
@@ -39,7 +42,10 @@ export function PartAccuracyCard({ skills, parts, openSkills, openParts }: PartA
             key={skill.skill}
             header={<SkillPill skill={skill.skill} />}
             summary={formatPercent(skill.accuracy)}
-            summaryNote={`${skill.correct}/${skill.total} câu đúng`}
+            summaryNote={t('{{correct}}/{{total}} câu đúng', {
+              correct: skill.correct,
+              total: skill.total,
+            })}
           >
             {parts
               .filter((part) => part.skill === skill.skill)
@@ -66,10 +72,12 @@ export function PartAccuracyCard({ skills, parts, openSkills, openParts }: PartA
               </>
             }
             summary={formatPercent(skill.percent)}
-            summaryNote={`${skill.scored} câu đã chấm`}
+            summaryNote={t('{{scored}} câu đã chấm', { scored: skill.scored })}
             note={
               skill.pending > 0
-                ? `${skill.pending} câu đang chờ AI chấm, chưa tính vào điểm.`
+                ? t('{{pending}} câu đang chờ AI chấm, chưa tính vào điểm.', {
+                    pending: skill.pending,
+                  })
                 : undefined
             }
           >
@@ -83,7 +91,7 @@ export function PartAccuracyCard({ skills, parts, openSkills, openParts }: PartA
                   percent={part.percent}
                   value={
                     part.average === null
-                      ? 'Chờ chấm'
+                      ? t('Chờ chấm')
                       : `${formatScore(part.average)} / ${part.maxScore}`
                   }
                   detail={part.percent === null ? undefined : formatPercent(part.percent)}
@@ -159,13 +167,14 @@ function PartBar({
 }
 
 function AiBadge() {
+  const { t } = useTranslation();
   return (
     <span
-      title="Điểm do AI chấm theo tiêu chí, không phải điểm thi chính thức"
+      title={t('Điểm do AI chấm theo tiêu chí, không phải điểm thi chính thức')}
       className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-brand"
     >
       <Sparkles className="size-3" />
-      AI ước lượng
+      {t('AI ước lượng')}
     </span>
   );
 }

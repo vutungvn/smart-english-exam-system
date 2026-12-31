@@ -56,8 +56,9 @@ import {
 import { AutoFillDialog } from '../auto-fill/AutoFillDialog';
 import { EXAM_LIST_PATH, examPreviewPath } from '../paths';
 import type { ExamsLocationState } from './ExamsPage';
+import { useTranslation } from '@/i18n';
 
-const outlineButton = 'h-11 rounded-xl bg-white px-4 font-semibold';
+const outlineButton = 'h-11 rounded-xl bg-card px-4 font-semibold';
 
 function toFormValues(exam: ExamDetail): ExamFormValues {
   return {
@@ -73,6 +74,7 @@ function toFormValues(exam: ExamDetail): ExamFormValues {
 
 /** `/teacher/exams/:id`: soạn đề theo Part */
 export function ExamBuilderPage() {
+  const { t } = useTranslation();
   const { id = '' } = useParams();
   const { data, error, isLoading, refetch } = useGetExamQuery(id);
 
@@ -84,11 +86,11 @@ export function ExamBuilderPage() {
         {apiError.code === 'EXAM_NOT_FOUND' ? (
           <EmptyState
             icon={FileQuestion}
-            title="Không tìm thấy đề thi"
-            description="Đề không tồn tại, đã bị xóa, hoặc là đề của giáo viên khác."
+            title={t('Không tìm thấy đề thi')}
+            description={t('Đề không tồn tại, đã bị xóa, hoặc là đề của giáo viên khác.')}
           >
             <ButtonLink to={EXAM_LIST_PATH} className="h-11 w-auto px-5">
-              Về danh sách đề
+              {t('Về danh sách đề')}
             </ButtonLink>
           </EmptyState>
         ) : (
@@ -118,6 +120,7 @@ const STALE_CODES = new Set([
 ]);
 
 function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<ExamDetail> }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const validationQuery = useValidateExamQuery(exam.id);
@@ -200,57 +203,66 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
         }).unwrap();
         setSelectedId(data.sections.find((s) => s.skill === skill && s.part === part)?.id);
       },
-      `Đã thêm ${sectionTitle(skill, part)}`,
+      t('Đã thêm {{skill}}', { skill: sectionTitle(skill, part) }),
     );
 
   // Thêm lần lượt từng Part còn thiếu (backend nhận một Part mỗi lần)
   const addAllParts = () =>
-    void run(async () => {
-      for (const rule of missingParts) {
-        await addSection({
-          id: exam.id,
-          addExamSectionDto: { skill: rule.skill, part: rule.part },
-        }).unwrap();
-      }
-    }, `Đã thêm ${missingParts.length} Part còn thiếu`);
+    void run(
+      async () => {
+        for (const rule of missingParts) {
+          await addSection({
+            id: exam.id,
+            addExamSectionDto: { skill: rule.skill, part: rule.part },
+          }).unwrap();
+        }
+      },
+      t('Đã thêm {{missingPartsCount}} Part còn thiếu', { missingPartsCount: missingParts.length }),
+    );
 
   const confirmDialog = (() => {
     if (confirm === 'publish') {
       return {
-        title: 'Xuất bản đề?',
-        description:
+        title: t('Xuất bản đề?'),
+        description: t(
           'Học viên sẽ thấy và làm được đề này. Trong lúc xuất bản không sửa được nội dung đề.',
-        action: 'Xuất bản',
+        ),
+        action: t('Xuất bản'),
         danger: false,
         run: () =>
           run(
             () => publishExam(exam.id).unwrap(),
-            'Đã xuất bản đề, học viên đã thấy đề trong mục Luyện đề thi',
+            t('Đã xuất bản đề, học viên đã thấy đề trong mục Luyện đề thi'),
           ),
       };
     }
     if (confirm === 'unpublish') {
       return {
-        title: 'Gỡ xuất bản?',
-        description:
+        title: t('Gỡ xuất bản?'),
+        description: t(
           'Đề ẩn khỏi danh sách của học viên, bài làm đã có giữ nguyên. Sau khi gỡ có thể sửa nội dung.',
-        action: 'Gỡ xuất bản',
+        ),
+        action: t('Gỡ xuất bản'),
         danger: false,
         run: () =>
-          run(() => unpublishExam(exam.id).unwrap(), 'Đã gỡ xuất bản, bạn có thể sửa nội dung đề'),
+          run(
+            () => unpublishExam(exam.id).unwrap(),
+            t('Đã gỡ xuất bản, bạn có thể sửa nội dung đề'),
+          ),
       };
     }
     if (confirm === 'delete') {
       return {
-        title: 'Xóa đề thi?',
-        description:
+        title: t('Xóa đề thi?'),
+        description: t(
           'Đề sẽ không còn trong danh sách. Bài làm cũ của học viên (nếu có) vẫn được giữ.',
-        action: 'Xóa đề',
+        ),
+        action: t('Xóa đề'),
         danger: true,
         run: async () => {
           const ok = await run(() => deleteExam(exam.id).unwrap());
           if (ok) {
-            const state: ExamsLocationState = { flash: 'Đã xóa đề thi' };
+            const state: ExamsLocationState = { flash: t('Đã xóa đề thi') };
             void navigate(EXAM_LIST_PATH, { state });
           }
           return ok;
@@ -260,9 +272,14 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
     if (confirm && typeof confirm === 'object') {
       const section = exam.sections.find((s) => s.id === confirm.removeSection);
       return {
-        title: `Xóa ${section ? sectionTitle(section.skill, section.part) : 'Part'}?`,
-        description: `Part và ${section?.questionCount ?? 0} câu trong Part sẽ bị gỡ khỏi đề. Câu hỏi trong ngân hàng không bị ảnh hưởng.`,
-        action: 'Xóa Part',
+        title: t('Xóa {{value}}?', {
+          value: section ? sectionTitle(section.skill, section.part) : 'Part',
+        }),
+        description: t(
+          'Part và {{questionCount}} câu trong Part sẽ bị gỡ khỏi đề. Câu hỏi trong ngân hàng không bị ảnh hưởng.',
+          { questionCount: section?.questionCount ?? 0 },
+        ),
+        action: t('Xóa Part'),
         danger: true,
         run: () =>
           run(async () => {
@@ -271,7 +288,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
               sectionId: confirm.removeSection,
             }).unwrap();
             setSelectedId(data.sections[0]?.id);
-          }, 'Đã xóa Part khỏi đề'),
+          }, t('Đã xóa Part khỏi đề')),
       };
     }
     return null;
@@ -281,18 +298,20 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
     <div className="space-y-6">
       <title>{`${exam.title} – Smart English Exam`}</title>
       <PageHeader
-        breadcrumbs={[{ label: 'Đề thi', to: EXAM_LIST_PATH }, { label: exam.title }]}
+        breadcrumbs={[{ label: t('Đề thi'), to: EXAM_LIST_PATH }, { label: exam.title }]}
         title={exam.title}
         description={
           <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
             <ExamTypePill scale={exam.scoringScale} />
             <ExamStatusPill status={exam.status} />
             <span className="text-muted-foreground">
-              {exam.durationMinutes} phút ·{' '}
+              {t('{{durationMinutes}} phút ·', { durationMinutes: exam.durationMinutes })}{' '}
               <span className="font-semibold">
-                {expected ? `${exam.questionCount}/${expected}` : exam.questionCount} câu
+                {t('{{value}} câu', {
+                  value: expected ? `${exam.questionCount}/${expected}` : exam.questionCount,
+                })}
               </span>{' '}
-              · Cập nhật {formatDateTime(exam.updatedAt)}
+              {t('· Cập nhật {{updatedAt}}', { updatedAt: formatDateTime(exam.updatedAt) })}
             </span>
           </span>
         }
@@ -305,7 +324,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
               onClick={() => setEditing((n) => n + 1)}
             >
               <Pencil />
-              Sửa thông tin
+              {t('Sửa thông tin')}
             </Button>
             {!published && (
               <Button
@@ -315,7 +334,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
                 onClick={() => setAutoFilling(true)}
               >
                 <Wand2 />
-                Rút đề tự động
+                {t('Rút đề tự động')}
               </Button>
             )}
             <Link
@@ -323,7 +342,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
               className={cn(buttonVariants({ variant: 'outline' }), outlineButton)}
             >
               <Eye />
-              Xem trước
+              {t('Xem trước')}
             </Link>
             {published ? (
               <Button
@@ -333,17 +352,17 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
                 onClick={() => setConfirm('unpublish')}
               >
                 <Undo2 />
-                Gỡ xuất bản
+                {t('Gỡ xuất bản')}
               </Button>
             ) : (
               // Nút disabled không nhận chuột nên đặt title ở thẻ bọc ngoài
               <span
                 title={
                   !validation
-                    ? 'Đang kiểm tra điều kiện xuất bản'
+                    ? t('Đang kiểm tra điều kiện xuất bản')
                     : validation.publishable
                       ? undefined
-                      : `Còn ${errorCount} lỗi cần sửa`
+                      : t('Còn {{errorCount}} lỗi cần sửa', { errorCount })
                 }
               >
                 <Button
@@ -353,7 +372,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
                   className="h-11 rounded-xl px-4 font-semibold"
                 >
                   <Send />
-                  Xuất bản
+                  {t('Xuất bản')}
                 </Button>
               </span>
             )}
@@ -369,16 +388,17 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-primary/20 bg-accent px-4 py-3 text-sm text-foreground">
           <Info className="size-5 shrink-0 text-primary" />
           <p className="min-w-0 flex-1">
-            Đề đang xuất bản nên không sửa được nội dung (Part, câu hỏi). Gỡ xuất bản để chỉnh sửa;
-            thông tin đề vẫn sửa được.
+            {t(
+              'Đề đang xuất bản nên không sửa được nội dung (Part, câu hỏi). Gỡ xuất bản để chỉnh sửa; thông tin đề vẫn sửa được.',
+            )}
           </p>
           <Button
             variant="outline"
-            className="h-9 rounded-xl bg-white px-3"
+            className="h-9 rounded-xl bg-card px-3"
             onClick={() => setConfirm('unpublish')}
           >
             <Undo2 />
-            Gỡ xuất bản
+            {t('Gỡ xuất bản')}
           </Button>
         </div>
       )}
@@ -427,17 +447,21 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
             <div className="surface-card">
               <EmptyState
                 icon={ListPlus}
-                title="Đề chưa có Part nào"
+                title={t('Đề chưa có Part nào')}
                 description={
                   exam.scoringScale === 'PERCENT'
-                    ? 'Thêm các Part muốn luyện, rồi chọn câu từ ngân hàng.'
-                    : `${EXAM_TYPE_META[exam.scoringScale].title}: thêm đủ các Part theo cấu trúc chuẩn rồi chọn câu.`
+                    ? t('Thêm các Part muốn luyện, rồi chọn câu từ ngân hàng.')
+                    : t('{{title}}: thêm đủ các Part theo cấu trúc chuẩn rồi chọn câu.', {
+                        title: t(EXAM_TYPE_META[exam.scoringScale].title),
+                      })
                 }
               >
                 {!published && exam.scoringScale !== 'PERCENT' && (
                   <Button className="h-11 rounded-xl px-5" disabled={busy} onClick={addAllParts}>
                     <ListPlus />
-                    Thêm đủ {missingParts.length} Part
+                    {t('Thêm đủ {{missingPartsCount}} Part', {
+                      missingPartsCount: missingParts.length,
+                    })}
                   </Button>
                 )}
               </EmptyState>
@@ -483,8 +507,14 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
             setActionError(undefined);
             setFlash(
               ids.groupIds.length > 0
-                ? `Đã thêm ${ids.groupIds.length} nhóm vào ${sectionTitle(selected.skill, selected.part)}`
-                : `Đã thêm ${ids.questionIds.length} câu vào ${sectionTitle(selected.skill, selected.part)}`,
+                ? t('Đã thêm {{groupIdsCount}} nhóm vào {{skill}}', {
+                    groupIdsCount: ids.groupIds.length,
+                    skill: sectionTitle(selected.skill, selected.part),
+                  })
+                : t('Đã thêm {{questionIdsCount}} câu vào {{skill}}', {
+                    questionIdsCount: ids.questionIds.length,
+                    skill: sectionTitle(selected.skill, selected.part),
+                  }),
             );
           }}
         />
@@ -522,7 +552,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
               },
             }).unwrap();
             setEditing(0);
-            setFlash('Đã lưu thông tin đề');
+            setFlash(t('Đã lưu thông tin đề'));
           }}
           onReload={async () => toFormValues(await reload())}
         />
@@ -542,7 +572,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
               disabled={confirming}
               onClick={() => setConfirm(null)}
             >
-              Hủy
+              {t('Hủy')}
             </Button>
             <Button
               disabled={confirming}
@@ -561,7 +591,7 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
                 });
               }}
             >
-              {confirming ? 'Đang xử lý…' : confirmDialog?.action}
+              {confirming ? t('Đang xử lý…') : confirmDialog?.action}
             </Button>
           </>
         }
@@ -575,13 +605,14 @@ function Builder({ exam, reload }: { exam: ExamDetail; reload: () => Promise<Exa
 }
 
 function MoreMenu({ published, onDelete }: { published: boolean; onDelete: () => void }) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        aria-label="Thao tác khác"
+        aria-label={t('Thao tác khác')}
         className={cn(
           buttonVariants({ variant: 'outline' }),
-          'size-10 rounded-xl bg-white p-0 data-[state=open]:bg-accent',
+          'size-10 rounded-xl bg-card p-0 data-[state=open]:bg-accent',
         )}
       >
         <MoreVertical className="size-4" />
@@ -591,7 +622,7 @@ function MoreMenu({ published, onDelete }: { published: boolean; onDelete: () =>
           align="end"
           sideOffset={6}
           collisionPadding={16}
-          className="z-50 w-56 rounded-xl border border-border bg-white p-1.5 shadow-xl shadow-navy/10"
+          className="z-50 w-56 rounded-xl border border-border bg-card p-1.5 shadow-xl shadow-navy/10"
         >
           <DropdownMenu.Item
             disabled={published}
@@ -600,9 +631,11 @@ function MoreMenu({ published, onDelete }: { published: boolean; onDelete: () =>
           >
             <Trash2 className="size-4" />
             <span>
-              Xóa đề
+              {t('Xóa đề')}
               {published && (
-                <span className="block text-[11px] text-subtle">Gỡ xuất bản trước khi xóa</span>
+                <span className="block text-[11px] text-subtle">
+                  {t('Gỡ xuất bản trước khi xóa')}
+                </span>
               )}
             </span>
           </DropdownMenu.Item>

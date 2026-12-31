@@ -4,8 +4,10 @@ import { BrandPattern } from '@/components/brand/BrandPattern';
 import { useLandingSession } from '../use-landing-session';
 import { EnterAppLink } from './EnterAppLink';
 import { Section } from './Section';
+import { useTranslation } from '@/i18n';
 
 export function FinalCta() {
+  const { t } = useTranslation();
   const session = useLandingSession();
 
   return (
@@ -14,12 +16,12 @@ export function FinalCta() {
         <BrandPattern />
         <div className="relative">
           <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl lg:text-5xl">
-            Sẵn sàng chinh phục TOEIC?
+            {t('Sẵn sàng chinh phục TOEIC?')}
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base text-balance text-white/85 sm:text-lg">
             {session.state === 'signed-in'
-              ? 'Tiếp tục lộ trình luyện thi và làm thêm một bài thi thử hôm nay.'
-              : 'Tạo tài khoản và làm bài thi thử đầu tiên ngay hôm nay.'}
+              ? t('Tiếp tục lộ trình luyện thi và làm thêm một bài thi thử hôm nay.')
+              : t('Tạo tài khoản và làm bài thi thử đầu tiên ngay hôm nay.')}
           </p>
           {session.state === 'signed-in' ? (
             <div className="mt-9 flex justify-center">
@@ -34,15 +36,15 @@ export function FinalCta() {
             <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link
                 to="/register"
-                className="inline-flex h-13 items-center gap-2 rounded-xl bg-white px-8 font-semibold whitespace-nowrap text-brand shadow-lg shadow-black/10 transition hover:bg-accent"
+                className="inline-flex h-13 items-center gap-2 rounded-xl bg-white px-8 font-semibold whitespace-nowrap text-(color:--brand) shadow-lg shadow-black/10 transition hover:bg-accent dark:hover:bg-white/90"
               >
-                Đăng ký
+                {t('Đăng ký')}
               </Link>
               <Link
                 to="/login"
                 className="inline-flex items-center gap-1.5 font-semibold whitespace-nowrap text-white/90 transition hover:text-white"
               >
-                Tôi đã có tài khoản
+                {t('Tôi đã có tài khoản')}
                 <ArrowRight className="size-4" />
               </Link>
             </div>

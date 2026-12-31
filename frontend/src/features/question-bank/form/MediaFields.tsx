@@ -14,13 +14,17 @@ import { groupPath } from '../paths';
 import { groupMediaKinds, questionMediaKinds, type PartRule } from '../toeic';
 import type { QuestionFormValues } from './question-form';
 import type { PendingMedia } from './use-pending-media';
+import { msg, t, useTranslation, type Msg } from '@/i18n';
 
 function slotLabel(rule: PartRule, kind: MediaKind): string {
-  if (kind === 'image') return rule.skill === 'LISTENING' ? 'Bức tranh' : 'Hình ảnh đề bài';
-  return rule.skill === 'SPEAKING' ? 'Âm thanh đọc câu hỏi' : 'Âm thanh';
+  if (kind === 'image') return rule.skill === 'LISTENING' ? t('Bức tranh') : t('Hình ảnh đề bài');
+  return rule.skill === 'SPEAKING' ? t('Âm thanh đọc câu hỏi') : t('Âm thanh');
 }
 
-const GROUP_MEDIA_TEXT: Record<MediaKind, string> = { audio: 'âm thanh', image: 'hình ảnh' };
+const GROUP_MEDIA_TEXT: Record<MediaKind, Msg> = {
+  audio: msg('âm thanh'),
+  image: msg('hình ảnh'),
+};
 
 interface MediaFieldsProps {
   rule: PartRule;
@@ -44,6 +48,7 @@ export function MediaFields({
   onPendingChange,
   onSaved,
 }: MediaFieldsProps) {
+  const { t } = useTranslation();
   const groupId = useWatch<QuestionFormValues, 'groupId'>({ name: 'groupId' });
   const [uploadMedia] = useUploadQuestionMediaMutation();
   const [removeMedia] = useRemoveQuestionMediaMutation();
@@ -51,13 +56,13 @@ export function MediaFields({
   const groupKinds = rule.group === 'required' ? groupMediaKinds(rule.skill, rule.part) : [];
   // Đổi Part trên form mà chưa lưu: server vẫn kiểm tra theo Part đã lưu, nên chờ lưu xong
   const partChanged = !!question && (question.skill !== rule.skill || question.part !== rule.part);
-  const groupText = groupKinds.map((kind) => GROUP_MEDIA_TEXT[kind]).join(' và ');
+  const groupText = groupKinds.map((kind) => t(GROUP_MEDIA_TEXT[kind])).join(` ${t('và')} `);
 
   if (kinds.length === 0 && groupKinds.length === 0) {
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <Info className="size-4 shrink-0 text-subtle" />
-        Part {rule.part} không dùng âm thanh hay hình ảnh.
+        {t('Part {{part}} không dùng âm thanh hay hình ảnh.', { part: rule.part })}
       </p>
     );
   }
@@ -106,7 +111,7 @@ export function MediaFields({
       {partChanged && !readOnly && kinds.length > 0 && (
         <p className="flex items-start gap-2 rounded-xl bg-warning-soft px-3 py-2 text-sm text-on-warning-soft">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-          Bạn vừa đổi kỹ năng/Part. Lưu thay đổi trước rồi mới tải tệp cho Part mới.
+          {t('Bạn vừa đổi kỹ năng/Part. Lưu thay đổi trước rồi mới tải tệp cho Part mới.')}
         </p>
       )}
 
@@ -118,14 +123,16 @@ export function MediaFields({
         <p className="flex items-start gap-2 text-sm text-muted-foreground">
           <Info className="mt-0.5 size-4 shrink-0 text-subtle" />
           <span>
-            {groupText.charAt(0).toUpperCase() + groupText.slice(1)} dùng chung cho cả nhóm (Part{' '}
-            {rule.part}) được tải lên ở nhóm câu (form tạo/sửa nhóm hoặc trang chi tiết nhóm).{' '}
+            {t(
+              '{{value}} dùng chung cho cả nhóm (Part {{part}}) được tải lên ở nhóm câu (form tạo/sửa nhóm hoặc trang chi tiết nhóm).',
+              { value: groupText.charAt(0).toUpperCase() + groupText.slice(1), part: rule.part },
+            )}{' '}
             {groupId && (
               <Link
                 to={groupPath(groupId)}
                 className="inline-flex items-center gap-0.5 font-semibold text-primary hover:text-brand"
               >
-                Mở nhóm câu
+                {t('Mở nhóm câu')}
                 <ArrowUpRight className="size-3.5" />
               </Link>
             )}
@@ -135,12 +142,13 @@ export function MediaFields({
 
       {kinds.length > 0 && !readOnly && (
         <p className="text-xs text-subtle">
-          {question
-            ? 'Tệp được lưu ngay khi tải lên, không cần bấm Lưu thay đổi. '
-            : 'Tệp được tải lên ngay sau khi lưu câu hỏi. '}
-          Soạn nhiều câu có tệp cùng lúc thì dùng{' '}
+          {t('{{value}}Soạn nhiều câu có tệp cùng lúc thì dùng', {
+            value: question
+              ? `${t('Tệp được lưu ngay khi tải lên, không cần bấm Lưu thay đổi.')} `
+              : `${t('Tệp được tải lên ngay sau khi lưu câu hỏi.')} `,
+          })}{' '}
           <Link to={IMPORT_PATH} className="font-semibold text-primary hover:text-brand">
-            nhập câu hỏi từ tệp .zip
+            {t('nhập câu hỏi từ tệp .zip')}
           </Link>
           .
         </p>

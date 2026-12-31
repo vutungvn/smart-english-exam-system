@@ -6,16 +6,18 @@ import { attemptPath, practiceExamPath, PRACTICE_PATH } from '@/features/practic
 import { ButtonLink } from '@/components/ButtonLink';
 import { examCover } from '@/features/practice/exam-cover';
 import { cn } from '@/lib/utils';
+import { msg, useTranslation, type Msg } from '@/i18n';
+import { localDateTimeFormat } from '@/i18n/format';
 
 const NEW_EXAM_LIMIT = 3;
 
-const SCALE_TAGS: Record<ExamCatalogItem['scoringScale'], string> = {
-  TOEIC_990: 'TOEIC LR',
-  TOEIC_SW: 'TOEIC SW',
-  PERCENT: 'Luyện tập',
+const SCALE_TAGS: Record<ExamCatalogItem['scoringScale'], Msg> = {
+  TOEIC_990: msg('TOEIC LR'),
+  TOEIC_SW: msg('TOEIC SW'),
+  PERCENT: msg('Luyện tập'),
 };
 
-const dateFormat = new Intl.DateTimeFormat('vi-VN', {
+const dateFormat = localDateTimeFormat({
   day: '2-digit',
   month: '2-digit',
   year: 'numeric',
@@ -27,6 +29,7 @@ const dateFormat = new Intl.DateTimeFormat('vi-VN', {
  * khối "Khóa học đang học" vì hệ thống không làm chức năng khóa học
  */
 export function NewExamsCard() {
+  const { t } = useTranslation();
   const { data, error, isLoading, refetch } = useListPublishedExamsQuery({
     page: 1,
     limit: NEW_EXAM_LIMIT,
@@ -37,16 +40,16 @@ export function NewExamsCard() {
     <section>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-foreground">Đề thi mới</h2>
+          <h2 className="text-xl font-bold text-foreground">{t('Đề thi mới')}</h2>
           <p className="mt-0.5 text-sm text-muted-foreground max-sm:hidden">
-            Đề vừa được giáo viên xuất bản, luyện ngay khi còn mới
+            {t('Đề vừa được giáo viên xuất bản, luyện ngay khi còn mới')}
           </p>
         </div>
         <Link
           to={PRACTICE_PATH}
           className="inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap text-primary hover:text-brand"
         >
-          Xem tất cả
+          {t('Xem tất cả')}
           <ArrowRight className="size-4" />
         </Link>
       </div>
@@ -65,15 +68,15 @@ export function NewExamsCard() {
             onClick={() => void refetch()}
             className="font-semibold text-primary hover:text-brand"
           >
-            Thử lại
+            {t('Thử lại')}
           </button>
         </div>
       ) : exams.length === 0 ? (
         <div className="surface-card mt-4 flex flex-col items-center gap-2 px-6 py-10 text-center">
           <FileText className="size-8 text-subtle" />
-          <p className="font-semibold text-foreground">Chưa có đề thi nào được xuất bản</p>
+          <p className="font-semibold text-foreground">{t('Chưa có đề thi nào được xuất bản')}</p>
           <p className="text-sm text-muted-foreground">
-            Giáo viên xuất bản đề mới thì đề sẽ hiện ở đây.
+            {t('Giáo viên xuất bản đề mới thì đề sẽ hiện ở đây.')}
           </p>
         </div>
       ) : (
@@ -89,6 +92,7 @@ export function NewExamsCard() {
 
 /** Màn hẹp: hàng ngang gọn, bấm cả thẻ để mở đề; từ md: thẻ dọc có bìa màu và nút */
 function NewExamTile({ exam }: { exam: ExamCatalogItem }) {
+  const { t } = useTranslation();
   const cover = examCover(exam);
   const Icon = cover.icon;
 
@@ -100,8 +104,8 @@ function NewExamTile({ exam }: { exam: ExamCatalogItem }) {
           cover.className,
         )}
       >
-        <span className="hidden rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-foreground md:block">
-          {SCALE_TAGS[exam.scoringScale]}
+        <span className="hidden rounded-full bg-card px-2.5 py-0.5 text-xs font-semibold text-foreground md:block">
+          {t(SCALE_TAGS[exam.scoringScale])}
         </span>
         <Icon
           aria-hidden
@@ -117,11 +121,14 @@ function NewExamTile({ exam }: { exam: ExamCatalogItem }) {
           {exam.title}
         </Link>
         <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-          {exam.questionCount} câu · {exam.durationMinutes} phút
+          {t('{{questionCount}} câu · {{durationMinutes}} phút', {
+            questionCount: exam.questionCount,
+            durationMinutes: exam.durationMinutes,
+          })}
         </p>
         {exam.publishedAt && (
           <p className="mt-0.5 text-xs text-subtle max-md:hidden">
-            Xuất bản {dateFormat.format(new Date(exam.publishedAt))}
+            {t('Xuất bản {{value}}', { value: dateFormat.format(new Date(exam.publishedAt)) })}
           </p>
         )}
 
@@ -130,7 +137,7 @@ function NewExamTile({ exam }: { exam: ExamCatalogItem }) {
             to={exam.inProgress ? attemptPath(exam.inProgress.id) : practiceExamPath(exam.id)}
             variant="secondary"
           >
-            {exam.inProgress ? 'Làm tiếp' : 'Vào luyện đề'}
+            {exam.inProgress ? t('Làm tiếp') : t('Vào luyện đề')}
           </ButtonLink>
         </div>
       </div>

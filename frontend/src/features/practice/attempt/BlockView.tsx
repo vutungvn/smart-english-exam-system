@@ -6,6 +6,7 @@ import { PassageView } from '@/features/question-bank/components/GroupContent';
 import { cn } from '@/lib/utils';
 import { QuestionCard } from './QuestionCard';
 import type { AnswerPatch, LocalAnswer } from './use-answer-sync';
+import { useTranslation } from '@/i18n';
 
 interface BlockViewProps {
   block: PaperBlock;
@@ -21,6 +22,7 @@ interface BlockViewProps {
  * bên trái (dính khi cuộn), các câu bên phải; màn hẹp thì xếp chồng
  */
 export function BlockView({ block, skill, part, answers, activeId, onChange }: BlockViewProps) {
+  const { t } = useTranslation();
   // Part 6: đổi [n] trong đoạn văn và câu hỏi sang số câu của đề
   const blanks =
     block.group && isTextCompletion(skill, part) ? blankNumbers(block.questions) : undefined;
@@ -47,7 +49,7 @@ export function BlockView({ block, skill, part, answers, activeId, onChange }: B
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <section
-        aria-label="Nội dung dùng chung"
+        aria-label={t('Nội dung dùng chung')}
         className={cn(
           'space-y-4 surface-card p-5 sm:p-6',
           'lg:sticky lg:top-36 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto',
@@ -55,9 +57,16 @@ export function BlockView({ block, skill, part, answers, activeId, onChange }: B
       >
         <p className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-brand-deep">
           <FileText className="size-4" />
-          {first === last ? `Câu ${first}` : `Câu ${first}–${last}`} dùng chung nội dung sau
+          {t('{{value}} dùng chung nội dung sau', {
+            value:
+              first === last
+                ? t('Câu {{first}}', { first })
+                : t('Câu {{first}}–{{last}}', { first, last }),
+          })}
         </p>
-        {group.audioUrl && <QuestionMedia kind="audio" url={group.audioUrl} label="Âm thanh" />}
+        {group.audioUrl && (
+          <QuestionMedia kind="audio" url={group.audioUrl} label={t('Âm thanh')} />
+        )}
         {group.imageUrl && <QuestionMedia kind="image" url={group.imageUrl} openable={false} />}
         {group.passage && (
           <div className="rounded-2xl bg-surface-low p-4 sm:p-5">
@@ -66,8 +75,9 @@ export function BlockView({ block, skill, part, answers, activeId, onChange }: B
         )}
         {skill === 'LISTENING' && !group.passage && (
           <p className="text-xs text-subtle">
-            Nghe đoạn hội thoại/bài nói rồi trả lời các câu bên cạnh. Lời thoại chỉ hiện ở màn xem
-            lại.
+            {t(
+              'Nghe đoạn hội thoại/bài nói rồi trả lời các câu bên cạnh. Lời thoại chỉ hiện ở màn xem lại.',
+            )}
           </p>
         )}
       </section>

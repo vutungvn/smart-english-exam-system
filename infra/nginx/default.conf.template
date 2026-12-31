@@ -87,6 +87,7 @@ server {
   # để deploy mới có hiệu lực ngay
   location / {
     include /etc/nginx/snippets/security-headers.conf;
+    include /etc/nginx/snippets/content-security-policy.conf;
     add_header Cache-Control "no-cache" always;
     try_files $uri /index.html;
   }

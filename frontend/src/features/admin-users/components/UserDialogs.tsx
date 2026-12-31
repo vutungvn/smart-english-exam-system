@@ -24,6 +24,7 @@ import { inputClass, textareaClass } from '@/features/question-bank/form/styles'
 import { applyFieldErrors } from '@/lib/form-errors';
 import { cn } from '@/lib/utils';
 import { STATUS_META, statusAfterUnlock } from '../labels';
+import { t, useTranslation } from '@/i18n';
 
 /** Người dùng đang được thao tác; null thì hộp thoại đóng */
 interface ActionDialogProps {
@@ -53,21 +54,21 @@ const editSchema = z
     const issue = (path: string, message: string) =>
       ctx.addIssue({ code: 'custom', path: [path], message });
     const name = values.fullName.trim();
-    if (name.length < 2 || name.length > 100) issue('fullName', 'Họ tên dài từ 2 đến 100 ký tự');
+    if (name.length < 2 || name.length > 100) issue('fullName', t('Họ tên dài từ 2 đến 100 ký tự'));
 
     if (values.role === 'STUDENT' && values.targetScore.trim()) {
       const score = Number(values.targetScore);
       if (!Number.isInteger(score) || score < 10 || score > 990 || score % 5 !== 0) {
-        issue('targetScore', 'Điểm mục tiêu từ 10 đến 990, bước 5 điểm');
+        issue('targetScore', t('Điểm mục tiêu từ 10 đến 990, bước 5 điểm'));
       }
     }
     if (values.role === 'TEACHER') {
       const length = (value: string) => value.trim().length;
       if (length(values.organization) < 2 || length(values.organization) > 255) {
-        issue('organization', 'Đơn vị công tác dài từ 2 đến 255 ký tự');
+        issue('organization', t('Đơn vị công tác dài từ 2 đến 255 ký tự'));
       }
       if (length(values.specialization) < 2 || length(values.specialization) > 255) {
-        issue('specialization', 'Chuyên môn dài từ 2 đến 255 ký tự');
+        issue('specialization', t('Chuyên môn dài từ 2 đến 255 ký tự'));
       }
     }
   });
@@ -87,6 +88,7 @@ function toEditValues(user: AdminUserDetail): EditValues {
 
 /** Mở từ danh sách chỉ có id: tải chi tiết (cần updatedAt và hồ sơ theo vai trò) rồi mới hiện form */
 export function EditUserDialog({ user, onClose, onDone }: ActionDialogProps) {
+  const { t } = useTranslation();
   const { data, error, refetch } = useGetAdminUserQuery(user?.id ?? skipToken);
   const detail = data?.data;
   const [busy, setBusy] = useState(false);
@@ -98,8 +100,8 @@ export function EditUserDialog({ user, onClose, onDone }: ActionDialogProps) {
       open={user !== null}
       onOpenChange={(open) => !open && onClose()}
       busy={busy}
-      title="Sửa thông tin người dùng"
-      description="Thay đổi được lưu ngay và ghi vào nhật ký kiểm toán."
+      title={t('Sửa thông tin người dùng')}
+      description={t('Thay đổi được lưu ngay và ghi vào nhật ký kiểm toán.')}
       footer={
         <>
           <Button
@@ -109,7 +111,7 @@ export function EditUserDialog({ user, onClose, onDone }: ActionDialogProps) {
             disabled={busy}
             onClick={onClose}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <SubmitButton
             form="edit-user-form"
@@ -118,7 +120,7 @@ export function EditUserDialog({ user, onClose, onDone }: ActionDialogProps) {
             className="h-11 w-auto px-5 text-sm"
           >
             <Save />
-            Lưu thay đổi
+            {t('Lưu thay đổi')}
           </SubmitButton>
         </>
       }
@@ -155,6 +157,7 @@ function EditUserForm({
   onDone: (message: string) => void;
   loadLatest: () => Promise<AdminUserDetail>;
 }) {
+  const { t } = useTranslation();
   const [updateUser] = useUpdateAdminUserMutation();
   // Phiên bản lúc mở form; gửi kèm để server phát hiện có người sửa xen giữa (409)
   const [version, setVersion] = useState(user.updatedAt);
@@ -183,7 +186,7 @@ function EditUserForm({
 
     try {
       await updateUser({ id: user.id, adminUpdateUserDto: body }).unwrap();
-      onDone(`Đã lưu thông tin của ${body.fullName}`);
+      onDone(t('Đã lưu thông tin của {{fullName}}', { fullName: body.fullName }));
     } catch (err) {
       const apiError = toApiError(err);
       if (apiError.code === 'VERSION_CONFLICT') setConflict(true);
@@ -213,7 +216,11 @@ function EditUserForm({
   return (
     <form id="edit-user-form" noValidate onSubmit={handleSubmit(submit)} className="space-y-5">
       {conflict && (
-        <FormAlert message="Thông tin đã được thay đổi ở nơi khác. Tải bản mới nhất rồi sửa lại; thay đổi chưa lưu ở đây sẽ mất.">
+        <FormAlert
+          message={t(
+            'Thông tin đã được thay đổi ở nơi khác. Tải bản mới nhất rồi sửa lại; thay đổi chưa lưu ở đây sẽ mất.',
+          )}
+        >
           <button
             type="button"
             disabled={reloading}
@@ -221,7 +228,7 @@ function EditUserForm({
             className="inline-flex items-center gap-1 underline-offset-4 hover:underline disabled:opacity-60"
           >
             <RotateCw className={cn('size-3.5', reloading && 'animate-spin')} />
-            {reloading ? 'Đang tải…' : 'Tải bản mới nhất'}
+            {reloading ? t('Đang tải…') : t('Tải bản mới nhất')}
           </button>
         </FormAlert>
       )}
@@ -236,12 +243,19 @@ function EditUserForm({
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">{user.email}</p>
           <p className="text-xs text-subtle">
-            Email và vai trò không đổi được · {user.role === 'STUDENT' ? 'Học viên' : 'Giáo viên'}
+            {t('Email và vai trò không đổi được · {{value}}', {
+              value: user.role === 'STUDENT' ? t('Học viên') : t('Giáo viên'),
+            })}
           </p>
         </div>
       </div>
 
-      <FormField id="edit-full-name" label="Họ và tên" required error={errors.fullName?.message}>
+      <FormField
+        id="edit-full-name"
+        label={t('Họ và tên')}
+        required
+        error={errors.fullName?.message}
+      >
         <input
           id="edit-full-name"
           autoComplete="off"
@@ -254,8 +268,8 @@ function EditUserForm({
       {user.role === 'STUDENT' && (
         <FormField
           id="edit-target-score"
-          label="Điểm mục tiêu TOEIC"
-          hint={<span className="text-xs text-subtle">Từ 10 đến 990, bước 5</span>}
+          label={t('Điểm mục tiêu TOEIC')}
+          hint={<span className="text-xs text-subtle">{t('Từ 10 đến 990, bước 5')}</span>}
           error={errors.targetScore?.message}
         >
           <input
@@ -265,7 +279,7 @@ function EditUserForm({
             min={10}
             max={990}
             step={5}
-            placeholder="Ví dụ: 750"
+            placeholder={t('Ví dụ: 750')}
             aria-invalid={!!errors.targetScore}
             className={inputClass}
             {...register('targetScore')}
@@ -277,7 +291,7 @@ function EditUserForm({
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <FormField
             id="edit-organization"
-            label="Đơn vị công tác"
+            label={t('Đơn vị công tác')}
             required
             error={errors.organization?.message}
           >
@@ -290,7 +304,7 @@ function EditUserForm({
           </FormField>
           <FormField
             id="edit-specialization"
-            label="Chuyên môn"
+            label={t('Chuyên môn')}
             required
             error={errors.specialization?.message}
           >
@@ -323,6 +337,7 @@ function TargetUser({ user }: { user: NonNullable<ActionDialogProps['user']> }) 
 }
 
 export function LockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
+  const { t } = useTranslation();
   const [lockUser] = useLockAdminUserMutation();
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -342,11 +357,12 @@ export function LockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
       const trimmed = reason.trim();
       await lockUser({ id: user.id, lockUserDto: trimmed ? { reason: trimmed } : {} }).unwrap();
       setReason('');
-      onDone(`Đã khóa tài khoản ${user.fullName}`);
+      onDone(t('Đã khóa tài khoản {{fullName}}', { fullName: user.fullName }));
     } catch (err) {
       const apiError = toApiError(err);
       // Đã bị khóa ở tab khác: coi như xong
-      if (apiError.code === 'USER_ALREADY_LOCKED') onDone(`Tài khoản ${user.fullName} đã bị khóa`);
+      if (apiError.code === 'USER_ALREADY_LOCKED')
+        onDone(t('Tài khoản {{fullName}} đã bị khóa', { fullName: user.fullName }));
       else setError(apiError.message);
     } finally {
       setBusy(false);
@@ -358,8 +374,10 @@ export function LockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
       open={user !== null}
       onOpenChange={(open) => !open && close()}
       busy={busy}
-      title="Khóa tài khoản?"
-      description="Người dùng bị đăng xuất khỏi mọi thiết bị ngay lập tức và không đăng nhập được cho tới khi được mở khóa."
+      title={t('Khóa tài khoản?')}
+      description={t(
+        'Người dùng bị đăng xuất khỏi mọi thiết bị ngay lập tức và không đăng nhập được cho tới khi được mở khóa.',
+      )}
       footer={
         <>
           <Button
@@ -369,7 +387,7 @@ export function LockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
             disabled={busy}
             onClick={close}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button
             type="button"
@@ -378,7 +396,7 @@ export function LockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
             onClick={() => void confirm()}
           >
             <Lock />
-            {busy ? 'Đang khóa…' : 'Khóa tài khoản'}
+            {busy ? t('Đang khóa…') : t('Khóa tài khoản')}
           </Button>
         </>
       }
@@ -389,7 +407,7 @@ export function LockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
           <TargetUser user={user} />
           <FormField
             id="lock-reason"
-            label="Lý do (không bắt buộc)"
+            label={t('Lý do (không bắt buộc)')}
             hint={
               <span className="text-xs text-subtle tabular-nums">
                 {reason.length}/{REASON_MAX}
@@ -401,13 +419,13 @@ export function LockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
               value={reason}
               maxLength={REASON_MAX}
               onChange={(event) => setReason(event.target.value)}
-              placeholder="Ví dụ: chia sẻ tài khoản cho người khác, đăng nhập bất thường…"
+              placeholder={t('Ví dụ: chia sẻ tài khoản cho người khác, đăng nhập bất thường…')}
               className={cn(textareaClass, 'min-h-24')}
             />
           </FormField>
           <p className="flex items-center gap-1.5 text-xs text-subtle">
             <ShieldCheck className="size-3.5" />
-            Lý do chỉ lưu trong nhật ký kiểm toán, người dùng không nhìn thấy.
+            {t('Lý do chỉ lưu trong nhật ký kiểm toán, người dùng không nhìn thấy.')}
           </p>
         </div>
       )}
@@ -416,6 +434,7 @@ export function LockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
 }
 
 export function UnlockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
+  const { t } = useTranslation();
   // Trạng thái sau khi mở khóa phụ thuộc xác minh email và duyệt giáo viên: cần dữ liệu chi tiết
   const { data } = useGetAdminUserQuery(user?.id ?? skipToken);
   const [unlockUser] = useUnlockAdminUserMutation();
@@ -434,10 +453,11 @@ export function UnlockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
     setError(undefined);
     try {
       await unlockUser(user.id).unwrap();
-      onDone(`Đã mở khóa tài khoản ${user.fullName}`);
+      onDone(t('Đã mở khóa tài khoản {{fullName}}', { fullName: user.fullName }));
     } catch (err) {
       const apiError = toApiError(err);
-      if (apiError.code === 'USER_NOT_LOCKED') onDone(`Tài khoản ${user.fullName} đã được mở khóa`);
+      if (apiError.code === 'USER_NOT_LOCKED')
+        onDone(t('Tài khoản {{fullName}} đã được mở khóa', { fullName: user.fullName }));
       else setError(apiError.message);
     } finally {
       setBusy(false);
@@ -449,8 +469,8 @@ export function UnlockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
       open={user !== null}
       onOpenChange={(open) => !open && close()}
       busy={busy}
-      title="Mở khóa tài khoản?"
-      description="Người dùng đăng nhập lại được ngay sau khi mở khóa."
+      title={t('Mở khóa tài khoản?')}
+      description={t('Người dùng đăng nhập lại được ngay sau khi mở khóa.')}
       footer={
         <>
           <Button
@@ -460,7 +480,7 @@ export function UnlockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
             disabled={busy}
             onClick={close}
           >
-            Hủy
+            {t('Hủy')}
           </Button>
           <SubmitButton
             type="button"
@@ -469,7 +489,7 @@ export function UnlockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
             onClick={() => void confirm()}
           >
             {!busy && <LockOpen />}
-            Mở khóa
+            {t('Mở khóa')}
           </SubmitButton>
         </>
       }
@@ -480,12 +500,14 @@ export function UnlockUserDialog({ user, onClose, onDone }: ActionDialogProps) {
           <TargetUser user={user} />
           {next && (
             <p className="rounded-2xl bg-accent px-4 py-3 text-sm text-foreground">
-              Sau khi mở khóa, tài khoản trở về trạng thái{' '}
-              <strong className="font-semibold text-foreground">{STATUS_META[next].label}</strong>
+              {t('Sau khi mở khóa, tài khoản trở về trạng thái')}{' '}
+              <strong className="font-semibold text-foreground">
+                {t(STATUS_META[next].label)}
+              </strong>
               {next === 'PENDING_VERIFICATION' &&
-                ' vì chưa xác minh email. Người dùng cần xác minh email trước khi đăng nhập.'}
+                ` ${t('vì chưa xác minh email. Người dùng cần xác minh email trước khi đăng nhập.')}`}
               {next === 'PENDING_APPROVAL' &&
-                ' vì hồ sơ giáo viên chưa được duyệt. Duyệt hồ sơ ở mục Duyệt giáo viên.'}
+                ` ${t('vì hồ sơ giáo viên chưa được duyệt. Duyệt hồ sơ ở mục Duyệt giáo viên.')}`}
               {next === 'ACTIVE' && '.'}
             </p>
           )}
