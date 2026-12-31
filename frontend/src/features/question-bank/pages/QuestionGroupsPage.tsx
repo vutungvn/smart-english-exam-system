@@ -143,6 +143,18 @@ export function QuestionGroupsPage() {
         onClear={clear}
       />
 
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 font-bold text-foreground">
+          <Layers className="size-5 text-primary" />
+          {t('Danh sách nhóm câu hỏi')}
+        </h2>
+        {meta && (
+          <span aria-live="polite" className="text-sm font-semibold text-foreground">
+            {t('Tổng {{total}} nhóm', { total: meta.total })}
+          </span>
+        )}
+      </div>
+
       {isLoading ? (
         <GroupGridSkeleton count={Math.min(filters.limit, 6)} />
       ) : error && !data ? (

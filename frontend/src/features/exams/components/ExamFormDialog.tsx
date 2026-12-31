@@ -108,7 +108,7 @@ export function ExamFormDialog({
     clearErrors,
     reset,
     control,
-    formState: { errors, isSubmitting, dirtyFields },
+    formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema), defaultValues: toFormValues(initial) });
   const [scale, allowPartPractice, shuffleQuestions] = useWatch({
     control,
@@ -117,11 +117,12 @@ export function ExamFormDialog({
   const formError = errors.root?.server?.message;
 
   const chooseScale = (next: ScoringScale) => {
+    // Bấm lại loại đang chọn: giữ nguyên thời gian giáo viên đã nhập
+    if (next === scale) return;
     setValue('scoringScale', next, { shouldDirty: true });
-    // Chưa tự sửa thời gian thì điền thời gian gợi ý của loại đề
-    if (!dirtyFields.durationMinutes) {
-      setValue('durationMinutes', String(EXAM_TYPE_META[next].defaultMinutes));
-    }
+    // Đổi loại đề luôn đặt lại thời gian gợi ý, kể cả khi đã tự sửa
+    setValue('durationMinutes', String(EXAM_TYPE_META[next].defaultMinutes), { shouldDirty: true });
+    clearErrors('durationMinutes');
   };
 
   const submit = async (values: FormValues) => {
