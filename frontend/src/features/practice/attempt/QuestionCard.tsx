@@ -1,6 +1,7 @@
 import { Bookmark, BookmarkCheck, Mic } from 'lucide-react';
 import type { PaperQuestion, Skill } from '@/api/generated';
 import { QuestionMedia } from '@/components/QuestionMedia';
+import { BlankDirection } from '@/features/question-bank/components/GroupContent';
 import { LISTENING_PART_2_DIRECTION } from '@/features/question-bank/toeic';
 import { cn } from '@/lib/utils';
 import { countWords } from '../practice-meta';
@@ -12,6 +13,8 @@ interface QuestionCardProps {
   question: PaperQuestion;
   skill: Skill;
   part: number;
+  /** Reading Part 6: thứ tự chỗ trống → số câu của đề */
+  blanks?: Map<number, number>;
   answer: LocalAnswer | undefined;
   onChange: (patch: AnswerPatch, typing?: boolean) => void;
   /** Câu đang được chọn ở bảng câu hỏi */
@@ -23,6 +26,7 @@ export function QuestionCard({
   question,
   skill,
   part,
+  blanks,
   answer,
   onChange,
   active,
@@ -86,7 +90,13 @@ export function QuestionCard({
       )}
 
       <p className="mt-4 text-base leading-relaxed wrap-break-word whitespace-pre-line text-foreground">
-        {hideContent ? LISTENING_PART_2_DIRECTION : question.content}
+        {hideContent ? (
+          LISTENING_PART_2_DIRECTION
+        ) : blanks ? (
+          <BlankDirection content={question.content} blanks={blanks} />
+        ) : (
+          question.content
+        )}
       </p>
 
       {question.type === 'WRITTEN_RESPONSE' ? (

@@ -17,6 +17,7 @@ import { AskTutorButton } from '@/features/ai-chat/components/AskTutorButton';
 import { cn } from '@/lib/utils';
 import { countWords } from '../practice-meta';
 import { AiExplanationPanel } from './AiExplanationPanel';
+import { BlankDirection } from '@/features/question-bank/components/GroupContent';
 import { AssessmentPanel } from './AssessmentPanel';
 import { ReviewRequestBox } from './ReviewRequestBox';
 import { OUTCOME_META } from './review-meta';
@@ -26,7 +27,7 @@ import { currentLocale } from '@/i18n/format';
 interface ReviewQuestionCardProps {
   attemptId: string;
   question: ReviewQuestion;
-  /** Reading Part 6: thứ tự chỗ trống → số câu của đề, để đổi [n] trong lời giải thích AI */
+  /** Reading Part 6: thứ tự chỗ trống → số câu của đề, để đổi [n] trong câu hỏi và lời giải thích AI */
   blanks?: Map<number, number>;
 }
 
@@ -86,7 +87,7 @@ export function ReviewQuestionCard({ attemptId, question, blanks }: ReviewQuesti
       )}
 
       <p className="mt-4 text-base leading-relaxed font-semibold wrap-break-word whitespace-pre-line text-foreground">
-        {question.content}
+        {blanks ? <BlankDirection content={question.content} blanks={blanks} /> : question.content}
       </p>
 
       {choice ? (

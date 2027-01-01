@@ -33,6 +33,23 @@ describe('QuestionCard', () => {
     ).toBeInTheDocument();
   });
 
+  it('Reading Part 6: số câu trong câu dẫn hiện thành ô riêng', () => {
+    render(
+      <QuestionCard
+        question={{ ...question, content: 'Chọn phương án phù hợp nhất cho chỗ trống [1].' }}
+        skill="READING"
+        part={6}
+        blanks={new Map([[1, 131]])}
+        answer={undefined}
+        onChange={() => undefined}
+        active={false}
+      />,
+    );
+    const number = screen.getByText('131');
+    expect(number.tagName).toBe('SPAN');
+    expect(number.parentElement).toHaveTextContent('Choose the best option for blank 131.');
+  });
+
   it.each([
     ['LISTENING', 3],
     ['READING', 5],

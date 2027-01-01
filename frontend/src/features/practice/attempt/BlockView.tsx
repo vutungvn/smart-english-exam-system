@@ -1,7 +1,7 @@
 import { FileText } from 'lucide-react';
 import type { PaperBlock, Skill } from '@/api/generated';
 import { QuestionMedia } from '@/components/QuestionMedia';
-import { blankNumbers, fillBlankNumbers, isTextCompletion } from '@/features/question-bank/blanks';
+import { blankNumbers, isTextCompletion } from '@/features/question-bank/blanks';
 import { PassageView } from '@/features/question-bank/components/GroupContent';
 import { cn } from '@/lib/utils';
 import { AttemptAudio } from './AttemptAudio';
@@ -31,9 +31,8 @@ export function BlockView({ block, skill, part, answers, activeId, onChange }: B
   const cards = block.questions.map((question) => (
     <QuestionCard
       key={question.examQuestionId}
-      question={
-        blanks ? { ...question, content: fillBlankNumbers(question.content, blanks) } : question
-      }
+      question={question}
+      blanks={blanks}
       skill={skill}
       part={part}
       answer={answers[question.examQuestionId]}

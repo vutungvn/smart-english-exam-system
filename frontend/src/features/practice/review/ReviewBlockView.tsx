@@ -40,7 +40,6 @@ export function ReviewBlockView({
         blanks
           ? {
               ...question,
-              content: fillBlankNumbers(question.content, blanks),
               explanation: question.explanation && fillBlankNumbers(question.explanation, blanks),
             }
           : question

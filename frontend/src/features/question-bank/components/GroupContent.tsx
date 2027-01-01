@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { PASSAGE_BLANK } from '../blanks';
+import { blankDirection, PASSAGE_BLANK } from '../blanks';
 import { msg, useTranslation } from '@/i18n';
 
 // Dòng thoại "M: ...", "W2: ..." theo cách viết transcript TOEIC (M: nam, W: nữ)
@@ -75,6 +75,17 @@ export function PassageView({
       {blanks?.size ? renderBlanks(text, blanks) : text}
     </p>
   );
+}
+
+/** Câu dẫn Part 6: số câu hiện cùng kiểu ô với chỗ trống trong đoạn văn để dễ đối chiếu */
+export function BlankDirection({
+  content,
+  blanks,
+}: {
+  content: string;
+  blanks: Map<number, number>;
+}) {
+  return <>{renderBlanks(blankDirection(content), blanks)}</>;
 }
 
 function renderBlanks(text: string, blanks: Map<number, number>): ReactNode[] {
