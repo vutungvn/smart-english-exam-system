@@ -1,6 +1,7 @@
 import { Clock3, Play, Timer } from 'lucide-react';
 import type { InProgressAttempt } from '@/api/generated';
 import { ButtonLink } from '@/components/ButtonLink';
+import { useRemaining } from '../attempt/use-countdown';
 import {
   attemptPath,
   attemptScope,
@@ -11,8 +12,15 @@ import {
 import { useTranslation } from '@/i18n';
 
 /** Bài đang làm dở gần nhất: vào lại trang luyện đề là thấy ngay nút "Làm tiếp" */
-export function ContinueBanner({ attempt }: { attempt: InProgressAttempt }) {
+export function ContinueBanner({
+  attempt,
+  loadedAt,
+}: {
+  attempt: InProgressAttempt;
+  loadedAt?: number;
+}) {
   const { t } = useTranslation();
+  const remaining = useRemaining(attempt.remainingSeconds, loadedAt);
   const percent = attempt.totalQuestions
     ? Math.round((attempt.answeredCount / attempt.totalQuestions) * 100)
     : 0;
@@ -32,11 +40,11 @@ export function ContinueBanner({ attempt }: { attempt: InProgressAttempt }) {
             <span className="min-w-0 wrap-break-word">
               {t('Bạn đang làm dở {{title}}', { title: attempt.exam.title })}
             </span>
-            {attempt.remainingSeconds !== null && (
+            {remaining !== null && (
               <span className="inline-flex items-center gap-1 rounded-full bg-card px-2.5 py-0.5 text-xs font-semibold text-on-warning-soft tabular-nums">
                 <Timer className="size-3.5" />
                 {t('còn {{remainingSeconds}}', {
-                  remainingSeconds: formatClock(attempt.remainingSeconds),
+                  remainingSeconds: formatClock(remaining),
                 })}
               </span>
             )}

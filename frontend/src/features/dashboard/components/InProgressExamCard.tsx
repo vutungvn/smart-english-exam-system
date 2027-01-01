@@ -1,8 +1,7 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, Clock3, FilePlus2, Play } from 'lucide-react';
 import { useListInProgressAttemptsQuery, type InProgressAttempt } from '@/api/generated';
-import { useCountdown } from '@/features/practice/attempt/use-countdown';
+import { useRemaining } from '@/features/practice/attempt/use-countdown';
 import {
   attemptPath,
   attemptScope,
@@ -14,23 +13,21 @@ import { useTranslation } from '@/i18n';
 
 /** Bài làm dở gần nhất (cả đề có đồng hồ theo giờ server; luyện Part không đếm giờ) */
 export function InProgressExamCard() {
-  const { data, isLoading } = useListInProgressAttemptsQuery();
+  const { data, isLoading, fulfilledTimeStamp } = useListInProgressAttemptsQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
   const attempt = data?.data[0];
 
   if (isLoading) {
     return <div aria-busy className="h-64 animate-pulse surface-card" />;
   }
   if (!attempt) return <NoAttemptCard />;
-  return <AttemptCard key={`${attempt.id}-${data?.data.length}`} attempt={attempt} />;
+  return <AttemptCard key={attempt.id} attempt={attempt} loadedAt={fulfilledTimeStamp} />;
 }
 
-function AttemptCard({ attempt }: { attempt: InProgressAttempt }) {
+function AttemptCard({ attempt, loadedAt }: { attempt: InProgressAttempt; loadedAt?: number }) {
   const { t } = useTranslation();
-  // Mốc hết giờ theo đồng hồ máy, quy từ số giây còn lại server trả về (không lệch giờ máy)
-  const [deadline] = useState(() =>
-    attempt.remainingSeconds === null ? null : Date.now() + attempt.remainingSeconds * 1000,
-  );
-  const remaining = useCountdown(deadline);
+  const remaining = useRemaining(attempt.remainingSeconds, loadedAt);
   const percent = attempt.totalQuestions
     ? Math.round((attempt.answeredCount / attempt.totalQuestions) * 100)
     : 0;
