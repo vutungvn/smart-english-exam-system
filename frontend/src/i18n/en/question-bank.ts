@@ -308,6 +308,8 @@ export const questionBank: Record<string, string> = {
   'Nhóm câu hỏi – Smart English Exam': 'Question groups – Smart English Exam',
   'Đoạn hội thoại, bài nói, đoạn văn dùng chung cho nhiều câu hỏi (Listening Part 3–4, Reading Part 6–7, Speaking Part 4).':
     'Conversations, talks and passages shared by several questions (Listening Part 3–4, Reading Part 6–7, Speaking Part 4).',
+  'Danh sách nhóm câu hỏi': 'Question group list',
+  'Tổng {{total}} nhóm': '{{total}} group{{total, s}} in total',
   'Chưa có nhóm câu nào': 'No question groups yet',
   'Tạo nhóm cho đoạn hội thoại, bài nói hoặc đoạn văn, rồi thêm các câu hỏi dùng chung nội dung đó.':
     'Create a group for a conversation, talk or passage, then add the questions that share it.',

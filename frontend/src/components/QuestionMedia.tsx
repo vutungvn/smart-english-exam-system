@@ -11,8 +11,8 @@ interface QuestionMediaProps {
   /** Dòng phụ khi chưa có tệp */
   emptyHint?: string;
   /**
-   * Bấm ảnh mở ảnh cỡ gốc ở tab mới (mặc định, cho giáo viên soạn đề). Trang làm bài, xem lại của học
-   * viên tắt đi để bấm nhầm không rời khỏi bài
+   * Bấm ảnh mở ảnh cỡ gốc ở tab mới (mặc định, cho giáo viên soạn câu hỏi, chấm bài). Trang làm bài,
+   * xem lại và xem trước đề tắt đi để bấm nhầm không rời khỏi bài
    */
   openable?: boolean;
   className?: string;

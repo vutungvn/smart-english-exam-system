@@ -187,6 +187,7 @@ function MediaSlot({ kind, url }: { kind: 'audio' | 'image'; url: string | null 
       kind={kind}
       url={url}
       emptyHint={kind === 'audio' ? t('Chưa có tệp âm thanh') : t('Chưa có hình ảnh')}
+      openable={false}
     />
   );
 }
