@@ -11,8 +11,8 @@ import {
 import { ButtonLink } from '@/components/ButtonLink';
 import { PageHeader } from '@/components/PageHeader';
 import { QuestionMedia } from '@/components/QuestionMedia';
-import { blankNumbers, fillBlankNumbers, isTextCompletion } from '@/features/question-bank/blanks';
-import { PassageView } from '@/features/question-bank/components/GroupContent';
+import { blankNumbers, isTextCompletion } from '@/features/question-bank/blanks';
+import { BlankDirection, PassageView } from '@/features/question-bank/components/GroupContent';
 import { EmptyState, ErrorState } from '@/features/question-bank/components/ListStates';
 import { SkillPill } from '@/features/question-bank/components/Pills';
 import { LISTENING_PART_2_DIRECTION, findPartRule } from '@/features/question-bank/toeic';
@@ -222,11 +222,8 @@ function BlockPaper({ block, skill, part }: { block: PaperBlock; skill: Skill; p
         {block.questions.map((question) => (
           <QuestionPaper
             key={question.examQuestionId}
-            question={
-              blanks
-                ? { ...question, content: fillBlankNumbers(question.content, blanks) }
-                : question
-            }
+            question={question}
+            blanks={blanks}
             media={rule?.media}
             skill={skill}
             part={part}
@@ -239,11 +236,14 @@ function BlockPaper({ block, skill, part }: { block: PaperBlock; skill: Skill; p
 
 function QuestionPaper({
   question,
+  blanks,
   media,
   skill,
   part,
 }: {
   question: PaperQuestion;
+  /** Reading Part 6: thứ tự chỗ trống → số câu của đề */
+  blanks?: Map<number, number>;
   media?: string;
   skill: Skill;
   part: number;
@@ -269,7 +269,13 @@ function QuestionPaper({
           </div>
         )}
         <p className="pt-1 text-sm leading-relaxed font-medium wrap-break-word whitespace-pre-line text-foreground">
-          {hideContent ? LISTENING_PART_2_DIRECTION : question.content}
+          {hideContent ? (
+            LISTENING_PART_2_DIRECTION
+          ) : blanks ? (
+            <BlankDirection content={question.content} blanks={blanks} />
+          ) : (
+            question.content
+          )}
         </p>
 
         {question.options.length > 0 && (

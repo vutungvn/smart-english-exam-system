@@ -28,3 +28,19 @@ export function fillBlankNumbers(text: string, blanks: Map<number, number>): str
     return number === undefined ? match : String(number);
   });
 }
+
+/** Câu dẫn tiếng Việt đã nhập trong ngân hàng (gồm nhãn mặc định của form, xem defaultContent) */
+const SENTENCE_DIRECTION = /^Chọn câu phù hợp nhất (?:để điền vào|cho) chỗ trống \[(\d+)\]\.?$/i;
+const WORD_DIRECTION =
+  /^(?:Chọn phương án phù hợp nhất (?:để điền vào|cho) )?chỗ trống \[(\d+)\]\.?$/i;
+
+/**
+ * Câu dẫn Part 6 hiện trên đề: luôn tiếng Anh như đề thi, không dịch theo ngôn ngữ giao diện. Giữ dấu
+ * [n] để BlankDirection vẽ thành ô số câu. Nội dung giáo viên tự viết khác các mẫu trên thì giữ nguyên
+ */
+export function blankDirection(content: string): string {
+  return content
+    .trim()
+    .replace(SENTENCE_DIRECTION, 'Choose the best sentence for blank [$1].')
+    .replace(WORD_DIRECTION, 'Choose the best option for blank [$1].');
+}
