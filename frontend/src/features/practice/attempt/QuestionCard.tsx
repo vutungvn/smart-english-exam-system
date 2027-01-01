@@ -3,6 +3,7 @@ import type { PaperQuestion, Skill } from '@/api/generated';
 import { QuestionMedia } from '@/components/QuestionMedia';
 import { cn } from '@/lib/utils';
 import { countWords } from '../practice-meta';
+import { AttemptAudio } from './AttemptAudio';
 import type { AnswerPatch, LocalAnswer } from './use-answer-sync';
 import { useTranslation } from '@/i18n';
 
@@ -75,7 +76,9 @@ export function QuestionCard({
           {question.imageUrl && (
             <QuestionMedia kind="image" url={question.imageUrl} openable={false} />
           )}
-          {question.audioUrl && <QuestionMedia kind="audio" url={question.audioUrl} />}
+          {question.audioUrl && (
+            <AttemptAudio audioId={question.examQuestionId} url={question.audioUrl} />
+          )}
         </div>
       )}
 

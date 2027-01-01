@@ -5,6 +5,7 @@ import {
   CircleCheck,
   CirclePlay,
   Clock,
+  Headphones,
   Layers,
   Loader2,
   Rocket,
@@ -86,6 +87,8 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
   const canStartFull = exam.attemptsLeft !== 0 || inProgress?.mode === 'FULL';
   // Admin tắt "Làm bài thi: Thêm": vẫn làm tiếp bài dở, không bắt đầu lượt mới
   const canStart = useHasPermission(PERMISSION.ATTEMPT_CREATE);
+  // Khớp isSinglePlay ở backend: làm cả đề thang 10–990 thì mỗi audio Listening chỉ nghe 1 lần
+  const singlePlay = exam.scoringScale === 'TOEIC_990' && exam.skills.includes('LISTENING');
   const scale = SCALE_META[exam.scoringScale];
   const counts = {
     choice: exam.sections.filter((s) => s.skill === 'LISTENING' || s.skill === 'READING'),
@@ -341,6 +344,15 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
                 </>
               )}
             </div>
+
+            {singlePlay && (
+              <p className="mt-4 flex items-start gap-2.5 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-on-warning-soft">
+                <Headphones className="mt-0.5 size-4 shrink-0" />
+                {t(
+                  'Phần Listening như thi thật: mỗi âm thanh chỉ nghe 1 lần, không tạm dừng, không tua. Hãy kiểm tra tai nghe trước khi bắt đầu.',
+                )}
+              </p>
+            )}
 
             {inProgress?.mode === 'FULL' ? (
               <ButtonLink to={attemptPath(inProgress.id)} className="mt-4 h-11">

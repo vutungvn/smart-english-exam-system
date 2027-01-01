@@ -667,6 +667,7 @@ model ExamAttempt {
   exam          Exam               @relation(fields: [examId], references: [id], onDelete: Restrict, map: "fk_exam_attempts_exam_id")
   section       ExamSection?       @relation(fields: [sectionId], references: [id], onDelete: Restrict, map: "fk_exam_attempts_section_id")
   answers       AttemptAnswer[]
+  audioPlays    AttemptAudioPlay[]
   conversations ChatConversation[]
 
   @@index([studentId, examId], map: "ix_exam_attempts_student_exam")
@@ -712,6 +713,26 @@ model AttemptAnswer {
   @@unique([attemptId, examQuestionId], map: "uq_attempt_answers_attempt_question")
   @@index([examQuestionId], map: "ix_attempt_answers_exam_question_id")
   @@map("attempt_answers")
+}
+
+/// Vị trí đã nghe của một audio Listening trong lượt làm đề full test (mỗi audio chỉ nghe 1 lần).
+/// Chưa có bản ghi: chưa nghe
+model AttemptAudioPlay {
+  id              String   @id(map: "pk_attempt_audio_plays") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  attemptId       String   @map("attempt_id") @db.Uuid
+  /// Id câu trong đề (exam_questions) với audio của câu đơn, hoặc id nhóm câu (question_groups) với
+  /// audio dùng chung; trỏ tới hai bảng nên không có khóa ngoại, service kiểm tra audio thuộc đề
+  audioId         String   @map("audio_id") @db.Uuid
+  /// Giây xa nhất đã nghe, chỉ tăng
+  positionSeconds Decimal  @map("position_seconds") @db.Decimal(7, 2)
+  /// Đã nghe hết
+  finished        Boolean  @default(false)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  attempt ExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade, map: "fk_attempt_audio_plays_attempt_id")
+
+  @@unique([attemptId, audioId], map: "uq_attempt_audio_plays_attempt_audio")
+  @@map("attempt_audio_plays")
 }
 
 /// Kết quả chấm một câu trả lời mở (Speaking/Writing, D18): tạo PENDING lúc nộp bài cho câu đã trả

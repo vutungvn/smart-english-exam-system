@@ -141,6 +141,8 @@ export const enhancedApi = api.enhanceEndpoints({
     // Rút đề tự động: xem trước không ghi gì nên không làm mới đề, danh sách đề
     previewAutoFill: { invalidatesTags: [] },
     syncAnswers: { invalidatesTags: [] },
+    // Vị trí đã nghe gửi vài giây một lần: không tải lại đề
+    saveAudioPlay: { invalidatesTags: [] },
     // Bài nói Speaking: gửi multipart (field "file"); không tải lại đề sau mỗi câu như saveAnswer
     saveRecording: {
       query: ({ id, examQuestionId, body }) => ({

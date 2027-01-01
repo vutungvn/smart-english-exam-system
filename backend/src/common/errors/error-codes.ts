@@ -105,6 +105,7 @@ export const ErrorCode = {
   ATTEMPT_NOT_IN_PROGRESS: 'ATTEMPT_NOT_IN_PROGRESS',
   ATTEMPT_EXPIRED: 'ATTEMPT_EXPIRED',
   ATTEMPT_QUESTION_NOT_FOUND: 'ATTEMPT_QUESTION_NOT_FOUND',
+  ATTEMPT_AUDIO_NOT_FOUND: 'ATTEMPT_AUDIO_NOT_FOUND',
   ATTEMPT_NOT_SUBMITTED: 'ATTEMPT_NOT_SUBMITTED',
   VOICE_CONSENT_REQUIRED: 'VOICE_CONSENT_REQUIRED',
   ATTEMPT_RECORDING_INVALID: 'ATTEMPT_RECORDING_INVALID',
@@ -473,6 +474,10 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorDefinition> = {
   [ErrorCode.ATTEMPT_QUESTION_NOT_FOUND]: {
     status: HttpStatus.NOT_FOUND,
     message: 'Câu hỏi không thuộc bài làm này',
+  },
+  [ErrorCode.ATTEMPT_AUDIO_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    message: 'Audio không thuộc bài làm này hoặc không giới hạn lượt nghe',
   },
   [ErrorCode.ATTEMPT_NOT_SUBMITTED]: {
     status: HttpStatus.CONFLICT,

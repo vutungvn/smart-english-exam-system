@@ -32,8 +32,10 @@ import { ErrorState } from '@/features/question-bank/components/ListStates';
 import { cn } from '@/lib/utils';
 import { allQuestions, progressOf } from '../attempt/attempt-progress';
 import { BlockView } from '../attempt/BlockView';
+import { SinglePlayContext } from '../attempt/single-play';
 import { NavigatorLegend, QuestionNavigator } from '../attempt/QuestionNavigator';
 import { clearAnswerQueue, useAnswerSync, type SyncStatus } from '../attempt/use-answer-sync';
+import { clearAudioPlays, useAudioPlays } from '../attempt/use-audio-plays';
 import { useCountdown } from '../attempt/use-countdown';
 import { SpeakingSection } from '../speaking/SpeakingSection';
 import { useRecordingUploads } from '../speaking/use-recording-uploads';
@@ -147,6 +149,14 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
     onRemaining,
     onClosed,
   });
+  // Đề full test: mỗi audio Listening chỉ nghe 1 lần; đang phát thì khóa chuyển Part
+  const singlePlay = useAudioPlays({
+    attemptId: attempt.id,
+    enabled: attempt.singlePlayAudio,
+    serverPlays: attempt.audioPlays,
+    halted: submitting || remaining === 0,
+  });
+  const listening = (singlePlay?.playingId ?? null) !== null;
   // Đã thử micro trong lần mở bài này; đang chạy phần Speaking thì khóa chuyển Part, nộp bài
   const [micReady, setMicReady] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -198,6 +208,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
     }
     clearAnswerQueue(attempt.id);
     clearPosition(attempt.id);
+    clearAudioPlays(attempt.id);
     void navigate(attemptResultPath(attempt.id), { replace: true });
   };
 
@@ -237,6 +248,8 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
 
   const jump = (index: number, examQuestionId: string) => {
     if (speaking) return;
+    // Đang nghe: chỉ chuyển câu trong cùng Part
+    if (listening && index !== currentIndex) return;
     // Writing theo bước: chỉ chuyển trong các câu của bước đang làm
     if (timedWriting && !stepIds.has(examQuestionId)) return;
     setSectionIndex(index);
@@ -245,7 +258,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
     setDialog(null);
   };
   const goSection = (index: number) => {
-    if (speaking || timedWriting) return;
+    if (speaking || listening || timedWriting) return;
     setSectionIndex(index);
     setActiveId(undefined);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -261,6 +274,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
       await cancelAttempt(attempt.id).unwrap();
       clearAnswerQueue(attempt.id);
       clearPosition(attempt.id);
+      clearAudioPlays(attempt.id);
       void navigate(examHomePath(attempt.exam), { replace: true });
     } catch (cause) {
       setActionError(toApiError(cause).message);
@@ -352,7 +366,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
                   key={item.id}
                   type="button"
                   onClick={() => goSection(index)}
-                  disabled={(speaking || timedWriting) && index !== currentIndex}
+                  disabled={(speaking || listening || timedWriting) && index !== currentIndex}
                   aria-current={index === currentIndex}
                   className={cn(
                     'h-9 shrink-0 rounded-full px-3.5 text-xs font-semibold tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-60',
@@ -410,17 +424,19 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
               onRunningChange={onSpeakingChange}
             />
           ) : (
-            blocks.map((block, index) => (
-              <BlockView
-                key={block.group?.id ?? block.questions[0]?.examQuestionId ?? index}
-                block={block}
-                skill={section.skill}
-                part={section.part}
-                answers={answers}
-                activeId={activeId}
-                onChange={change}
-              />
-            ))
+            <SinglePlayContext value={singlePlay}>
+              {blocks.map((block, index) => (
+                <BlockView
+                  key={block.group?.id ?? block.questions[0]?.examQuestionId ?? index}
+                  block={block}
+                  skill={section.skill}
+                  part={section.part}
+                  answers={answers}
+                  activeId={activeId}
+                  onChange={change}
+                />
+              ))}
+            </SinglePlayContext>
           )}
 
           {timedWriting ? (
@@ -439,7 +455,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
               <Button
                 type="button"
                 variant="outline"
-                disabled={sectionIndex === 0 || speaking}
+                disabled={sectionIndex === 0 || speaking || listening}
                 onClick={() => goSection(sectionIndex - 1)}
                 className="h-11 rounded-xl border-transparent bg-card px-5 font-semibold shadow-card max-sm:flex-1"
               >
@@ -460,7 +476,7 @@ function AttemptWorkspace({ attempt }: { attempt: AttemptDetail }) {
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={speaking}
+                  disabled={speaking || listening}
                   onClick={() => goSection(sectionIndex + 1)}
                   className="h-11 rounded-xl border-transparent bg-card px-5 font-semibold text-brand-deep shadow-card max-sm:flex-1"
                 >

@@ -342,6 +342,21 @@ export class AttemptResult {
 }
 
 /** Đầy đủ để làm bài hoặc khôi phục bài: đề (không đáp án) + các câu đã trả lời */
+/** Vị trí đã nghe của một audio Listening (đề full test, mỗi audio chỉ nghe 1 lần) */
+export class AttemptAudioPlayItem {
+  @ApiProperty({
+    format: 'uuid',
+    description: 'examQuestionId (audio của câu) hoặc id nhóm câu (audio dùng chung)',
+  })
+  audioId: string;
+
+  @ApiProperty({ type: 'number', description: 'Giây xa nhất đã nghe', example: 12.5 })
+  positionSeconds: number;
+
+  @ApiProperty({ description: 'Đã nghe hết' })
+  finished: boolean;
+}
+
 export class AttemptDetail extends AttemptSummary {
   @ApiProperty({ type: AttemptResult, nullable: true, description: 'Có khi bài đã nộp' })
   result: AttemptResult | null;
@@ -358,6 +373,17 @@ export class AttemptDetail extends AttemptSummary {
 
   @ApiProperty({ type: [AttemptAnswerItem] })
   answers: AttemptAnswerItem[];
+
+  @ApiProperty({
+    description: 'true: đề full test, mỗi audio Listening chỉ nghe 1 lần, không dừng, không tua',
+  })
+  singlePlayAudio: boolean;
+
+  @ApiProperty({
+    type: [AttemptAudioPlayItem],
+    description: 'Các audio đã bắt đầu nghe; rỗng khi singlePlayAudio = false hoặc bài đã nộp',
+  })
+  audioPlays: AttemptAudioPlayItem[];
 }
 
 // ---------------------------------------------------------------

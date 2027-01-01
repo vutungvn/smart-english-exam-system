@@ -4,6 +4,7 @@ import { QuestionMedia } from '@/components/QuestionMedia';
 import { blankNumbers, fillBlankNumbers, isTextCompletion } from '@/features/question-bank/blanks';
 import { PassageView } from '@/features/question-bank/components/GroupContent';
 import { cn } from '@/lib/utils';
+import { AttemptAudio } from './AttemptAudio';
 import { QuestionCard } from './QuestionCard';
 import type { AnswerPatch, LocalAnswer } from './use-answer-sync';
 import { useTranslation } from '@/i18n';
@@ -65,7 +66,7 @@ export function BlockView({ block, skill, part, answers, activeId, onChange }: B
           })}
         </p>
         {group.audioUrl && (
-          <QuestionMedia kind="audio" url={group.audioUrl} label={t('Âm thanh')} />
+          <AttemptAudio audioId={group.id} url={group.audioUrl} label={t('Âm thanh')} />
         )}
         {group.imageUrl && <QuestionMedia kind="image" url={group.imageUrl} openable={false} />}
         {group.passage && (
