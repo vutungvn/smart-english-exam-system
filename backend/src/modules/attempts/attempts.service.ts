@@ -36,11 +36,13 @@ import {
   withinDeadline,
   type AnswerInput,
 } from './attempt-rules.js';
+import { isSinglePlay, listeningAudioIds } from './audio-play-rules.js';
 import { shuffleSections } from './paper-shuffle.js';
 import { recordingTooLong } from './recording-rules.js';
 import { RecordingService } from './recording.service.js';
 import type {
   AttemptAnswerItem,
+  AttemptAudioPlayItem,
   AttemptDetail,
   AttemptResult,
   AttemptSummary,
@@ -49,7 +51,12 @@ import type {
   SaveRecordingResult,
   SyncAnswersResult,
 } from './attempts.types.js';
-import type { SaveAnswerDto, StartAttemptDto, SyncAnswersDto } from './dto/attempt.dto.js';
+import type {
+  SaveAnswerDto,
+  SaveAudioPlayDto,
+  StartAttemptDto,
+  SyncAnswersDto,
+} from './dto/attempt.dto.js';
 
 export const attemptSelect = {
   id: true,
@@ -99,6 +106,7 @@ const answerAttemptSelect = {
   id: true,
   examId: true,
   sectionId: true,
+  mode: true,
   status: true,
   startedAt: true,
   expiresAt: true,
@@ -302,10 +310,17 @@ export class AttemptsService {
 
     // Đề lấy từ cache: mọi học viên làm cùng đề dùng chung một lần đọc DB. Bài đã nộp: kèm tiến độ AI
     // chấm Speaking/Writing (trang kết quả hỏi lại định kỳ tới khi chấm xong)
-    const [cached, answers, grading] = await Promise.all([
+    const singlePlay = row.status === AttemptStatus.IN_PROGRESS && isSinglePlay(row.mode, row.exam);
+    const [cached, answers, grading, plays] = await Promise.all([
       this.papers.get(row.examId),
       this.prisma.attemptAnswer.findMany({ where: { attemptId: id }, select: answerSelect }),
       row.submittedAt ? this.assessments.progress(id) : null,
+      singlePlay
+        ? this.prisma.attemptAudioPlay.findMany({
+            where: { attemptId: id },
+            select: { audioId: true, positionSeconds: true, finished: true },
+          })
+        : [],
     ]);
     if (!cached) throw new AppException(ErrorCode.EXAM_NOT_FOUND);
     return this.toDetail(
@@ -315,6 +330,7 @@ export class AttemptsService {
       answers.map(toAnswerItem),
       resumed,
       grading,
+      plays.map((play) => ({ ...play, positionSeconds: play.positionSeconds.toNumber() })),
     );
   }
 
@@ -325,6 +341,7 @@ export class AttemptsService {
     answers: AttemptAnswerItem[],
     resumed: boolean,
     grading: GradingProgress | null = null,
+    audioPlays: AttemptAudioPlayItem[] = [],
   ): AttemptDetail {
     // Luyện theo Part: chỉ đưa Part đó, câu đánh số lại từ 1
     const sections = row.sectionId
@@ -340,6 +357,8 @@ export class AttemptsService {
         this.media,
       ),
       answers,
+      singlePlayAudio: isSinglePlay(row.mode, row.exam),
+      audioPlays,
     };
   }
 
@@ -411,6 +430,41 @@ export class AttemptsService {
     const answeredAt = clampAnsweredAt(dto.answeredAt, attempt.startedAt, now);
     const result = await this.upsertAnswer(this.prisma, id, examQuestionId, dto, answeredAt);
     return { ...result, remainingSeconds: remainingSeconds(attempt.expiresAt, now) };
+  }
+
+  /**
+   * Lưu vị trí đã nghe của một audio Listening ở đề full test. GREATEST/OR trong một câu SQL nên vị
+   * trí chỉ tăng, kể cả khi hai tab gửi cùng lúc hoặc yêu cầu cũ tới muộn; trả về vị trí xa nhất
+   */
+  async saveAudioPlay(
+    id: string,
+    audioId: string,
+    dto: SaveAudioPlayDto,
+    user: AuthUser,
+  ): Promise<AttemptAudioPlayItem> {
+    const attempt = await this.loadForAnswer(id, user);
+    this.assertInProgress(attempt);
+    if (!withinDeadline(attempt.expiresAt, new Date(), ANSWER_GRACE_SECONDS)) {
+      throw new AppException(ErrorCode.ATTEMPT_EXPIRED);
+    }
+    const cached = await this.papers.get(attempt.examId);
+    if (
+      !cached ||
+      !isSinglePlay(attempt.mode, { ...cached.exam, scoringScale: cached.paper.scoringScale }) ||
+      !listeningAudioIds(cached.paper).has(audioId)
+    ) {
+      throw new AppException(ErrorCode.ATTEMPT_AUDIO_NOT_FOUND);
+    }
+
+    const [play] = await this.prisma.$queryRaw<AttemptAudioPlayItem[]>`
+      INSERT INTO attempt_audio_plays AS p (attempt_id, audio_id, position_seconds, finished)
+      VALUES (${id}::uuid, ${audioId}::uuid, ${dto.positionSeconds}::numeric, ${dto.finished})
+      ON CONFLICT (attempt_id, audio_id) DO UPDATE SET
+        position_seconds = GREATEST(p.position_seconds, EXCLUDED.position_seconds),
+        finished = p.finished OR EXCLUDED.finished,
+        updated_at = now()
+      RETURNING audio_id AS "audioId", position_seconds::float8 AS "positionSeconds", finished`;
+    return play;
   }
 
   /**

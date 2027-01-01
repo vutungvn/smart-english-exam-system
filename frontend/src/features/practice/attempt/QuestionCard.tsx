@@ -1,8 +1,10 @@
 import { Bookmark, BookmarkCheck, Mic } from 'lucide-react';
 import type { PaperQuestion, Skill } from '@/api/generated';
 import { QuestionMedia } from '@/components/QuestionMedia';
+import { LISTENING_PART_2_DIRECTION } from '@/features/question-bank/toeic';
 import { cn } from '@/lib/utils';
 import { countWords } from '../practice-meta';
+import { AttemptAudio } from './AttemptAudio';
 import type { AnswerPatch, LocalAnswer } from './use-answer-sync';
 import { useTranslation } from '@/i18n';
 
@@ -29,6 +31,8 @@ export function QuestionCard({
   const flagged = answer?.isFlagged ?? false;
   // Listening Part 1, 2: đề thật chỉ đọc phương án qua audio, không in chữ
   const hideOptionText = skill === 'LISTENING' && part <= 2;
+  // Part 2: câu hỏi cũng chỉ đọc qua audio. Đề nhập sẵn câu hỏi thật thì trang xem lại mới hiện
+  const hideContent = skill === 'LISTENING' && part === 2;
 
   return (
     <article
@@ -75,12 +79,14 @@ export function QuestionCard({
           {question.imageUrl && (
             <QuestionMedia kind="image" url={question.imageUrl} openable={false} />
           )}
-          {question.audioUrl && <QuestionMedia kind="audio" url={question.audioUrl} />}
+          {question.audioUrl && (
+            <AttemptAudio audioId={question.examQuestionId} url={question.audioUrl} />
+          )}
         </div>
       )}
 
       <p className="mt-4 text-base leading-relaxed wrap-break-word whitespace-pre-line text-foreground">
-        {question.content}
+        {hideContent ? LISTENING_PART_2_DIRECTION : question.content}
       </p>
 
       {question.type === 'WRITTEN_RESPONSE' ? (

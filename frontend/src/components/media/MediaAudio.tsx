@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AudioLines, LoaderCircle, RotateCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AudioPlayer } from './AudioPlayer';
@@ -16,6 +16,8 @@ interface MediaAudioProps {
   /** audioUrl backend trả về (URL ký) hoặc blob: của tệp chờ tải lên */
   url: string;
   className?: string;
+  /** Trình phát riêng khi đã tải xong tệp (đề full test: chỉ nghe 1 lần); mặc định AudioPlayer */
+  renderPlayer?: (src: string) => ReactNode;
 }
 
 /**
@@ -25,7 +27,7 @@ interface MediaAudioProps {
  * trong bộ nhớ. Tệp TOEIC nhỏ (50 KB – 1 MB) nên tải trọn trước khi phát gần như không thấy chậm,
  * và tua được ngay vì đã có toàn bộ dữ liệu.
  */
-export function MediaAudio({ url, className }: MediaAudioProps) {
+export function MediaAudio({ url, className, renderPlayer }: MediaAudioProps) {
   const { t } = useTranslation();
   const direct = url.startsWith('blob:');
   const [attempt, setAttempt] = useState(0);
@@ -56,6 +58,7 @@ export function MediaAudio({ url, className }: MediaAudioProps) {
   const src = direct ? url : current?.src;
 
   // Trình phát tự làm, không có nút/menu tải xuống của trình duyệt (xem AudioPlayer)
+  if (src && renderPlayer) return renderPlayer(src);
   if (src) return <AudioPlayer src={src} className={className} />;
 
   const boxClass = cn(

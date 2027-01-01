@@ -28,7 +28,7 @@ export function PracticeExamsPage() {
   const { data, error, isLoading, isFetching, refetch } = useListPublishedExamsQuery(
     toCatalogArg(filters),
   );
-  const inProgress = useListInProgressAttemptsQuery();
+  const inProgress = useListInProgressAttemptsQuery(undefined, { refetchOnMountOrArgChange: true });
   const exams = data?.data ?? [];
   const meta = data?.meta;
   const latest = inProgress.data?.data[0];
@@ -43,7 +43,7 @@ export function PracticeExamsPage() {
         )}
       />
 
-      {latest && <ContinueBanner attempt={latest} />}
+      {latest && <ContinueBanner attempt={latest} loadedAt={inProgress.fulfilledTimeStamp} />}
 
       <section
         aria-label={t('Bộ lọc đề')}

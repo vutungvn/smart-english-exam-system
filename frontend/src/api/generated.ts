@@ -664,6 +664,14 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ['Attempts'],
       }),
+      saveAudioPlay: build.mutation<SaveAudioPlayApiResponse, SaveAudioPlayApiArg>({
+        query: (queryArg) => ({
+          url: `/api/v1/attempts/${queryArg.id}/audio-plays/${queryArg.audioId}`,
+          method: 'PUT',
+          body: queryArg.saveAudioPlayDto,
+        }),
+        invalidatesTags: ['Attempts'],
+      }),
       syncAnswers: build.mutation<SyncAnswersApiResponse, SyncAnswersApiArg>({
         query: (queryArg) => ({
           url: `/api/v1/attempts/${queryArg.id}/answers`,
@@ -2010,6 +2018,16 @@ export type SaveRecordingApiArg = {
     file: Blob;
   };
 };
+export type SaveAudioPlayApiResponse = /** status 200 Thành công */ {
+  success: true;
+  status: number;
+  data: AttemptAudioPlayItem;
+};
+export type SaveAudioPlayApiArg = {
+  id: string;
+  audioId: string;
+  saveAudioPlayDto: SaveAudioPlayDto;
+};
 export type SyncAnswersApiResponse = /** status 200 Thành công */ {
   success: true;
   status: number;
@@ -2757,6 +2775,7 @@ export type ErrorCode =
   | 'ATTEMPT_NOT_IN_PROGRESS'
   | 'ATTEMPT_EXPIRED'
   | 'ATTEMPT_QUESTION_NOT_FOUND'
+  | 'ATTEMPT_AUDIO_NOT_FOUND'
   | 'ATTEMPT_NOT_SUBMITTED'
   | 'VOICE_CONSENT_REQUIRED'
   | 'ATTEMPT_RECORDING_INVALID'
@@ -3874,6 +3893,14 @@ export type AttemptAnswerItem = {
   /** Câu Speaking đã có bài nói tải lên */
   hasRecording: boolean;
 };
+export type AttemptAudioPlayItem = {
+  /** examQuestionId (audio của câu) hoặc id nhóm câu (audio dùng chung) */
+  audioId: string;
+  /** Giây xa nhất đã nghe */
+  positionSeconds: number;
+  /** Đã nghe hết */
+  finished: boolean;
+};
 export type AttemptDetail = {
   id: string;
   mode: AttemptMode;
@@ -3895,6 +3922,10 @@ export type AttemptDetail = {
   /** Không có isCorrect, sampleAnswer, explanation, transcript. Luyện theo Part chỉ có Part đó */
   paper: ExamPaper;
   answers: AttemptAnswerItem[];
+  /** true: đề full test, mỗi audio Listening chỉ nghe 1 lần, không dừng, không tua */
+  singlePlayAudio: boolean;
+  /** Các audio đã bắt đầu nghe; rỗng khi singlePlayAudio = false hoặc bài đã nộp */
+  audioPlays: AttemptAudioPlayItem[];
 };
 export type StartAttemptDto = {
   /** FULL: làm cả đề, đếm giờ · PART: luyện riêng một Part, không đếm giờ */
@@ -4112,6 +4143,12 @@ export type SaveRecordingResult = {
   seconds: number;
   /** Số giây còn lại; null khi không đếm giờ */
   remainingSeconds: number | null;
+};
+export type SaveAudioPlayDto = {
+  /** Đã nghe tới giây thứ mấy; nhỏ hơn vị trí đã lưu thì giữ vị trí đã lưu */
+  positionSeconds: number;
+  /** true: đã nghe hết (không đổi lại thành false được) */
+  finished: boolean;
 };
 export type SyncAnswersResult = {
   /** Số câu trả lời đã ghi */
@@ -6027,6 +6064,7 @@ export const {
   useGetAttemptQuery,
   useSaveAnswerMutation,
   useSaveRecordingMutation,
+  useSaveAudioPlayMutation,
   useSyncAnswersMutation,
   useSubmitAttemptMutation,
   useCancelAttemptMutation,

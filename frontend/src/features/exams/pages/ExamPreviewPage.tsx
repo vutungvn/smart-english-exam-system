@@ -15,7 +15,7 @@ import { blankNumbers, fillBlankNumbers, isTextCompletion } from '@/features/que
 import { PassageView } from '@/features/question-bank/components/GroupContent';
 import { EmptyState, ErrorState } from '@/features/question-bank/components/ListStates';
 import { SkillPill } from '@/features/question-bank/components/Pills';
-import { findPartRule } from '@/features/question-bank/toeic';
+import { LISTENING_PART_2_DIRECTION, findPartRule } from '@/features/question-bank/toeic';
 import { cn } from '@/lib/utils';
 import { ExamTypePill } from '../components/ExamPills';
 import { sectionTitle } from '../exam-meta';
@@ -251,6 +251,8 @@ function QuestionPaper({
   const { t } = useTranslation();
   // Listening Part 1, 2: học viên chỉ nghe, đề không in nội dung phương án (Ke_hoach_soan_cau_hoi)
   const hideOptionText = skill === 'LISTENING' && part <= 2;
+  // Part 2: câu hỏi cũng chỉ đọc qua audio, hiện câu hướng dẫn như màn làm bài (QuestionCard)
+  const hideContent = skill === 'LISTENING' && part === 2;
   const needAudio = media === 'audio' || media === 'audio+image';
   const needImage = media === 'image' || media === 'audio+image';
 
@@ -267,7 +269,7 @@ function QuestionPaper({
           </div>
         )}
         <p className="pt-1 text-sm leading-relaxed font-medium wrap-break-word whitespace-pre-line text-foreground">
-          {question.content}
+          {hideContent ? LISTENING_PART_2_DIRECTION : question.content}
         </p>
 
         {question.options.length > 0 && (

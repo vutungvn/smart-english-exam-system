@@ -34,6 +34,7 @@ import type { AuthUser } from '../../common/types/auth-user.js';
 import type { InMemoryFile } from '../../common/types/in-memory-file.js';
 import { AttemptReviewService } from './attempt-review.service.js';
 import {
+  AttemptAudioPlayItem,
   AttemptDetail,
   AttemptHistoryItem,
   AttemptResult,
@@ -47,6 +48,7 @@ import { AttemptsService } from './attempts.service.js';
 import {
   AttemptHistoryQueryDto,
   SaveAnswerDto,
+  SaveAudioPlayDto,
   StartAttemptDto,
   SyncAnswersDto,
 } from './dto/attempt.dto.js';
@@ -242,6 +244,34 @@ export class AttemptsController {
     @CurrentUser() user: AuthUser,
   ): Promise<SaveRecordingResult> {
     return this.attempts.saveRecording(id, examQuestionId, file, user);
+  }
+
+  @Put('attempts/:id/audio-plays/:audioId')
+  @RequirePermission(PermissionModule.ATTEMPT, PermissionAction.UPDATE)
+  @ApiOperation({
+    summary: 'Lưu vị trí đã nghe của một audio Listening (đề full test)',
+    description:
+      'Chỉ dùng khi singlePlayAudio = true. audioId là examQuestionId (audio của câu) hoặc id nhóm câu. ' +
+      'Vị trí chỉ tăng; trả về vị trí xa nhất đã lưu (có thể lớn hơn vị trí gửi lên khi đã nghe ở tab khác).',
+  })
+  @ApiEnvelope(AttemptAudioPlayItem)
+  @ApiErrors(
+    {
+      code: ErrorCode.VALIDATION_ERROR,
+      details: [{ field: 'positionSeconds', message: 'positionSeconds không được âm' }],
+    },
+    ErrorCode.ATTEMPT_NOT_FOUND,
+    ErrorCode.ATTEMPT_AUDIO_NOT_FOUND,
+    ErrorCode.ATTEMPT_NOT_IN_PROGRESS,
+    ErrorCode.ATTEMPT_EXPIRED,
+  )
+  saveAudioPlay(
+    @Param('id', attemptId()) id: string,
+    @Param('audioId', UuidParam(ErrorCode.ATTEMPT_AUDIO_NOT_FOUND)) audioId: string,
+    @Body() dto: SaveAudioPlayDto,
+    @CurrentUser() user: AuthUser,
+  ): Promise<AttemptAudioPlayItem> {
+    return this.attempts.saveAudioPlay(id, audioId, dto, user);
   }
 
   @Patch('attempts/:id/answers')

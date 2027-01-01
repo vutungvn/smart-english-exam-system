@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useCountdown } from './use-countdown';
+import { useCountdown, useRemaining } from './use-countdown';
 
 describe('useCountdown', () => {
   beforeEach(() => {
@@ -31,5 +31,19 @@ describe('useCountdown', () => {
       vi.advanceTimersByTime(5000);
     });
     expect(result.current).toBe(0);
+  });
+
+  it('dữ liệu tải từ 20 giây trước vẫn ra đúng thời gian còn lại', () => {
+    const { result } = renderHook(() => useRemaining(60, Date.now() - 20_000));
+    expect(result.current).toBe(40);
+  });
+
+  it('tải lại thì đếm theo số giây mới của server', () => {
+    const { result, rerender } = renderHook(
+      ({ seconds, loadedAt }) => useRemaining(seconds, loadedAt),
+      { initialProps: { seconds: 60, loadedAt: Date.now() } },
+    );
+    rerender({ seconds: 30, loadedAt: Date.now() });
+    expect(result.current).toBe(30);
   });
 });

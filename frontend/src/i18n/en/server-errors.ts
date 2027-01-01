@@ -87,6 +87,7 @@ export const SERVER_ERRORS: Record<ErrorCode, string> = {
   ATTEMPT_NOT_IN_PROGRESS: 'This attempt has been submitted or cancelled',
   ATTEMPT_EXPIRED: 'Time is up',
   ATTEMPT_QUESTION_NOT_FOUND: "This question isn't part of this attempt",
+  ATTEMPT_AUDIO_NOT_FOUND: "This audio isn't part of this attempt or has no play limit",
   ATTEMPT_NOT_SUBMITTED: "This attempt hasn't been submitted, so its answers aren't available yet",
   VOICE_CONSENT_REQUIRED:
     'You need to agree to voice recording and processing before the Speaking section',

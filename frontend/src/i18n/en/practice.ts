@@ -370,4 +370,16 @@ export const practice: Record<string, string> = {
   'Hết giờ tự sang phần sau, không quay lại phần trước được':
     "Moves to the next section when time is up; you can't go back",
   'Thời gian còn lại của phần này': 'Time left in this section',
+  'Đã nghe': 'Played',
+  'Nghe tiếp': 'Resume',
+  'Không phát được âm thanh. Bấm phát để thử lại, bạn chưa mất lượt nghe.':
+    "The audio couldn't be played. Press play to try again; your one play hasn't been used.",
+  'Đang phát, không tạm dừng hay tua được. Nghe hết mới chuyển Part được.':
+    "Playing. You can't pause or seek, and you can change Part once it ends.",
+  'Đang phát âm thanh khác, chờ nghe hết.': 'Another audio is playing. Wait for it to end.',
+  'Bị ngắt giữa chừng, bấm để nghe tiếp phần còn lại.':
+    'The audio was interrupted. Press to hear the rest.',
+  'Chỉ nghe 1 lần, không tạm dừng, không tua.': 'Plays once only, with no pausing or seeking.',
+  'Phần Listening như thi thật: mỗi âm thanh chỉ nghe 1 lần, không tạm dừng, không tua. Hãy kiểm tra tai nghe trước khi bắt đầu.':
+    'Listening works like the real test: each audio plays once, with no pausing or seeking. Check your headphones before you start.',
 };

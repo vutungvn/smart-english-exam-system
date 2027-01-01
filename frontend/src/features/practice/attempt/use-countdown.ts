@@ -16,3 +16,16 @@ export function useCountdown(deadline: number | null): number | null {
   if (deadline === null) return null;
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
+
+/**
+ * Đếm ngược từ số giây còn lại server trả về. loadedAt là lúc tải dữ liệu (fulfilledTimeStamp), nên
+ * dữ liệu lấy từ cache vẫn ra đúng giờ
+ */
+export function useRemaining(
+  remainingSeconds: number | null,
+  loadedAt: number | undefined,
+): number | null {
+  return useCountdown(
+    remainingSeconds === null || loadedAt === undefined ? null : loadedAt + remainingSeconds * 1000,
+  );
+}

@@ -275,6 +275,12 @@ export function groupText(group: { passage: string | null; transcript: string | 
 }
 
 /**
+ * Câu hướng dẫn in thay câu hỏi Listening Part 2 ở màn làm bài và xem trước đề. Lời đề thi nên luôn
+ * là tiếng Anh, không dịch theo ngôn ngữ giao diện
+ */
+export const LISTENING_PART_2_DIRECTION = 'Listen to the question and choose the best response.';
+
+/**
  * Listening Part 1, 2 và Reading Part 6 trong đề thật không in câu hỏi bằng chữ, nhưng backend
  * bắt buộc có content: form điền sẵn một nhãn chuẩn (giáo viên vẫn sửa được).
  * Không dịch: đây là nội dung câu hỏi được lưu vào ngân hàng, không phải chữ của giao diện.

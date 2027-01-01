@@ -5,6 +5,7 @@ import {
   CircleCheck,
   CirclePlay,
   Clock,
+  Headphones,
   Layers,
   Loader2,
   Rocket,
@@ -30,6 +31,7 @@ import { EmptyState, ErrorState } from '@/features/question-bank/components/List
 import { SkillPill } from '@/features/question-bank/components/Pills';
 import { cn } from '@/lib/utils';
 import { attemptPath, formatClock, PRACTICE_PATH, resultsPath, SCALE_META } from '../practice-meta';
+import { useRemaining } from '../attempt/use-countdown';
 import { VoiceConsentDialog } from '../speaking/VoiceConsentDialog';
 import { msg, useTranslation } from '@/i18n';
 
@@ -44,7 +46,10 @@ const NOTES = [
 export function PracticeExamDetailPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams();
-  const { data, error, isLoading, refetch } = useGetPublishedExamQuery(id);
+  // Vào lại trang thì tải lại: bài dở có thể đã hết giờ và tự nộp
+  const { data, error, isLoading, fulfilledTimeStamp, refetch } = useGetPublishedExamQuery(id, {
+    refetchOnMountOrArgChange: true,
+  });
 
   if (isLoading) {
     return <div className="h-96 animate-pulse rounded-3xl bg-card" aria-hidden />;
@@ -68,10 +73,10 @@ export function PracticeExamDetailPage() {
       </div>
     );
   }
-  return data ? <ExamDetail exam={data.data} /> : null;
+  return data ? <ExamDetail exam={data.data} loadedAt={fulfilledTimeStamp} /> : null;
 }
 
-function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
+function ExamDetail({ exam, loadedAt }: { exam: ExamCatalogDetail; loadedAt?: number }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [startAttempt, { isLoading: starting, originalArgs }] = useStartAttemptMutation();
@@ -86,6 +91,8 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
   const canStartFull = exam.attemptsLeft !== 0 || inProgress?.mode === 'FULL';
   // Admin tắt "Làm bài thi: Thêm": vẫn làm tiếp bài dở, không bắt đầu lượt mới
   const canStart = useHasPermission(PERMISSION.ATTEMPT_CREATE);
+  // Khớp isSinglePlay ở backend: làm cả đề thang 10–990 thì mỗi audio Listening chỉ nghe 1 lần
+  const singlePlay = exam.scoringScale === 'TOEIC_990' && exam.skills.includes('LISTENING');
   const scale = SCALE_META[exam.scoringScale];
   const counts = {
     choice: exam.sections.filter((s) => s.skill === 'LISTENING' || s.skill === 'READING'),
@@ -271,14 +278,7 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
                       part: inProgressSection?.part ?? '',
                     })}
               </p>
-              <p className="mt-1 text-sm">
-                {t('{{value}}Hãy làm tiếp, hoặc hủy bài đó để bắt đầu bài khác.', {
-                  value:
-                    inProgress.remainingSeconds !== null
-                      ? `${t('Còn {{remainingSeconds}}.', { remainingSeconds: formatClock(inProgress.remainingSeconds) })} `
-                      : '',
-                })}
-              </p>
+              <InProgressHint remainingSeconds={inProgress.remainingSeconds} loadedAt={loadedAt} />
               <div className="mt-4 flex flex-wrap gap-2">
                 <ButtonLink to={attemptPath(inProgress.id)} className="h-9 w-auto px-4">
                   <CirclePlay />
@@ -341,6 +341,15 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
                 </>
               )}
             </div>
+
+            {singlePlay && (
+              <p className="mt-4 flex items-start gap-2.5 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-on-warning-soft">
+                <Headphones className="mt-0.5 size-4 shrink-0" />
+                {t(
+                  'Phần Listening như thi thật: mỗi âm thanh chỉ nghe 1 lần, không tạm dừng, không tua. Hãy kiểm tra tai nghe trước khi bắt đầu.',
+                )}
+              </p>
+            )}
 
             {inProgress?.mode === 'FULL' ? (
               <ButtonLink to={attemptPath(inProgress.id)} className="mt-4 h-11">
@@ -441,5 +450,27 @@ function ExamDetail({ exam }: { exam: ExamCatalogDetail }) {
         }}
       />
     </div>
+  );
+}
+
+/** Tách riêng để mỗi giây chỉ vẽ lại dòng này, không vẽ lại cả trang */
+function InProgressHint({
+  remainingSeconds,
+  loadedAt,
+}: {
+  remainingSeconds: number | null;
+  loadedAt?: number;
+}) {
+  const { t } = useTranslation();
+  const remaining = useRemaining(remainingSeconds, loadedAt);
+  return (
+    <p className="mt-1 text-sm tabular-nums">
+      {t('{{value}}Hãy làm tiếp, hoặc hủy bài đó để bắt đầu bài khác.', {
+        value:
+          remaining !== null
+            ? `${t('Còn {{remainingSeconds}}.', { remainingSeconds: formatClock(remaining) })} `
+            : '',
+      })}
+    </p>
   );
 }

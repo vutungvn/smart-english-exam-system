@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Headphones, ImageIcon } from 'lucide-react';
 import { MediaAudio } from '@/components/media/MediaAudio';
 import { cn } from '@/lib/utils';
@@ -15,6 +16,8 @@ interface QuestionMediaProps {
    * xem lại và xem trước đề tắt đi để bấm nhầm không rời khỏi bài
    */
   openable?: boolean;
+  /** Thay trình phát audio mặc định (xem MediaAudio) */
+  renderPlayer?: (src: string) => ReactNode;
   className?: string;
 }
 
@@ -29,6 +32,7 @@ export function QuestionMedia({
   label,
   emptyHint,
   openable = true,
+  renderPlayer,
   className,
 }: QuestionMediaProps) {
   const { t } = useTranslation();
@@ -61,7 +65,7 @@ export function QuestionMedia({
         {title}
       </figcaption>
       {kind === 'audio' ? (
-        <MediaAudio url={url} />
+        <MediaAudio url={url} renderPlayer={renderPlayer} />
       ) : openable ? (
         <a href={url} target="_blank" rel="noreferrer" title={t('Mở ảnh cỡ gốc')}>
           <QuestionImage url={url} alt={title} />

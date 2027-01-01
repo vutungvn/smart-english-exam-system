@@ -8,15 +8,19 @@ import {
   IsDateString,
   IsEnum,
   IsIn,
+  IsNumber,
   IsOptional,
   IsString,
   IsUUID,
+  Max,
   MaxLength,
+  Min,
   ValidateNested,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
 import { Trim } from '../../../common/transforms/trim.transform.js';
 import { AttemptMode, ScoringScale, Skill } from '../../../generated/prisma/enums.js';
+import { AUDIO_POSITION_MAX_SECONDS } from '../audio-play-rules.js';
 
 export class ExamCatalogQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ enum: ScoringScale, enumName: 'ScoringScale' })
@@ -111,6 +115,26 @@ export class SyncAnswersDto {
   @ValidateNested({ each: true })
   @Type(() => SyncAnswerItemDto)
   answers: SyncAnswerItemDto[];
+}
+
+/** Vị trí đã nghe của một audio Listening ở đề full test */
+export class SaveAudioPlayDto {
+  @ApiProperty({
+    type: 'number',
+    minimum: 0,
+    maximum: AUDIO_POSITION_MAX_SECONDS,
+    description: 'Đã nghe tới giây thứ mấy; nhỏ hơn vị trí đã lưu thì giữ vị trí đã lưu',
+  })
+  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'positionSeconds phải là số, tối đa 2 chữ số lẻ' })
+  @Min(0, { message: 'positionSeconds không được âm' })
+  @Max(AUDIO_POSITION_MAX_SECONDS, {
+    message: `positionSeconds tối đa ${AUDIO_POSITION_MAX_SECONDS}`,
+  })
+  positionSeconds: number;
+
+  @ApiProperty({ description: 'true: đã nghe hết (không đổi lại thành false được)' })
+  @IsBoolean({ message: 'finished phải là true hoặc false' })
+  finished: boolean;
 }
 
 export const ATTEMPT_HISTORY_SORTS = ['submittedAt:desc', 'submittedAt:asc'] as const;
